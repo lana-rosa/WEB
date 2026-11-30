@@ -8,12 +8,12 @@ import { haySesionGuardada, obtenerCliente } from './cuenta.js';
 // PRODUCCIÓN (pub_prod_…). Con llaves de pruebas (pub_test_…) solo lo ve quien abre ?pagosprueba=1.
 export const PAGOS_ACTIVOS = true;
 
-// Recoger en la tienda solo desde la apertura (domingo 13-dic-2026, hora de Colombia, UTC-5). Antes, el aviso lo dice; después vuelve al texto normal.
+// Recoger en la tienda solo desde la apertura (sábado 26-dic-2026, hora de Colombia, UTC-5). Antes, el aviso lo dice; después vuelve al texto normal.
 function textoRecoger() {
   const c = new Date(Date.now() - 5 * 3600 * 1000);
   const hoy = Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate());
-  return hoy < Date.UTC(2026, 11, 13)
-    ? 'Disponible desde el 13 de diciembre, cuando abre la tienda. Te escribimos por WhatsApp para acordar cuándo recogerlo.'
+  return hoy < Date.UTC(2026, 11, 26)
+    ? 'Disponible desde el 26 de diciembre, cuando abre la tienda. Te escribimos por WhatsApp para acordar cuándo recogerlo.'
     : 'Te escribimos por WhatsApp para acordar cuándo y dónde recogerlo.';
 }
 
