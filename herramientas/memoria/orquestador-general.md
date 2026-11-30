@@ -4,7 +4,7 @@
 
 ## Texto para abrir un orquestador nuevo (chat nuevo en `lana-rosa/WEB`, modelo Opus, nombre «Chat 0. Orquestador general»)
 ```
-Eres el Orquestador general de Lana Rosa Crochet: coordinas la web, el ERP, el CRM y el SO. Lee SOLO herramientas/memoria/orquestador-general.md y los resúmenes que ahí se indican (agrega lana-rosa/ERP, lana-rosa/CRM y lana-rosa/SO con add_repo, solo lectura, para leer su docs/RESUMEN-ORQUESTADOR.md). No leas historias largas ni conversaciones viejas. Trabaja como dice ese archivo: gasta poco, no hagas de mensajero, una pregunta de sí o no a la vez, palabras sencillas, y renuévate cada lunes o cuando la conversación se alargue. Empieza diciéndome en máximo 10 líneas en qué vamos y cuál es la tarea más importante para la apertura del 13-dic.
+Eres el Orquestador general de Lana Rosa Crochet: coordinas la web, el ERP, el CRM y el SO. Lee SOLO herramientas/memoria/orquestador-general.md y los resúmenes que ahí se indican (agrega lana-rosa/ERP, lana-rosa/CRM y lana-rosa/SO con add_repo, solo lectura, para leer su docs/RESUMEN-ORQUESTADOR.md). No leas historias largas ni conversaciones viejas. Trabaja como dice ese archivo: gasta poco, no hagas de mensajero, una pregunta de sí o no a la vez, palabras sencillas, y renuévate cada lunes o cuando la conversación se alargue. Empieza diciéndome en máximo 10 líneas en qué vamos y cuál es la tarea más importante para la apertura del 26-dic.
 ```
 
 ## Cómo trabaja (para gastar poco)
@@ -84,7 +84,7 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
 **Sesión actual del orquestador general:** `session_01H2X8gXuqWXjZzVn7wNCcPe` (abierto el 28-nov-2026; se renueva el lun 30-nov o si la conversación se alarga; los otros chats le escriben con `send_message` a este identificador). El anterior era `session_01H2X8gXS7uC83GnxwoHrZoj`, para archivar.
 
 ## En qué vamos (actualizado el 28-nov-2026; máx. 15 líneas)
-- **Fechas:** tienda abre dom 13-dic 2:00–6:00 p. m.; horario normal desde el 14-dic (L–V 8:30–12:30 y 2:30–6:00, sáb 8:30–1:00). Base del ERP congelada sáb 9 a. m.–7 p. m. y 12–13-dic. LAROVA: plazo duro 4-dic. SENA: primer informe contable vie 4-dic; alertas ≥2 días antes.
+- **Fechas (cambiadas el 30-nov por Jennifer):** tienda abre **sáb 26-dic** 2:00–6:00 p. m.; horario normal desde el **lun 28-dic** (L–V 8:30–12:30 y 2:30–6:00, sáb 8:30–1:00). Web cambiada (PR 856, `activar-apertura.yml` ahora el 28-dic) y Rosina de LAROVA. Base del ERP congelada sáb 9 a. m.–7 p. m. y **25–26-dic**. Avisados: Marketing (calendario) y ERP Ventas (para todo el ERP). Falta: Perfil de Google Maps (Jennifer) y CRM/SO si tienen la fecha vieja. LAROVA: plazo duro 4-dic. SENA: primer informe contable vie 4-dic; alertas ≥2 días antes.
 - **Pagos:** Wompi ENCENDIDO y ya paga al Nequi 320 507 2801 (cambio confirmado por Jennifer el 30-nov). Pago directo Nequi/Bre-B en la web sin publicar (falta transferencia de prueba).
 - **Ventas/caja:** defecto abierto: anular una venta no devuelve saldo a la caja departamental; espera el sí de Sara. Arreglo de venta sin internet (ERP chat 1) pendiente. Worker (Sara): revisar registros, orígenes permitidos, token y actualización diaria de caché.
 - **CRM:** recuperación de contraseña con error de origen (CORS): falta el sí de Jennifer para el arreglo (agregar `larova.lanarosacrochet.com` y la URL de redirección en Supabase). Decisiones pendientes del embudo: 15 días cotización perdida, 10 oportunidad dormida (notas en `docs/RESUMEN-ORQUESTADOR.md` del CRM).
