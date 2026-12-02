@@ -34,3 +34,5 @@
 - Revisar el paquete de la abogada y llevárselo; pago real de prueba.
 
 **Reglas de oro:** desplegar `rosina-web` con `nucleo.ts` e `index.ts` COMPLETOS y comparar; todo lo que lea la agenda completa pasa por `lrDibStore`; pruebas de `herramientas/pruebas/` antes de publicar; nada se publica sin el visto bueno de Jennifer.
+
+- **Revista (2-dic-2026):** publicado «Taller en grupo o clase personalizada» (#859) y el informe interno para Fondo Emprender en `herramientas/informes/fondo-emprender/` (no se publica). Jennifer dijo NO a apagar Wompi (24-nov). Sigue: serie «Tejer para vender» tras el 14-dic.
