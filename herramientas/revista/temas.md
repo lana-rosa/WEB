@@ -51,3 +51,4 @@ Antes de escribir: revisar los datos con Jennifer (qué piezas y precios reales 
 
 - [x] Cómo rellenar un amigurumi: cuánto relleno y cómo repartirlo (crochet, Academy) — 18-nov-2026
 - [x] Cómo cambiar de color en crochet sin que se note (crochet, Academy) — 19-nov-2026
+- [x] Taller en grupo o clase personalizada: cuál te conviene para aprender crochet (crochet, Academy) — 2-dic-2026. Solo con lo que dice /academy/talleres/ (datos del taller y de la clase por horas). Los temas estacionales y la serie «Tejer para vender» (después del 14-dic) no correspondían a la fecha.
