@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Cambia los textos ESTÁTICOS que dicen "inauguración prevista" por los de tienda ya abierta.
 
-Los textos visibles de las páginas ya cambian solos el 14-dic-2026 (js/apertura.js). Lo que un buscador o una IA
+Los textos visibles de las páginas ya cambian solos el 28-dic-2026 (js/apertura.js). Lo que un buscador o una IA
 lee sin ejecutar JavaScript (respuestas de preguntas frecuentes en JSON-LD, llms.txt, texto base de la página
 de la tienda física) se cambia con este script. Lo ejecuta solo el flujo .github/workflows/activar-apertura.yml
-el 14-dic-2026, y también se puede correr a mano:
+el 28-dic-2026, y también se puede correr a mano:
 
   python3 herramientas/activar_apertura.py --simular   # muestra qué cambiaría
   python3 herramientas/activar_apertura.py             # aplica los cambios
@@ -20,20 +20,20 @@ HORARIO = "Nuestra tienda física atiende de lunes a viernes de 8:30 a.m. a 12:3
 
 CAMBIOS = [
     ("merceria/preguntas-frecuentes/index.html",
-     "La inauguración está prevista para el domingo 13 de diciembre de 2026, de 2:00 p.m. a 6:00 p.m. y la atención normal empieza el lunes 14. Mira la página de la tienda para la dirección, el horario y cómo llegar.\"",
+     "La inauguración está prevista para el sábado 26 de diciembre de 2026, de 2:00 p.m. a 6:00 p.m. y la atención normal empieza el lunes 28. Mira la página de la tienda para la dirección, el horario y cómo llegar.\"",
      "Ya estamos abiertas. Mira la página de la tienda para la dirección, el horario y cómo llegar.\""),
     ("llms.txt",
-     "Inauguración prevista: domingo 13 de diciembre de 2026, de 2:00 p.m. a 6:00 p.m. Atención normal desde el lunes 14.",
-     "Tienda abierta al público desde el 14 de diciembre de 2026."),
+     "Inauguración prevista: sábado 26 de diciembre de 2026, de 2:00 p.m. a 6:00 p.m. Atención normal desde el lunes 28.",
+     "Tienda abierta al público desde el 28 de diciembre de 2026."),
     ("merceria/tienda-fisica/index.html",
-     "id=\"visita-estado\">Inauguración prevista: domingo 13 de diciembre de 2026, de 2:00 p.m. a 6:00 p.m. Atención normal desde el lunes 14.</p>",
+     "id=\"visita-estado\">Inauguración prevista: sábado 26 de diciembre de 2026, de 2:00 p.m. a 6:00 p.m. Atención normal desde el lunes 28.</p>",
      "id=\"visita-estado\">Ya estamos abiertas</p>"),
 ]
 
-# «Recoger en la tienda física (apertura: 13 de diciembre de 2026) es gratis»: tras la apertura se quita el paréntesis.
+# «Recoger en la tienda física (apertura: 26 de diciembre de 2026) es gratis»: tras la apertura se quita el paréntesis.
 for _ruta in ("tienda.html", "index.html", "contacto.html", "precios.html", "llms.txt",
               "merceria/index.html", "merceria/catalogo/index.html", "merceria/preguntas-frecuentes/index.html"):
-    CAMBIOS.append((_ruta, " (apertura: 13 de diciembre de 2026)", ""))
+    CAMBIOS.append((_ruta, " (apertura: 26 de diciembre de 2026)", ""))
 
 def main():
     simular = "--simular" in sys.argv
