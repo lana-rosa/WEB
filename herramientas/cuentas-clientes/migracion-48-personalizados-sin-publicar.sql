@@ -1,0 +1,6 @@
+-- Migración 48 (4-dic-2026, pedido de Jennifer; aplicada por el orquestador general y verificada):
+-- crear_solicitud_personalizada_v2 ya NO anota en la oportunidad «publicar la foto del pedido terminado en web y redes»
+-- (la autorización no es necesaria). La nota queda: tratamiento de datos: SÍ; guardar fotos de referencia: SÍ / no hay fotos.
+-- personalizados_autorizaciones.acepta_publicar se guarda siempre en false. Firma, permisos (anon/authenticated) y validaciones sin cambio.
+-- El parámetro p_acepta_publicar se conserva solo por compatibilidad con la web actual (se ignora).
+-- Reversa: volver a la versión de migracion-23-personalizados-version-90-dias.sql.
