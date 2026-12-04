@@ -64,3 +64,5 @@
 - **23-nov-2026, ficha de personalizados (en la rama, sin publicar):** `tienda.html` sin `#modal-aviso-persona` (párrafo y su línea en el JS); queda el aviso de fotos de referencia. Probado en 390 y 1280 px con el personalizado de 13 cm (0 errores). Espera el sí de Jennifer a la captura.
 - **23-nov-2026:** ficha de personalizados sin el aviso de persona publicada con el sí de Jennifer.
 - **23-nov-2026, decisión de Jennifer:** la compra de la Mercería sigue sin hacerse; fecha de decisión martes 1-dic: sin compra para entonces, plan B confirmado para el 13-dic; si llega antes, carga antes del 4-dic.
+
+**4-dic-2026 · Pedido n.º 1 a Texmundo:** `herramientas/merceria-carga/pedido-texmundo-1.xlsx` (20 líneas, reparto en % de $8.000.000 IVA incluido, hoja de requisitos de la cotización para el Fondo Emprender). La web de Central de Hilos no trae precios ni «más vendidos» y no vende ojos ni relleno. Al llegar la cotización: escribir precios en la columna K; las cantidades se recalculan. Falta el sí de Jennifer. Catálogos en el zip subido (no se guardan en el repo).
