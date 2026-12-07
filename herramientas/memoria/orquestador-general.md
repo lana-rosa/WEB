@@ -81,7 +81,7 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
   - Nueva: que el enlace de reseñas del correo conserve `#resenas` después de iniciar sesión.
   - Nueva: sección corta «Amigurumis en Manizales y Villamaría».
 
-**Sesión actual del orquestador general:** _(el nuevo anota aquí su identificador)_ (renovado el lun 7-dic-2026; se renueva cada lunes o cuando la conversación se resume). El anterior era `session_01H2X8gXuqWXjZzVn7wNCcPe`, para archivar.
+**Sesión actual del orquestador general:** `session_01H2X8gay8Hm31YEDGv1rv3C` (renovado el lun 7-dic-2026; se renueva cada lunes o cuando la conversación se resume). El anterior era `session_01H2X8gXuqWXjZzVn7wNCcPe`, para archivar.
 
 ## En qué vamos (actualizado el 7-dic-2026; máx. 15 líneas)
 - **Fechas:** tienda abre **sáb 26-dic** 2:00–6:00 p. m.; horario normal **lun 28-dic** (web, Rosina y `activar-apertura.yml` cambiados; falta Perfil de Google Maps, Jennifer). Base del ERP congelada sáb 9 a. m.–7 p. m. y **25–26-dic**.
