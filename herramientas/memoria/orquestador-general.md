@@ -95,5 +95,5 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
 - **Pagos:** Nequi/Bre-B desde el 1-dic, Wompi paga a Nequi; textos web publicados.
 - **Compras SENA:** correcciones del calendario y reparto de nómina encargados; pedido a Texmundo (texto entregado a Jennifer).
 - **Pendientes de Jennifer:** bloqueo de Windows en los computadores del local; preguntar a la interventora si el inventario de la Mercería cabe en materia prima; Perfil de Google Maps; firmar contratos. Ofrecidos sin respuesta: plan de la inauguración, preguntas para contadora y abogada, DIAN software propio (después de la apertura).
-- **Renovación de chats largos (7-dic):** pedido a ERP Personal, ERP Menú, SO Fase 0, ERP Contabilidad, ERP DIAN y Web Tienda que guarden notas y dejen su texto de arranque; Jennifer abre los nuevos y archiva. Archivar sin renovar: Web Agenda plan y CRM Ingreso.
+- **Renovación de chats largos:** hecha por Jennifer el 8-dic (ERP Personal, ERP Menú, SO Fase 0, ERP Contabilidad, ERP DIAN y Web Tienda renovados; Web Agenda plan y CRM Ingreso archivados).
 - **Orquestador:** renovado el 7-dic; el nuevo anota su sesión arriba y Jennifer archiva `session_01H2X8gXuqWXjZzVn7wNCcPe`.
