@@ -36,3 +36,5 @@
 **Reglas de oro:** desplegar `rosina-web` con `nucleo.ts` e `index.ts` COMPLETOS y comparar; todo lo que lea la agenda completa pasa por `lrDibStore`; pruebas de `herramientas/pruebas/` antes de publicar; nada se publica sin el visto bueno de Jennifer.
 
 - **Revista (9-dic-2026):** publicado «13, 15 o 20 cm: cómo elegir el tamaño de tu amigurumi personalizado» (#912). Pendiente: Jennifer debe confirmar la casilla «sin retracto» de personalizados (🔴, el Orquestador dice que ya dio el sí, yo le pregunté directo; la abogada pidió texto de información y prueba, no renuncia).
+
+- **Casilla sin retracto (10-dic-2026):** la web ya la muestra a quien paga un personalizado (#914). Migración 43 aplicada y `crear-pago-wompi` v38 desplegado (10-dic): el servidor ya la exige. Falta probar un pedido personalizado real.
