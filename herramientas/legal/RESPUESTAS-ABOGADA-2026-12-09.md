@@ -12,7 +12,7 @@ Nada se publica sin el sí de Jennifer (nivel 🔴). Cada chat toma solo su part
 ## Antes de cobrar cada servicio
 - **Membresía agenda**: segunda casilla con el texto del doc 2.1 §4a; no hace falta guardar la IP; 90 días solo para copias; probar el ciclo completo antes de cobrar.
 - **Patrones PDF**: no vender todavía; licencias uso personal / comercial con crédito / sin crédito.
-- **Academy (doc 3.1)**: textos listos para puntos 5, 6, 7, 8, 13 y C1–C4; constancia sin decir «certificación SENA». Falta decisión de Jennifer: inasistencia sin aviso = una reprogramación en 2 meses, sin devolución.
+- **Academy (doc 3.1)**: textos listos para puntos 5, 6, 7, 8, 13 y C1–C4; constancia sin decir «certificación SENA». Jennifer decidió (9-dic): inasistencia sin aviso = una sola reprogramación dentro de 2 meses, sin devolución; informarlo claro antes del pago.
 - **Chat de Rosina**: nombrar a Anthropic en el aviso (texto doc 2.1 §10); no decir «100 % seguro para bebés».
 - **Nequi / Bre-B**: publicar solo tras transferencia de prueba.
 - **Agenda, alergias y medidas** (doc 2.1 §16): aviso visible y confirmación antes de guardar alergias; borrar al eliminar la clienta.
