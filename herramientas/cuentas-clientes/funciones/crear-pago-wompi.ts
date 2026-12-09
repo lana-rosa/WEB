@@ -35,6 +35,10 @@ const CENTRO_MERCERIA = '2c1577b5-514e-4952-ba15-4feb64ea1879'; // Tienda/Mercer
 // Versión vigente de las condiciones de la membresía (= su «Fecha de actualización» en politicas.html#membresia). Si cambian de forma
 // importante: subir esta versión, la de agenda-rosina.html (VERSION_CONDICIONES) y la de la base (fn_nube_version).
 const VERSION_CONDICIONES = '2026-10-29';
+// Casilla «sin derecho de retracto» de los amigurumis personalizados (abogada, 5-nov-2026). APAGADA: no se despliega hasta que el chat 6 confirme
+// el texto final y se aplique la migración 43 (columnas acepta_sin_retracto_*). Para encender: true aquí y CASILLA_SIN_RETRACTO_ACTIVA en js/pago.js.
+const EXIGIR_SIN_RETRACTO = true;
+const VERSION_SIN_RETRACTO = '2026-12-10';
 // Membresía a la venta desde el 29-oct-2026 (pedido de Sara): prueba gratis de 7 días y, después, las tres primeras pestañas gratis; el resto con membresía.
 // (Estuvo apagada del 12 al 29-oct-2026.) Pendiente: revisión de las condiciones por la abogada.
 const MEMBRESIA_EN_VENTA = true;
@@ -182,6 +186,12 @@ Deno.serve(async (req) => {
     return json({ error: (recoge || digital) ? 'Revisa tus datos: nombre, correo y teléfono.' : 'Revisa tus datos: nombre, correo, teléfono, ciudad y dirección.' }, 400);
 
   if (hayPersonalizados && !cotizando && !/Solicitud personalizada/i.test(notas)) return json({ error: 'Para pagar un amigurumi personalizado primero cuéntanos cómo lo quieres en el formulario de Personaliza.' }, 400);
+  const sinRetracto = EXIGIR_SIN_RETRACTO && hayPersonalizados && !cotizando;
+  if (sinRetracto) {
+    const ar = body?.acepta_sin_retracto || {};
+    if (ar.acepta !== true) return json({ error: 'Para pagar un amigurumi personalizado marca la casilla sobre el derecho de retracto.' }, 400);
+    if (ar.version !== VERSION_SIN_RETRACTO) return json({ error: 'El texto se actualizó. Recarga la página, léelo y vuelve a marcar la casilla.' }, 409);
+  }
 
   // Envío: digital o recoger en tienda = $0; a domicilio = tarifa de la ciudad (o la de "Otro (nacional)").
   // Materiales de la Mercería a domicilio: se cobra $0 en línea (envío contraentrega) y se informa el estimado.
@@ -235,6 +245,7 @@ Deno.serve(async (req) => {
   const { data: pedido, error: e2 } = await sb.from('pedidos_web').insert({
     referencia, user_id: userId, nombre, correo, telefono, ciudad, direccion, notas: notasPedido || null,
     subtotal, envio: Number(envio), total, descuento_pct: pct, descuento, es_digital: digital, envio_al_recibir: envioAlRecibir,
+    ...(sinRetracto ? { acepta_sin_retracto_at: new Date().toISOString(), acepta_sin_retracto_version: VERSION_SIN_RETRACTO } : {}),
   }).select('id').single();
   if (e2 || !pedido) return json({ error: 'No pudimos crear tu pedido.' }, 500);
 

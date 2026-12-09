@@ -34,3 +34,5 @@
 - Revisar el paquete de la abogada y llevárselo; pago real de prueba.
 
 **Reglas de oro:** desplegar `rosina-web` con `nucleo.ts` e `index.ts` COMPLETOS y comparar; todo lo que lea la agenda completa pasa por `lrDibStore`; pruebas de `herramientas/pruebas/` antes de publicar; nada se publica sin el visto bueno de Jennifer.
+
+- **Revista (9-dic-2026):** publicado «13, 15 o 20 cm: cómo elegir el tamaño de tu amigurumi personalizado» (#912). Pendiente: Jennifer debe confirmar la casilla «sin retracto» de personalizados (🔴, el Orquestador dice que ya dio el sí, yo le pregunté directo; la abogada pidió texto de información y prueba, no renuncia).
