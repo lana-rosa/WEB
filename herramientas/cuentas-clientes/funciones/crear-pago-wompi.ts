@@ -35,8 +35,7 @@ const CENTRO_MERCERIA = '2c1577b5-514e-4952-ba15-4feb64ea1879'; // Tienda/Mercer
 // Versión vigente de las condiciones de la membresía (= su «Fecha de actualización» en politicas.html#membresia). Si cambian de forma
 // importante: subir esta versión, la de agenda-rosina.html (VERSION_CONDICIONES) y la de la base (fn_nube_version).
 const VERSION_CONDICIONES = '2026-10-29';
-// Casilla «sin derecho de retracto» de los amigurumis personalizados (abogada, 5-nov-2026). APAGADA: no se despliega hasta que el chat 6 confirme
-// el texto final y se aplique la migración 43 (columnas acepta_sin_retracto_*). Para encender: true aquí y CASILLA_SIN_RETRACTO_ACTIVA en js/pago.js.
+// Casilla «sin derecho de retracto» de los amigurumis personalizados (abogada, 5-nov-2026). ENCENDIDA el 10-dic-2026 (texto final del chat 6, migración 43 aplicada); antes estaba apagada hasta confirmar
 const EXIGIR_SIN_RETRACTO = true;
 const VERSION_SIN_RETRACTO = '2026-12-10';
 // Membresía a la venta desde el 29-oct-2026 (pedido de Sara): prueba gratis de 7 días y, después, las tres primeras pestañas gratis; el resto con membresía.
