@@ -1,0 +1,30 @@
+# Respuestas de la revisión jurídica (9-dic-2026)
+Fuente: Drive de Lana Rosa, carpeta «Para la abogada (borradores 2026-12)», documentos 1.1, 2.1, 3.1, 4.1 y 5.1.
+Nada se publica sin el sí de Jennifer (nivel 🔴). Cada chat toma solo su parte.
+
+## Urgente antes de abrir
+- **Guías de envío en almacenamiento público** → pasarlas a privado con enlace firmado que vence; borrarlas 30 días después de la entrega (doc 2.1 §6b; el 4.1 dice 90: preguntar a Jennifer). Chat Tienda/Mercería.
+- **Política de datos** (doc 1.1 §3, 2.1 §3, 4.1 §3): responsable «Sara Loaiza Muñoz, NIT 1.055.359.694-4, nombre comercial Lana Rosa Crochet, Villamaría, Caldas» igual en todas partes; finalidades reales (cuenta, pedidos, reseñas, bono, carrito solo con autorización, Personaliza, membresía, Google); proveedores por nombre con su papel (Supabase, Resend, Zoho, Cloudflare, GitHub, Anthropic = encargados; Wompi, Meta, transportadoras = responsables propios; Google según servicio); no publicar países sin verificar; texto base del apartado 9 en doc 4.1 §3; plazos consultas 10+5 y reclamos 15+8 días hábiles; apartado propio de cookies (4 categorías). Chat 6.
+- **Retracto**: devolución del dinero en máximo 15 días calendario (no 30). Personalizados: casilla con texto B del doc 2.1 §1 y §15 (dos casillas: datos y condiciones). Chat 6.
+- **Galería «De la foto al amigurumi»**: no publicar las 3 fotos sin autorización escrita individual (doc 1.1 §6).
+- **Fotos de Personaliza**: declaración de quien sube la foto; menores con autorización del representante.
+
+## Antes de cobrar cada servicio
+- **Membresía agenda**: segunda casilla con el texto del doc 2.1 §4a; no hace falta guardar la IP; 90 días solo para copias; probar el ciclo completo antes de cobrar.
+- **Patrones PDF**: no vender todavía; licencias uso personal / comercial con crédito / sin crédito.
+- **Academy (doc 3.1)**: textos listos para puntos 5, 6, 7, 8, 13 y C1–C4; constancia sin decir «certificación SENA». Falta decisión de Jennifer: inasistencia sin aviso = una reprogramación en 2 meses, sin devolución.
+- **Chat de Rosina**: nombrar a Anthropic en el aviso (texto doc 2.1 §10); no decir «100 % seguro para bebés».
+- **Nequi / Bre-B**: publicar solo tras transferencia de prueba.
+- **Agenda, alergias y medidas** (doc 2.1 §16): aviso visible y confirmación antes de guardar alergias; borrar al eliminar la clienta.
+- **Encuesta posventa**: es de servicio si no lleva promociones; ofrecer «no quiero más encuestas»; invitación neutral a Google.
+
+## Técnico (LAROVA / agenda Google, doc 5.1 E30)
+- Crítico: quitar `code` y `state` de los registros; pruebas reales de conectar y desconectar.
+- Registro de autorizaciones con el texto oficial guardado en el servidor; desconexión que borra los archivos de Drive (appDataFolder) antes de revocar; detectar revocación externa.
+- Copias en GitHub: registro de supresiones para reaplicar tras restaurar.
+- Cloudflare Web Analytics: no afirmar «sin datos personales» hasta verificar.
+
+## Otros
+- RNBD: Sara como persona natural no está obligada.
+- ®: no ponerlo junto a «Lana Rosa Crochet» solo ni en Mercería, Academy o Agenda. Pie sugerido en doc 2.1 §14a. Estudiar marca «Rosina».
+- Contratos del equipo: incluir cesión de derechos de autor de patrones, fotos e ilustraciones (Ley 23/1982).

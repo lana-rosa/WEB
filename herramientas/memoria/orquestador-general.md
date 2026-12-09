@@ -101,3 +101,4 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
 - **Renovación de chats largos:** hecha por Jennifer el 8-dic (ERP Personal, ERP Menú, SO Fase 0, ERP Contabilidad, ERP DIAN y Web Tienda renovados; Web Agenda plan y CRM Ingreso archivados).
 - **Orquestador:** renovado el 7-dic; el nuevo anota su sesión arriba y Jennifer archiva `session_01H2X8gXuqWXjZzVn7wNCcPe`.
 - **Abogado laboralista (9-dic):** mensaje único armado con 14 preguntas (se quitaron jornada/horas extra, ya respondida, y anticipo, que va a la abogada); fuente `lana-rosa/ERP docs/temas/preguntas-abogado-laboralista.md`. Jennifer lo envía; las respuestas van al chat ERP Personal.
+- **Revisión jurídica recibida (9-dic):** 5 documentos en Drive «Para la abogada»; resumen y reparto en `herramientas/legal/RESPUESTAS-ABOGADA-2026-12-09.md`. Parecen hechos con un asistente de IA: falta firma de abogada real antes de publicar textos legales.
