@@ -37,6 +37,16 @@ const soloWhatsApp = () => hayMateriales() && (hayOtros() || !PAGO_EN_LINEA_MERC
 // deja el producto en el carrito. El radicado viaja en las notas del pedido; no llevan descuento de primera compra (lo exige también el servidor).
 const esPers = (i) => /^Amigurumi personalizado \d+ cm$/.test((i && i.nombre) || '');
 const hayPers = () => leerCarrito().some(esPers);
+// Casilla «sin derecho de retracto» para los personalizados (pedido de la abogada, 5-nov-2026). ENCENDIDA el 10-dic-2026 (texto final del chat 6)
+// con la política y se aplique la migración 43 y el servidor (crear-pago-wompi). Para encenderla: poner true aquí y en crear-pago-wompi.ts.
+const CASILLA_SIN_RETRACTO_ACTIVA = true;
+const VERSION_SIN_RETRACTO = '2026-12-10';
+const TEXTO_SIN_RETRACTO = 'Entiendo que este producto se teje a mi medida y comienza a elaborarse apenas se confirma mi pago. Por ser personalizado, no aplica el derecho de retracto (Ley 1480 de 2011, art. 47); conservo la garantía legal.';
+const pideSinRetracto = () => CASILLA_SIN_RETRACTO_ACTIVA && hayPers();
+// Casillas agrupadas (pedido de Jennifer, 5-nov-2026): la aceptación de políticas, la de «sin retracto» (solo personalizados) y la de confirmar la
+// dirección se reúnen en UNA casilla, con «Ver el texto completo» desplegable. APAGADO hasta que la abogada y el chat 6 den el visto bueno.
+const CASILLAS_AGRUPADAS = false;
+const agrupa = () => CASILLAS_AGRUPADAS;
 const radicadoPers = () => { try { const r = JSON.parse(localStorage.getItem('lrSolicitudPersonalizada')); return r && r.radicado ? String(r.radicado) : ''; } catch (e) { return ''; } };
 
 const SUPABASE_URL = 'https://ngjoognzvehwjtpqwrqe.supabase.co';
@@ -124,6 +134,10 @@ const CSS = `
 @media (max-width: 480px) { .pago-fila { grid-template-columns: 1fr; gap: 0; } }
 .pago-acepto { display: flex; gap: 10px; align-items: flex-start; font-size: 0.86rem; margin: 4px 0 12px; }
 .pago-acepto[hidden] { display: none; }
+.pago-condiciones { margin: -6px 0 12px 28px; font-size: 0.84rem; }
+.pago-condiciones summary { cursor: pointer; color: #C2185B; font-weight: 600; }
+.pago-condiciones ul { margin: 8px 0 0; padding-left: 18px; color: #3F3F46; }
+.pago-condiciones li { margin-bottom: 6px; }
 .pago-acepto input { margin-top: 3px; accent-color: #E74E96; width: 18px; height: 18px; flex-shrink: 0; }
 .pg-btn { width: 100%; font: inherit; font-weight: 700; padding: 14px; border-radius: 999px; border: none; background: #E01E79; color: #fff; cursor: pointer; margin-top: 6px; }
 .pg-btn:hover { background: #B83E78; }
@@ -231,6 +245,8 @@ function construirModal() {
             '<label class="pago-opcion" id="pg-met-wompi"><input type="radio" name="pg-metodo" value="wompi" checked><span><strong>Wompi</strong><small>Tarjeta crédito o débito, PSE, Nequi, Bancolombia, Bre-B y más. Pagas en el sitio seguro de Wompi.</small></span></label>' +
             '<label class="pago-opcion" id="pg-met-paypal" hidden><input type="radio" name="pg-metodo" value="paypal"><span><strong>PayPal</strong><small>Pagas en dólares (US$) con tu cuenta de PayPal o con tarjeta, en el sitio seguro de PayPal. Para pedidos fuera de Colombia.</small></span></label>' +
             '<label class="pago-acepto"><input type="checkbox" id="pg-acepto"><span>Acepto la <a href="/politicas.html#datos" target="_blank" rel="noopener">política de tratamiento de datos</a> y la <a href="/politicas.html" target="_blank" rel="noopener">política de envíos y cambios</a>.</span></label>' +
+            '<details class="pago-condiciones" id="pg-cond" hidden><summary>Ver el texto completo</summary><div id="pg-cond-cuerpo"></div></details>' +
+            '<label class="pago-acepto" id="pg-sin-retracto-caja" hidden><input type="checkbox" id="pg-sin-retracto"><span id="pg-sin-retracto-texto"></span></label>' +
             '<label class="pago-acepto" id="pg-confirma-caja"><input type="checkbox" id="pg-confirma"><span id="pg-confirma-texto">Confirmo que mi dirección de envío es correcta y, en caso de errores, asumiré los posibles costos de transporte adicionales.</span></label>' +
             '<label class="pago-acepto" id="pg-cuenta-caja"><input type="checkbox" id="pg-cuenta"><span>Crear mi cuenta con este correo para ver el estado de mi pedido. Sin contraseña: te enviamos un correo para activarla cuando pagues.</span></label>' +
             '<label class="pago-acepto" id="pg-promos-caja"><input type="checkbox" id="pg-promos"><span>Quiero recibir información de Lana Rosa: promociones, nuevos productos y novedades. Puedes darte de baja cuando quieras.</span></label>' +
@@ -526,7 +542,26 @@ function actualizarResumen() {
     }
   }
   $('pg-confirma-caja').hidden = recoge;
+  { const cr = $('pg-sin-retracto-caja'); if (cr) { cr.hidden = !pideSinRetracto(); const t = $('pg-sin-retracto-texto'); if (t) t.textContent = TEXTO_SIN_RETRACTO; } }
   const ciuTxt = intl ? $('pg-ciudad-intl').value.trim() + ', ' + $('pg-pais').value : ciu;
+  if (agrupa()) { // una sola casilla + texto completo desplegable
+    $('pg-confirma-caja').hidden = true; $('pg-sin-retracto-caja').hidden = true;
+    const sp2 = $('pg-acepto').parentNode.querySelector('span');
+    const partes = ['la política de tratamiento de datos', 'la política de envíos y cambios'];
+    if (pideSinRetracto()) partes.push('que mi amigurumi personalizado no tiene derecho de retracto');
+    if (!recoge) partes.push('que mi dirección de envío es correcta');
+    sp2.textContent = 'Acepto las condiciones de mi compra: ' + partes.join(', ').replace(/, ([^,]*)$/, ' y $1') + '.';
+    const cuerpo = $('pg-cond-cuerpo'); cuerpo.replaceChildren();
+    const ul = document.createElement('ul');
+    const li1 = document.createElement('li');
+    li1.innerHTML = materiales
+      ? 'Acepto la <a href="/politicas.html#datos" target="_blank" rel="noopener">política de tratamiento de datos</a>, los <a href="/merceria/terminos-de-venta/" target="_blank" rel="noopener">términos de venta de la Mercería</a> y su <a href="/merceria/cambios-y-devoluciones/" target="_blank" rel="noopener">política de cambios, devoluciones y garantías</a>.'
+      : 'Acepto la <a href="/politicas.html#datos" target="_blank" rel="noopener">política de tratamiento de datos</a> y la <a href="/politicas.html" target="_blank" rel="noopener">política de envíos y cambios</a>.';
+    ul.append(li1);
+    if (pideSinRetracto()) { const l = document.createElement('li'); l.textContent = TEXTO_SIN_RETRACTO; ul.append(l); }
+    if (!recoge) { const l = document.createElement('li'); l.textContent = 'Confirmo que mi dirección de envío' + (dir ? ' (' + dir + (ciuTxt ? ', ' + ciuTxt : '') + ')' : '') + ' es correcta y, en caso de errores, asumiré los posibles costos de transporte adicionales.' + (intl ? ' Entiendo que los impuestos o aranceles de importación de mi país, si aplican, corren por mi cuenta.' : ''); ul.append(l); }
+    cuerpo.append(ul); $('pg-cond').hidden = false;
+  } else { const d = $('pg-cond'); if (d) d.hidden = true; }
   $('pg-confirma-texto').textContent = 'Confirmo que mi dirección de envío' + (dir ? ' (' + dir + (ciuTxt ? ', ' + ciuTxt : '') + ')' : '') + ' es correcta y, en caso de errores, asumiré los posibles costos de transporte adicionales.' + (intl ? ' Entiendo que los impuestos o aranceles de importación de mi país, si aplican, corren por mi cuenta.' : '');
 }
 function aviso(html) {
@@ -590,8 +625,9 @@ async function enviar(e) {
   const intl = !digital && esIntl();
   const conPaypal = !digital && metodoElegido() === 'paypal';
   if (!recoge && !intl && ciudad === 'Otro (nacional)') direccion = otra + ' — ' + direccion;
-  if (!$('pg-acepto').checked) return aviso('Para continuar, acepta la política de datos y de envíos.');
-  if (!recoge && !$('pg-confirma').checked) return aviso('Confirma que tu dirección de envío es correcta.');
+  if (!$('pg-acepto').checked) return aviso(agrupa() ? 'Para continuar, marca la casilla de las condiciones de tu compra.' : 'Para continuar, acepta la política de datos y de envíos.');
+  if (!agrupa() && pideSinRetracto() && !$('pg-sin-retracto').checked) return aviso('Para continuar con un amigurumi personalizado, marca la casilla sobre el derecho de retracto.');
+  if (!agrupa() && !recoge && !$('pg-confirma').checked) return aviso('Confirma que tu dirección de envío es correcta.');
   if (hayPers() && !radicadoPers()) {
     const f = document.createDocumentFragment(); f.append('Para pagar un amigurumi personalizado primero cuéntanos cómo lo quieres en el formulario. ');
     const a = document.createElement('a'); a.href = '/personaliza.html#form-personalizado'; a.textContent = 'Ir al formulario'; f.append(a, '.');
@@ -606,9 +642,10 @@ async function enviar(e) {
     if (token) headers.Authorization = 'Bearer ' + token;
     const items = leerCarrito().map((i) => ({ id: i.id, cantidad: i.cantidad }));
     const notasPedido = hayPers() ? ('Solicitud personalizada ' + radicadoPers() + (notas ? ' · ' + notas : '')).slice(0, 480) : notas;
+    const aceptaSinRetracto = pideSinRetracto() ? { acepta_sin_retracto: { acepta: true, version: VERSION_SIN_RETRACTO } } : {};
     const cuerpo = intl
-      ? { cliente: { nombre, correo, telefono, pais: $('pg-pais').value, ciudad: $('pg-ciudad-intl').value.trim(), direccion, notas: notasPedido }, items }
-      : { cliente: { nombre, correo, telefono, ciudad, direccion, notas: notasPedido, entrega: digital ? 'digital' : (recoge ? 'recogida' : 'domicilio') }, items };
+      ? { cliente: { nombre, correo, telefono, pais: $('pg-pais').value, ciudad: $('pg-ciudad-intl').value.trim(), direccion, notas: notasPedido }, items, ...aceptaSinRetracto }
+      : { cliente: { nombre, correo, telefono, ciudad, direccion, notas: notasPedido, entrega: digital ? 'digital' : (recoge ? 'recogida' : 'domicilio') }, items, ...aceptaSinRetracto };
     const res = await fetch(SUPABASE_URL + (conPaypal ? '/functions/v1/paypal-pagos' : '/functions/v1/crear-pago-wompi'), {
       method: 'POST', headers, body: JSON.stringify(conPaypal ? { accion: 'crear', ...cuerpo } : cuerpo)
     });
