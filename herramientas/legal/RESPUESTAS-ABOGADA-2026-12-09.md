@@ -28,3 +28,10 @@ Nada se publica sin el sí de Jennifer (nivel 🔴). Cada chat toma solo su part
 - RNBD: Sara como persona natural no está obligada.
 - ®: no ponerlo junto a «Lana Rosa Crochet» solo ni en Mercería, Academy o Agenda. Pie sugerido en doc 2.1 §14a. Estudiar marca «Rosina».
 - Contratos del equipo: incluir cesión de derechos de autor de patrones, fotos e ilustraciones (Ley 23/1982).
+
+## Cloudflare Web Analytics, verificado (9-dic, fotos de Jennifer en Chrome DevTools)
+- Encendido en modo «Automatic setup» (Cloudflare lo inyecta; nuestro código no lo carga). Panel: 135 páginas vistas / 34 visitas en 24 h.
+- El envío `/cdn-cgi/rum` lleva: página visitada, navegador y sistema (`bi`), tiempos de carga, memoria, `pageloadId` aleatorio por carga y `siteToken` del sitio. Sin identificador persistente.
+- No crea cookies propias. Como va al mismo dominio, el navegador adjunta las cookies que ya existan (en la prueba, `_ga` de Google Analytics, puestas tras aceptar cookies).
+- Frase propuesta para la política: «Cloudflare Web Analytics mide de forma agregada las visitas y la velocidad de la página. Recibe la página visitada, el tipo de navegador y datos de tiempo de carga; no crea cookies ni identificadores que sigan a la persona entre visitas. Como en toda conexión a internet, Cloudflare recibe la dirección IP.»
+- Pendiente: confirmar que `_ga` solo aparece después de «Aceptar» (probar en ventana de incógnito). En la prueba la primera pintura tardó 31 s: revisar velocidad.
