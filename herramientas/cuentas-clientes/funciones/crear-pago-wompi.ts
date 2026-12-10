@@ -37,7 +37,7 @@ const CENTRO_MERCERIA = '2c1577b5-514e-4952-ba15-4feb64ea1879'; // Tienda/Mercer
 const VERSION_CONDICIONES = '2026-10-29';
 // Casilla «sin derecho de retracto» de los amigurumis personalizados (abogada, 5-nov-2026). ENCENDIDA el 10-dic-2026 (texto final del chat 6, migración 43 aplicada); antes estaba apagada hasta confirmar
 const EXIGIR_SIN_RETRACTO = true;
-const VERSION_SIN_RETRACTO = '2026-12-10';
+const VERSION_SIN_RETRACTO = '2026-12-10-v2';
 // Membresía a la venta desde el 29-oct-2026 (pedido de Sara): prueba gratis de 7 días y, después, las tres primeras pestañas gratis; el resto con membresía.
 // (Estuvo apagada del 12 al 29-oct-2026.) Pendiente: revisión de las condiciones por la abogada.
 const MEMBRESIA_EN_VENTA = true;
