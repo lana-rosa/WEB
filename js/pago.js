@@ -40,8 +40,9 @@ const hayPers = () => leerCarrito().some(esPers);
 // Casilla «sin derecho de retracto» para los personalizados (pedido de la abogada, 5-nov-2026). ENCENDIDA el 10-dic-2026 (texto final del chat 6)
 // con la política y se aplique la migración 43 y el servidor (crear-pago-wompi). Para encenderla: poner true aquí y en crear-pago-wompi.ts.
 const CASILLA_SIN_RETRACTO_ACTIVA = true;
-const VERSION_SIN_RETRACTO = '2026-12-10';
-const TEXTO_SIN_RETRACTO = 'Entiendo que este producto se teje a mi medida y comienza a elaborarse apenas se confirma mi pago. Por ser personalizado, no aplica el derecho de retracto (Ley 1480 de 2011, art. 47); conservo la garantía legal.';
+const VERSION_SIN_RETRACTO = '2026-12-10-v2'; // texto de la abogada (concepto 6.1, punto 2); debe coincidir con crear-pago-wompi
+const TEXTO_SIN_RETRACTO_CORTO = 'Confirmo que revisé y aprobé las características de mi producto personalizado. Por estar hecho según mis especificaciones, no aplica el derecho de retracto; conservo mi garantía legal.';
+const TEXTO_SIN_RETRACTO = 'Confirmo que he revisado y aprobado las características particulares de mi producto personalizado, incluidas las medidas, colores, diseño, detalles y demás especificaciones acordadas para mi pedido. Entiendo que el producto será confeccionado conforme a esas indicaciones y que, por tratarse de un bien hecho según mis especificaciones o claramente personalizado, se encuentra comprendido en la excepción al derecho de retracto prevista en el numeral 3 del artículo 47 de la Ley 1480 de 2011. Esta excepción no elimina mi derecho a reclamar por defectos de calidad, idoneidad, seguridad o incumplimiento de las características acordadas, ni los demás derechos que me reconoce la ley.';
 const pideSinRetracto = () => CASILLA_SIN_RETRACTO_ACTIVA && hayPers();
 // Casillas agrupadas (pedido de Jennifer, 5-nov-2026): la aceptación de políticas, la de «sin retracto» (solo personalizados) y la de confirmar la
 // dirección se reúnen en UNA casilla, con «Ver el texto completo» desplegable. APAGADO hasta que la abogada y el chat 6 den el visto bueno.
@@ -134,6 +135,10 @@ const CSS = `
 @media (max-width: 480px) { .pago-fila { grid-template-columns: 1fr; gap: 0; } }
 .pago-acepto { display: flex; gap: 10px; align-items: flex-start; font-size: 0.86rem; margin: 4px 0 12px; }
 .pago-acepto[hidden] { display: none; }
+.pago-detalle-sr { font-size: 0.8rem; margin: -6px 0 12px 28px; color: #45454A; }
+.pago-detalle-sr[hidden] { display: none; }
+.pago-detalle-sr summary { cursor: pointer; font-weight: 600; }
+.pago-detalle-sr p { margin: 6px 0 0; line-height: 1.45; }
 .pago-condiciones { margin: -6px 0 12px 28px; font-size: 0.84rem; }
 .pago-condiciones summary { cursor: pointer; color: #C2185B; font-weight: 600; }
 .pago-condiciones ul { margin: 8px 0 0; padding-left: 18px; color: #3F3F46; }
@@ -247,6 +252,7 @@ function construirModal() {
             '<label class="pago-acepto"><input type="checkbox" id="pg-acepto"><span>Acepto la <a href="/politicas.html#datos" target="_blank" rel="noopener">política de tratamiento de datos</a> y la <a href="/politicas.html" target="_blank" rel="noopener">política de envíos y cambios</a>.</span></label>' +
             '<details class="pago-condiciones" id="pg-cond" hidden><summary>Ver el texto completo</summary><div id="pg-cond-cuerpo"></div></details>' +
             '<label class="pago-acepto" id="pg-sin-retracto-caja" hidden><input type="checkbox" id="pg-sin-retracto"><span id="pg-sin-retracto-texto"></span></label>' +
+            '<details class="pago-detalle-sr" id="pg-sin-retracto-detalle" hidden><summary>Ver detalle</summary><p id="pg-sin-retracto-completo"></p></details>' +
             '<label class="pago-acepto" id="pg-confirma-caja"><input type="checkbox" id="pg-confirma"><span id="pg-confirma-texto">Confirmo que mi dirección de envío es correcta y, en caso de errores, asumiré los posibles costos de transporte adicionales.</span></label>' +
             '<label class="pago-acepto" id="pg-cuenta-caja"><input type="checkbox" id="pg-cuenta"><span>Crear mi cuenta con este correo para ver el estado de mi pedido. Sin contraseña: te enviamos un correo para activarla cuando pagues.</span></label>' +
             '<label class="pago-acepto" id="pg-promos-caja"><input type="checkbox" id="pg-promos"><span>Quiero recibir información de Lana Rosa: promociones, nuevos productos y novedades. Puedes darte de baja cuando quieras.</span></label>' +
@@ -542,10 +548,10 @@ function actualizarResumen() {
     }
   }
   $('pg-confirma-caja').hidden = recoge;
-  { const cr = $('pg-sin-retracto-caja'); if (cr) { cr.hidden = !pideSinRetracto(); const t = $('pg-sin-retracto-texto'); if (t) t.textContent = TEXTO_SIN_RETRACTO; } }
+  { const cr = $('pg-sin-retracto-caja'); if (cr) { cr.hidden = !pideSinRetracto(); const t = $('pg-sin-retracto-texto'); if (t) t.textContent = TEXTO_SIN_RETRACTO_CORTO; const d = $('pg-sin-retracto-detalle'); if (d) { d.hidden = !pideSinRetracto(); const p = $('pg-sin-retracto-completo'); if (p) p.textContent = TEXTO_SIN_RETRACTO; } } }
   const ciuTxt = intl ? $('pg-ciudad-intl').value.trim() + ', ' + $('pg-pais').value : ciu;
   if (agrupa()) { // una sola casilla + texto completo desplegable
-    $('pg-confirma-caja').hidden = true; $('pg-sin-retracto-caja').hidden = true;
+    $('pg-confirma-caja').hidden = true; $('pg-sin-retracto-caja').hidden = true; { const d = $('pg-sin-retracto-detalle'); if (d) d.hidden = true; }
     const sp2 = $('pg-acepto').parentNode.querySelector('span');
     const partes = ['la política de tratamiento de datos', 'la política de envíos y cambios'];
     if (pideSinRetracto()) partes.push('que mi amigurumi personalizado no tiene derecho de retracto');
