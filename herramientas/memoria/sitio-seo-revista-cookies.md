@@ -31,3 +31,5 @@
 - **Revista, 19-nov-2026:** publicado «Cómo cambiar de color en crochet sin que se note» (`cambiar-color-crochet`, Academy). Revisado a 390 y 1280 px, 0 enlaces rotos; la plantilla ya trae las versiones actuales (`comun.css` v59, `animaciones.js` v28).
 
 - **Horario de la inauguración (19-nov-2026, publicado #807):** domingo 13-dic-2026 de 2:00 p.m. a 6:00 p.m.; atención normal desde el lunes 14. Puesto en tienda física, Sobre nosotras, banda y párrafo de la Mercería, preguntas frecuentes de la Mercería y `llms.txt`; las frases de `herramientas/activar_apertura.py` quedaron sincronizadas (probado con `--simular`). No hay JSON-LD de evento. Los avisos «(apertura: 13 de diciembre de 2026)» quedan solo con fecha.
+
+- **Casilla de personalizados v2 (12-dic-2026):** texto de la abogada (frase corta + «Ver detalle»), `VERSION_SIN_RETRACTO = '2026-12-10-v2'` en `js/pago.js` y en `crear-pago-wompi` (v39); publicada en #925 tras actualizar el servidor. Prueba pendiente: compra real de un personalizado y ver `pedidos_web.acepta_sin_retracto_version`. Borradores 6.2 y 7 subidos a Drive (carpeta «Para la abogada»), sin publicar.
