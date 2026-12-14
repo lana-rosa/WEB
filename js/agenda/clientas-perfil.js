@@ -26,13 +26,13 @@
   }
   function limpiar() { var d = datos(), cambio = false; Object.keys(d).forEach(function (c) { if (!nombre(+c.slice(1))) { delete d[c]; cambio = true; } }); if (cambio) N.guardar(); }
 
-  var AVISO_SALUD = 'lrClientaSaludAviso', TEXTO_SALUD = 'Las medidas del cuerpo y las alergias o cuidados de tu clienta son datos personales delicados. Guárdalos solo si ella te dio permiso, úsalos únicamente para hacer su pedido y bórralos cuando ya no los necesites. Tú eres quien responde por esos datos: Lana Rosa solo los guarda como parte de tu agenda.';
+  var AVISO_SALUD = 'lrClientaSaludAviso', TEXTO_SALUD = 'Las medidas corporales son datos personales y las alergias o condiciones de salud son datos sensibles.\n\nRegistra esta información únicamente cuando sea necesaria para atender un pedido. Para los datos sensibles, solicita autorización explícita y recuerda que tu clienta puede decidir no proporcionarlos.\n\nProtege la información y consérvala solo durante el tiempo necesario para cumplir la finalidad del registro.';
   function saludVisto() { try { return !!localStorage.getItem(AVISO_SALUD); } catch (e) { return false; } }
   var avisoAbierto = false;
   function pedirSalud(i, alAceptar) {
     if (avisoAbierto) return; if (!window.lrAviso) { if (alAceptar) alAceptar(); return; }   // sin el módulo de avisos no se bloquea la escritura (ya hay la nota fija en el desplegable)
     avisoAbierto = true;
-    window.lrAviso({ titulo: 'Datos delicados de tu clienta', texto: TEXTO_SALUD, si: 'Entendido', no: 'Ahora no', foco: i, alCerrar: function (ok) {
+    window.lrAviso({ titulo: 'Datos delicados de tus clientas', texto: TEXTO_SALUD, si: 'Entendido', no: 'Ahora no', foco: i, alCerrar: function (ok) {
       avisoAbierto = false;
       if (ok) { try { localStorage.setItem(AVISO_SALUD, '1'); } catch (e) {} if (alAceptar) alAceptar(); }
       else if (i.value) { i.value = ''; }

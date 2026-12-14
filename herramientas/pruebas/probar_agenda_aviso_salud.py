@@ -18,7 +18,7 @@ with sync_playwright() as p:
         T.v(tag + 'sigue el recordatorio fijo del permiso y aún no hay aviso', 'solo si tu clienta te dio permiso' in pg.inner_text(P) and n(pg) == 0)
         pg.focus('#cl-p-1-busto'); pg.wait_for_timeout(300)
         t = pg.inner_text('.voz-aviso') if n(pg) else ''
-        T.v(tag + 'al entrar a una medida sale el aviso con el texto exacto', n(pg) == 1 and 'Las medidas del cuerpo y las alergias o cuidados de tu clienta son datos personales delicados. Guárdalos solo si ella te dio permiso, úsalos únicamente para hacer su pedido y bórralos cuando ya no los necesites. Tú eres quien responde por esos datos: Lana Rosa solo los guarda como parte de tu agenda.' in t, t[:100])
+        T.v(tag + 'al entrar a una medida sale el aviso con el texto exacto', n(pg) == 1 and all(f in t for f in ('Las medidas corporales son datos personales y las alergias o condiciones de salud son datos sensibles.', 'solicita autorización explícita y recuerda que tu clienta puede decidir no proporcionarlos.', 'Protege la información y consérvala solo durante el tiempo necesario')) and 'Datos delicados de tus clientas' in t, t[:100])
         T.v(tag + 'es ventana accesible con «Ahora no» y «Entendido»', pg.evaluate("(()=>{const d=document.querySelector('.voz-aviso');return d.getAttribute('role')==='dialog'&&[...d.querySelectorAll('button')].map(x=>x.textContent).join('|')==='Ahora no|Entendido'})()"))
         T.v(tag + 'cabe en la pantalla, sin desplazamiento horizontal', pg.evaluate("(()=>{const r=document.querySelector('.voz-aviso .mc-caja').getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&document.documentElement.scrollWidth<=innerWidth})()"))
         if FOT: pg.screenshot(path=FOT + 'aviso-salud-%d.png' % ancho)
@@ -41,9 +41,9 @@ with sync_playwright() as p:
     T.v('respaldo: un dato escrito sin pasar por el foco abre el aviso y aún no se guarda', n(pg) == 1 and 'alergias' not in g(pg).get('c1', {}), g(pg))
     pg.click('.voz-aviso .boton-primario'); pg.wait_for_timeout(700)
     T.v('respaldo: al aceptar se guarda lo escrito', g(pg).get('c1', {}).get('alergias') == 'lana', g(pg)); ctx.close()
-    for idi, claves in (('en', ('Sensitive data about your client', 'Not now', 'Got it')), ('pt', ('Dados sensíveis da sua cliente', 'Agora não', 'Entendi'))):
+    for idi, claves in (('en', ('Sensitive data about your clients', 'Not now', 'Got it')), ('pt', ('Dados sensíveis das suas clientes', 'Agora não', 'Entendi'))):
         ctx = contexto(b, 1280, 900, datos=DATOS, config_abierta=False); ctx.add_init_script("localStorage.setItem('lrAgendaIdioma','%s')" % idi)
         pg = abrir_perfil(ctx, 2600); pg.focus('#cl-p-1-busto'); pg.wait_for_timeout(700); t = pg.inner_text('.voz-aviso') if n(pg) else ''
-        T.v('en %s el aviso sale traducido' % idi, all(c in t for c in claves) and 'datos personales delicados' not in t, t[:140]); ctx.close()
+        T.v('en %s el aviso sale traducido' % idi, all(c in t for c in claves) and 'datos sensibles' not in t, t[:140]); ctx.close()
     b.close()
 T.fin()
