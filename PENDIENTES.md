@@ -380,7 +380,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 
 ### Promesas de la política 6.2 que el código aún no cumple (12-dic-2026, chat 6)
 - [ ] Aviso de la Agenda antes de guardar alergias y datos de salud (hoy `js/agenda/clientas-perfil.js` no lo muestra) y borrado de medidas/alergias/notas al eliminar una clienta (no verificado).
-- [ ] Cookies «funcionales no esenciales» (`lrCasa` en `js/casa-menu.js`, saludo de Rosina): hoy se guardan sin esperar el consentimiento; hay que condicionarlas a `lrConsent` o la política no puede decir que esperan.
+- [ ] Cookies «funcionales no esenciales»: **saludo de Rosina HECHO en la rama (14-dic, `js/animaciones.js?v=29`: sin `lrConsent` ni se muestra ni guarda `saludo-rosina`); falta probarlo en navegador y publicar (🟡 con el sí de Jennifer).** Sigue abierto `lrCasa` en `js/casa-menu.js` (menú por casa; condicionarlo cambia el menú, lo decide el chat 6/Jennifer).
 - [ ] Registro de solicitudes de supresión para reaplicar tras restaurar copias, y ciclo real de las copias en GitHub (la 6.2 ya no promete los 90 días).
 - [ ] Desconexión de Google que revoca y borra: prueba real pendiente (E30).
-- [ ] Autorización verificable del representante para fotos de menores: no existe; la política dice que se exigirá antes de habilitar ese uso.
+- [ ] Autorización verificable del representante para fotos de menores: no existe; la política dice que se exigirá antes de habilitar ese uso. **Propuesta lista para la abogada (14-dic): `herramientas/legal/VERIFICACION-REPRESENTANTE-FOTOS-MENORES.md`; la lleva el chat 6. Mientras tanto no se habilita en ningún lado; ojo: el formulario de Personaliza no avisa que no se aceptan fotos de menores (pendiente decidir el aviso, 🟡/🔴).
