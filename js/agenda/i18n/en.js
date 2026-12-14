@@ -22,6 +22,8 @@ window.lrI18n.add("en", {
 "Sobre tus trazos": "About your strokes",
 "Lo que escribas o dibujes con el lápiz es parte de tu agenda y se guarda en este aparato. Si activas la copia en tu cuenta o en Google Drive, tus trazos también viajan en esas copias. Tú decides si las activas.": "What you write or draw with the pencil is part of your agenda and is saved on this device. If you turn on the backup in your account or in Google Drive, your strokes also travel in those backups. You decide whether to turn them on.",
 "Entendido": "Got it",
+"Datos delicados de tus clientas": "Sensitive data about your clients",
+"Las medidas corporales son datos personales y las alergias o condiciones de salud son datos sensibles. Registra esta información únicamente cuando sea necesaria para atender un pedido. Para los datos sensibles, solicita autorización explícita y recuerda que tu clienta puede decidir no proporcionarlos. Protege la información y consérvala solo durante el tiempo necesario para cumplir la finalidad del registro.": "Body measurements are personal data, and allergies or health conditions are sensitive data.\n\nRecord this information only when it is necessary to take care of an order. For sensitive data, ask for explicit authorization and remember that your client may decide not to provide it.\n\nProtect the information and keep it only for as long as needed to fulfil the purpose of the record.",
 "Mi brújula": "My compass",
 "Para saber hacia dónde van tu vida y tu negocio.": "To know where your life and your business are heading.",
 "no tiene que ser perfecto. Con una meta pequeña y una fecha, tu rumbo se aclara.": "it does not have to be perfect. With one small goal and a date, your direction gets clearer.",
