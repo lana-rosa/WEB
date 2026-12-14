@@ -39,7 +39,7 @@ La Revista ya se puede ver por casa (`revista.html?casa=merceria` y `?casa=acade
 
 ## Serie «Tejer para vender» (para después del 14-dic-2026; agregada el 10-nov-2026 por pedido de Jennifer)
 Fuente: sección 2.2 de `herramientas/marketing-agenda/ESTRATEGIA-TEJER-PARA-VENDER.md`. **Reglas de la serie:** solo datos reales de Lana Rosa (precios, costos, fotos, experiencia propia); **sin estadísticas inventadas**; la guía «Qué tejer para vender» de Quintaesencia (Argentina) es de otra autora y solo inspira: **no copiar su texto, su checklist, su reto ni su estructura**. Cada artículo termina con un enlace suave (descarga gratis del Rincón, hoja de la agenda o taller). Se publican de a uno por semana, empezando por los dos primeros. Revista de la casa Academy (emprendimiento).
-- [ ] 1. «Me encanta» no es «lo compro»: cómo leer lo que dicen de tus tejidos — **empezar por este**
+- [x] 1. «Me encanta» no es «lo compro»: cómo leer lo que dicen de tus tejidos — publicado 14-dic-2026
 - [ ] 2. El Método ROSA explicado con una pieza real de Lana Rosa — **segundo**. Método propio de Lana Rosa: **R** Resuelve algo, **O** Optimiza tu tiempo, **S** Sostiene su precio, **A** te Anima a tejerla; cuatro «sí» = pieza para probar; dos o más «no» = para regalar, practicar o más adelante
 - [ ] 3. Cuánto cobrar por un amigurumi en Colombia: la cuenta paso a paso, con la calculadora. Ojo: ya existe «Cuánto cobrar por tus tejidos» (6-oct); este debe ser distinto y enlazar a aquel
 - [ ] 4. Fotos que venden con el celular: lo que aprendimos fotografiando nuestra tienda
