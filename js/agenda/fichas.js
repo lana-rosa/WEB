@@ -225,6 +225,10 @@
       });
       if (k < n) { S.abiertas[k] = S.abiertas[k + 1]; S.mostradas[k] = S.mostradas[k + 1]; } else { S.abiertas[k] = false; S.mostradas[k] = false; }
     }
+    /* Medidas, alergias y notas de la clienta (clientas-perfil.js) van por número de renglón: suben junto con la ficha y las de quien se borra desaparecen (12-dic-2026) */
+    if (tabla === 'tabla-clientas' && d._clientaPerfil && typeof d._clientaPerfil === 'object') {
+      for (k = r; k <= n; k++) { var sg = k < n ? d._clientaPerfil['c' + (k + 1)] : null; if (sg) d._clientaPerfil['c' + k] = sg; else delete d._clientaPerfil['c' + k]; }
+    }
     S.activa = 0;
     N.guardar();
     if (window.lrAgenda && window.lrAgenda.alCambiar) window.lrAgenda.alCambiar();

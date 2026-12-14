@@ -251,8 +251,14 @@
   // saludo de Rosina (una vez por visita, solo en páginas de navegación)
   try {
     var pag = location.pathname.split('/').filter(Boolean).pop() || 'index.html';
-    if (/^(index|tienda|personaliza|merceria|academy|aprende|recursos-rosina|sobre-nosotras)(\.html)?$/.test(pag) && !sessionStorage.getItem('saludo-rosina')) {
+    // El saludo recuerda «ya saludé» en el aparato: solo si la persona ya tomó su decisión de cookies (localStorage.lrConsent, versión 1). Sin decisión, no se muestra ni se guarda nada.
+    var hayConsentimiento = function () {
+      try { var c = JSON.parse(localStorage.getItem('lrConsent') || 'null'); return !!(c && c.v === 1); } catch (e) { return false; }
+    };
+    if (/^(index|tienda|personaliza|merceria|academy|aprende|recursos-rosina|sobre-nosotras)(\.html)?$/.test(pag)) {
       setTimeout(function () {
+        if (!hayConsentimiento()) return;
+        if (sessionStorage.getItem('saludo-rosina')) return;
         if (document.querySelector('.panel-carrito.abierto, .nav-movil-panel.abierto')) return;
         sessionStorage.setItem('saludo-rosina', '1');
         var a = document.createElement('a'); a.className = 'saludo-rosina'; a.href = '/universo-rosina.html#regalar';
