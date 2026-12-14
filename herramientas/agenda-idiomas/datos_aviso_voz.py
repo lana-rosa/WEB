@@ -12,4 +12,10 @@ FILAS = [
   'What you write or draw with the pencil is part of your agenda and is saved on this device. If you turn on the backup in your account or in Google Drive, your strokes also travel in those backups. You decide whether to turn them on.',
   'O que você escrever ou desenhar com o lápis faz parte da sua agenda e fica salvo neste aparelho. Se você ativar a cópia na sua conta ou no Google Drive, seus traços também vão nessas cópias. Você decide se as ativa.'),
  ('Entendido', 'Got it', 'Entendi'),
+ # Aviso de datos delicados de la clienta (14-dic-2026, punto 16 de BORRADORES-FASE-1.md; BORRADOR hasta que lo apruebe la abogada; EN/PT provisionales)
+ ('Datos delicados de tu clienta', 'Sensitive data about your client', 'Dados sensíveis da sua cliente'),
+ ('Las medidas del cuerpo y las alergias o cuidados de tu clienta son datos personales delicados. Guárdalos solo si ella te dio permiso, úsalos únicamente para hacer su pedido y bórralos cuando ya no los necesites. Tú eres quien responde por esos datos: Lana Rosa solo los guarda como parte de tu agenda.',
+  'Your client’s body measurements and allergies or care needs are sensitive personal data. Save them only if she gave you permission, use them only to make her order, and delete them when you no longer need them. You are the one responsible for this data: Lana Rosa only stores it as part of your agenda.',
+  'As medidas do corpo e as alergias ou cuidados da sua cliente são dados pessoais sensíveis. Guarde-os somente se ela lhe deu permissão, use-os apenas para fazer o pedido dela e apague-os quando não precisar mais deles. Você é quem responde por esses dados: a Lana Rosa apenas os guarda como parte da sua agenda.'),
+
 ]
