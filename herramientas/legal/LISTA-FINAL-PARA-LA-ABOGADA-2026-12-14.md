@@ -19,4 +19,4 @@ En «Configurar cookies» hay una tercera opción, **Comodidad**: «Recuerda la 
 Borrado de datos al eliminar una clienta; registro de supresiones tras restaurar copias y ciclo de copias en GitHub; prueba real de la desconexión de Google; autorización verificable para menores; aviso de alergias. Cada chat lo está preparando; se publica solo con su aprobación.
 
 ## 5. Qué necesitamos de vuelta
-Aprobación escrita (correo) de 1, 2 y 2/3 arriba, con los cambios que pida. Con eso se suben las versiones y se publica.
+Aprobación escrita (correo) de los puntos 1, 2 y 3 de arriba, con los cambios que pida. Con eso se suben las versiones y se publica.
