@@ -13,9 +13,17 @@
   function leer() {
     try { var c = JSON.parse(localStorage.getItem(CLAVE) || 'null'); return c && c.v === VERSION ? c : null; } catch (e) { return null; }
   }
-  function guardar(analitica) {
-    var c = { v: VERSION, a: !!analitica, t: new Date().toISOString() };
+  // Preferencias de comodidad (f): recordar la última casa visitada (lrCasa). Sin «f» en la decisión = no aceptadas.
+  function aplicarComodidad(c) {
+    try {
+      if (c && c.f) { var casa = sessionStorage.getItem('lrCasa'); if (casa) localStorage.setItem('lrCasa', casa); }
+      else localStorage.removeItem('lrCasa');
+    } catch (e) {}
+  }
+  function guardar(analitica, comodidad) {
+    var c = { v: VERSION, a: !!analitica, f: !!comodidad, t: new Date().toISOString() };
     try { localStorage.setItem(CLAVE, JSON.stringify(c)); } catch (e) {}
+    aplicarComodidad(c);
     gtag('consent', 'update', { analytics_storage: c.a ? 'granted' : 'denied' });
     dl.push({ event: 'consentimiento_actualizado', analitica: c.a ? 'si' : 'no', pagina: location.pathname });
     return c;
@@ -61,7 +69,7 @@
     c.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-ck]'); if (!b) return;
       var a = b.getAttribute('data-ck');
-      if (a === 'si') { guardar(true); cerrar(); } else if (a === 'no') { guardar(false); cerrar(); } else panel();
+      if (a === 'si') { guardar(true, true); cerrar(); } else if (a === 'no') { guardar(false, false); cerrar(); } else panel();
     });
   }
 
@@ -71,11 +79,12 @@
     c.insertAdjacentHTML('beforeend',
       '<label class="lr-ck-op"><input type="checkbox" checked disabled><span><strong>Necesarias</strong>Carrito, cuenta y preferencias. Siempre activas, porque sin ellas la tienda no funciona.</span></label>' +
       '<label class="lr-ck-op"><input type="checkbox" id="lr-ck-an"' + (actual && actual.a ? ' checked' : '') + '><span><strong>Analítica</strong>Google Analytics: nos cuenta de forma anónima qué páginas se visitan. No usamos cookies de publicidad.</span></label>' +
+      '<label class="lr-ck-op"><input type="checkbox" id="lr-ck-fu"' + (actual && actual.f ? ' checked' : '') + '><span><strong>Comodidad</strong>Recuerda la casa que visitaste por última vez para mostrarte su menú. Si la dejas apagada, la web funciona igual.</span></label>' +
       '<p style="margin-top:12px"><a href="/politicas.html#cookies">Política de cookies</a> · <a href="/politicas.html#datos">Datos personales</a></p>' +
       '<div class="lr-ck-fila"><button type="button" class="lr-ck-si" data-ck="guardar">Guardar mis opciones</button><button type="button" data-ck="cerrar">Cancelar</button></div>');
     c.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-ck]'); if (!b) return;
-      if (b.getAttribute('data-ck') === 'guardar') { guardar(document.getElementById('lr-ck-an').checked); cerrar(); }
+      if (b.getAttribute('data-ck') === 'guardar') { guardar(document.getElementById('lr-ck-an').checked, document.getElementById('lr-ck-fu').checked); cerrar(); }
       else { cerrar(); if (!leer()) aviso(); }
     });
     c.addEventListener('keydown', function (e) { if (e.key === 'Escape') { cerrar(); if (!leer()) aviso(); } });
@@ -92,8 +101,8 @@
   function iniciar() {
     // la decisión ya tomada se vuelve a aplicar (el snippet de la página ya lo hace antes de GTM; aquí por si acaso)
     var c = leer();
-    if (c) gtag('consent', 'update', { analytics_storage: c.a ? 'granted' : 'denied' });
-    else aviso();
+    if (c) { gtag('consent', 'update', { analytics_storage: c.a ? 'granted' : 'denied' }); aplicarComodidad(c); }
+    else { aplicarComodidad(null); aviso(); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
