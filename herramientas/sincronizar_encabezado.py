@@ -260,12 +260,12 @@ def encabezado(pagina):
     casa = CASA_DE.get(pagina)
     if casa:
         if pagina == 'tienda':   # aquí se venden piezas listas: el anuncio no puede decir «100% personalizados»
-            return ('<!-- CASAS:INICIO (generado por herramientas/sincronizar_encabezado.py) -->\n<script>try{sessionStorage.setItem("lrCasa","crochet");localStorage.setItem("lrCasa","crochet")}catch(e){}</script>\n'
+            return ('<!-- CASAS:INICIO (generado por herramientas/sincronizar_encabezado.py) -->\n<script>try{sessionStorage.setItem("lrCasa","crochet");var k=JSON.parse(localStorage.getItem("lrConsent")||"null");if(k&&k.f)localStorage.setItem("lrCasa","crochet")}catch(e){}</script>\n'
                     + _encabezado(casa).replace('Amigurumis 100% personalizados', 'Listos para enviar o personalízalos') + '<!-- CASAS:FIN -->')
-        return ('<!-- CASAS:INICIO (generado por herramientas/sincronizar_encabezado.py) -->\n<script>try{sessionStorage.setItem("lrCasa","' + casa + '");localStorage.setItem("lrCasa","' + casa + '")}catch(e){}</script>\n'
+        return ('<!-- CASAS:INICIO (generado por herramientas/sincronizar_encabezado.py) -->\n<script>try{sessionStorage.setItem("lrCasa","' + casa + '");var k=JSON.parse(localStorage.getItem("lrConsent")||"null");if(k&&k.f)localStorage.setItem("lrCasa","' + casa + '")}catch(e){}</script>\n'
                 + _encabezado(casa) + '<!-- CASAS:FIN -->')
     return ('<!-- CASAS:INICIO (generado por herramientas/sincronizar_encabezado.py) -->\n<div id="encabezado-casa" style="display:contents">\n'
-            + _encabezado('crochet') + '</div>\n<script src="/js/casa-menu.js?v=4"></script>\n<!-- CASAS:FIN -->')
+            + _encabezado('crochet') + '</div>\n<script src="/js/casa-menu.js?v=5"></script>\n<!-- CASAS:FIN -->')
 
 
 # Casa Agenda en páginas comunes (E24, 4-nov-2026): sin botones de arriba ni engranaje; las tres rayitas muestran solo lo de «Mi cuenta».
@@ -296,7 +296,8 @@ def js_casa_menu():
             '// En las páginas comunes cambia el menú por el de la casa de la que viene la persona (?casa=merceria|academy, o la última casa visitada).\n'
             '(function () {\n  var B = ' + json.dumps(bloques, ensure_ascii=False) + ';\n'
             '  var c = null;\n'
-            '  try { var q = new URLSearchParams(location.search).get("casa"); if (B[q]) { c = q; sessionStorage.setItem("lrCasa", c); localStorage.setItem("lrCasa", c); } else c = sessionStorage.getItem("lrCasa") || localStorage.getItem("lrCasa") || document.documentElement.getAttribute("data-casa-pref"); } catch (e) {}\n'
+            '  function lrFun() { try { var k = JSON.parse(localStorage.getItem("lrConsent") || "null"); return !!(k && k.f); } catch (e) { return false; } }\n'
+            '  try { var q = new URLSearchParams(location.search).get("casa"); if (B[q]) { c = q; sessionStorage.setItem("lrCasa", c); if (lrFun()) localStorage.setItem("lrCasa", c); } else c = sessionStorage.getItem("lrCasa") || (lrFun() ? localStorage.getItem("lrCasa") : null) || document.documentElement.getAttribute("data-casa-pref"); } catch (e) {}\n'
             '  var cont = document.getElementById("encabezado-casa");\n'
             '  if (!cont || !B[c] || c === "crochet") return;\n'
             '  cont.innerHTML = B[c];\n'
