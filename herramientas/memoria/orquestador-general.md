@@ -94,4 +94,5 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
 - **Fondo Emprender:** legalización al día siguiente del desembolso; formato de informes y fechas de visitas sin respuesta de la interventora.
 - **Seguridad LAROVA:** verificación en dos pasos una vez al día desde el 28-dic (ERP Menú); Supabase Pro: no por ahora.
 - **Propiedad intelectual:** avisos de vencimiento de marca (2036) y diseño de Rosina (2035, no renovable) encargados al SO.
+- **14-dic:** CRM vinculó 16 pedidos a su cliente (migración `crm_vinculo_tercero_16_pedidos`, relectura 16/16, asesor 0 errores, CRM PR #55); sin cliente quedan PED-2026-00553, 00562 y 00589 (decide Jennifer). Falta la línea en `docs/PENDIENTES.md` del ERP (Chat 2): la pone el próximo chat del ERP. Orden de productos: campo «Posición en la tienda web» en el ERP (`inventario_items.orden_web`, ERP PR 387); falta que la tienda lo use (chat Tienda).
 - **Pendientes de Jennifer:** Perfil de Google Maps; bloqueo de Windows del local; pedido personalizado de prueba; mandar la carpeta a la abogada.
