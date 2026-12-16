@@ -43,9 +43,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     "name": "Lana Rosa Crochet",
     "foundingDate": "2025-01",
     "foundingLocation": "Villamaría, Caldas, Colombia",
+    "areaServed": [
+      { "@type": "City", "name": "Manizales" },
+      { "@type": "City", "name": "Villamaría" },
+      { "@type": "Country", "name": "Colombia" }
+    ],
+    "memberOf": { "@type": "Organization", "name": "Artesanías de Caldas" },
+    "award": [
+      "Sello Rosa Manizales 2025 (Alcaldía de Manizales e INCUBAR)",
+      "Centro de Fortalecimiento Productivo Manufactura de Manizales (ZASCA), 88 horas, 2026",
+      "Youth Startup Academy (YSA) Colombia, 2026"
+    ],
     "founder": [
-      { "@type": "Person", "name": "Sara" },
-      { "@type": "Person", "name": "Jennifer" },
+      { "@type": "Person", "name": "Sara", "hasCredential": { "@type": "EducationalOccupationalCredential", "name": "Certificado de Competencia Laboral: Entrelazar hilos según técnica de tejido manual y tipo de agujas (nivel avanzado)", "credentialCategory": "certificate", "dateCreated": "2025-07-31", "recognizedBy": { "@type": "GovernmentOrganization", "name": "SENA - Servicio Nacional de Aprendizaje", "url": "https://www.sena.edu.co" } } },
+      { "@type": "Person", "name": "Jennifer", "hasCredential": { "@type": "EducationalOccupationalCredential", "name": "Certificado de Competencia Laboral: Entrelazar hilos según técnica de tejido manual y tipo de agujas (nivel avanzado)", "credentialCategory": "certificate", "dateCreated": "2025-07-31", "recognizedBy": { "@type": "GovernmentOrganization", "name": "SENA - Servicio Nacional de Aprendizaje", "url": "https://www.sena.edu.co" } } },
       { "@type": "Person", "name": "Camila" }
     ]
   }
@@ -101,6 +112,15 @@ section.contenedor { padding-top: 20px; padding-bottom: 56px; }
 .cifra { background: var(--rosa-suave); border-radius: var(--radio-suave, 20px); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
 .cifra strong { font-family: var(--fuente-titulo); font-size: 1.35rem; color: var(--rosa-texto); line-height: 1.2; }
 .cifra span { font-size: 0.92rem; color: var(--tinta-suave); }
+
+.reconocimientos { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.reconocimientos li { background: var(--lila-suave); border-radius: var(--radio-suave, 20px); padding: 18px; display: flex; flex-direction: column; gap: 4px; }
+.reconocimientos .rec-fecha { color: var(--rosa-texto); font-weight: 700; font-size: 0.85rem; }
+.reconocimientos strong { font-family: var(--fuente-titulo); font-size: 1.1rem; line-height: 1.25; }
+.reconocimientos span.rec-d { font-size: 0.93rem; color: var(--tinta-suave); }
+.reconocimientos a { color: var(--rosa-texto); font-weight: 700; }
+.rec-nota { margin-top: 14px; font-size: 0.93rem; color: var(--tinta-suave); }
+@media (max-width: 760px) { .reconocimientos { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .cifras { grid-template-columns: 1fr; } }
 .sn-botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 22px 0 0; }
 .sn-boton { display: inline-block; padding: 13px 26px; border-radius: 999px; background: var(--rosa-boton); color: var(--sobre-principal); font-weight: 700; text-decoration: none; border: 2px solid var(--rosa-boton); }
@@ -270,6 +290,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="cifra"><strong>Colombia y 3 países</strong><span>Enviamos a toda Colombia y a España, Chile y Estados Unidos</span></div>
       <div class="cifra"><strong>También para empresas</strong><span>Mahe Floristería, Armando Comida, Coral Escuela de Buceo y Aneiap</span></div>
     </div>
+  </section>
+
+  <section class="contenedor" id="reconocimientos">
+    <h2>Formación y reconocimientos</h2>
+    <p>Tenemos 10 años de experiencia tejiendo, y tejer bien también se estudia. Esto es lo que Sara y Jennifer han certificado y los programas que Lana Rosa ha recorrido en Manizales y Caldas.</p>
+    <ul class="reconocimientos">
+      <li><span class="rec-fecha">31 de julio de 2025</span><strong>Certificado de Competencia Laboral del SENA</strong><span class="rec-d">Sara y Jennifer: norma «Entrelazar hilos según técnica de tejido manual y tipo de agujas», <b>nivel avanzado</b>. Expedido por el SENA, Regional Caldas. Los certificados del SENA se verifican en <a href="https://certificados.sena.edu.co" target="_blank" rel="noopener">certificados.sena.edu.co</a>.</span></li>
+      <li><span class="rec-fecha">2025 – 2026</span><strong>Fondo Emprender del SENA</strong><span class="rec-d">Somos beneficiarias de Fondo Emprender, el fondo del SENA para emprendimientos.</span></li>
+      <li><span class="rec-fecha">4 de noviembre de 2026</span><strong>Centro de Fortalecimiento Productivo Manufactura de Manizales (ZASCA)</strong><span class="rec-d">Proceso de fortalecimiento y desarrollo productivo de 88 horas, con el Ministerio de Comercio, Industria y Turismo, <a href="https://innpulsacolombia.com/" target="_blank" rel="noopener">iNNpulsa Colombia</a> y aliados como la Cámara de Comercio y la Universidad Católica de Manizales. Lo terminamos Sara y Jennifer.</span></li>
+      <li><span class="rec-fecha">Noviembre de 2026</span><strong>Youth Startup Academy (YSA) Colombia</strong><span class="rec-d">Programa de emprendimiento de <a href="https://www.mincit.gov.co/prensa/noticias/industria/alianza-mincit-kosme-e-itc-para-emprendimientos" target="_blank" rel="noopener">MinCIT, iNNpulsa Colombia, KOSME y el ITC</a>. Jennifer lo culminó en noviembre de 2026.</span></li>
+      <li><span class="rec-fecha">2025</span><strong>Sello Rosa Manizales</strong><span class="rec-d">Reconocimiento a Lana Rosa Crochet por su proceso formativo y la proyección de su emprendimiento, de la Alcaldía de Manizales (Secretaría de las Mujeres y Equidad de Género) e INCUBAR.</span></li>
+      <li><span class="rec-fecha">7 de noviembre de 2025</span><strong>Expo EVAS, Plaza de Bolívar de Manizales</strong><span class="rec-d">Participamos en la primera feria de emprendimientos con fuerza femenina de la Alcaldía de Manizales y ACOPI Caldas.</span></li>
+      <li><span class="rec-fecha">Hacemos parte</span><strong>Artesanías de Caldas</strong><span class="rec-d">Lana Rosa hace parte de Artesanías de Caldas. Por invitación suya, Jennifer hizo en julio de 2026 el curso «Ampliando nuestro horizonte» (20 horas) en la Universidad Autónoma de Manizales.</span></li>
+    </ul>
   </section>
 
   <section class="seccion-suave">
