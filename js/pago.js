@@ -8,13 +8,19 @@ import { haySesionGuardada, obtenerCliente } from './cuenta.js';
 // PRODUCCIÓN (pub_prod_…). Con llaves de pruebas (pub_test_…) solo lo ve quien abre ?pagosprueba=1.
 export const PAGOS_ACTIVOS = true;
 
-// Recoger en la tienda solo desde la apertura (sábado 26-dic-2026, hora de Colombia, UTC-5). Antes, el aviso lo dice; después vuelve al texto normal.
-function textoRecoger() {
+// Recoger en la tienda: CERRADO mientras no haya fecha de apertura (18-dic-2026: la apertura se aplazó sin fecha nueva; Jennifer dio el sí).
+// Para reactivarlo, poner aquí la fecha de apertura como 'AAAA-MM-DD' (hora de Colombia, UTC-5), por ejemplo '2027-01-15'. Con null sigue cerrado.
+const TIENDA_FISICA_ABRE = null;
+function recogerDisponible() {
+  if (!TIENDA_FISICA_ABRE) return false;
+  const [a, m, d] = TIENDA_FISICA_ABRE.split('-').map(Number);
   const c = new Date(Date.now() - 5 * 3600 * 1000);
-  const hoy = Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate());
-  return hoy < Date.UTC(2026, 11, 26)
-    ? 'Disponible desde el 26 de diciembre, cuando abre la tienda. Te escribimos por WhatsApp para acordar cuándo recogerlo.'
-    : 'Te escribimos por WhatsApp para acordar cuándo y dónde recogerlo.';
+  return Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate()) >= Date.UTC(a, m - 1, d);
+}
+function textoRecoger() {
+  return recogerDisponible()
+    ? 'Te escribimos por WhatsApp para acordar cuándo y dónde recogerlo.'
+    : 'Disponible cuando abra la tienda física; próximamente anunciaremos la fecha.';
 }
 
 // Materiales de la Mercería (lanas, hilos…): crear-pago-wompi (v30) los cobra por ovillo completo y solo los productos; a domicilio el envío
@@ -240,7 +246,7 @@ function construirModal() {
           '<section class="pg-sec" data-paso="3" hidden><header>Envío <button type="button" class="pg-atras" data-ir="2">← Atrás</button></header><div class="pg-cuerpo">' +
             '<div role="radiogroup" aria-label="¿Cómo quieres recibir tu pedido?">' +
               '<label class="pago-opcion" id="pg-opc-dom"><input type="radio" name="pg-entrega" value="domicilio" checked><span><span class="pg-valor" id="pg-env-valor"></span><strong>Envío a domicilio</strong><small id="pg-env-detalle">Lo llevamos a tu dirección.</small></span></label>' +
-              '<label class="pago-opcion" id="pg-opc-rec"><input type="radio" name="pg-entrega" value="recogida"><span><span class="pg-valor">Gratis</span><strong>Recoger en tienda</strong><small>' + textoRecoger() + '</small></span></label>' +
+              '<label class="pago-opcion" id="pg-opc-rec"' + (recogerDisponible() ? '' : ' style="opacity:.55;cursor:not-allowed" aria-disabled="true"') + '><input type="radio" name="pg-entrega" value="recogida"' + (recogerDisponible() ? '' : ' disabled') + '><span><span class="pg-valor">Gratis</span><strong>Recoger en tienda</strong><small>' + textoRecoger() + '</small></span></label>' +
             '</div>' +
             '<div class="pago-opcion" id="pg-opc-intl" hidden style="cursor:default;background:#FBE4EF;border-color:#E74E96;"><span><span class="pg-valor" id="pg-intl-valor"></span><strong>Envío internacional</strong><small id="pg-intl-detalle">Lo enviamos a tu dirección.</small></span></div>' +
             '<button type="button" class="pg-btn" data-ir="4">Continuar →</button>' +
@@ -472,7 +478,7 @@ function actualizarResumen() {
   $('pg-pais-caja').hidden = !pp || materiales;
   $('pg-ciudad-caja').hidden = intl; $('pg-ciudad-intl-caja').hidden = !intl;
   $('pg-otra-caja').hidden = intl || $('pg-ciudad').value !== 'Otro (nacional)';
-  $('pg-ir-recoger').hidden = intl;
+  $('pg-ir-recoger').hidden = intl || !recogerDisponible();
   $('pg-opc-dom').hidden = intl; $('pg-opc-rec').hidden = intl; $('pg-opc-intl').hidden = !intl;
   // Método de pago: Colombia solo Wompi; otros países solo PayPal.
   $('pg-met-wompi').hidden = intl; $('pg-met-paypal').hidden = !intl;
