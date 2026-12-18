@@ -84,7 +84,7 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
 **Sesión actual del orquestador general:** `session_01H2X8gZgBnb5aYRwNLY7ryF` (abierta el dom 13-dic-2026). Archivar la anterior: `session_01H2X8gXmpZecW3BLyjcLFwJ`.
 
 ## En qué vamos (actualizado el 13-dic-2026; máx. 15 líneas)
-- **Fechas:** tienda abre **sáb 26-dic** 2:00–6:00 p. m.; horario normal **lun 28-dic**. Falta Perfil de Google Maps (Jennifer).
+- **Fechas (18-dic):** la apertura del 26-dic se APLAZÓ, sin fecha nueva: «Próximamente anunciaremos la fecha de apertura». Encargado: textos y `js/apertura.js` al chat Sitio 6; «Recoger en la tienda» de `js/pago.js` al chat Base de datos y pagos (🔴); Perfil de Google y Merchant sin horario (Tienda); aviso a los chats del ERP vía ERP Contabilidad. Todo debe quedar publicado antes del 24-dic.
 - **Abogada (lo más urgente antes de abrir):** carpeta Drive «Para la abogada» (1Gqy-ncup89vYv4OQ7PapnURTCNXRlzYk) con 6.2 política, 7 términos Academy, 8/8.1/8.2 Supabase (DPA v2.1, nota, subencargados). El chat 6 corrige 4 puntos de la 6.2 y el 7 (ver `herramientas/legal/RESPUESTAS-ABOGADA-2026-12-09.md`, al final); luego Jennifer manda la carpeta. Concepto 6.1: aprobación condicionada; la abogada no firma hasta ver la versión corregida.
 - **Casilla de personalizados:** texto de la abogada con frase corta y «ver detalle», hecho en la rama del chat 6 (versión 2026-12-10-v2), sin publicar: primero servidor (crear-pago-wompi), luego web, con el sí de Jennifer en ese chat. Después, pedido de prueba real de Jennifer.
 - **Guías de envío:** encargado al chat Tienda (privadas, enlace firmado, borrar a los 30 días de entregadas); falta su respuesta.
