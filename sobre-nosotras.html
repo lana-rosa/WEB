@@ -43,10 +43,20 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     "name": "Lana Rosa Crochet",
     "foundingDate": "2025-01",
     "foundingLocation": "Villamaría, Caldas, Colombia",
+    "areaServed": [
+      { "@type": "City", "name": "Manizales" },
+      { "@type": "City", "name": "Villamaría" },
+      { "@type": "Country", "name": "Colombia" }
+    ],
+    "memberOf": { "@type": "Organization", "name": "Artesanías de Caldas" },
+    "award": [
+      "Sello Rosa Manizales 2025 (Alcaldía de Manizales e INCUBAR)",
+      "Centro de Fortalecimiento Productivo Manufactura de Manizales (ZASCA), 88 horas, 2026",
+      "Youth Startup Academy (YSA) Colombia, 2026"
+    ],
     "founder": [
-      { "@type": "Person", "name": "Sara" },
-      { "@type": "Person", "name": "Jennifer" },
-      { "@type": "Person", "name": "Camila" }
+      { "@type": "Person", "name": "Sara", "hasCredential": { "@type": "EducationalOccupationalCredential", "name": "Certificado de Competencia Laboral: Entrelazar hilos según técnica de tejido manual y tipo de agujas (nivel avanzado)", "credentialCategory": "certificate", "dateCreated": "2025-07-31", "recognizedBy": { "@type": "GovernmentOrganization", "name": "SENA - Servicio Nacional de Aprendizaje", "url": "https://www.sena.edu.co" } } },
+      { "@type": "Person", "name": "Jennifer", "hasCredential": { "@type": "EducationalOccupationalCredential", "name": "Certificado de Competencia Laboral: Entrelazar hilos según técnica de tejido manual y tipo de agujas (nivel avanzado)", "credentialCategory": "certificate", "dateCreated": "2025-07-31", "recognizedBy": { "@type": "GovernmentOrganization", "name": "SENA - Servicio Nacional de Aprendizaje", "url": "https://www.sena.edu.co" } } }
     ]
   }
 }
@@ -101,6 +111,16 @@ section.contenedor { padding-top: 20px; padding-bottom: 56px; }
 .cifra { background: var(--rosa-suave); border-radius: var(--radio-suave, 20px); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
 .cifra strong { font-family: var(--fuente-titulo); font-size: 1.35rem; color: var(--rosa-texto); line-height: 1.2; }
 .cifra span { font-size: 0.92rem; color: var(--tinta-suave); }
+
+.reconocimientos { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.reconocimientos li { background: var(--lila-suave); border-radius: var(--radio-suave, 20px); padding: 18px; display: flex; flex-direction: column; gap: 4px; }
+.reconocimientos .rec-fecha { color: var(--rosa-texto); font-weight: 700; font-size: 0.85rem; }
+.reconocimientos strong { font-family: var(--fuente-titulo); font-size: 1.1rem; line-height: 1.25; }
+.reconocimientos span.rec-d { font-size: 0.93rem; color: var(--tinta-suave); }
+.reconocimientos a { color: var(--rosa-texto); font-weight: 700; }
+.rec-grupo { margin: 26px 0 0; font-size: 1.15rem; }
+.rec-nota { margin-top: 14px; font-size: 0.93rem; color: var(--tinta-suave); }
+@media (max-width: 760px) { .reconocimientos { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .cifras { grid-template-columns: 1fr; } }
 .sn-botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 22px 0 0; }
 .sn-boton { display: inline-block; padding: 13px 26px; border-radius: 999px; background: var(--rosa-boton); color: var(--sobre-principal); font-weight: 700; text-decoration: none; border: 2px solid var(--rosa-boton); }
@@ -200,20 +220,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main id="contenido-principal" tabindex="-1" class="sobre-compacta">
   <section class="hero contenedor">
     <p class="eslogan">Nuestra historia</p>
-    <h1>Nacimos en familia. Hoy tejemos en equipo.</h1>
-    <p class="intro">Un emprendimiento familiar que nació entre hilos y sueños, y que hoy convierte recuerdos, historias y emociones en tejidos que se pueden abrazar.</p>
+    <h1>De una pasión por tejer a un equipo que crea historias.</h1>
+    <p class="intro">Lana Rosa Crochet nació del amor por el tejido y del deseo de convertir una habilidad en un proyecto con propósito. Lo que comenzó con Sara aprendiendo a tejer a los 10 años, hoy es un emprendimiento que crece, genera empleo y transforma historias en piezas hechas a mano.</p>
   </section>
 
   <section class="contenedor">
     <div class="historia">
       <h2>Cómo empezó todo</h2>
-      <p>El tejido ha pasado de generación en generación en nuestra familia. Lo que comenzó con Sara aprendiendo a tejer a los 10 años, hoy se ha convertido en una empresa que crece, genera oportunidades para otras mujeres y conserva el amor por lo hecho a mano.</p>
-      <p>Sara está al frente de la marca, Jennifer lidera nuestro taller y Camila hace parte esencial de la producción. Junto a ellas, un equipo de mujeres teje cada día las historias que llegan a Lana Rosa.</p>
+      <p>Creemos que cada tejido puede guardar un recuerdo, representar a alguien especial o convertirse en un regalo que permanece en el tiempo. Por eso, detrás de cada creación hay dedicación, creatividad y muchas manos trabajando con cuidado.</p>
     </div>
   </section>
 
   <section class="seccion-suave seccion-lila">
     <div class="contenedor">
+      <h2>Las personas detrás de cada tejido</h2>
+      <p>Lana Rosa es el resultado del trabajo de un equipo que comparte el gusto por crear, aprender y hacer las cosas bien. Cada persona aporta sus habilidades, su creatividad y su dedicación para dar vida a este proyecto.</p>
       <div class="equipo">
         <div class="persona-card">
           <div class="avatar-placeholder" style="overflow:hidden; padding:0;">
@@ -222,8 +243,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span style="display:none; align-items:center; justify-content:center; width:100%; height:100%;">[ Foto de Sara ]</span>
           </div>
           <h3>Sara</h3>
-          <p class="rol">Fundadora</p>
-          <p style="font-size:0.9rem; color:var(--tinta-suave);">Ingeniera que aplica sus conocimientos técnicos y creativos al crecimiento de Lana Rosa. Tejedora desde los 10 años.</p>
+          <p class="rol">Fundadora y directora</p>
+          <p style="font-size:0.9rem; color:var(--tinta-suave);">Comenzó a tejer desde niña y convirtió esa pasión en un proyecto empresarial. Combina su creatividad y su visión emprendedora para impulsar el crecimiento de Lana Rosa.</p>
         </div>
         <div class="persona-card">
           <div class="avatar-placeholder" style="overflow:hidden; padding:0;">
@@ -232,8 +253,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span style="display:none; align-items:center; justify-content:center; width:100%; height:100%;">[ Foto de Jennifer ]</span>
           </div>
           <h3>Jennifer</h3>
-          <p class="rol">Co-fundadora — jefa de taller</p>
-          <p style="font-size:0.9rem; color:var(--tinta-suave);">Lidera la producción y cuida la técnica y calidad de cada pieza que tejemos.</p>
+          <p class="rol">Líder de taller</p>
+          <p style="font-size:0.9rem; color:var(--tinta-suave);">Está al frente de los procesos de producción. Cuida los detalles, acompaña el trabajo de tejido y vela por la calidad de cada pieza que llega a nuestras manos.</p>
         </div>
         <div class="persona-card">
           <div class="avatar-placeholder" style="overflow:hidden; padding:0;">
@@ -242,10 +263,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <span style="display:none; align-items:center; justify-content:center; width:100%; height:100%;">[ Foto de Camila ]</span>
           </div>
           <h3>Camila</h3>
-          <p class="rol">Co-fundadora</p>
-          <p style="font-size:0.9rem; color:var(--tinta-suave);">Parte esencial del equipo que hace realidad cada amigurumi personalizado.</p>
+          <p class="rol">Tejedora</p>
+          <p style="font-size:0.9rem; color:var(--tinta-suave);">Hace parte del equipo que transforma los diseños y las ideas en tejidos. Con sus manos, dedicación y creatividad contribuye a dar vida a cada una de nuestras creaciones.</p>
         </div>
       </div>
+      <p style="margin-top:18px">Además, contamos con tejedoras colaboradoras que nos acompañan en la elaboración de pedidos y proyectos especiales.</p>
       <figure class="sn-feria">
         <img src="/img/inicio/feria-3.webp" alt="Dos integrantes de Lana Rosa en su puesto de una feria, con amigurumis y flores tejidas" width="720" height="794" loading="lazy" decoding="async">
         <figcaption>También nos encuentras en ferias.</figcaption>
@@ -254,12 +276,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </section>
 
   <section class="contenedor">
-    <h2>Lo que nos define</h2>
+    <h2>Lo que nos mueve</h2>
     <ul class="valores">
-      <li><span class="marca">Tierna</span> — Calidez y cuidado en cada detalle.</li>
-      <li><span class="marca">Empática</span> — Detrás de cada pedido hay una historia.</li>
-      <li><span class="marca">Conocedora</span> — Creamos diseños propios, conocemos la técnica y los materiales.</li>
-      <li><span class="marca">Auténtica</span> — Mostramos el proceso real detrás de cada pieza.</li>
+      <li><span class="marca">Cuidado por los detalles.</span> Cada pieza lleva tiempo, dedicación y un trabajo hecho con las manos.</li>
+      <li><span class="marca">Escuchar cada historia.</span> Detrás de un pedido personalizado hay una persona, un recuerdo o una emoción que queremos representar.</li>
+      <li><span class="marca">Creatividad con conocimiento.</span> Diseñamos, experimentamos y aprendemos constantemente para ofrecer creaciones propias y explorar nuevas posibilidades del tejido.</li>
+      <li><span class="marca">Autenticidad.</span> Nos gusta mostrar lo que hacemos, cómo lo hacemos y las personas que están detrás de cada creación.</li>
     </ul>
   </section>
 
@@ -272,13 +294,35 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </section>
 
+  <section class="contenedor" id="reconocimientos">
+    <span id="formacion"></span>
+    <h2>Formación y reconocimientos</h2>
+    <p>Creemos que la experiencia se construye con las manos, pero también con el aprendizaje constante. Tenemos 10 años de experiencia tejiendo y seguimos fortaleciendo nuestros conocimientos, habilidades y capacidades empresariales.</p>
+    <p>A lo largo de este camino, Sara, Jennifer y Lana Rosa han participado en procesos de formación, certificación y fortalecimiento que nos han permitido crecer y llevar nuestro trabajo a nuevos horizontes.</p>
+    <h3 class="rec-grupo">Certificaciones y formación</h3>
+    <ul class="reconocimientos">
+      <li><span class="rec-fecha">31 de julio de 2025</span><strong>Certificación de Competencia Laboral – SENA</strong><span class="rec-d">Sara y Jennifer obtuvieron la certificación en la norma «Entrelazar hilos según técnica de tejido manual y tipo de agujas», <b>nivel avanzado</b>, expedida por el SENA, Regional Caldas. Los certificados pueden verificarse en el portal oficial del SENA: <a href="https://certificados.sena.edu.co/" target="_blank" rel="noopener">certificados.sena.edu.co</a>.</span></li>
+      <li><span class="rec-fecha">2025 – 2026</span><strong>Fondo Emprender – SENA</strong><span class="rec-d">Lana Rosa fue seleccionada como beneficiaria de Fondo Emprender del SENA, un programa que impulsa la creación y el fortalecimiento de empresas en Colombia. Este respaldo representa un paso importante en nuestro crecimiento y en la consolidación de nuestro proyecto empresarial.</span></li>
+      <li><span class="rec-fecha">2026</span><strong>Centro de Fortalecimiento Productivo Manufactura – ZASCA, Manizales</strong><span class="rec-d">Sara y Jennifer culminaron un proceso de fortalecimiento y desarrollo productivo de 88 horas, con el acompañamiento del Ministerio de Comercio, Industria y Turismo, <a href="https://innpulsacolombia.com/" target="_blank" rel="noopener">iNNpulsa Colombia</a> y aliados como la Cámara de Comercio y la Universidad Católica de Manizales.</span></li>
+      <li><span class="rec-fecha">Noviembre de 2026</span><strong>Youth Startup Academy (YSA) Colombia</strong><span class="rec-d">Sara culminó este programa de formación para emprendedores, impulsado mediante la alianza entre el Ministerio de Comercio, Industria y Turismo, iNNpulsa Colombia, KOSME y el Centro de Comercio Internacional (ITC). Más información: <a href="https://www.mincit.gov.co/prensa/noticias/industria/alianza-mincit-kosme-e-itc-para-emprendimientos" target="_blank" rel="noopener">MinCIT – Alianza para fortalecer emprendimientos</a>.</span></li>
+    </ul>
+    <h3 class="rec-grupo">Reconocimientos y participación</h3>
+    <ul class="reconocimientos">
+      <li><span class="rec-fecha">2025</span><strong>Sello Rosa – Manizales</strong><span class="rec-d">Lana Rosa Crochet recibió este reconocimiento de la Alcaldía de Manizales, a través de la Secretaría de las Mujeres y Equidad de Género, e INCUBAR, por su proceso formativo y la proyección de su emprendimiento.</span></li>
+      <li><span class="rec-fecha">7 de noviembre de 2025</span><strong>Expo EVAS – Manizales</strong><span class="rec-d">Participamos en la primera feria de emprendimientos con fuerza femenina, realizada en la Plaza de Bolívar de Manizales, una iniciativa de la Alcaldía de Manizales y ACOPI Caldas que promueve el talento y el liderazgo de las mujeres emprendedoras.</span></li>
+      <li><span class="rec-fecha">Desde 2026</span><strong>Artesanías de Caldas</strong><span class="rec-d">Hacemos parte de Artesanías de Caldas, una iniciativa que promueve el talento artesanal del departamento. En julio de 2026, por invitación de esta organización, Sara y Jennifer participaron en el curso «Ampliando nuestro horizonte», de 20 horas, en la Universidad Autónoma de Manizales.</span></li>
+    </ul>
+    <h3 class="rec-grupo">Seguimos aprendiendo y creciendo</h3>
+    <p>Cada certificación, formación y experiencia nos ha permitido fortalecer lo que hacemos. Para nosotras, crecer significa aprender nuevas técnicas, mejorar nuestros procesos, desarrollar nuestras capacidades y encontrar nuevas oportunidades para el tejido y el trabajo artesanal. Porque detrás de cada creación también hay conocimiento, preparación y un equipo que nunca deja de aprender.</p>
+  </section>
+
   <section class="seccion-suave">
     <div class="contenedor">
       <h2>Nuestro camino</h2>
       <div class="linea-tiempo">
         <div class="hito">
           <p class="fecha">Antes de 2025</p>
-          <p>Sara aprende a tejer a los 10 años y comienza a vender sus primeros charms a sus compañeros de colegio.</p>
+          <p>Sara aprende a tejer a los 10 años y comienza a crear y vender sus primeros tejidos durante su etapa escolar.</p>
         </div>
         <div class="hito">
           <p class="fecha">Enero 2025</p>
@@ -286,17 +330,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <div class="hito">
           <p class="fecha">2025 – 2026</p>
-          <p>Registramos nuestra marca, hacemos parte de Artesanías de Caldas, somos beneficiarias de Fondo Emprender del SENA y nuestro emprendimiento comienza a crecer.</p>
+          <p>Registramos nuestra marca, nos vinculamos a Artesanías de Caldas (2026) y somos beneficiarias de Fondo Emprender del SENA. El proyecto crece y comienza a convertirse en una fuente de oportunidades para otras personas.</p>
         </div>
         <div class="hito">
           <p class="fecha">Hoy</p>
-          <p>Lana Rosa es un equipo de mujeres que sigue creciendo, creando oportunidades y llevando historias a la vida a través del tejido.</p>
-          <p><span data-apertura="antes">Abrimos las puertas de nuestro primer espacio físico el <strong>sábado 26 de diciembre de 2026</strong>, de 2:00 p.m. a 6:00 p.m., en la Calle 10 #5-37, Villamaría: la mercería, nuestros productos y los talleres, en un solo lugar.</span><span data-apertura="despues" hidden>Ya abrimos las puertas de nuestro primer espacio físico, en la Calle 10 #5-37, Villamaría: la mercería, nuestros productos y los talleres, en un solo lugar. Atendemos de lunes a viernes de 8:30 a.m. a 12:30 p.m. y de 2:30 a 6:00 p.m., y los sábados de 8:30 a.m. a 1:00 p.m. Domingos y festivos no hay atención ordinaria.</span> <a href="/merceria/tienda-fisica/">Ver cómo llegar →</a></p>
+          <p>Somos un equipo que sigue aprendiendo, creando y creciendo. Hemos pasado de tejer desde casa a construir un proyecto donde se encuentran el tejido, la creatividad, los materiales y el aprendizaje.</p>
+          <p>Seguimos trabajando para hacer realidad nuevos sueños y preparando el espacio donde próximamente podremos encontrarnos con nuestros clientes. Próximamente anunciaremos la fecha de apertura. <a href="/merceria/tienda-fisica/">Ver la dirección →</a></p>
         </div>
       </div>
       <div class="cierre-historia">
-        <p>Y esto apenas comienza.</p>
-        <p>Porque en Lana Rosa no solo tejemos figuras.</p>
+        <p>Y esto apenas comienza...</p>
+        <p>En Lana Rosa creemos que las cosas hechas a mano tienen algo especial: llevan tiempo, intención y una historia detrás. No solo tejemos figuras. Creamos recuerdos, acompañamos momentos y damos forma a emociones que pueden abrazarse.</p>
         <p class="cierre-fuerte">Tejemos emociones que permanecen en el tiempo.</p>
         <p class="sn-botones"><a class="sn-boton" href="/personaliza.html">Personaliza el tuyo</a><a class="sn-boton sn-boton-2" href="/tienda.html">Ver la tienda</a></p>
       </div>
@@ -552,6 +596,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script type="module" src="/js/cuenta.js"></script>
 <script type="module" src="/js/pago.js?v=34"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/apertura.js?v=3" defer></script>
+<script src="/js/apertura.js?v=5" defer></script>
 </body>
 </html>

@@ -21,11 +21,13 @@ Continuar	Continue	Continuar
 Sobre tus trazos	About your strokes	Sobre os seus traços
 Lo que escribas o dibujes con el lápiz es parte de tu agenda y se guarda en este aparato. Si activas la copia en tu cuenta o en Google Drive, tus trazos también viajan en esas copias. Tú decides si las activas.	What you write or draw with the pencil is part of your agenda and is saved on this device. If you turn on the backup in your account or in Google Drive, your strokes also travel in those backups. You decide whether to turn them on.	O que você escrever ou desenhar com o lápis faz parte da sua agenda e fica salvo neste aparelho. Se você ativar a cópia na sua conta ou no Google Drive, seus traços também vão nessas cópias. Você decide se as ativa.
 Entendido	Got it	Entendi
+Datos delicados de tus clientas	Sensitive data about your clients	Dados sensíveis das suas clientes
+Las medidas corporales son datos personales y las alergias o condiciones de salud son datos sensibles. Registra esta información únicamente cuando sea necesaria para atender un pedido. Para los datos sensibles, solicita autorización explícita y recuerda que tu clienta puede decidir no proporcionarlos. Protege la información y consérvala solo durante el tiempo necesario para cumplir la finalidad del registro.	Body measurements are personal data, and allergies or health conditions are sensitive data.  Record this information only when it is necessary to take care of an order. For sensitive data, ask for explicit authorization and remember that your client may decide not to provide it.  Protect the information and keep it only for as long as needed to fulfil the purpose of the record.	As medidas corporais são dados pessoais e as alergias ou condições de saúde são dados sensíveis.  Registre essas informações somente quando forem necessárias para atender a um pedido. Para os dados sensíveis, solicite autorização explícita e lembre-se de que a sua cliente pode decidir não fornecê-los.  Proteja as informações e guarde-as somente pelo tempo necessário para cumprir a finalidade do registro.
 Mi brújula	My compass	Minha bússola
 Para saber hacia dónde van tu vida y tu negocio.	To know where your life and your business are heading.	Para saber para onde vão sua vida e seu negócio.
 no tiene que ser perfecto. Con una meta pequeña y una fecha, tu rumbo se aclara.	it does not have to be perfect. With one small goal and a date, your direction gets clearer.	não precisa ser perfeito. Com uma meta pequena e uma data, seu rumo fica mais claro.
 Rueda de la vida	Wheel of life	Roda da vida
-Dale de 1 a 10 a cada área según cómo te sientes hoy. Entre más llena la rueda, más equilibrada tu vida.	Give each area a score from 1 to 10 for how you feel today. The fuller the wheel, the more balanced your life.	Dê de 1 a 10 a cada área conforme como você se sente hoje. Quanto mais cheia a roda, mais equilibrada sua vida.
+Dale de 1 a 10 a cada área según cómo te sientes hoy. Entre más llena la rueda, más equilibrada tu vida.	Give each area a score from 1 to 10 for how you feel today. The fuller the wheel, the more balanced your life.	Dê uma nota de 1 a 10 a cada área, conforme se sente hoje. Quanto mais cheia a roda, mais equilibrada sua vida.
 Salud	Health	Saúde
 Familia	Family	Família
 Amigos	Friends	Amigos
@@ -41,7 +43,7 @@ Una meta SMART es clara, se puede medir, se puede lograr, te importa y tiene fec
 Aún no tienes metas. Escribe la primera.	You have no goals yet. Write the first one.	Você ainda não tem metas. Escreva a primeira.
 Lo mediré así	I will measure it like this	Vou medir assim
 Lo haré así	I will do it like this	Vou fazer assim
-Para el	By	Para o
+Para el	By	Até
 ya pasó la fecha: ¿la ajustas?	the date has passed: do you want to adjust it?	a data já passou: quer ajustá-la?
 Quitar la meta	Remove the goal	Remover a meta
 ¿Quitar esta meta?	Remove this goal?	Remover esta meta?
@@ -207,7 +209,7 @@ Urgente e importante	Urgent and important	Urgente e importante
 Importante, no urgente	Important, not urgent	Importante, não urgente
 Urgente, no importante	Urgent, not important	Urgente, não importante
 Ni urgente ni importante	Neither urgent nor important	Nem urgente nem importante
-Sin clasificar	Not sorted yet	Sem classificar
+Sin clasificar	Not sorted yet	Não classificadas
 Elige una prioridad en cada tarea	Pick a priority for each task	Escolha uma prioridade em cada tarefa
 Nada por aquí	Nothing here	Nada por aqui
 Saltar al contenido	Skip to content	Ir para o conteúdo
@@ -759,8 +761,7 @@ Meta de vasos al día	Daily glasses goal	Meta de copos por dia
 Meta	Goal	Meta
 Mis hábitos	My habits	Meus hábitos
 Mes anterior	Previous month	Mês anterior
-Mes siguiente	Next month	Mês seguinte
-Escribe un hábito que quieras cuidar, como estirar las manos o salir a caminar, y marca cada día que lo cumplas.	Write a habit you want to take care of, like stretching your hands or going for a walk, and mark each day you do it.	Escreva um hábito que você quer cuidar, como alongar as mãos ou sair para caminhar, e marque cada dia que cumprir.
+Escribe un hábito que quieras cuidar, como estirar las manos o salir a caminar, y marca cada día que lo cumplas.	Write a habit you want to take care of, like stretching your hands or going for a walk, and mark each day you do it.	Escreva um hábito que você quer cultivar, como alongar as mãos ou sair para caminhar, e marque cada dia que cumprir.
 Quitar el hábito	Remove the habit	Remover o hábito
 ¿Quitar este hábito y sus marcas?	Remove this habit and its marks?	Remover este hábito e as suas marcas?
 Escribe un hábito	Write a habit	Escreva um hábito
@@ -770,6 +771,18 @@ Ya tienes 8 hábitos: quita uno para agregar otro.	You already have 8 habits: re
 Estirar las manos	Stretch my hands	Alongar as mãos
 Tejer un ratito	Crochet for a bit	Crochetar um pouquinho
 Salir a caminar	Go for a walk	Sair para caminhar
+Enero	January	Janeiro
+Febrero	February	Fevereiro
+Marzo	March	Março
+Abril	April	Abril
+Mayo	May	Maio
+Junio	June	Junho
+Julio	July	Julho
+Agosto	August	Agosto
+Septiembre	September	Setembro
+Octubre	October	Outubro
+Noviembre	November	Novembro
+Diciembre	December	Dezembro
 {t=Entregas|Fechas límite}: {c}.	{t}: {c}.	{t}: {c}.
 {a=\d+ atrasadas?} y {b=\d+ llegan? en los próximos 3 días}	{a} and {b}	{a} e {b}
 {n#} atrasada	{n} overdue	{n} atrasado
@@ -1637,7 +1650,7 @@ Respira, estira cuello, hombros y manos, y descansa la vista.	Breathe, stretch y
 Empezar mi pausa guiada	Start my guided break	Começar minha pausa guiada
 Tejer con responsabilidad	Crochet responsibly	Crochetar com responsabilidade
 Respira	Breathe	Respire
-Siéntate cómoda, cierra los ojos y respira profundo por la nariz 5 veces, soltando el aire despacio por la boca.	Sit comfortably, close your eyes and breathe deeply through your nose 5 times, letting the air out slowly through your mouth.	Sente-se confortável, feche os olhos e respire fundo pelo nariz 5 vezes, soltando o ar devagar pela boca.
+Siéntate cómoda, cierra los ojos y respira profundo por la nariz 5 veces, soltando el aire despacio por la boca.	Sit comfortably, close your eyes and breathe deeply through your nose 5 times, letting the air out slowly through your mouth.	Sente-se confortavelmente, feche os olhos e respire fundo pelo nariz 5 vezes, soltando o ar devagar pela boca.
 Cuello	Neck	Pescoço
 Pon una mano sobre la cabeza e inclina la oreja hacia el hombro, sin forzar. Sostén 15 segundos y cambia de lado.	Place one hand on your head and tilt your ear toward your shoulder, without forcing it. Hold for 15 seconds and switch sides.	Coloque uma mão sobre a cabeça e incline a orelha em direção ao ombro, sem forçar. Segure por 15 segundos e troque de lado.
 Hombros	Shoulders	Ombros
@@ -1649,8 +1662,7 @@ Mira un punto lejano, por la ventana si puedes, durante 20 segundos y parpadea d
 ¡Celebra!	Celebrate!	Comemore!
 Sube los brazos, sacude suavemente las manos y sonríe. Ya estás lista para volver a tu tejido.	Raise your arms, gently shake your hands and smile. You are ready to go back to your crochet.	Levante os braços, sacuda suavemente as mãos e sorria. Você está pronta para voltar ao seu crochê.
 ¡Pausa terminada!	Break finished!	Pausa terminada!
-Marcamos el día de hoy en tu registro de pausas activas.	We marked today in your active breaks record.	Marcamos o dia de hoje no seu registro de pausas ativas.
-Cuidar tus manos también es parte de tejer.	Taking care of your hands is also part of crocheting.	Cuidar das suas mãos também faz parte do crochê.
+Marcamos el día de hoy en tu registro de pausas activas.	We marked today in your active breaks log.	Marcamos o dia de hoje no seu registro de pausas ativas.
 Volver al tejido	Back to crocheting	Voltar ao crochê
 Siguiente	Next	Próximo
 Terminar	Finish	Terminar

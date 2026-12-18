@@ -2,7 +2,10 @@
    En cada ficha de «Mis clientas», una casilla plegable «Medidas y gustos»: medidas del cuerpo en centímetros (busto, cintura, cadera, largo de la prenda, contorno de cabeza)
    y gustos (colores que le gustan, colores que evita, fibras o lanas, alergias o cuidados y otras notas). Sin hojas nuevas y sin tocar los campos de la lista de clientas.
    Los datos viven en `datos._clientaPerfil['cN'] = { busto, cintura, cadera, largo, cabeza, gusta, evita, fibras, alergias, notas }` (N = renglón de la clienta; entra solo en copias, nube y Drive).
-   Se guarda al escribir; si la clienta se borra (nombre vacío) sus datos se borran también. Son datos personales delicados: la casilla recuerda guardarlos solo con el permiso de la clienta. */
+   Se guarda al escribir; si la clienta se borra (nombre vacío) sus datos se borran también. Son datos personales delicados: la casilla recuerda guardarlos solo con el permiso de la clienta.
+   Aviso de datos delicados (14-dic-2026, punto 16 de herramientas/legal/BORRADORES-FASE-1.md; TEXTO EN BORRADOR hasta que lo apruebe la abogada): ANTES de guardar el primer dato de salud
+   (cualquier medida del cuerpo o las alergias) sale una ventana (`window.lrAviso`, de voz.js) con «Entendido» / «Ahora no»; solo con «Entendido» se guarda. Se recuerda en `localStorage.lrClientaSaludAviso`.
+   Si «Ahora no», el campo se vacía y no se guarda nada. Prueba: herramientas/pruebas/probar_agenda_aviso_salud.py. */
 (function () {
   'use strict';
   var N = window.lrAgendaNucleo, hoja = document.getElementById('mis-clientas');
@@ -23,12 +26,31 @@
   }
   function limpiar() { var d = datos(), cambio = false; Object.keys(d).forEach(function (c) { if (!nombre(+c.slice(1))) { delete d[c]; cambio = true; } }); if (cambio) N.guardar(); }
 
+  var AVISO_SALUD = 'lrClientaSaludAviso', TEXTO_SALUD = 'Las medidas corporales son datos personales y las alergias o condiciones de salud son datos sensibles.\n\nRegistra esta información únicamente cuando sea necesaria para atender un pedido. Para los datos sensibles, solicita autorización explícita y recuerda que tu clienta puede decidir no proporcionarlos.\n\nProtege la información y consérvala solo durante el tiempo necesario para cumplir la finalidad del registro.';
+  function saludVisto() { try { return !!localStorage.getItem(AVISO_SALUD); } catch (e) { return false; } }
+  var avisoAbierto = false;
+  function pedirSalud(i, alAceptar) {
+    if (avisoAbierto) return; if (!window.lrAviso) { if (alAceptar) alAceptar(); return; }   // sin el módulo de avisos no se bloquea la escritura (ya hay la nota fija en el desplegable)
+    avisoAbierto = true;
+    window.lrAviso({ titulo: 'Datos delicados de tus clientas', texto: TEXTO_SALUD, si: 'Entendido', no: 'Ahora no', foco: i, alCerrar: function (ok) {
+      avisoAbierto = false;
+      if (ok) { try { localStorage.setItem(AVISO_SALUD, '1'); } catch (e) {} if (alAceptar) alAceptar(); }
+      else if (i.value) { i.value = ''; }
+      try { i.focus({ preventScroll: true }); } catch (e) {}
+    } });
+  }
   function campo(k, c, etiqueta, grande) {
     var p = datos()['c' + k] || {}, w = el('label', 'cl-p-campo'), id = 'cl-p-' + k + '-' + c;
     w.appendChild(el('span', '', etiqueta));
     var i = el(grande ? 'textarea' : 'input', 'cl-p-in'); i.id = id; if (grande) i.rows = 2; else { i.type = 'text'; i.maxLength = 120; }
     if (/^(busto|cintura|cadera|largo|cabeza)$/.test(c)) { i.inputMode = 'decimal'; i.maxLength = 8; i.setAttribute('data-no-traducir', ''); }
-    i.value = p[c] || ''; i.addEventListener('input', function () { guardarCampo(k, c, i.value); marcar(k); });
+    var salud = c === 'alergias' || /^(busto|cintura|cadera|largo|cabeza)$/.test(c);
+    i.value = p[c] || '';
+    if (salud) i.addEventListener('focus', function () { if (!saludVisto()) pedirSalud(i); });
+    i.addEventListener('input', function () {
+      if (salud && !saludVisto()) { pedirSalud(i, function () { guardarCampo(k, c, i.value); marcar(k); }); return; }   // respaldo: pegar o dictar sin haber pasado por el foco
+      guardarCampo(k, c, i.value); marcar(k);
+    });
     w.appendChild(i); return w;
   }
   function marcar(k) {

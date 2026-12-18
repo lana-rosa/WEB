@@ -1,11 +1,19 @@
-// Muestra un texto u otro según la fecha de apertura de la tienda física (hora de Colombia, UTC-5).
-// Antes del lunes 28-dic-2026: lo que tenga data-apertura="antes". Desde esa fecha: data-apertura="despues".
-// Sin JavaScript se ve la versión "antes" (la que está vigente hoy).
+// Cambio de textos según la fecha de apertura de la tienda física (hora de Colombia, UTC-5).
+// DESACTIVADO (18-dic-2026): la apertura se aplazó y todavía no hay fecha; las páginas muestran siempre la versión
+// «antes» («Próximamente anunciaremos la fecha de apertura»). Para reactivarlo cuando haya fecha, poner FECHA_APERTURA
+// = Date.UTC(año, mes-1, día) (y FECHA_INAUGURACION si hay una inauguración aparte); lo que lleve data-apertura="antes"
+// se oculta y data-apertura="despues" se muestra desde la fecha; data-inauguracion hace lo mismo con FECHA_INAUGURACION.
 (function () {
+  var FECHA_INAUGURACION = null, FECHA_APERTURA = null;
   try {
+    if (!FECHA_APERTURA && !FECHA_INAUGURACION) return;
     var c = new Date(Date.now() - 5 * 3600 * 1000);
     var hoy = Date.UTC(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate());
-    if (hoy < Date.UTC(2026, 11, 28)) return;
+    if (FECHA_INAUGURACION && hoy >= FECHA_INAUGURACION) {
+      document.querySelectorAll('[data-inauguracion="antes"]').forEach(function (e) { e.hidden = true; });
+      document.querySelectorAll('[data-inauguracion="despues"]').forEach(function (e) { e.hidden = false; });
+    }
+    if (!FECHA_APERTURA || hoy < FECHA_APERTURA) return;
     document.querySelectorAll('[data-apertura="antes"]').forEach(function (e) { e.hidden = true; });
     document.querySelectorAll('[data-apertura="despues"]').forEach(function (e) { e.hidden = false; });
   } catch (e) {}
