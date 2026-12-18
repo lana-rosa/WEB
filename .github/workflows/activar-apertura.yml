@@ -1,12 +1,10 @@
 name: Activar textos de tienda abierta
 
-# El 28-dic-2026 (primer día de atención normal) cambia los textos estáticos de "inauguración prevista"
+# DESACTIVADO el 18-dic-2026 (apertura aplazada, sin fecha): ya no corre solo, solo a mano. Antes: el 28-dic-2026 (primer día de atención normal) cambia los textos estáticos de "inauguración prevista"
 # (JSON-LD de preguntas frecuentes, llms.txt, texto base de la tienda física) por los de tienda abierta.
 # Se puede lanzar a mano con "Run workflow". Ver herramientas/activar_apertura.py.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 12 28 12 *"   # 28 de diciembre, 7:00 a.m. hora de Colombia
 
 permissions:
   contents: write
