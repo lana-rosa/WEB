@@ -9,6 +9,7 @@
   var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], MAX = 8;
   var SUGERIDOS = ['Estirar las manos', 'Tejer un ratito', 'Salir a caminar'];
   function T(t) { return window.lrI18n && window.lrI18n.t ? window.lrI18n.t(t) : t; }
+  function nombreMes(m) { return T(MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1)); }   // «Diciembre» → December / Dezembro (16-dic-2026)
   function el(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
   function dd(n) { return (n < 10 ? '0' : '') + n; }
   function iso(y, m, d) { return y + '-' + dd(m + 1) + '-' + dd(d); }
@@ -37,8 +38,9 @@
   function pintarHabitos(cont) {
     var h = H(), tarj = el('div', 'hb-tarjeta'), dias = new Date(mes.y, mes.m + 1, 0).getDate(), esMesActual = mes.y === hoy.getFullYear() && mes.m === hoy.getMonth();
     tarj.appendChild(el('h4', 'hb-t', '✅ ' + T('Mis hábitos')));
-    var nav = el('div', 'hb-mes'), a = el('button', 'hb-flecha', '‹'), s = el('button', 'hb-flecha', '›'), tit = el('strong', '', MESES[mes.m].charAt(0).toUpperCase() + MESES[mes.m].slice(1) + ' ' + mes.y);
-    a.type = s.type = 'button'; a.setAttribute('aria-label', T('Mes anterior')); s.setAttribute('aria-label', T('Mes siguiente')); tit.setAttribute('data-no-traducir', '');
+    var nav = el('div', 'hb-mes'), a = el('button', 'hb-flecha', '‹'), s = el('button', 'hb-flecha', '›'), tit = el('strong', ''), nomMes = el('span', '', nombreMes(mes.m));   // el mes va en su propio <span> para que el traductor lo alcance aunque el diccionario llegue después
+    tit.appendChild(nomMes); tit.appendChild(document.createTextNode(' ' + mes.y));
+    a.type = s.type = 'button'; a.setAttribute('aria-label', T('Mes anterior')); s.setAttribute('aria-label', T('Mes siguiente'));
     a.addEventListener('click', function () { mes = mes.m === 0 ? { y: mes.y - 1, m: 11 } : { y: mes.y, m: mes.m - 1 }; pintar(); });
     s.addEventListener('click', function () { mes = mes.m === 11 ? { y: mes.y + 1, m: 0 } : { y: mes.y, m: mes.m + 1 }; pintar(); });
     nav.appendChild(a); nav.appendChild(tit); nav.appendChild(s); tarj.appendChild(nav);
@@ -49,7 +51,7 @@
       for (var d = 1; d <= dias; d++) (function (d) {
         var k = iso(mes.y, mes.m, d), on = (h.marcas[k] || []).indexOf(x.id) >= 0, fut = k > HOY; if (on) n++;
         var b = el('button', 'hb-dia' + (on ? ' on' : '') + (k === HOY ? ' hoy' : ''), String(d)); b.type = 'button'; b.disabled = fut; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('data-no-traducir', '');
-        b.setAttribute('aria-label', x.n + ' · ' + d + ' ' + MESES[mes.m]);
+        b.setAttribute('aria-label', x.n + ' · ' + d + ' ' + nombreMes(mes.m).toLowerCase());
         b.addEventListener('click', function () { var m = h.marcas[k] || (h.marcas[k] = []), i = m.indexOf(x.id); if (i >= 0) m.splice(i, 1); else m.push(x.id); if (!m.length) delete h.marcas[k]; guardar(); pintar(); }); cel.appendChild(b);
       })(d);
       var nm = el('span', 'hb-n', x.n), c = el('span', 'hb-c', n + ' / ' + (esMesActual ? hoy.getDate() : dias)); c.setAttribute('data-no-traducir', ''); nm.setAttribute('data-no-traducir', '');
