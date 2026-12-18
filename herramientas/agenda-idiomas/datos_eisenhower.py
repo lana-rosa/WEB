@@ -14,7 +14,7 @@ FILAS = [
  ('Importante, no urgente', 'Important, not urgent', 'Importante, não urgente'),
  ('Urgente, no importante', 'Urgent, not important', 'Urgente, não importante'),
  ('Ni urgente ni importante', 'Neither urgent nor important', 'Nem urgente nem importante'),
- ('Sin clasificar', 'Not sorted yet', 'Sem classificar'),
+ ('Sin clasificar', 'Not sorted yet', 'Não classificadas'),
  ('Elige una prioridad en cada tarea', 'Pick a priority for each task', 'Escolha uma prioridade em cada tarefa'),
  ('Nada por aquí', 'Nothing here', 'Nada por aqui'),
 ]
