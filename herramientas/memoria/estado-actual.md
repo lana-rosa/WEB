@@ -43,4 +43,4 @@
 
 - **Casilla sin retracto (10-dic-2026):** la web ya la muestra a quien paga un personalizado (#914). Migración 43 aplicada y `crear-pago-wompi` v38 desplegado (10-dic): el servidor ya la exige. Falta probar un pedido personalizado real.
 
-- **Diseño de patrones (19-dic-2026):** chat nuevo; archivo `diseno-patrones.md`. Muestra de Jennifer: macramé Miratex, aguja de 2,5 mm, 25 × 25 en 10 cm. Regla de color: el punto de abajo se cierra en el color del de arriba. Ayudando con un perrito blanco y negro de 20 cm (patrón comprado, solo uso personal, nada al repositorio). Falta: su foto en la V20 y proponer el plan del motor (etapa 1).
+- **Diseño de patrones (19-dic-2026):** `diseno-patrones.md`. El diseñador privado (https://claude.ai/artifact/7C4BVnx4vSb59XN3112HdE; código en `herramientas/disenador-patrones/`) tiene: motor, hilos de la Mercería, contador de vueltas, 3D tejido y suave (aprobado por Jennifer) y la plantilla «Perrito sentado». Jennifer teje el perrito del cliente (versión 3). Falta: su foto en la V16, ojos y nariz en el 3D, guardar el avance en su cuenta y el paso 3 (de la foto al diseño).
