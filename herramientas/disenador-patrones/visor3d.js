@@ -57,7 +57,25 @@
     }
     var mR = 0; p.forEach(function (a) { if (a.r > mR) mR = a.r; });
     var kr = mR > 0 ? maxR / mR : 1, ky = p[p.length - 1].y > 0 ? largo / p[p.length - 1].y : 1;
-    return p.map(function (a) { return { r: a.r * kr, y: a.y * ky }; });
+    p = p.map(function (a) { return { r: a.r * kr, y: a.y * ky }; });
+    // El anillo mágico no queda en punta: el inicio (y el cierre) es una cúpula baja y redonda.
+    function cupula(lista) {
+      var tope = Math.max(2, Math.floor(lista.length * 0.4)), rMax = 0, k = 1;
+      for (var i = 0; i < tope; i++) if (lista[i].r > rMax) rMax = lista[i].r;
+      while (k < tope && lista[k].r < 0.8 * rMax) k++;
+      var rk = lista[k].r, Rc = Math.max(rk * 1.3, 0.01), cy = lista[k].y + Math.sqrt(Rc * Rc - rk * rk);
+      for (var j = 0; j < k; j++) {
+        var r = Math.min(lista[j].r, rk);
+        lista[j] = { r: r, y: Math.min(lista[k].y, cy - Math.sqrt(Rc * Rc - r * r)) };
+      }
+      return lista;
+    }
+    p = cupula(p);
+    if (cerrada) { // el cierre, igual, mirando desde el otro lado
+      var fin = p[p.length - 1].y, al = cupula(p.slice().reverse().map(function (a) { return { r: a.r, y: fin - a.y }; }));
+      p = al.reverse().map(function (a) { return { r: a.r, y: fin - a.y }; });
+    }
+    return p;
   }
   function cuadritos(res, hexDe) {
     var plana = res.resumen.plana, an = anillos(res), q = [], aplast = plana ? 0.16 : 1;
