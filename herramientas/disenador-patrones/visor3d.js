@@ -29,7 +29,7 @@
     res.vueltas.forEach(function (v, k) {
       var r = plana ? v.n * w / 4 : v.n * w / TAU;
       if (alturaEn) y = Math.max(y + h * 0.05, alturaEn(k + 1));
-      else y += plana ? h : Math.sqrt(Math.max(h * h * 0.12, h * h - (r - prev) * (r - prev)));
+      else y += plana ? h : Math.sqrt(Math.max(h * h * 0.3, h * h - (r - prev) * (r - prev))); // relleno: nada queda plano del todo
       prev = r; out.push({ r: r, y: y });
     });
     if (res.resumen.cerrada) out.push({ r: 0, y: alturaEn ? Math.max(y + h * 0.2, res.pieza.alto) : y + h * 0.4 });
@@ -82,21 +82,30 @@
   // Arma el muñeco: cada pieza tiene un papel (cuerpo, cabeza, orejas...).
   function armar(piezas) {
     var cuerpo = piezas.find(function (p) { return p.papel === 'cuerpo'; });
-    var cabeza = piezas.find(function (p) { return p.papel === 'cabeza'; });
+    var cabeza = piezas.find(function (p) { return p.papel === 'cabeza' || p.papel === 'cabeza-hocico'; });
+    var horizontal = cabeza && cabeza.papel === 'cabeza-hocico', Lh = cabeza ? cabeza.geo.alto : 4;
     var Hc = cuerpo ? cuerpo.geo.alto : 0, anC = cuerpo ? cuerpo.geo.anillos : [{ r: 2, y: 0 }];
     var Rh = cabeza ? cabeza.geo.radio : 2, Hh = cabeza ? cabeza.geo.alto : 4;
-    var cabezaY = Hc + Hh * 0.47 - (cuerpo ? Hh * 0.08 : 0); // centro de la cabeza
+    var cabezaY = horizontal ? Hc + Rh * 0.78 : Hc + Hh * 0.47 - (cuerpo ? Hh * 0.08 : 0); // centro de la cabeza
+    var orejaZ = horizontal ? -Lh * 0.12 : 0;
     var salida = [], aparte = 0;
     piezas.forEach(function (p) {
       var g = p.geo, L = g.alto, r = g.radio, f = [];
       switch (p.papel) {
         case 'cuerpo': f.push(mat(0, 0, 0, 0, 0, 0)); break;
         case 'cabeza': f.push(mat(0, 0, 180 * G, 0, cabezaY + Hh / 2, 0)); break; // anillo arriba
+        case 'cabeza-hocico': f.push(mat(-90 * G, 0, 0, 0, cabezaY, Lh * 0.5)); break; // punta del hocico adelante
+        case 'patas-delanteras':
+          var rp = radioEn(anC, Hc * 0.3);
+          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 0, s * rp * 0.4, 0, rp * 0.78 + r * 0.55, s < 0)); }); break;
+        case 'muslos':
+          var rm = radioEn(anC, r);
+          [-1, 1].forEach(function (s) { f.push(mat(90 * G, 0, 0, s * (rm * 0.78 + r * 0.45), r * 1.05, -L * 0.62, s < 0)); }); break;
         case 'hocico': f.push(mat(-90 * G, 0, 0, 0, cabezaY - Rh * 0.2, Rh * 0.78 + L)); break;
         case 'orejas-caidas':
-          [-1, 1].forEach(function (s) { f.push(mat(0, 0, s * -12 * G, s * Rh * 0.92, cabezaY + Rh * 0.55 - L, 0, s < 0)); }); break;
+          [-1, 1].forEach(function (s) { f.push(mat(0, horizontal ? s * 90 * G : 0, s * -12 * G, s * Rh * (horizontal ? 0.98 : 0.92), cabezaY + Rh * 0.55 - L, orejaZ, s < 0)); }); break;
         case 'orejas-paradas':
-          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -28 * G, s * (Rh * 0.62 + r * 0.35), cabezaY + Rh * 0.72 + L * 0.9, 0, s < 0)); }); break;
+          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -28 * G, s * (Rh * 0.62 + r * 0.35), cabezaY + Rh * 0.72 + L * 0.9, orejaZ, s < 0)); }); break;
         case 'brazos':
           var yh = Hc * 0.85, rc = 0;
           for (var yy = Math.max(0, yh - L); yy <= yh; yy += 0.2) rc = Math.max(rc, radioEn(anC, yy));

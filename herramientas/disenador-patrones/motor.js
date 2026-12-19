@@ -116,6 +116,62 @@
     return c;
   }
 
+  // Aumentos o disminuciones juntos en una zona de la vuelta (frente, hocico, pie).
+  function operacionesVentana(nEnt, d, centro, ancho, desfase) {
+    if (d === 0) return rep('pb', nEnt);
+    var k = Math.abs(d), op = d > 0 ? 'aum' : 'dism', usa = op === 'aum' ? 1 : 2;
+    ancho = Math.max(ancho, k * usa + 1); ancho = Math.min(ancho, nEnt);
+    var paso = ancho / k, ini = centro - ancho / 2, marcas = {}, i;
+    for (i = 0; i < k; i++) {
+      var pos = Math.floor(ini + i * paso + desfase * (paso - usa));
+      pos = ((pos % nEnt) + nEnt) % nEnt; if (op === 'dism' && pos === nEnt - 1) pos = nEnt - 2;
+      while (marcas[pos] || (op === 'dism' && (marcas[pos - 1] || marcas[pos + 1]))) pos = (pos + usa) % (nEnt - 1);
+      marcas[pos] = true;
+    }
+    var res = []; i = 0;
+    while (i < nEnt) {
+      if (marcas[i] && (op === 'aum' || i + 1 < nEnt)) { res.push(op); i += usa; } else { res.push('pb'); i++; }
+    }
+    return res;
+  }
+
+  // Arma una pieza desde la lista de puntos por vuelta (para plantillas).
+  // def: { nombre, cuentas:[6,12,...], ventanas:{v:{centro:0..1, ancho:0..1}}, color:function(v,n,i), cerrada, plana }
+  function desdeCuentas(def, m) {
+    var n = def.cuentas, vueltas = [], w = 4 / m.pb4, h = 4 / m.v4;
+    for (var v = 1; v <= n.length; v++) {
+      var ops, d = v > 1 ? n[v - 1] - n[v - 2] : 0, vent = def.ventanas && def.ventanas[v];
+      if (v === 1) ops = rep('pb', n[0]);
+      else if (vent && d !== 0) ops = operacionesVentana(n[v - 2], d, vent.centro * n[v - 2], vent.ancho * n[v - 2], (v % 2) * 0.5);
+      else ops = operaciones(n[v - 2], d, (v % 2) * 0.5);
+      if (v > 1 && (entran(ops) !== n[v - 2] || salen(ops) !== n[v - 1])) throw new Error(def.nombre + ': cuenta mal en V' + v);
+      var col = []; for (var i = 0; i < n[v - 1]; i++) col.push(def.color ? def.color(v, n[v - 1], i) : 'BLANCO');
+      vueltas.push({ v: v, n: n[v - 1], ops: ops, col: col, cierre: col.slice() });
+    }
+    return terminar(vueltas, { nombre: def.nombre, cerrada: !!def.cerrada, forma: null }, w, h, !!def.plana);
+  }
+
+  function terminar(vueltas, p, anchoPunto, altoVuelta, plana) {
+    for (var k = 0; k < vueltas.length - 1; k++) {
+      var abajo = vueltas[k], arriba = vueltas[k + 1], j = 0, o = 0;
+      arriba.ops.forEach(function (op) {
+        if (op === 'pb') { abajo.cierre[j] = arriba.col[o]; j++; o++; }
+        else if (op === 'aum') { abajo.cierre[j] = arriba.col[o]; j++; o += 2; }
+        else { abajo.cierre[j] = arriba.col[o]; abajo.cierre[j + 1] = arriba.col[o]; j += 2; o++; }
+      });
+    }
+    vueltas.forEach(function (vu) { vu.texto = textoVuelta(vu); vu.tramos = tramos(vu); });
+    var n = vueltas.map(function (x) { return x.n; }), nmax = Math.max.apply(null, n), vmax = n.indexOf(nmax) + 1;
+    return {
+      pieza: p, vueltas: vueltas, anchoPunto: anchoPunto, altoVuelta: altoVuelta,
+      resumen: {
+        vueltas: n.length, maximo: nmax, vueltaMax: vmax,
+        anchoReal: plana ? nmax * anchoPunto / 2 : nmax * anchoPunto / Math.PI,
+        plana: plana, cerrada: p.cerrada, rellenar: p.cerrada ? Math.max(2, n.length - 3) : null
+      }
+    };
+  }
+
   function generar(p, m) {
     var meta = FORMAS[p.forma]; if (!meta) throw new Error('Forma desconocida');
     p = Object.assign({}, p, { cerrada: p.cerrada != null ? p.cerrada : meta.cerrada });
@@ -128,26 +184,7 @@
       vueltas.push({ v: v, n: n[v - 1], ops: ops, col: col, cierre: col.slice() });
     }
     // regla de cierre: el punto se cierra en el color del punto que va encima
-    for (var k = 0; k < vueltas.length - 1; k++) {
-      var abajo = vueltas[k], arriba = vueltas[k + 1], j = 0, o = 0;
-      arriba.ops.forEach(function (op) {
-        if (op === 'pb') { abajo.cierre[j] = arriba.col[o]; j++; o++; }
-        else if (op === 'aum') { abajo.cierre[j] = arriba.col[o]; j++; o += 2; }
-        else { abajo.cierre[j] = arriba.col[o]; abajo.cierre[j + 1] = arriba.col[o]; j += 2; o++; }
-      });
-    }
-    vueltas.forEach(function (vu) { vu.texto = textoVuelta(vu); vu.tramos = tramos(vu); });
-    var nmax = Math.max.apply(null, n), vmax = n.indexOf(nmax) + 1;
-    var plana = p.forma === 'oreja';
-    return {
-      pieza: p, vueltas: vueltas, anchoPunto: c.anchoPunto, altoVuelta: c.altoVuelta,
-      resumen: {
-        vueltas: n.length, maximo: nmax, vueltaMax: vmax,
-        anchoReal: plana ? nmax * c.anchoPunto / 2 : nmax * c.anchoPunto / Math.PI,
-        plana: plana, cerrada: p.cerrada,
-        rellenar: p.cerrada ? Math.max(2, n.length - 3) : null
-      }
-    };
+    return terminar(vueltas, p, c.anchoPunto, c.altoVuelta, p.forma === 'oreja');
   }
 
   var INI = { BLANCO: 'B', NEGRO: 'N' };
@@ -195,6 +232,6 @@
     return 'V' + vu.v + ' (' + vu.n + '): ' + t;
   }
 
-  var api = { FORMAS: FORMAS, generar: generar, perfil: perfil, operaciones: operaciones };
+  var api = { FORMAS: FORMAS, generar: generar, desdeCuentas: desdeCuentas, perfil: perfil, operaciones: operaciones, operacionesVentana: operacionesVentana };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRMotor = api;
 })(this);

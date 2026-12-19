@@ -1,0 +1,14 @@
+// Prueba de la plantilla del perrito sentado: node herramientas/disenador-patrones/probar_plantilla.js
+const P = require('./plantilla.js'); let fallas = 0;
+const ok = (c, m) => { if (!c) { fallas++; console.log('FALLA:', m); } };
+for (const alto of [12, 15, 20, 25, 30]) for (const hocico of ['corto', 'medio', 'largo']) for (const orejas of ['caidas', 'paradas']) for (const pb4 of [8, 10, 12]) {
+  const r = P.perritoSentado({alto, hocico, orejas, base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true}, {pb4, v4: pb4});
+  ok(r.piezas.length === 6, 'seis piezas');
+  r.piezas.forEach(p => { ok(p.res.vueltas[0].n === 6, p.parte + ' empieza en 6'); if (p.res.resumen.cerrada) ok(p.res.vueltas.at(-1).n === 6, p.parte + ' cierra en 6'); });
+}
+// a 20 cm con 25 × 25 debe dar la versión 3 que tejió Jennifer
+const v3 = P.perritoSentado({alto: 20, hocico: 'medio', orejas: 'caidas', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true}, {pb4: 10, v4: 10});
+const cab = v3.piezas[0].res.vueltas.map(v => v.n);
+ok(cab.slice(0, 12).join() === '6,12,18,24,30,36,36,36,36,36,36,36' && Math.max(...cab) === 72, 'cabeza igual a la v3: ' + cab.join());
+ok(v3.armado[0].includes('V15 y V16'), 'ojos entre V15 y V16');
+console.log(fallas ? fallas + ' fallas' : 'Todo bien (plantilla)'); process.exit(fallas ? 1 : 0);
