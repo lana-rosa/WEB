@@ -10,3 +10,4 @@ Patrones comprados a otras diseñadoras: solo estudio personal de Jennifer. No s
 
 ## Bitácora
 - 19-dic-2026: chat creado; archivo, índice y sección de `PENDIENTES.md`. Primera pregunta a Jennifer: su muestra habitual (lana, aguja, puntos en 10 cm). Faltan: abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas), plan de la etapa 1 y su sí.
+- 19-dic-2026: Jennifer respondió su muestra habitual: **hilo de macramé Miratex y aguja de 2,5 mm** (puntos en 10 cm: aún sin medir). Pidió ayuda para su perrito blanco y negro (pañoleta rosada) hecho con un patrón COMPRADO: se le dieron en el chat los cambios de color de la cabeza, solo para su uso personal. El patrón ajeno no se guardó en ningún archivo ni herramienta. Método reutilizable para el motor: seguir el ángulo de cada punto vuelta a vuelta para ubicar el centro de la cara; las manchas son bloques de puntos seguidos centrados ahí (lista blanca en la frente y blanco en el mentón).
