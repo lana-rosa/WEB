@@ -53,3 +53,5 @@ Tarea: 1) rescata la rama claude/idiomas-validaciones-pendiente (validaciones EN
 Con Jennifer: palabras sencillas, una pregunta de sí o no, y cada respuesta termina con la tarea sugerida y su esfuerzo (bajo, medio, alto, extra o max).
 ```
 
+
+- **Tarjetas de Rosina intermitentes (19-dic-2026, diagnóstico):** el catálogo y los códigos funcionan; Haiku a veces lista productos por nombre sin `[[T..]]`. Propuesta pendiente de Jennifer (🔴): reforzar `RECORDATORIO_TARJETAS` y/o respaldo por nombre en `nucleo.ts`. Ver `PENDIENTES.md` («Agenda · Rosina e idiomas»). Comentario v89 del repositorio: dice «Desplegada (Supabase v92)»; lo desplegado aún dice «PENDIENTE» (solo comentario; se alinea en el próximo despliegue).
