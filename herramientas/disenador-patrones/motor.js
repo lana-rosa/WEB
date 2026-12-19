@@ -1,0 +1,200 @@
+/* Motor de patrones de Lana Rosa (paso 1).
+   Forma + medidas + muestra -> vuelta por vuelta en punto bajo, con colores
+   y la regla de Jennifer: cada punto se cierra en el color del punto que va encima.
+   Funciona en el navegador (window.LRMotor) y en node (module.exports). */
+(function (raiz) {
+  'use strict';
+  var FORMAS = {
+    bola:     { nombre: 'Bola (cabeza)',         cerrada: true,  ancho2: false },
+    huevo:    { nombre: 'Huevo',                 cerrada: true,  ancho2: false },
+    pera:     { nombre: 'Pera (cuerpo sentado)', cerrada: false, ancho2: 'Ancho del cuello (cm)' },
+    cilindro: { nombre: 'Cilindro (brazo, pata, cola)', cerrada: false, ancho2: false },
+    cono:     { nombre: 'Cono (hocico, cuerno)', cerrada: false, ancho2: false },
+    oreja:    { nombre: 'Oreja plana',           cerrada: false, ancho2: 'Ancho de la base (cm)' }
+  };
+
+  // Perfil de la forma: radio (cm) a la altura z (cm), z de 0 (anillo) a alto.
+  function perfil(p) {
+    var R = p.ancho / 2, H = p.alto, k = p.ancho2 ? Math.min(1, p.ancho2 / p.ancho) : 0.5;
+    switch (p.forma) {
+      case 'bola':
+        return function (z) { var u = 2 * z / H - 1; return R * Math.sqrt(Math.max(0, 1 - u * u)); };
+      case 'huevo':
+        return function (z) {
+          var u = 2 * z / H - 1;
+          return R * Math.sqrt(Math.max(0, 1 - u * u)) * (1 - 0.16 * u) / 1.04;
+        };
+      case 'pera':
+        // base plana y ancha, panza, y se angosta hasta el cuello
+        return function (z) {
+          var t = z / H, base = Math.min(1, R * 0.35 / H);
+          if (t < base) { var v = t / base; return R * 0.97 * Math.sqrt(Math.max(0, 1 - (1 - v) * (1 - v))); }
+          if (t < 0.32) return R * (0.97 + 0.03 * (t - base) / (0.32 - base));
+          var w = (t - 0.32) / 0.68;
+          return R * (k + (1 - k) * 0.5 * (1 + Math.cos(Math.PI * w)));
+        };
+      case 'cilindro':
+        return function (z) { if (z < R) return Math.sqrt(Math.max(0, R * R - (R - z) * (R - z))); return R; };
+      case 'cono':
+        return function (z) { var punta = Math.min(R, H) * 0.25; if (z < punta) return Math.sqrt(Math.max(0, punta * punta - (punta - z) * (punta - z))) * 0.6 + R * 0.4 * z / H; return R * (0.15 + 0.85 * z / H); };
+      case 'oreja':
+        // pieza plana: el "radio" equivale a ancho/π para que 2πr = 2·ancho
+        return function (z) {
+          var t = z / H, W;
+          if (t < 0.5) W = p.ancho * Math.sin(Math.PI * Math.min(1, t / 0.5) / 2);
+          else W = p.ancho - (p.ancho - (p.ancho2 || p.ancho * 0.6)) * Math.sin(Math.PI * (t - 0.5));
+          return W / Math.PI;
+        };
+    }
+    throw new Error('Forma desconocida: ' + p.forma);
+  }
+
+  // Cuenta de puntos por vuelta siguiendo el perfil por longitud de arco.
+  function cuentas(p, m) {
+    var anchoPunto = 4 / m.pb4, altoVuelta = 4 / m.v4;
+    var f = perfil(p), H = p.alto, N = 2000, arco = [0], rs = [f(0)];
+    for (var i = 1; i <= N; i++) {
+      var z0 = H * (i - 1) / N, z1 = H * i / N, r0 = f(z0), r1 = f(z1);
+      var dr = p.forma === 'oreja' ? 0 : r1 - r0; // la oreja es plana: se mide a lo largo
+      arco.push(arco[i - 1] + Math.sqrt((z1 - z0) * (z1 - z0) + dr * dr)); rs.push(r1);
+    }
+    var S = arco[N];
+    function radioEn(s) {
+      var lo = 0, hi = N; while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (arco[mid] < s) lo = mid; else hi = mid; }
+      var a = arco[lo], b = arco[hi], t = b > a ? (s - a) / (b - a) : 0; return rs[lo] + (rs[hi] - rs[lo]) * t;
+    }
+    var cerrada = p.cerrada, total = cerrada ? Math.max(3, Math.round(S / altoVuelta)) : Math.max(2, Math.round(S / altoVuelta));
+    var objetivos = [];
+    for (var v = 1; v <= total; v++) {
+      var s = cerrada ? (v - 0.5) * S / total : Math.min(S, (v - 0.5) * altoVuelta);
+      objetivos.push(2 * Math.PI * radioEn(Math.min(S, s)) / anchoPunto);
+    }
+    var maxObj = Math.max.apply(null, objetivos), paso = maxObj < 30 ? 3 : 6;
+    var n = [6];
+    for (var j = 1; j < objetivos.length; j++) {
+      var prev = n[j - 1], T = objetivos[j];
+      if (cerrada && j === objetivos.length - 1) T = 6;
+      var d = Math.round((T - prev) / paso) * paso;
+      d = Math.min(d, prev); d = Math.max(d, -Math.floor(prev / 2));
+      var nuevo = Math.max(6, prev + d);
+      if (Math.abs(nuevo - prev) < paso) nuevo = prev;
+      n.push(nuevo);
+    }
+    // una pieza cerrada termina en 6: si quedó más grande, agrega vueltas de disminución
+    if (cerrada) while (n[n.length - 1] > 6) n.push(Math.max(6, n[n.length - 1] - Math.min(6, Math.floor(n[n.length - 1] / 2))));
+    return { n: n, anchoPunto: anchoPunto, altoVuelta: altoVuelta };
+  }
+
+  // Reparte |d| aumentos o disminuciones de forma pareja, corridos en cada vuelta.
+  function operaciones(nEnt, d, desfase) {
+    if (d === 0) return rep('pb', nEnt);
+    var k = Math.abs(d), op = d > 0 ? 'aum' : 'dism', usa = op === 'aum' ? 1 : 2, seg = nEnt / k;
+    var marcas = {}, i;
+    for (i = 0; i < k; i++) marcas[Math.floor(desfase * (seg - usa) + i * seg)] = true;
+    var res = []; i = 0;
+    while (i < nEnt) {
+      if (marcas[i] && (op === 'aum' || i + 1 < nEnt)) { res.push(op); i += usa; }
+      else { res.push('pb'); i += 1; }
+    }
+    return res;
+  }
+  function rep(x, n) { var a = []; for (var i = 0; i < n; i++) a.push(x); return a; }
+  function salen(ops) { var s = 0; ops.forEach(function (o) { s += o === 'aum' ? 2 : 1; }); return s; }
+  function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : 1; }); return s; }
+
+  // Color de cada punto: base, franjas (vueltas completas) y manchas (puntos seguidos centrados).
+  function colorDe(p, v, n, i) {
+    var c = p.color || 'BLANCO';
+    (p.franjas || []).forEach(function (f) { if (v >= f.desde && v <= f.hasta) c = f.color; });
+    (p.manchas || []).forEach(function (mm) {
+      if (v < mm.desde || v > mm.hasta) return;
+      var ancho = Math.min(n, mm.puntos), th = (i + 0.5) / n;
+      var centro = mm.centro === 'inicio' ? 0 : 0.5;
+      var dist = Math.abs(th - centro); dist = Math.min(dist, 1 - dist);
+      if (dist * n < ancho / 2) c = mm.color;
+    });
+    return c;
+  }
+
+  function generar(p, m) {
+    var meta = FORMAS[p.forma]; if (!meta) throw new Error('Forma desconocida');
+    p = Object.assign({}, p, { cerrada: p.cerrada != null ? p.cerrada : meta.cerrada });
+    if (!(p.ancho > 0) || !(p.alto > 0)) throw new Error('Faltan medidas');
+    var c = cuentas(p, m), n = c.n, vueltas = [];
+    for (var v = 1; v <= n.length; v++) {
+      var ops = v === 1 ? rep('pb', 6) : operaciones(n[v - 2], n[v - 1] - n[v - 2], (v % 2) * 0.5);
+      if (v > 1 && (entran(ops) !== n[v - 2] || salen(ops) !== n[v - 1])) throw new Error('Cuenta mal en V' + v);
+      var col = []; for (var i = 0; i < n[v - 1]; i++) col.push(colorDe(p, v, n[v - 1], i));
+      vueltas.push({ v: v, n: n[v - 1], ops: ops, col: col, cierre: col.slice() });
+    }
+    // regla de cierre: el punto se cierra en el color del punto que va encima
+    for (var k = 0; k < vueltas.length - 1; k++) {
+      var abajo = vueltas[k], arriba = vueltas[k + 1], j = 0, o = 0;
+      arriba.ops.forEach(function (op) {
+        if (op === 'pb') { abajo.cierre[j] = arriba.col[o]; j++; o++; }
+        else if (op === 'aum') { abajo.cierre[j] = arriba.col[o]; j++; o += 2; }
+        else { abajo.cierre[j] = arriba.col[o]; abajo.cierre[j + 1] = arriba.col[o]; j += 2; o++; }
+      });
+    }
+    vueltas.forEach(function (vu) { vu.texto = textoVuelta(vu); vu.tramos = tramos(vu); });
+    var nmax = Math.max.apply(null, n), vmax = n.indexOf(nmax) + 1;
+    var plana = p.forma === 'oreja';
+    return {
+      pieza: p, vueltas: vueltas, anchoPunto: c.anchoPunto, altoVuelta: c.altoVuelta,
+      resumen: {
+        vueltas: n.length, maximo: nmax, vueltaMax: vmax,
+        anchoReal: plana ? nmax * c.anchoPunto / 2 : nmax * c.anchoPunto / Math.PI,
+        plana: plana, cerrada: p.cerrada,
+        rellenar: p.cerrada ? Math.max(2, n.length - 3) : null
+      }
+    };
+  }
+
+  var INI = { BLANCO: 'B', NEGRO: 'N' };
+  function corto(c) { return INI[c] || c; }
+  function fichas(vu) {
+    var out = [], idx = 0;
+    vu.ops.forEach(function (op) {
+      if (op === 'aum') {
+        var a = vu.col[idx], b = vu.col[idx + 1], ca = vu.cierre[idx], cb = vu.cierre[idx + 1]; idx += 2;
+        if (a === b) {
+          var marca = (ca === a && cb === a) ? '' : (ca === cb ? '↑' + corto(ca) : '↑' + corto(ca) + '/' + corto(cb));
+          out.push({ c: a, t: 'aum' + marca });
+        } else out.push({ c: '', t: 'aum (' + a.toLowerCase() + ' + ' + b.toLowerCase() + ')' });
+      } else {
+        var cc = vu.col[idx], cl = vu.cierre[idx]; idx++;
+        out.push({ c: cc, t: op + (cl === cc ? '' : '↑' + corto(cl)) });
+      }
+    });
+    return out;
+  }
+  function comprimir(etq) {
+    var runs = [];
+    etq.forEach(function (t) { if (runs.length && runs[runs.length - 1][1] === t) runs[runs.length - 1][0]++; else runs.push([1, t]); });
+    var it = runs.map(function (r) { return r[0] + ' ' + r[1]; }), res = [], i = 0;
+    while (i < it.length) {
+      var mejor = null;
+      [2, 3].forEach(function (per) {
+        var k = 1;
+        while (i + (k + 1) * per <= it.length && it.slice(i + k * per, i + (k + 1) * per).join('|') === it.slice(i, i + per).join('|')) k++;
+        if (k >= 2 && (!mejor || k * per > mejor[0] * mejor[1])) mejor = [k, per];
+      });
+      if (mejor) { res.push('(' + it.slice(i, i + mejor[1]).join(', ') + ') ×' + mejor[0]); i += mejor[0] * mejor[1]; }
+      else { res.push(it[i]); i++; }
+    }
+    return res.join(', ');
+  }
+  function tramos(vu) {
+    var f = fichas(vu), bloques = [];
+    f.forEach(function (x) { var u = bloques[bloques.length - 1]; if (u && u.c === x.c) u.t.push(x.t); else bloques.push({ c: x.c, t: [x.t] }); });
+    return bloques.map(function (b) { return { color: b.c, texto: comprimir(b.t) }; });
+  }
+  function textoVuelta(vu) {
+    var t = tramos(vu).map(function (b) { return (b.color ? b.color + ' ' : '') + b.texto; }).join(' · ');
+    if (vu.v === 1) t = t.replace('6 pb', '6 pb en am');
+    return 'V' + vu.v + ' (' + vu.n + '): ' + t;
+  }
+
+  var api = { FORMAS: FORMAS, generar: generar, perfil: perfil, operaciones: operaciones };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRMotor = api;
+})(this);

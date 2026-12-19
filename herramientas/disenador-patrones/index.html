@@ -1,0 +1,266 @@
+<title>Diseñador de patrones</title>
+<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos. Muestra la silueta de la pieza con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1418);--ink:light-dark(#2b2228,#f6eef2);--sub:light-dark(#6d5f67,#c9b8c1);--rosa:#E74E96;--rosa2:light-dark(#FBE4EF,#3b2230);--rosa3:light-dark(#FEF2F7,#261a20);--linea:light-dark(#f1d6e3,#4a3140);--hecho:light-dark(#eef7f0,#1f2e24);--verde:#2e8b57}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Hanken Grotesk',system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:'DynaPuff','Hanken Grotesk',system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,46px);color:var(--rosa)}
+h2{font-size:22px;margin-bottom:10px}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--rosa3)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--sub);margin:6px 0 0;max-width:62ch}
+.muestra{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;align-items:end}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--linea);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--rosa);outline-offset:1px}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--rosa);color:#fff;cursor:pointer}
+button.sec{background:var(--rosa2);color:var(--ink)}
+button.min{min-height:36px;padding:4px 12px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{background:var(--bg);color:var(--ink);border:1.5px solid var(--linea)}
+.chip[aria-pressed=true]{background:var(--rosa);color:#fff;border-color:var(--rosa)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.panel{background:var(--rosa3);border:1.5px solid var(--linea);border-radius:20px;padding:16px}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.campos .full{grid-column:1/-1}
+.check{display:flex;gap:8px;align-items:center;font-weight:600}
+.check input{width:22px;min-height:22px}
+details{margin-top:14px;border-top:1.5px solid var(--linea);padding-top:10px}
+summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.lista{display:grid;gap:10px;margin:8px 0}
+.fila{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border-radius:14px;background:var(--bg);border:1px solid var(--linea)}
+.fila .full{grid-column:1/-1;display:flex;justify-content:flex-end}
+.figura{display:grid;place-items:center;background:var(--bg);border-radius:16px;border:1px solid var(--linea);padding:10px}
+svg{width:100%;height:auto;max-height:420px}
+.datos{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0}
+.dato b{display:block;font-family:'DynaPuff',sans-serif;font-size:24px;color:var(--rosa);line-height:1.1}
+.dato span{font-size:13px;color:var(--sub)}
+.nota{font-size:14px;color:var(--sub);margin:10px 0 0}
+.avance{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1.5px solid var(--linea)}
+.barra{flex:1 1 160px;height:12px;border-radius:99px;background:var(--rosa2);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--verde);width:0}
+.vuelta{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:start;width:100%;text-align:left;background:none;color:var(--ink);border-radius:12px;padding:10px 8px;font-weight:400;min-height:44px;border-bottom:1px solid var(--linea)}
+.vuelta:hover{background:var(--rosa3)}
+.vuelta .v{font-weight:700;font-family:'DynaPuff',sans-serif;color:var(--rosa)}
+.vuelta .v small{display:block;font-family:'Hanken Grotesk',sans-serif;color:var(--sub);font-weight:600}
+.vuelta.hecha{background:var(--hecho);color:var(--sub)}
+.vuelta.hecha .v{color:var(--verde)}
+.vuelta.actual{outline:3px solid var(--rosa);background:var(--rosa3)}
+.tag{display:inline-block;border-radius:6px;padding:0 6px;font-weight:700;font-size:14px;border:1px solid #0003;margin-right:2px}
+.vacio{padding:24px;text-align:center;color:var(--sub)}
+@media(prefers-reduced-motion:no-preference){.barra i{transition:width .3s}}
+</style>
+
+<header class="band top"><div class="wrap">
+  <h1>Diseñador de patrones</h1>
+  <p class="lead">Elige la forma y las medidas de cada pieza: Rosina calcula el patrón vuelta por vuelta con tu muestra, tus colores y tu forma de cerrar los puntos. Toca una vuelta para marcar hasta dónde vas.</p>
+  <div class="muestra">
+    <label for="pb4">Puntos bajos en 4 cm<input id="pb4" type="number" inputmode="decimal" min="4" max="30" step="0.5" value="10"></label>
+    <label for="v4">Vueltas en 4 cm<input id="v4" type="number" inputmode="decimal" min="4" max="30" step="0.5" value="10"></label>
+  </div>
+  <div class="chips" id="chips"></div>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+  <section>
+    <div class="panel">
+      <h2 id="tit-pieza">Pieza</h2>
+      <div class="campos">
+        <label class="full" for="nombre">Nombre<input id="nombre" type="text" maxlength="40"></label>
+        <label class="full" for="forma">Forma<select id="forma"></select></label>
+        <label for="ancho">Ancho (cm)<input id="ancho" type="number" inputmode="decimal" min="1" max="60" step="0.5"></label>
+        <label for="alto" id="lab-alto">Alto (cm)<input id="alto" type="number" inputmode="decimal" min="1" max="80" step="0.5"></label>
+        <label class="full" for="ancho2" id="lab-ancho2" hidden><span id="txt-ancho2">Ancho de arriba (cm)</span><input id="ancho2" type="number" inputmode="decimal" min="0.5" max="60" step="0.5"></label>
+        <label for="color">Color de la pieza<select id="color"></select></label>
+        <label class="check" for="cerrada" style="align-self:end"><input id="cerrada" type="checkbox"> Se cierra al final</label>
+      </div>
+      <details id="det-franjas"><summary>Franjas de color (vueltas completas)</summary>
+        <div class="lista" id="franjas"></div>
+        <button type="button" class="sec min" id="mas-franja">Agregar franja</button>
+      </details>
+      <details id="det-manchas"><summary>Manchas (puntos seguidos, centradas)</summary>
+        <p class="nota">Centrada en «la mitad» queda al frente de la vuelta; en «el inicio» queda justo donde pones tu marcador.</p>
+        <div class="lista" id="manchas"></div>
+        <button type="button" class="sec min" id="mas-mancha">Agregar mancha</button>
+      </details>
+      <div class="chips"><button type="button" class="sec min" id="borrar">Quitar esta pieza</button></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="figura"><svg id="fig" viewBox="0 0 300 300" role="img" aria-label="Silueta de la pieza con sus colores"></svg></div>
+    <div class="datos" id="datos"></div>
+    <p class="nota" id="consejo"></p>
+    <div class="avance" id="avance">
+      <strong id="voy">Aún no empiezas</strong>
+      <div class="barra" aria-hidden="true"><i id="barra"></i></div>
+      <button type="button" class="sec min" id="deshacer">Deshacer</button>
+      <button type="button" class="sec min" id="copiar">Copiar patrón</button>
+    </div>
+    <p class="nota">Toca la vuelta que acabas de terminar: quedan marcadas en verde todas hasta ahí. <b>pb↑N</b> = ciérralo en negro, porque encima va negro.</p>
+    <div id="vueltas"></div>
+  </section>
+</div></main>
+
+<script src="motor.js"></script>
+<script>
+{
+const M = window.LRMotor;
+const COLORES = {BLANCO:'#f7f4ee',NEGRO:'#232023',ROSA:'#E74E96','ROSA CLARO':'#F7B9D5',LILA:'#9EA2F9',AZUL:'#93C7F9',BEIGE:'#E6CFA8',CAFÉ:'#8A5A3B',GRIS:'#9C9A9E',AMARILLO:'#F2D24B',ROJO:'#D63B3B',VERDE:'#5FAE6E',NARANJA:'#F08A3C'};
+const CLAVE = 'lrDisenadorPatrones';
+let id = 1;
+const nuevaId = () => 'p' + Date.now().toString(36) + (id++);
+const ejemplo = () => ({
+  muestra: {pb4: 10, v4: 10},
+  piezas: [
+    {id: nuevaId(), nombre: 'Cabeza', forma: 'bola', ancho: 8, alto: 8, color: 'BLANCO', cerrada: true, franjas: [], manchas: [{color: 'NEGRO', desde: 9, hasta: 22, puntos: 14, centro: 'mitad'}]},
+    {id: nuevaId(), nombre: 'Cuerpo', forma: 'pera', ancho: 9, alto: 11, ancho2: 4.5, color: 'BLANCO', cerrada: false, franjas: [], manchas: []},
+    {id: nuevaId(), nombre: 'Brazo (×2)', forma: 'cilindro', ancho: 2.4, alto: 7, color: 'BLANCO', cerrada: false, franjas: [{color: 'NEGRO', desde: 1, hasta: 3}], manchas: []},
+    {id: nuevaId(), nombre: 'Oreja (×2)', forma: 'oreja', ancho: 3.5, alto: 4.5, ancho2: 2.5, color: 'NEGRO', cerrada: false, franjas: [], manchas: []}
+  ],
+  activa: 0, progreso: {}
+});
+let E;
+try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { E = null; }
+if (!E || !Array.isArray(E.piezas) || !E.piezas.length) E = ejemplo();
+E.progreso = E.progreso || {};
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} };
+const $ = s => document.getElementById(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hex = c => COLORES[c] || '#cccccc';
+const opcionesColor = sel => Object.keys(COLORES).map(c => `<option value="${c}"${c === sel ? ' selected' : ''}>${c.charAt(0) + c.slice(1).toLowerCase()}</option>`).join('');
+
+$('forma').innerHTML = Object.entries(M.FORMAS).map(([k, f]) => `<option value="${k}">${f.nombre}</option>`).join('');
+const pieza = () => E.piezas[Math.min(E.activa, E.piezas.length - 1)];
+let resultado = null;
+
+function chips() {
+  $('chips').innerHTML = E.piezas.map((p, i) => `<button type="button" class="chip min" aria-pressed="${i === E.activa}" data-i="${i}">${esc(p.nombre || 'Pieza')}</button>`).join('')
+    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
+}
+function formulario() {
+  const p = pieza();
+  $('nombre').value = p.nombre || ''; $('forma').value = p.forma; $('ancho').value = p.ancho; $('alto').value = p.alto;
+  $('ancho2').value = p.ancho2 || ''; $('cerrada').checked = !!p.cerrada; $('color').innerHTML = opcionesColor(p.color);
+  $('tit-pieza').textContent = p.nombre || 'Pieza';
+  const f = M.FORMAS[p.forma];
+  $('lab-ancho2').hidden = !f.ancho2; if (f.ancho2) $('txt-ancho2').textContent = f.ancho2;
+  $('lab-alto').firstChild.textContent = p.forma === 'cilindro' || p.forma === 'cono' || p.forma === 'oreja' ? 'Largo (cm)' : 'Alto (cm)';
+  listas();
+}
+function listas() {
+  const p = pieza();
+  $('franjas').innerHTML = p.franjas.map((f, i) => `<div class="fila">
+    <label>Color<select data-l="franjas" data-i="${i}" data-k="color">${opcionesColor(f.color)}</select></label>
+    <span></span>
+    <label>Desde la V<input type="number" min="1" data-l="franjas" data-i="${i}" data-k="desde" value="${f.desde}"></label>
+    <label>Hasta la V<input type="number" min="1" data-l="franjas" data-i="${i}" data-k="hasta" value="${f.hasta}"></label>
+    <div class="full"><button type="button" class="sec min" data-quitar="franjas" data-i="${i}">Quitar</button></div></div>`).join('') || '<p class="nota">Sin franjas.</p>';
+  $('manchas').innerHTML = p.manchas.map((m, i) => `<div class="fila">
+    <label>Color<select data-l="manchas" data-i="${i}" data-k="color">${opcionesColor(m.color)}</select></label>
+    <label>Puntos de ancho<input type="number" min="1" data-l="manchas" data-i="${i}" data-k="puntos" value="${m.puntos}"></label>
+    <label>Desde la V<input type="number" min="1" data-l="manchas" data-i="${i}" data-k="desde" value="${m.desde}"></label>
+    <label>Hasta la V<input type="number" min="1" data-l="manchas" data-i="${i}" data-k="hasta" value="${m.hasta}"></label>
+    <label class="full" style="display:grid;justify-content:stretch">Centrada en<select data-l="manchas" data-i="${i}" data-k="centro">
+      <option value="mitad"${m.centro !== 'inicio' ? ' selected' : ''}>La mitad de la vuelta (frente)</option>
+      <option value="inicio"${m.centro === 'inicio' ? ' selected' : ''}>El inicio de la vuelta (tu marcador)</option></select></label>
+    <div class="full"><button type="button" class="sec min" data-quitar="manchas" data-i="${i}">Quitar</button></div></div>`).join('') || '<p class="nota">Sin manchas.</p>';
+}
+
+function dibujar(r) {
+  const svg = $('fig'), vs = r.vueltas, w = r.anchoPunto, h = r.altoVuelta, plana = r.resumen.plana;
+  let z = 0, prev = 0; const filas = [];
+  vs.forEach(v => {
+    const rad = plana ? v.n * w / 4 : v.n * w / (2 * Math.PI);
+    const dz = plana ? h : Math.sqrt(Math.max(h * h * 0.15, h * h - (rad - prev) ** 2));
+    z += dz; prev = rad; filas.push({v, rad, z, dz});
+  });
+  const alto = z, ancho = Math.max(...filas.map(f => f.rad)) * 2, pad = 0.6;
+  const W = ancho + pad * 2, H = alto + pad * 2;
+  const out = [];
+  filas.forEach(f => {
+    const y = H - pad - f.z, n = f.v.n, alt = f.dz + 0.02;
+    // mitad del frente: puntos con ángulo entre 1/4 y 3/4 de la vuelta
+    for (let i = 0; i < n; i++) {
+      const a0 = (i / n - 0.5) * 2 * Math.PI, a1 = ((i + 1) / n - 0.5) * 2 * Math.PI;
+      if (a1 < -Math.PI / 2 || a0 > Math.PI / 2) continue;
+      const x0 = W / 2 + f.rad * Math.sin(Math.max(a0, -Math.PI / 2)), x1 = W / 2 + f.rad * Math.sin(Math.min(a1, Math.PI / 2));
+      out.push(`<rect x="${x0.toFixed(3)}" y="${y.toFixed(3)}" width="${Math.max(0.01, x1 - x0 + 0.01).toFixed(3)}" height="${alt.toFixed(3)}" fill="${hex(f.v.col[i])}"/>`);
+    }
+  });
+  svg.setAttribute('viewBox', `0 0 ${W.toFixed(2)} ${H.toFixed(2)}`);
+  svg.innerHTML = `<defs><linearGradient id="luz" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity=".18"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs>`
+    + `<g>${out.join('')}</g>`
+    + filas.map(f => `<rect x="${(W / 2 - f.rad).toFixed(3)}" y="${(H - pad - f.z).toFixed(3)}" width="${(f.rad * 2).toFixed(3)}" height="${(f.dz + 0.02).toFixed(3)}" fill="url(#luz)"/>`).join('');
+}
+
+function render() {
+  const p = pieza();
+  try { resultado = M.generar(p, E.muestra); }
+  catch (e) { $('vueltas').innerHTML = `<p class="vacio">Revisa las medidas: ${esc(e.message)}</p>`; return; }
+  const r = resultado, s = r.resumen, cm = x => x.toFixed(1).replace('.', ',');
+  dibujar(r);
+  $('datos').innerHTML = [
+    [s.vueltas, 'vueltas'], [s.maximo, 'puntos en la vuelta más ancha'], [cm(s.anchoReal) + ' cm', s.plana ? 'de ancho (aplanada)' : 'de ancho (rellena)']
+  ].map(([a, b]) => `<div class="dato"><b>${a}</b><span>${b}</span></div>`).join('');
+  $('consejo').textContent = `Revisa con la regla en la V${s.vueltaMax}: debe medir unos ${cm(s.anchoReal)} cm de ancho.`
+    + (s.cerrada ? ` Rellena antes de la V${s.rellenar} y cierra al final.` : ' Queda abierta para coser; deja una hebra larga.');
+  const hecho = E.progreso[p.id] || 0;
+  $('vueltas').innerHTML = r.vueltas.map(v => {
+    const t = v.tramos.map(b => (b.color ? `<span class="tag" style="background:${hex(b.color)};color:${b.color === 'NEGRO' || b.color === 'CAFÉ' ? '#fff' : '#222'}">${esc(b.color)}</span> ` : '') + esc(b.texto)).join(' · ');
+    const txt = v.v === 1 ? t.replace('6 pb', '6 pb en am') : t;
+    const cls = v.v <= hecho ? 'hecha' : (v.v === hecho + 1 ? 'actual' : '');
+    return `<button type="button" class="vuelta ${cls}" data-v="${v.v}"><span class="v">V${v.v}<small>(${v.n})</small></span><span>${txt}</span></button>`;
+  }).join('');
+  avance();
+}
+function avance() {
+  const p = pieza(), total = resultado ? resultado.vueltas.length : 0, h = Math.min(E.progreso[p.id] || 0, total);
+  $('voy').textContent = h === 0 ? 'Aún no empiezas' : (h >= total ? '¡Pieza terminada!' : `Vas en la V${h + 1} · ${h} de ${total} hechas`);
+  $('barra').style.width = total ? (100 * h / total) + '%' : '0';
+}
+function todo() { chips(); formulario(); render(); guardar(); }
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  const p = pieza();
+  if (t.dataset.i != null && t.classList.contains('chip')) { E.activa = +t.dataset.i; todo(); }
+  else if (t.id === 'nueva') { E.piezas.push({id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: 'BLANCO', cerrada: true, franjas: [], manchas: []}); E.activa = E.piezas.length - 1; todo(); }
+  else if (t.id === 'reiniciar') { if (t.dataset.ok) { const m = E.muestra; E = ejemplo(); E.muestra = m; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Ejemplo'; }, 3000); } }
+  else if (t.id === 'borrar') { if (E.piezas.length < 2) return; if (t.dataset.ok) { E.piezas.splice(E.activa, 1); E.activa = 0; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Quitar esta pieza'; }, 3000); } }
+  else if (t.id === 'mas-franja') { p.franjas.push({color: 'NEGRO', desde: 1, hasta: 2}); listas(); render(); guardar(); }
+  else if (t.id === 'mas-mancha') { p.manchas.push({color: 'NEGRO', desde: 5, hasta: 10, puntos: 8, centro: 'mitad'}); listas(); render(); guardar(); }
+  else if (t.dataset.quitar) { p[t.dataset.quitar].splice(+t.dataset.i, 1); listas(); render(); guardar(); }
+  else if (t.dataset.v) { const v = +t.dataset.v; E.historial = E.historial || []; E.historial.push([p.id, E.progreso[p.id] || 0]); E.progreso[p.id] = (E.progreso[p.id] === v) ? v - 1 : v; render(); guardar(); }
+  else if (t.id === 'deshacer') { const h = (E.historial || []).pop(); if (h) { E.progreso[h[0]] = h[1]; render(); guardar(); } }
+  else if (t.id === 'copiar') {
+    if (!resultado) return;
+    const txt = `${p.nombre}\n` + resultado.vueltas.map(v => v.texto).join('\n');
+    navigator.clipboard.writeText(txt).then(() => { t.textContent = '¡Copiado!'; setTimeout(() => t.textContent = 'Copiar patrón', 2000); }, () => { t.textContent = 'No se pudo copiar'; });
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target, p = pieza();
+  if (t.id === 'pb4' || t.id === 'v4') { const v = parseFloat(t.value); if (v > 0) E.muestra[t.id] = v; render(); guardar(); return; }
+  if (t.dataset.l) { const it = p[t.dataset.l][+t.dataset.i]; it[t.dataset.k] = t.type === 'number' ? (parseFloat(t.value) || 1) : t.value; render(); guardar(); return; }
+  const num = ['ancho', 'alto', 'ancho2'];
+  if (num.includes(t.id)) { const v = parseFloat(t.value); if (v > 0) p[t.id] = v; }
+  else if (t.id === 'forma') { p.forma = t.value; p.cerrada = M.FORMAS[t.value].cerrada; if (M.FORMAS[t.value].ancho2 && !p.ancho2) p.ancho2 = Math.round(p.ancho * 5) / 10; }
+  else if (t.id === 'cerrada') p.cerrada = t.checked;
+  else if (t.id === 'color') p.color = t.value;
+  else if (t.id === 'nombre') p.nombre = t.value.trim() || 'Pieza';
+  else return;
+  todo();
+});
+$('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4;
+todo();
+}
+</script>
