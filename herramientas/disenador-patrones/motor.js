@@ -151,7 +151,7 @@
   }
 
   var INI = { BLANCO: 'B', NEGRO: 'N' };
-  function corto(c) { return INI[c] || c; }
+  function corto(c) { return INI[c] || String(c).split(/\s+/).map(function (w) { return w.charAt(0); }).join(''); }
   function fichas(vu) {
     var out = [], idx = 0;
     vu.ops.forEach(function (op) {
