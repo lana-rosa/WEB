@@ -395,3 +395,8 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] **Texto nuevo de «Nuestra historia» y cargos del equipo (encargo del Orquestador, 18-dic, 🟡):** esperan el sí de Jennifer y que confirme: (a) ~~quién culminó YSA~~ (resuelto 18-dic: solo Sara), (b) ~~curso de la UAM~~ (resuelto 18-dic: Sara y Jennifer), (c) ~~Camila Tejedora~~ (permiso dado 18-dic), (d) ~~Mecatrónica~~ (Jennifer: no se publica), (e) ~~Artesanías~~ (desde 2026) y (f) ~~cuatro países~~ (confirmado). Armado en la rama; espera el sí final de Jennifer para publicar.
 - [ ] **Apertura aplazada sin fecha (18-dic):** textos «Próximamente anunciaremos la fecha de apertura» listos en la rama; publicar antes del 24-dic con el sí de Jennifer. Cuando haya fecha: cambiar los textos, poner la fecha en `js/apertura.js`, devolver el horario y `openingHoursSpecification` en la tienda física y reactivar el cron de `activar-apertura.yml`. `js/pago.js` lo corrige el chat 5.
 - [ ] **Ideas para después:** galería «De tu foto a tu amigurumi» con 3 o 4 casos reales con permiso (la pregunta frecuente de Manizales ya está publicada, #941). Logos de terceros solo si Jennifer los manda.
+
+## 🧶 Diseño de patrones (chat abierto el 19-dic-2026; detalle en `herramientas/memoria/diseno-patrones.md`)
+- [ ] Preguntar a Jennifer, una a la vez: muestra habitual (lana, aguja, puntos y vueltas en 10 cm), abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas escritas).
+- [ ] Proponer el plan de la etapa 1 (motor de patrones) en pocas líneas y esperar su sí.
+- [ ] Etapa 2 (visor 3D) y etapa 3 (de foto a diseño): después de la 1.
