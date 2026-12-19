@@ -8,6 +8,23 @@
 ## Regla de propiedad intelectual (decidida con Jennifer)
 Patrones comprados a otras diseñadoras: solo estudio personal de Jennifer. No se copian, no se suben al repositorio ni a herramientas, no se generan patrones que los reproduzcan o sigan de cerca. Se aprende la forma de diseñar de Jennifer (proporciones, caras, abreviaturas, cómo explica). Técnicas generales del crochet: libres. Si algo dependiera de un patrón ajeno: parar y preguntar.
 
+## Cómo diseña Jennifer: reglas fijas (leer ANTES de escribirle cualquier patrón)
+Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
+1. **Muestra habitual:** hilo de macramé Miratex, aguja de 2,5 mm, **25 pb × 25 vueltas en 10 cm** (10 × 10 en 4 cm, contado por ella). Con otro hilo, pedirle que cuente cuántos puntos caben en 4 cm.
+2. **Un solo marcador, al final de cada vuelta.** Cada vuelta se escribe contada desde su primer punto, con los colores dentro de la vuelta. Nada de marcadores extra.
+3. **Cambio de color:** el punto de abajo se cierra (último lazo) en el color del punto que va ENCIMA. Notación: `pb↑N` es un punto tejido del color del tramo y cerrado en negro; `pb↑B` es lo mismo, cerrado en blanco. En un aumento partido se escribe «aum (negro + blanco)».
+4. **Simetría de manchas:** nunca suponer dónde cae el inicio de la vuelta en piezas que empiezan con cadeneta. Pedir una vuelta de control («¿cómo te quedó la V7?») y calcular el resto desde ahí. En piezas con anillo mágico, fijar el inicio en un lugar con sentido: cabeza en el mentón, cuerpo en la espalda.
+5. **Abreviaturas:** las de Lana Rosa: am, cad, pb, aum, dism, pd, mpa, pa; V = vuelta. Colores en mayúscula (BLANCO, NEGRO).
+6. **Cómo le gusta recibirlo:** pieza por pieza, vuelta por vuelta, con el número de puntos entre paréntesis; al final el armado (dónde van ojos, nariz, orejas y patas, con números de vuelta y de punto). Pecas y detalles pequeños: bordados, no tejidos. Una revisión con foto y regla en una vuelta clave.
+7. **Tamaño:** ella da el alto final (por ejemplo 20 cm); se calcula con su muestra y se le dice qué medida debe tener la pieza en una vuelta clave para comprobarlo.
+8. **Pendiente de aprender:** sus abreviaturas preferidas, si las tiene distintas, y 2 o 3 piezas propias de Lana Rosa con sus vueltas, para aprender sus proporciones y sus caras.
+
+## Plan del programa «De foto a patrón en 3D» (propuesto a Jennifer el 19-dic-2026; espera su sí)
+- **Paso 1. Motor de piezas:** formas básicas (bola, huevo, pera, cilindro, cono, oreja plana) + medida en cm + muestra → vuelta por vuelta con aumentos y disminuciones repartidos y corridos, colores por zonas y la regla 3. Es una página privada, sin publicar, que ella abre en el celular.
+- **Paso 2. Visor 3D:** cada vuelta se dibuja como un anillo (radio = puntos × ancho del punto ÷ 2π; alto = vueltas × alto de la vuelta). Las piezas se arman en un muñeco que se gira con el dedo y se pinta con los colores reales; si cambia una vuelta, cambia la figura. Librería 3D copiada dentro del sitio (como `/js/vendor/`), sin pedir nada afuera.
+- **Paso 3. De la foto al diseño:** ella sube la foto y marca encima cada pieza (óvalos para cabeza, cuerpo, patas y orejas) y los colores. El programa mide proporciones y propone formas y tamaños, que ella ajusta; el motor saca el patrón y el visor lo muestra. Más adelante, Rosina podría proponer las piezas sola (toca a Rosina: 🔴, se pregunta al Orquestador).
+- Todo nace privado en `herramientas/`. Llevarlo a la agenda («Diseña tu patrón») o a la web es decisión de Jennifer y de los chats de agenda.
+
 ## Bitácora
 - 19-dic-2026: chat creado; archivo, índice y sección de `PENDIENTES.md`. Primera pregunta a Jennifer: su muestra habitual (lana, aguja, puntos en 10 cm). Faltan: abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas), plan de la etapa 1 y su sí.
 - 19-dic-2026: Jennifer respondió su muestra habitual: **hilo de macramé Miratex y aguja de 2,5 mm** (puntos en 10 cm: aún sin medir). Pidió ayuda para su perrito blanco y negro (pañoleta rosada) hecho con un patrón COMPRADO: se le dieron en el chat los cambios de color de la cabeza, solo para su uso personal. El patrón ajeno no se guardó en ningún archivo ni herramienta. Método reutilizable para el motor: seguir el ángulo de cada punto vuelta a vuelta para ubicar el centro de la cara; las manchas son bloques de puntos seguidos centrados ahí (lista blanca en la frente y blanco en el mentón).
