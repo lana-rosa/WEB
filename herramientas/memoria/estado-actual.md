@@ -42,3 +42,5 @@
 - **Revista (9-dic-2026):** publicado «13, 15 o 20 cm: cómo elegir el tamaño de tu amigurumi personalizado» (#912). Pendiente: Jennifer debe confirmar la casilla «sin retracto» de personalizados (🔴, el Orquestador dice que ya dio el sí, yo le pregunté directo; la abogada pidió texto de información y prueba, no renuncia).
 
 - **Casilla sin retracto (10-dic-2026):** la web ya la muestra a quien paga un personalizado (#914). Migración 43 aplicada y `crear-pago-wompi` v38 desplegado (10-dic): el servidor ya la exige. Falta probar un pedido personalizado real.
+
+- **Diseño de patrones (19-dic-2026):** chat nuevo; archivo `diseno-patrones.md`. Muestra de Jennifer: macramé Miratex, aguja de 2,5 mm, 25 × 25 en 10 cm. Regla de color: el punto de abajo se cierra en el color del de arriba. Ayudando con un perrito blanco y negro de 20 cm (patrón comprado, solo uso personal, nada al repositorio). Falta: su foto en la V20 y proponer el plan del motor (etapa 1).

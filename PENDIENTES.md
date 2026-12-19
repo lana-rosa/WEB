@@ -397,6 +397,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] **Ideas para después:** galería «De tu foto a tu amigurumi» con 3 o 4 casos reales con permiso (la pregunta frecuente de Manizales ya está publicada, #941). Logos de terceros solo si Jennifer los manda.
 
 ## 🧶 Diseño de patrones (chat abierto el 19-dic-2026; detalle en `herramientas/memoria/diseno-patrones.md`)
-- [ ] Preguntar a Jennifer, una a la vez: muestra habitual (lana, aguja, puntos y vueltas en 10 cm), abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas escritas).
+- [ ] Preguntar a Jennifer, una a la vez: ~~muestra~~ (hecho 19-dic: macramé Miratex, aguja de 2,5 mm, 25 × 25 en 10 cm, contado por ella), abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas escritas).
+- [ ] Perrito blanco y negro de 20 cm (uso personal): esperar la foto de la cabeza en la V20 y decidir con ella si se alarga el hocico (+2 vueltas blancas después de la V13).
 - [ ] Proponer el plan de la etapa 1 (motor de patrones) en pocas líneas y esperar su sí.
 - [ ] Etapa 2 (visor 3D) y etapa 3 (de foto a diseño): después de la 1.
