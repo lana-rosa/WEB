@@ -398,7 +398,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 
 ## 🧶 Diseño de patrones (chat abierto el 19-dic-2026; detalle en `herramientas/memoria/diseno-patrones.md`)
 - [ ] Preguntar a Jennifer, una a la vez: ~~muestra~~ (hecho 19-dic: macramé Miratex, aguja de 2,5 mm, 25 × 25 en 10 cm, contado por ella), abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas escritas).
-- [ ] Perrito blanco y negro de 20 cm (uso personal): esperar la foto de la cabeza en la V20 y decidir con ella si se alarga el hocico (+2 vueltas blancas después de la V13).
+- [ ] Perrito blanco y negro de 20 cm (pedido de un cliente): se le dio la versión 2 (hocico corto, proporciones del perrito sentado de la página). Esperar su foto de la cabeza en la V13 (unos 7,5 cm de ancho) y si le gusta el hocico.
 - [x] Plan del programa propuesto y aprobado («Empieza el paso 1», 19-dic).
 - [ ] Paso 1: el diseñador ya está construido (`herramientas/disenador-patrones/`, prueba `probar_motor.js`: 7 formas bien). Jennifer confirmó el 19-dic que las cuentas le cuadran. Siguen: colores reales con las cartas de Miratex, aumentos concentrados, guardar el avance en su cuenta y no solo en el aparato, y la conexión con «Diseña tu patrón» de la agenda (es de otro chat: avisar al Orquestador).
 - [ ] Etapa 2 (visor 3D) y etapa 3 (de foto a diseño): después de la 1.
