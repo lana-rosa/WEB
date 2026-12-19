@@ -111,7 +111,7 @@ input[type=color]{padding:2px;width:64px}
     </div>
     <div class="panel" style="margin-top:16px">
       <h2>Hilos que necesitas</h2>
-      <p class="nota" style="margin-top:0">De todas las piezas (contando las que se repiten), con un 15 % de más. Colores de la Mercería; en pantalla se ven aproximados.</p>
+      <p class="nota" style="margin-top:0">De todas las piezas (contando las que se repiten), con un 15 % de más. Son cantidades aproximadas: quien teje más flojo gasta más hilo. Colores de la Mercería; en pantalla se ven aproximados.</p>
       <div class="hilos" id="hilos"></div>
       <label for="cmpunto" style="margin-top:12px">Hilo por punto bajo (cm) <input id="cmpunto" type="number" inputmode="decimal" min="0.5" max="10" step="0.1"></label>
       <p class="nota">Para afinarlo: teje 10 pb, desteje y mide el hilo; divide entre 10.</p>
@@ -261,7 +261,7 @@ function render() {
   $('datos').innerHTML = [
     [s.vueltas, 'vueltas'], [s.maximo, 'puntos en la vuelta más ancha'], [cm(s.anchoReal) + ' cm', s.plana ? 'de ancho (aplanada)' : 'de ancho (rellena)']
   ].map(([a, b]) => `<div class="dato"><b>${a}</b><span>${b}</span></div>`).join('');
-  $('consejo').textContent = `Revisa con la regla en la V${s.vueltaMax}: debe medir unos ${cm(s.anchoReal)} cm de ancho.`
+  $('consejo').textContent = `Medidas aproximadas: cambian si tejes más apretado o más flojo. Revisa con la regla en la V${s.vueltaMax}: debe medir unos ${cm(s.anchoReal)} cm de ancho; si no, ajusta tu muestra arriba.`
     + (s.cerrada ? ` Rellena antes de la V${s.rellenar} y cierra al final.` : ' Queda abierta para coser; deja una hebra larga.');
   const hecho = E.progreso[p.id] || 0;
   $('vueltas').innerHTML = r.vueltas.map(v => {
@@ -319,7 +319,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'deshacer') { const h = (E.historial || []).pop(); if (h) { E.progreso[h[0]] = h[1]; render(); guardar(); } }
   else if (t.id === 'copiar') {
     if (!resultado) return;
-    const txt = `${p.nombre}\n` + resultado.vueltas.map(v => v.texto).join('\n');
+    const txt = `${p.nombre}\nMedidas aproximadas: varían según si se teje más apretado o más flojo.\n` + resultado.vueltas.map(v => v.texto).join('\n');
     navigator.clipboard.writeText(txt).then(() => { t.textContent = '¡Copiado!'; setTimeout(() => t.textContent = 'Copiar patrón', 2000); }, () => { t.textContent = 'No se pudo copiar'; });
   }
 });
