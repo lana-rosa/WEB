@@ -1,5 +1,5 @@
 <title>Diseñador de patrones</title>
-<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos. Muestra la silueta de la pieza con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
+<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos, elige los hilos del catálogo de la Mercería y calcula cuánto hilo se necesita. Muestra la silueta de la pieza con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -55,16 +55,26 @@ svg{width:100%;height:auto;max-height:420px}
 .vuelta.hecha .v{color:var(--verde)}
 .vuelta.actual{outline:3px solid var(--rosa);background:var(--rosa3)}
 .tag{display:inline-block;border-radius:6px;padding:0 6px;font-weight:700;font-size:14px;border:1px solid #0003;margin-right:2px}
+.sw{display:inline-block;width:22px;height:22px;border-radius:50%;border:1.5px solid #0003;vertical-align:middle;flex:none}
+.conColor{display:flex;gap:8px;align-items:center}
+.hilos{display:grid;gap:8px;margin-top:10px}
+.hilo{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--linea);border-radius:14px;padding:10px 12px}
+.hilo small{display:block;color:var(--sub)}
+.hilo b.cant{font-family:'DynaPuff',sans-serif;color:var(--rosa);text-align:right}
+.parecidos{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.parecidos button{display:flex;gap:8px;align-items:center}
+input[type=color]{padding:2px;width:64px}
 .vacio{padding:24px;text-align:center;color:var(--sub)}
 @media(prefers-reduced-motion:no-preference){.barra i{transition:width .3s}}
 </style>
 
 <header class="band top"><div class="wrap">
   <h1>Diseñador de patrones</h1>
-  <p class="lead">Elige la forma y las medidas de cada pieza: Rosina calcula el patrón vuelta por vuelta con tu muestra, tus colores y tu forma de cerrar los puntos. Toca una vuelta para marcar hasta dónde vas.</p>
+  <p class="lead">Elige la forma, las medidas y los hilos de la Mercería para cada pieza: Rosina calcula el patrón vuelta por vuelta con tu muestra, tus colores y tu forma de cerrar los puntos. Toca una vuelta para marcar hasta dónde vas.</p>
   <div class="muestra">
     <label for="pb4">Puntos bajos en 4 cm<input id="pb4" type="number" inputmode="decimal" min="4" max="30" step="0.5" value="10"></label>
     <label for="v4">Vueltas en 4 cm<input id="v4" type="number" inputmode="decimal" min="4" max="30" step="0.5" value="10"></label>
+    <label for="linea" style="flex:1 1 240px">Hilo de la Mercería<select id="linea"></select></label>
   </div>
   <div class="chips" id="chips"></div>
 </div></header>
@@ -79,7 +89,8 @@ svg{width:100%;height:auto;max-height:420px}
         <label for="ancho">Ancho (cm)<input id="ancho" type="number" inputmode="decimal" min="1" max="60" step="0.5"></label>
         <label for="alto" id="lab-alto">Alto (cm)<input id="alto" type="number" inputmode="decimal" min="1" max="80" step="0.5"></label>
         <label class="full" for="ancho2" id="lab-ancho2" hidden><span id="txt-ancho2">Ancho de arriba (cm)</span><input id="ancho2" type="number" inputmode="decimal" min="0.5" max="60" step="0.5"></label>
-        <label for="color">Color de la pieza<select id="color"></select></label>
+        <label class="full" for="color">Color de la pieza<span class="conColor"><span class="sw" id="sw-color"></span><select id="color"></select></span></label>
+        <label for="cantidad">¿Cuántas iguales?<input id="cantidad" type="number" inputmode="numeric" min="1" max="20" step="1"></label>
         <label class="check" for="cerrada" style="align-self:end"><input id="cerrada" type="checkbox"> Se cierra al final</label>
       </div>
       <details id="det-franjas"><summary>Franjas de color (vueltas completas)</summary>
@@ -91,7 +102,19 @@ svg{width:100%;height:auto;max-height:420px}
         <div class="lista" id="manchas"></div>
         <button type="button" class="sec min" id="mas-mancha">Agregar mancha</button>
       </details>
+      <details id="det-buscar"><summary>Busca el hilo más parecido a un color</summary>
+        <p class="nota">Elige el color que quieres (por ejemplo, el de una foto) y te muestro los hilos de la Mercería que más se parecen.</p>
+        <label for="buscar" style="display:flex;gap:10px;align-items:center">Color que buscas <input id="buscar" type="color" value="#e74e96"></label>
+        <div class="parecidos" id="parecidos"></div>
+      </details>
       <div class="chips"><button type="button" class="sec min" id="borrar">Quitar esta pieza</button></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <h2>Hilos que necesitas</h2>
+      <p class="nota" style="margin-top:0">De todas las piezas (contando las que se repiten), con un 15 % de más. Colores de la Mercería; en pantalla se ven aproximados.</p>
+      <div class="hilos" id="hilos"></div>
+      <label for="cmpunto" style="margin-top:12px">Hilo por punto bajo (cm) <input id="cmpunto" type="number" inputmode="decimal" min="0.5" max="10" step="0.1"></label>
+      <p class="nota">Para afinarlo: teje 10 pb, desteje y mide el hilo; divide entre 10.</p>
     </div>
   </section>
 
@@ -110,33 +133,57 @@ svg{width:100%;height:auto;max-height:420px}
   </section>
 </div></main>
 
+<script src="catalogo.js"></script>
 <script src="motor.js"></script>
 <script>
 {
 const M = window.LRMotor;
-const COLORES = {BLANCO:'#f7f4ee',NEGRO:'#232023',ROSA:'#E74E96','ROSA CLARO':'#F7B9D5',LILA:'#9EA2F9',AZUL:'#93C7F9',BEIGE:'#E6CFA8',CAFÉ:'#8A5A3B',GRIS:'#9C9A9E',AMARILLO:'#F2D24B',ROJO:'#D63B3B',VERDE:'#5FAE6E',NARANJA:'#F08A3C'};
+const CAT = window.LRCatalogo || [];
+const porId = Object.fromEntries(CAT.map(h => [h.id, h]));
+const LINEAS = [...new Map(CAT.map(h => [h.marca + '|' + h.linea, {id: h.marca + '|' + h.linea, nombre: h.linea + ' · ' + h.marca, estado: h.estado}])).values()];
+const deLinea = l => CAT.filter(h => h.marca + '|' + h.linea === l).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const distancia = (a, b) => { const [r1, g1, b1] = rgb(a), [r2, g2, b2] = rgb(b), rm = (r1 + r2) / 2; return Math.sqrt((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2); };
+const masParecido = (hex, l) => deLinea(l).slice().sort((a, b) => distancia(hex, a.hex) - distancia(hex, b.hex));
+// nombre que sale en el patrón: el del color; si en la línea hay dos con el mismo nombre, con su código
+function etiqueta(id) {
+  const h = porId[id]; if (!h) return 'COLOR';
+  const dup = deLinea(h.marca + '|' + h.linea).filter(x => x.nombre === h.nombre).length > 1;
+  return (h.nombre + (dup ? ' ' + h.codigo : '')).toUpperCase();
+}
 const CLAVE = 'lrDisenadorPatrones';
 let id = 1;
 const nuevaId = () => 'p' + Date.now().toString(36) + (id++);
-const ejemplo = () => ({
-  muestra: {pb4: 10, v4: 10},
-  piezas: [
-    {id: nuevaId(), nombre: 'Cabeza', forma: 'bola', ancho: 8, alto: 8, color: 'BLANCO', cerrada: true, franjas: [], manchas: [{color: 'NEGRO', desde: 9, hasta: 22, puntos: 14, centro: 'mitad'}]},
-    {id: nuevaId(), nombre: 'Cuerpo', forma: 'pera', ancho: 9, alto: 11, ancho2: 4.5, color: 'BLANCO', cerrada: false, franjas: [], manchas: []},
-    {id: nuevaId(), nombre: 'Brazo (×2)', forma: 'cilindro', ancho: 2.4, alto: 7, color: 'BLANCO', cerrada: false, franjas: [{color: 'NEGRO', desde: 1, hasta: 3}], manchas: []},
-    {id: nuevaId(), nombre: 'Oreja (×2)', forma: 'oreja', ancho: 3.5, alto: 4.5, ancho2: 2.5, color: 'NEGRO', cerrada: false, franjas: [], manchas: []}
-  ],
-  activa: 0, progreso: {}
-});
+const LINEA0 = 'Miratex|Hilo Macramé';
+const hiloDe = (nombre, l) => (deLinea(l).find(h => h.nombre.toLowerCase() === String(nombre).toLowerCase()) || deLinea(l)[0] || {}).id;
+const ejemplo = () => {
+  const B = hiloDe('blanco', LINEA0), N = hiloDe('negro', LINEA0);
+  return {
+    muestra: {pb4: 10, v4: 10}, linea: LINEA0,
+    piezas: [
+      {id: nuevaId(), nombre: 'Cabeza', forma: 'bola', ancho: 8, alto: 8, color: B, cantidad: 1, cerrada: true, franjas: [], manchas: [{color: N, desde: 9, hasta: 22, puntos: 14, centro: 'mitad'}]},
+      {id: nuevaId(), nombre: 'Cuerpo', forma: 'pera', ancho: 9, alto: 11, ancho2: 4.5, color: B, cantidad: 1, cerrada: false, franjas: [], manchas: []},
+      {id: nuevaId(), nombre: 'Brazo', forma: 'cilindro', ancho: 2.4, alto: 7, color: B, cantidad: 2, cerrada: false, franjas: [{color: N, desde: 1, hasta: 3}], manchas: []},
+      {id: nuevaId(), nombre: 'Oreja', forma: 'oreja', ancho: 3.5, alto: 4.5, ancho2: 2.5, color: N, cantidad: 2, cerrada: false, franjas: [], manchas: []}
+    ],
+    activa: 0, progreso: {}
+  };
+};
 let E;
 try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { E = null; }
 if (!E || !Array.isArray(E.piezas) || !E.piezas.length) E = ejemplo();
 E.progreso = E.progreso || {};
+if (!E.linea || !deLinea(E.linea).length) E.linea = LINEA0;
+// diseños guardados antes del catálogo: pasar nombres de color a hilos de la línea
+const arreglar = c => porId[c] ? c : hiloDe(c, E.linea);
+E.piezas.forEach(p => { p.color = arreglar(p.color); p.cantidad = p.cantidad || 1; (p.franjas || []).forEach(f => f.color = arreglar(f.color)); (p.manchas || []).forEach(m => m.color = arreglar(m.color)); });
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} };
 const $ = s => document.getElementById(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hex = c => COLORES[c] || '#cccccc';
-const opcionesColor = sel => Object.keys(COLORES).map(c => `<option value="${c}"${c === sel ? ' selected' : ''}>${c.charAt(0) + c.slice(1).toLowerCase()}</option>`).join('');
+let hexEtq = {};
+const hex = c => hexEtq[c] || (porId[c] && porId[c].hex) || '#cccccc';
+const opcionesColor = sel => deLinea(E.linea).map(h => `<option value="${esc(h.id)}"${h.id === sel ? ' selected' : ''}>${esc(h.nombre.charAt(0).toUpperCase() + h.nombre.slice(1))} · ${esc(h.codigo)}</option>`).join('');
+$('linea').innerHTML = LINEAS.map(l => `<option value="${esc(l.id)}">${esc(l.nombre)}${l.estado === 'pedido' ? '' : ' (aún no comprado)'}</option>`).join('');
 
 $('forma').innerHTML = Object.entries(M.FORMAS).map(([k, f]) => `<option value="${k}">${f.nombre}</option>`).join('');
 const pieza = () => E.piezas[Math.min(E.activa, E.piezas.length - 1)];
@@ -150,6 +197,7 @@ function formulario() {
   const p = pieza();
   $('nombre').value = p.nombre || ''; $('forma').value = p.forma; $('ancho').value = p.ancho; $('alto').value = p.alto;
   $('ancho2').value = p.ancho2 || ''; $('cerrada').checked = !!p.cerrada; $('color').innerHTML = opcionesColor(p.color);
+  $('cantidad').value = p.cantidad || 1; $('sw-color').style.background = hex(p.color); $('linea').value = E.linea;
   $('tit-pieza').textContent = p.nombre || 'Pieza';
   const f = M.FORMAS[p.forma];
   $('lab-ancho2').hidden = !f.ancho2; if (f.ancho2) $('txt-ancho2').textContent = f.ancho2;
@@ -159,14 +207,13 @@ function formulario() {
 function listas() {
   const p = pieza();
   $('franjas').innerHTML = p.franjas.map((f, i) => `<div class="fila">
-    <label>Color<select data-l="franjas" data-i="${i}" data-k="color">${opcionesColor(f.color)}</select></label>
-    <span></span>
+    <label class="full">Color<span class="conColor"><span class="sw" style="background:${hex(f.color)}"></span><select data-l="franjas" data-i="${i}" data-k="color">${opcionesColor(f.color)}</select></span></label>
     <label>Desde la V<input type="number" min="1" data-l="franjas" data-i="${i}" data-k="desde" value="${f.desde}"></label>
     <label>Hasta la V<input type="number" min="1" data-l="franjas" data-i="${i}" data-k="hasta" value="${f.hasta}"></label>
     <div class="full"><button type="button" class="sec min" data-quitar="franjas" data-i="${i}">Quitar</button></div></div>`).join('') || '<p class="nota">Sin franjas.</p>';
   $('manchas').innerHTML = p.manchas.map((m, i) => `<div class="fila">
-    <label>Color<select data-l="manchas" data-i="${i}" data-k="color">${opcionesColor(m.color)}</select></label>
-    <label>Puntos de ancho<input type="number" min="1" data-l="manchas" data-i="${i}" data-k="puntos" value="${m.puntos}"></label>
+    <label class="full">Color<span class="conColor"><span class="sw" style="background:${hex(m.color)}"></span><select data-l="manchas" data-i="${i}" data-k="color">${opcionesColor(m.color)}</select></span></label>
+    <label class="full">Puntos de ancho<input type="number" min="1" data-l="manchas" data-i="${i}" data-k="puntos" value="${m.puntos}"></label>
     <label>Desde la V<input type="number" min="1" data-l="manchas" data-i="${i}" data-k="desde" value="${m.desde}"></label>
     <label>Hasta la V<input type="number" min="1" data-l="manchas" data-i="${i}" data-k="hasta" value="${m.hasta}"></label>
     <label class="full" style="display:grid;justify-content:stretch">Centrada en<select data-l="manchas" data-i="${i}" data-k="centro">
@@ -204,7 +251,10 @@ function dibujar(r) {
 
 function render() {
   const p = pieza();
-  try { resultado = M.generar(p, E.muestra); }
+  const usados = [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(m => m.color)];
+  hexEtq = {}; usados.forEach(id => { hexEtq[etiqueta(id)] = hex(id); });
+  const conEtq = Object.assign({}, p, {color: etiqueta(p.color), franjas: p.franjas.map(f => Object.assign({}, f, {color: etiqueta(f.color)})), manchas: p.manchas.map(m => Object.assign({}, m, {color: etiqueta(m.color)}))});
+  try { resultado = M.generar(conEtq, E.muestra); }
   catch (e) { $('vueltas').innerHTML = `<p class="vacio">Revisa las medidas: ${esc(e.message)}</p>`; return; }
   const r = resultado, s = r.resumen, cm = x => x.toFixed(1).replace('.', ',');
   dibujar(r);
@@ -215,30 +265,56 @@ function render() {
     + (s.cerrada ? ` Rellena antes de la V${s.rellenar} y cierra al final.` : ' Queda abierta para coser; deja una hebra larga.');
   const hecho = E.progreso[p.id] || 0;
   $('vueltas').innerHTML = r.vueltas.map(v => {
-    const t = v.tramos.map(b => (b.color ? `<span class="tag" style="background:${hex(b.color)};color:${b.color === 'NEGRO' || b.color === 'CAFÉ' ? '#fff' : '#222'}">${esc(b.color)}</span> ` : '') + esc(b.texto)).join(' · ');
+    const t = v.tramos.map(b => (b.color ? `<span class="tag" style="background:${hex(b.color)};color:${oscuro(hex(b.color)) ? '#fff' : '#222'}">${esc(b.color)}</span> ` : '') + esc(b.texto)).join(' · ');
     const txt = v.v === 1 ? t.replace('6 pb', '6 pb en am') : t;
     const cls = v.v <= hecho ? 'hecha' : (v.v === hecho + 1 ? 'actual' : '');
     return `<button type="button" class="vuelta ${cls}" data-v="${v.v}"><span class="v">V${v.v}<small>(${v.n})</small></span><span>${txt}</span></button>`;
   }).join('');
   avance();
 }
+const oscuro = h => { const [r, g, b] = rgb(h); return (r * 299 + g * 587 + b * 114) / 1000 < 140; };
+const anchoPunto = () => 4 / E.muestra.pb4;
+const cmPunto = () => E.cmPunto || Math.round(anchoPunto() * 4.75 * 10) / 10;
+function hilos() {
+  const cuenta = {};
+  E.piezas.forEach(p => {
+    const mapa = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(m => m.color)].forEach(id => mapa[etiqueta(id)] = id);
+    let r; try { r = M.generar(Object.assign({}, p, {color: etiqueta(p.color), franjas: p.franjas.map(f => Object.assign({}, f, {color: etiqueta(f.color)})), manchas: p.manchas.map(m => Object.assign({}, m, {color: etiqueta(m.color)}))}), E.muestra); } catch (e) { return; }
+    r.vueltas.forEach(v => v.col.forEach(c => { const id = mapa[c]; cuenta[id] = (cuenta[id] || 0) + (p.cantidad || 1); }));
+  });
+  $('cmpunto').value = cmPunto();
+  $('hilos').innerHTML = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([id, pts]) => {
+    const h = porId[id] || {}, m = pts * cmPunto() / 100 * 1.15;
+    const g = h.mg ? m / h.mg : null, uni = parseFloat(String(h.pres).match(/(\d+)\s*g/)?.[1] || h.pres) || null;
+    const cuanto = g && uni ? `${Math.max(1, Math.ceil(g / uni))} ${uni >= 500 ? 'cono' : 'ovillo'}${Math.ceil(g / uni) > 1 ? 's' : ''} · ${Math.ceil(g)} g` : `${Math.ceil(m)} m`;
+    return `<div class="hilo"><span class="sw" style="background:${h.hex}"></span><span><b>${esc(h.nombre.charAt(0).toUpperCase() + h.nombre.slice(1))} · ${esc(h.codigo)}</b><small>${esc(h.linea)} (${esc(h.marca)}) · ${h.estado === 'pedido' ? 'pedido a ' + esc(h.marca) : 'aún no comprado'}${g ? ' · unos ' + Math.ceil(m) + ' m' : ''}</small></span><b class="cant">${cuanto}</b></div>`;
+  }).join('') || '<p class="nota">Agrega una pieza para ver los hilos.</p>';
+}
+function parecidos() {
+  const hx = $('buscar').value, aqui = masParecido(hx, E.linea).slice(0, 3);
+  const otros = CAT.filter(h => h.marca + '|' + h.linea !== E.linea).sort((a, b) => distancia(hx, a.hex) - distancia(hx, b.hex)).slice(0, 2);
+  $('parecidos').innerHTML = aqui.map(h => `<button type="button" class="chip min" data-usar="${esc(h.id)}"><span class="sw" style="background:${h.hex}"></span>${esc(h.nombre)} · ${esc(h.codigo)}</button>`).join('')
+    + (otros.length ? `<p class="nota" style="flex-basis:100%">En otras líneas: ${otros.map(h => `${esc(h.nombre)} ${esc(h.codigo)} (${esc(h.linea)})`).join(', ')}.</p>` : '')
+    + '<p class="nota" style="flex-basis:100%">Toca uno para usarlo como color de esta pieza.</p>';
+}
 function avance() {
   const p = pieza(), total = resultado ? resultado.vueltas.length : 0, h = Math.min(E.progreso[p.id] || 0, total);
   $('voy').textContent = h === 0 ? 'Aún no empiezas' : (h >= total ? '¡Pieza terminada!' : `Vas en la V${h + 1} · ${h} de ${total} hechas`);
   $('barra').style.width = total ? (100 * h / total) + '%' : '0';
 }
-function todo() { chips(); formulario(); render(); guardar(); }
+function todo() { chips(); formulario(); render(); hilos(); parecidos(); guardar(); }
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const p = pieza();
   if (t.dataset.i != null && t.classList.contains('chip')) { E.activa = +t.dataset.i; todo(); }
-  else if (t.id === 'nueva') { E.piezas.push({id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: 'BLANCO', cerrada: true, franjas: [], manchas: []}); E.activa = E.piezas.length - 1; todo(); }
+  else if (t.dataset.usar) { p.color = t.dataset.usar; todo(); }
+  else if (t.id === 'nueva') { E.piezas.push({id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: hiloDe('blanco', E.linea), cantidad: 1, cerrada: true, franjas: [], manchas: []}); E.activa = E.piezas.length - 1; todo(); }
   else if (t.id === 'reiniciar') { if (t.dataset.ok) { const m = E.muestra; E = ejemplo(); E.muestra = m; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Ejemplo'; }, 3000); } }
   else if (t.id === 'borrar') { if (E.piezas.length < 2) return; if (t.dataset.ok) { E.piezas.splice(E.activa, 1); E.activa = 0; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Quitar esta pieza'; }, 3000); } }
-  else if (t.id === 'mas-franja') { p.franjas.push({color: 'NEGRO', desde: 1, hasta: 2}); listas(); render(); guardar(); }
-  else if (t.id === 'mas-mancha') { p.manchas.push({color: 'NEGRO', desde: 5, hasta: 10, puntos: 8, centro: 'mitad'}); listas(); render(); guardar(); }
-  else if (t.dataset.quitar) { p[t.dataset.quitar].splice(+t.dataset.i, 1); listas(); render(); guardar(); }
+  else if (t.id === 'mas-franja') { p.franjas.push({color: hiloDe('negro', E.linea), desde: 1, hasta: 2}); listas(); render(); hilos(); guardar(); }
+  else if (t.id === 'mas-mancha') { p.manchas.push({color: hiloDe('negro', E.linea), desde: 5, hasta: 10, puntos: 8, centro: 'mitad'}); listas(); render(); hilos(); guardar(); }
+  else if (t.dataset.quitar) { p[t.dataset.quitar].splice(+t.dataset.i, 1); listas(); render(); hilos(); guardar(); }
   else if (t.dataset.v) { const v = +t.dataset.v; E.historial = E.historial || []; E.historial.push([p.id, E.progreso[p.id] || 0]); E.progreso[p.id] = (E.progreso[p.id] === v) ? v - 1 : v; render(); guardar(); }
   else if (t.id === 'deshacer') { const h = (E.historial || []).pop(); if (h) { E.progreso[h[0]] = h[1]; render(); guardar(); } }
   else if (t.id === 'copiar') {
@@ -249,13 +325,22 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target, p = pieza();
-  if (t.id === 'pb4' || t.id === 'v4') { const v = parseFloat(t.value); if (v > 0) E.muestra[t.id] = v; render(); guardar(); return; }
-  if (t.dataset.l) { const it = p[t.dataset.l][+t.dataset.i]; it[t.dataset.k] = t.type === 'number' ? (parseFloat(t.value) || 1) : t.value; render(); guardar(); return; }
+  if (t.id === 'pb4' || t.id === 'v4') { const v = parseFloat(t.value); if (v > 0) E.muestra[t.id] = v; render(); hilos(); guardar(); return; }
+  if (t.id === 'cmpunto') { const v = parseFloat(t.value); E.cmPunto = v > 0 ? v : null; hilos(); guardar(); return; }
+  if (t.id === 'buscar') { parecidos(); return; }
+  if (t.id === 'linea') {
+    // cambia de línea: cada color pasa al hilo más parecido de la nueva línea
+    const nueva = t.value, cambia = id => (masParecido(hex(id), nueva)[0] || {}).id || id;
+    E.piezas.forEach(q => { q.color = cambia(q.color); q.franjas.forEach(f => f.color = cambia(f.color)); q.manchas.forEach(m => m.color = cambia(m.color)); });
+    E.linea = nueva; todo(); return;
+  }
+  if (t.dataset.l) { const it = p[t.dataset.l][+t.dataset.i]; it[t.dataset.k] = t.type === 'number' ? (parseFloat(t.value) || 1) : t.value; listas(); render(); hilos(); guardar(); return; }
   const num = ['ancho', 'alto', 'ancho2'];
   if (num.includes(t.id)) { const v = parseFloat(t.value); if (v > 0) p[t.id] = v; }
   else if (t.id === 'forma') { p.forma = t.value; p.cerrada = M.FORMAS[t.value].cerrada; if (M.FORMAS[t.value].ancho2 && !p.ancho2) p.ancho2 = Math.round(p.ancho * 5) / 10; }
   else if (t.id === 'cerrada') p.cerrada = t.checked;
   else if (t.id === 'color') p.color = t.value;
+  else if (t.id === 'cantidad') p.cantidad = Math.max(1, parseInt(t.value) || 1);
   else if (t.id === 'nombre') p.nombre = t.value.trim() || 'Pieza';
   else return;
   todo();
