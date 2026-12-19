@@ -129,6 +129,7 @@
       var dpr = Math.min(2, window.devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight;
       if (!W || !H) return;
       if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+      var t0 = performance.now();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
       var esc = zoom * Math.min(W, H) * 0.46 / radio, dist = radio * 4;
@@ -152,31 +153,73 @@
       }
       vis.sort(function (a, b) { return a.z - b.z; });
       ctx.lineJoin = 'round'; ctx.lineWidth = 0.7;
+      var tejido = api.tejido && !rapido;
       for (var j = 0; j < vis.length; j++) {
-        var v = vis[j], col = 'rgb(' + Math.min(255, v.c[0] * v.l + 12 * v.l) + ',' + Math.min(255, v.c[1] * v.l + 12 * v.l) + ',' + Math.min(255, v.c[2] * v.l + 12 * v.l) + ')';
-        ctx.fillStyle = col; ctx.strokeStyle = col; ctx.beginPath();
-        ctx.moveTo(v.pr[0][0], v.pr[0][1]); ctx.lineTo(v.pr[1][0], v.pr[1][1]); ctx.lineTo(v.pr[2][0], v.pr[2][1]); ctx.lineTo(v.pr[3][0], v.pr[3][1]);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        var v = vis[j];
+        if (!tejido) {
+          var col = tono(v.c, v.l, 1);
+          ctx.fillStyle = col; ctx.strokeStyle = col; ctx.beginPath();
+          ctx.moveTo(v.pr[0][0], v.pr[0][1]); ctx.lineTo(v.pr[1][0], v.pr[1][1]); ctx.lineTo(v.pr[2][0], v.pr[2][1]); ctx.lineTo(v.pr[3][0], v.pr[3][1]);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else puntoBajo(v);
       }
+      if (tejido) api.costo = performance.now() - t0;
     }
+    function tono(c, l, k) { return 'rgb(' + Math.min(255, Math.round((c[0] + 12) * l * k)) + ',' + Math.min(255, Math.round((c[1] + 12) * l * k)) + ',' + Math.min(255, Math.round((c[2] + 12) * l * k)) + ')'; }
+    // Un punto bajo visto de frente: dos «patitas» que forman una V, con sombra entre punto y punto.
+    var PATA = [[0.52, 0.0], [0.27, 0.1], [0.02, 0.5], [0.0, 0.98], [0.2, 1.06], [0.42, 0.86], [0.56, 0.38]];
+    var BRILLO = [[0.44, 0.16], [0.14, 0.82]];
+    function puntoBajo(v) {
+      var p = v.pr;
+      function P(u, w) { // u: de izquierda a derecha, w: de abajo hacia arriba
+        var ax = p[0][0] + (p[1][0] - p[0][0]) * u, ay = p[0][1] + (p[1][1] - p[0][1]) * u;
+        var bx = p[3][0] + (p[2][0] - p[3][0]) * u, by = p[3][1] + (p[2][1] - p[3][1]) * u;
+        return [ax + (bx - ax) * w, ay + (by - ay) * w];
+      }
+      var fondo = tono(v.c, v.l, 0.68);
+      ctx.fillStyle = fondo; ctx.strokeStyle = fondo; ctx.beginPath();
+      ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.lineTo(p[2][0], p[2][1]); ctx.lineTo(p[3][0], p[3][1]);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      var tam = Math.abs(p[2][0] - p[0][0]) + Math.abs(p[2][1] - p[0][1]);
+      if (tam < 2.5) return; // muy chiquito: basta la sombra
+      ctx.fillStyle = tono(v.c, v.l, 1.04); ctx.strokeStyle = tono(v.c, v.l, 0.8); ctx.lineWidth = Math.min(0.8, tam / 14);
+      [0, 1].forEach(function (lado) {
+        ctx.beginPath();
+        PATA.forEach(function (q, k) {
+          var pt = P(lado ? 1 - q[0] : q[0], q[1]);
+          if (k === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+        });
+        ctx.closePath(); ctx.fill(); if (tam > 6) ctx.stroke();
+        if (tam > 9) { // brillo del hilo a lo largo de la patita
+          var a1 = P(lado ? 1 - BRILLO[0][0] : BRILLO[0][0], BRILLO[0][1]), a2 = P(lado ? 1 - BRILLO[1][0] : BRILLO[1][0], BRILLO[1][1]);
+          ctx.save(); ctx.strokeStyle = tono(v.c, v.l, 1.22); ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(0.6, tam / 18);
+          ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.stroke(); ctx.restore();
+          ctx.strokeStyle = tono(v.c, v.l, 0.8);
+        }
+      });
+    }
+    var rapido = false, tLento = null;
+    function moviendo() { rapido = true; clearTimeout(tLento); tLento = setTimeout(function () { rapido = false; dibujar(); }, 180); }
     function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
     function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
     function bucle(t) {
       if (!girando) return;
       if (ult) yaw += (t - ult) * 0.0006;
-      ult = t; dibujar(); requestAnimationFrame(bucle);
+      ult = t; if (api.costo > 45) moviendo(); dibujar(); requestAnimationFrame(bucle);
     }
     canvas.addEventListener('pointerdown', function (e) { arrastre = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); api.girar(false); });
     canvas.addEventListener('pointermove', function (e) {
       if (!arrastre) return;
       yaw += (e.clientX - arrastre[0]) * 0.01; pitch = Math.max(-1.3, Math.min(1.3, pitch + (e.clientY - arrastre[1]) * 0.01));
-      arrastre = [e.clientX, e.clientY]; dibujar();
+      arrastre = [e.clientX, e.clientY]; moviendo(); dibujar();
     });
     ['pointerup', 'pointercancel'].forEach(function (ev) { canvas.addEventListener(ev, function () { arrastre = null; }); });
     var ro = new ResizeObserver(function () { dibujar(); }); ro.observe(canvas);
     var api = {
+      tejido: true, costo: 0,
       mostrar: function (piezas) { preparar(armar(piezas)); },
-      zoom: function (f) { zoom = Math.max(0.4, Math.min(4, zoom * f)); dibujar(); },
+      zoom: function (f) { zoom = Math.max(0.4, Math.min(6, zoom * f)); dibujar(); },
+      verTejido: function (si) { api.tejido = si; dibujar(); },
       girar: function (si) { girando = si; ult = 0; if (si) requestAnimationFrame(bucle); return girando; },
       estaGirando: function () { return girando; },
       vista: function (y, p) { yaw = y; pitch = p; dibujar(); }

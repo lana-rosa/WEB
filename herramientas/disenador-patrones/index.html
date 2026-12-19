@@ -137,8 +137,9 @@ input[type=color]{padding:2px;width:64px}
         <button type="button" class="sec min" id="acercar" aria-label="Acercar">Acercar</button>
         <button type="button" class="sec min" id="alejar" aria-label="Alejar">Alejar</button>
         <button type="button" class="sec min" id="frente">De frente</button>
+        <button type="button" class="sec min" id="liso">Ver liso</button>
       </div>
-      <p class="nota" style="text-align:center">Arrastra con el dedo para girarlo. Cada cuadrito es un punto bajo con su color.</p>
+      <p class="nota" style="text-align:center">Arrastra con el dedo para girarlo. Cada «V» es un punto bajo con su color; acércate para verlos mejor.</p>
     </div>
     <div class="datos" id="datos"></div>
     <p class="nota" id="consejo"></p>
@@ -346,6 +347,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'acercar') visor.zoom(1.2);
   else if (t.id === 'alejar') visor.zoom(1 / 1.2);
   else if (t.id === 'frente') visor.vista(0, 0.1);
+  else if (t.id === 'liso') { const tej = !visor.tejido; visor.verTejido(tej); t.textContent = tej ? 'Ver liso' : 'Ver tejido'; }
   else if (t.dataset.usar) { p.color = t.dataset.usar; todo(); }
   else if (t.id === 'nueva') { E.piezas.push({id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: hiloDe('blanco', E.linea), cantidad: 1, cerrada: true, franjas: [], manchas: []}); E.activa = E.piezas.length - 1; todo(); }
   else if (t.id === 'reiniciar') { if (t.dataset.ok) { const m = E.muestra; E = ejemplo(); E.muestra = m; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Ejemplo'; }, 3000); } }
