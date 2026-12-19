@@ -158,6 +158,17 @@ input[type=color]{padding:2px;width:64px}
         <button type="button" class="sec min" id="frente">De frente</button>
         <button type="button" class="sec min" id="liso">Ver liso</button>
       </div>
+      <div class="controles" id="acomodar" hidden>
+        <label for="aj-pieza" style="flex:1 1 100%">Acomodar una pieza<select id="aj-pieza"></select></label>
+        <button type="button" class="sec min" data-aj="y" data-paso="0.3">Subir</button>
+        <button type="button" class="sec min" data-aj="y" data-paso="-0.3">Bajar</button>
+        <button type="button" class="sec min" data-aj="z" data-paso="0.3">Adelante</button>
+        <button type="button" class="sec min" data-aj="z" data-paso="-0.3">Atrás</button>
+        <button type="button" class="sec min" data-aj="x" data-paso="0.3" id="aj-separar">Separar</button>
+        <button type="button" class="sec min" data-aj="x" data-paso="-0.3" id="aj-juntar">Juntar</button>
+        <button type="button" class="sec min" id="aj-reset">Como estaba</button>
+        <p class="nota" style="flex-basis:100%;text-align:center;margin:0">Es solo para ver cómo queda; las vueltas del armado no cambian. En pares (orejas, patas) «Separar» mueve las dos hacia afuera.</p>
+      </div>
       <p class="nota" style="text-align:center">Arrastra con el dedo para girarlo. Cada «V» es un punto bajo con su color; acércate para verlos mejor.</p>
     </div>
     <div class="datos" id="datos"></div>
@@ -360,8 +371,15 @@ const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franja
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
 function ver3d() {
   const lista = (modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
-    .map(it => ({papel: modo === 'pieza' ? 'cuerpo' : it.papel, geo: window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}));
+    .map(it => ({papel: modo === 'pieza' ? 'cuerpo' : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}));
   visor.mostrar(lista);
+  // controles para acomodar piezas (solo con el muñeco armado)
+  $('acomodar').hidden = modo !== 'muneco';
+  if (modo === 'muneco') {
+    const its = items().filter(it => it.res && it.papel !== 'cuerpo'), sel = $('aj-pieza'), antes = sel.value;
+    sel.innerHTML = its.map(it => `<option value="${esc(it.key)}">${esc(it.nombre)}</option>`).join('');
+    if (its.some(it => it.key === antes)) sel.value = antes;
+  }
 }
 function avance() {
   const it = activo(), total = resultado ? resultado.vueltas.length : 0, h = Math.min(E.progreso[it.key] || 0, total);
@@ -382,6 +400,8 @@ document.addEventListener('click', e => {
   else if (t.id === 'alejar') visor.zoom(1 / 1.2);
   else if (t.id === 'frente') visor.vista(0, 0.1);
   else if (t.id === 'liso') { const tej = !visor.tejido; visor.verTejido(tej); t.textContent = tej ? 'Ver liso' : 'Ver tejido'; }
+  else if (t.dataset.aj) { const k = $('aj-pieza').value; if (!k) return; E.ajustes = E.ajustes || {}; const a = E.ajustes[k] = E.ajustes[k] || {}; a[t.dataset.aj] = Math.round(((a[t.dataset.aj] || 0) + parseFloat(t.dataset.paso)) * 10) / 10; ver3d(); guardar(); }
+  else if (t.id === 'aj-reset') { const k = $('aj-pieza').value; if (E.ajustes) delete E.ajustes[k]; ver3d(); guardar(); }
   else if (t.dataset.usar) { p.color = t.dataset.usar; todo(); }
   else if (t.id === 'nueva') { E.piezas.push({id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: hiloDe('blanco', E.linea), cantidad: 1, cerrada: true, franjas: [], manchas: []}); E.activa = E.piezas.length - 1; todo(); }
   else if (t.id === 'reiniciar') { if (t.dataset.ok) { const m = E.muestra; E = ejemplo(); E.muestra = m; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Ejemplo'; }, 3000); } }
