@@ -168,6 +168,12 @@
         default:
           aparte += r + 1.5; f.push(mat(0, 0, 0, (radioEn(anC, Hc * 0.5) || 2) + aparte, 0, 0)); aparte += r;
       }
+      // Ajuste a mano (Jennifer acomoda la pieza): subir, separar (en pares, hacia afuera) y adelante.
+      var aj = p.ajuste || {}, par = f.length === 2;
+      if (aj.x || aj.y || aj.z) f = f.map(function (tr0, ix) {
+        var sx = par ? (ix === 0 ? -1 : 1) : 1;
+        return function (q) { var w = tr0(q); return [w[0] + sx * (aj.x || 0), w[1] + (aj.y || 0), w[2] + (aj.z || 0)]; };
+      });
       f.forEach(function (tr) {
         g.q.forEach(function (c) {
           var p0 = tr(c.p[0]), nn = c.n ? sub(tr([c.p[0][0] + c.n[0], c.p[0][1] + c.n[1], c.p[0][2] + c.n[2]]), p0) : null;
