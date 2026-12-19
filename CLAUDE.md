@@ -46,6 +46,7 @@ Sitio estático en HTML/CSS/JS publicado con GitHub Pages desde la rama `main` (
 | Mercería, tienda física, personalizados, listas de espera, fotos de productos, Google Shopping | `tienda-merceria.md` |
 | SEO, Revista, cookies, fuentes, medición | `sitio-seo-revista-cookies.md` |
 | Generadores de `herramientas/`, íconos y fondos, app instalable (PWA) | `generadores-y-pwa.md` |
+| Motor de patrones (forma + muestra → vuelta por vuelta), visor 3D por vueltas, de foto a diseño | `diseno-patrones.md` |
 | Textos para abrir chats nuevos por tema | `plantillas-de-chats.md` |
 | Orquestador general (uno solo para WEB, ERP, CRM y SO) y cuándo escribirle | `orquestador-general.md` |
 | **En qué estamos ahora (leer primero en un chat nuevo)** | `estado-actual.md` |
