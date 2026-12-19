@@ -1,5 +1,5 @@
 <title>Diseñador de patrones</title>
-<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos, elige los hilos del catálogo de la Mercería y calcula cuánto hilo se necesita. Muestra la silueta de la pieza con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
+<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos, elige los hilos del catálogo de la Mercería y calcula cuánto hilo se necesita. Muestra la pieza y el muñeco armado en 3D con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -40,6 +40,8 @@ summary{font-weight:700;cursor:pointer;min-height:36px;display:flex;align-items:
 .fila .full{grid-column:1/-1;display:flex;justify-content:flex-end}
 .figura{display:grid;place-items:center;background:var(--bg);border-radius:16px;border:1px solid var(--linea);padding:10px}
 svg{width:100%;height:auto;max-height:420px}
+.lienzo{width:100%;height:min(68vh,460px);display:block;touch-action:none;cursor:grab;border-radius:12px;background:radial-gradient(circle at 50% 40%,var(--rosa3),var(--bg) 70%)}
+.controles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px;width:100%}
 .datos{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0}
 .dato b{display:block;font-family:'DynaPuff',sans-serif;font-size:24px;color:var(--rosa);line-height:1.1}
 .dato span{font-size:13px;color:var(--sub)}
@@ -91,6 +93,11 @@ input[type=color]{padding:2px;width:64px}
         <label class="full" for="ancho2" id="lab-ancho2" hidden><span id="txt-ancho2">Ancho de arriba (cm)</span><input id="ancho2" type="number" inputmode="decimal" min="0.5" max="60" step="0.5"></label>
         <label class="full" for="color">Color de la pieza<span class="conColor"><span class="sw" id="sw-color"></span><select id="color"></select></span></label>
         <label for="cantidad">¿Cuántas iguales?<input id="cantidad" type="number" inputmode="numeric" min="1" max="20" step="1"></label>
+        <label for="papel">¿Qué es en el muñeco?<select id="papel">
+          <option value="cabeza">Cabeza</option><option value="cuerpo">Cuerpo</option><option value="hocico">Hocico</option>
+          <option value="orejas-caidas">Orejas caídas (par)</option><option value="orejas-paradas">Orejas paradas (par)</option>
+          <option value="brazos">Brazos (par)</option><option value="piernas">Piernas sentado (par)</option><option value="cola">Cola</option>
+          <option value="otra">Otra (va aparte)</option></select></label>
         <label class="check" for="cerrada" style="align-self:end"><input id="cerrada" type="checkbox"> Se cierra al final</label>
       </div>
       <details id="det-franjas"><summary>Franjas de color (vueltas completas)</summary>
@@ -119,7 +126,20 @@ input[type=color]{padding:2px;width:64px}
   </section>
 
   <section>
-    <div class="figura"><svg id="fig" viewBox="0 0 300 300" role="img" aria-label="Silueta de la pieza con sus colores"></svg></div>
+    <div class="figura">
+      <div class="chips" style="margin:0 0 8px;justify-content:center;width:100%">
+        <button type="button" class="chip min" id="ver-pieza" aria-pressed="true">Esta pieza</button>
+        <button type="button" class="chip min" id="ver-muneco" aria-pressed="false">Muñeco armado</button>
+      </div>
+      <canvas class="lienzo" id="lienzo" role="img" aria-label="Pieza en 3D con sus colores; arrastra para girarla"></canvas>
+      <div class="controles">
+        <button type="button" class="sec min" id="girar">Girar solo</button>
+        <button type="button" class="sec min" id="acercar" aria-label="Acercar">Acercar</button>
+        <button type="button" class="sec min" id="alejar" aria-label="Alejar">Alejar</button>
+        <button type="button" class="sec min" id="frente">De frente</button>
+      </div>
+      <p class="nota" style="text-align:center">Arrastra con el dedo para girarlo. Cada cuadrito es un punto bajo con su color.</p>
+    </div>
     <div class="datos" id="datos"></div>
     <p class="nota" id="consejo"></p>
     <div class="avance" id="avance">
@@ -135,6 +155,7 @@ input[type=color]{padding:2px;width:64px}
 
 <script src="catalogo.js"></script>
 <script src="motor.js"></script>
+<script src="visor3d.js"></script>
 <script>
 {
 const M = window.LRMotor;
@@ -161,10 +182,10 @@ const ejemplo = () => {
   return {
     muestra: {pb4: 10, v4: 10}, linea: LINEA0,
     piezas: [
-      {id: nuevaId(), nombre: 'Cabeza', forma: 'bola', ancho: 8, alto: 8, color: B, cantidad: 1, cerrada: true, franjas: [], manchas: [{color: N, desde: 9, hasta: 22, puntos: 14, centro: 'mitad'}]},
-      {id: nuevaId(), nombre: 'Cuerpo', forma: 'pera', ancho: 9, alto: 11, ancho2: 4.5, color: B, cantidad: 1, cerrada: false, franjas: [], manchas: []},
-      {id: nuevaId(), nombre: 'Brazo', forma: 'cilindro', ancho: 2.4, alto: 7, color: B, cantidad: 2, cerrada: false, franjas: [{color: N, desde: 1, hasta: 3}], manchas: []},
-      {id: nuevaId(), nombre: 'Oreja', forma: 'oreja', ancho: 3.5, alto: 4.5, ancho2: 2.5, color: N, cantidad: 2, cerrada: false, franjas: [], manchas: []}
+      {id: nuevaId(), nombre: 'Cabeza', forma: 'bola', ancho: 8, alto: 8, color: B, cantidad: 1, papel: 'cabeza', cerrada: true, franjas: [], manchas: [{color: N, desde: 9, hasta: 22, puntos: 14, centro: 'mitad'}]},
+      {id: nuevaId(), nombre: 'Cuerpo', forma: 'pera', ancho: 9, alto: 11, ancho2: 4.5, color: B, cantidad: 1, papel: 'cuerpo', cerrada: false, franjas: [], manchas: []},
+      {id: nuevaId(), nombre: 'Brazo', forma: 'cilindro', ancho: 2.4, alto: 7, color: B, cantidad: 2, papel: 'brazos', cerrada: false, franjas: [{color: N, desde: 1, hasta: 3}], manchas: []},
+      {id: nuevaId(), nombre: 'Oreja', forma: 'oreja', ancho: 3.5, alto: 4.5, ancho2: 2.5, color: N, cantidad: 2, papel: 'orejas-paradas', cerrada: false, franjas: [], manchas: []}
     ],
     activa: 0, progreso: {}
   };
@@ -176,7 +197,8 @@ E.progreso = E.progreso || {};
 if (!E.linea || !deLinea(E.linea).length) E.linea = LINEA0;
 // diseños guardados antes del catálogo: pasar nombres de color a hilos de la línea
 const arreglar = c => porId[c] ? c : hiloDe(c, E.linea);
-E.piezas.forEach(p => { p.color = arreglar(p.color); p.cantidad = p.cantidad || 1; (p.franjas || []).forEach(f => f.color = arreglar(f.color)); (p.manchas || []).forEach(m => m.color = arreglar(m.color)); });
+const adivinar = p => { const n = (p.nombre || '').toLowerCase(); return n.includes('cabeza') ? 'cabeza' : n.includes('cuerpo') ? 'cuerpo' : n.includes('hocico') ? 'hocico' : n.includes('oreja') ? 'orejas-caidas' : n.includes('brazo') ? 'brazos' : (n.includes('pierna') || n.includes('pata')) ? 'piernas' : n.includes('cola') ? 'cola' : 'otra'; };
+E.piezas.forEach(p => { p.papel = p.papel || adivinar(p); (p.franjas || []).forEach(f => f.color = arreglar(f.color)); (p.manchas || []).forEach(m => m.color = arreglar(m.color)); });
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} };
 const $ = s => document.getElementById(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -197,7 +219,7 @@ function formulario() {
   const p = pieza();
   $('nombre').value = p.nombre || ''; $('forma').value = p.forma; $('ancho').value = p.ancho; $('alto').value = p.alto;
   $('ancho2').value = p.ancho2 || ''; $('cerrada').checked = !!p.cerrada; $('color').innerHTML = opcionesColor(p.color);
-  $('cantidad').value = p.cantidad || 1; $('sw-color').style.background = hex(p.color); $('linea').value = E.linea;
+  $('cantidad').value = p.cantidad || 1; $('papel').value = p.papel || 'otra'; $('sw-color').style.background = hex(p.color); $('linea').value = E.linea;
   $('tit-pieza').textContent = p.nombre || 'Pieza';
   const f = M.FORMAS[p.forma];
   $('lab-ancho2').hidden = !f.ancho2; if (f.ancho2) $('txt-ancho2').textContent = f.ancho2;
@@ -257,7 +279,7 @@ function render() {
   try { resultado = M.generar(conEtq, E.muestra); }
   catch (e) { $('vueltas').innerHTML = `<p class="vacio">Revisa las medidas: ${esc(e.message)}</p>`; return; }
   const r = resultado, s = r.resumen, cm = x => x.toFixed(1).replace('.', ',');
-  dibujar(r);
+  ver3d();
   $('datos').innerHTML = [
     [s.vueltas, 'vueltas'], [s.maximo, 'puntos en la vuelta más ancha'], [cm(s.anchoReal) + ' cm', s.plana ? 'de ancho (aplanada)' : 'de ancho (rellena)']
   ].map(([a, b]) => `<div class="dato"><b>${a}</b><span>${b}</span></div>`).join('');
@@ -297,6 +319,17 @@ function parecidos() {
     + (otros.length ? `<p class="nota" style="flex-basis:100%">En otras líneas: ${otros.map(h => `${esc(h.nombre)} ${esc(h.codigo)} (${esc(h.linea)})`).join(', ')}.</p>` : '')
     + '<p class="nota" style="flex-basis:100%">Toca uno para usarlo como color de esta pieza.</p>';
 }
+let modo = 'pieza';
+const visor = window.LRVisor3D.crear($('lienzo'));
+const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franjas: p.franjas.map(f => Object.assign({}, f, {color: etiqueta(f.color)})), manchas: p.manchas.map(m => Object.assign({}, m, {color: etiqueta(m.color)}))});
+const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
+function ver3d() {
+  const lista = (modo === 'pieza' ? [pieza()] : E.piezas).map(p => {
+    let r; try { r = M.generar(conEtiquetas(p), E.muestra); } catch (e) { return null; }
+    return {papel: modo === 'pieza' ? 'cuerpo' : (p.papel || 'otra'), geo: window.LRVisor3D.cuadritos(r, hexDeEtq(p))};
+  }).filter(Boolean);
+  visor.mostrar(lista);
+}
 function avance() {
   const p = pieza(), total = resultado ? resultado.vueltas.length : 0, h = Math.min(E.progreso[p.id] || 0, total);
   $('voy').textContent = h === 0 ? 'Aún no empiezas' : (h >= total ? '¡Pieza terminada!' : `Vas en la V${h + 1} · ${h} de ${total} hechas`);
@@ -308,6 +341,11 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const p = pieza();
   if (t.dataset.i != null && t.classList.contains('chip')) { E.activa = +t.dataset.i; todo(); }
+  else if (t.id === 'ver-pieza' || t.id === 'ver-muneco') { modo = t.id === 'ver-pieza' ? 'pieza' : 'muneco'; $('ver-pieza').setAttribute('aria-pressed', modo === 'pieza'); $('ver-muneco').setAttribute('aria-pressed', modo === 'muneco'); ver3d(); }
+  else if (t.id === 'girar') { const g = visor.girar(!visor.estaGirando()); t.textContent = g ? 'Parar' : 'Girar solo'; }
+  else if (t.id === 'acercar') visor.zoom(1.2);
+  else if (t.id === 'alejar') visor.zoom(1 / 1.2);
+  else if (t.id === 'frente') visor.vista(0, 0.1);
   else if (t.dataset.usar) { p.color = t.dataset.usar; todo(); }
   else if (t.id === 'nueva') { E.piezas.push({id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: hiloDe('blanco', E.linea), cantidad: 1, cerrada: true, franjas: [], manchas: []}); E.activa = E.piezas.length - 1; todo(); }
   else if (t.id === 'reiniciar') { if (t.dataset.ok) { const m = E.muestra; E = ejemplo(); E.muestra = m; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Ejemplo'; }, 3000); } }
@@ -340,6 +378,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'forma') { p.forma = t.value; p.cerrada = M.FORMAS[t.value].cerrada; if (M.FORMAS[t.value].ancho2 && !p.ancho2) p.ancho2 = Math.round(p.ancho * 5) / 10; }
   else if (t.id === 'cerrada') p.cerrada = t.checked;
   else if (t.id === 'color') p.color = t.value;
+  else if (t.id === 'papel') p.papel = t.value;
   else if (t.id === 'cantidad') p.cantidad = Math.max(1, parseInt(t.value) || 1);
   else if (t.id === 'nombre') p.nombre = t.value.trim() || 'Pieza';
   else return;

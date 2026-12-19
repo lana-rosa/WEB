@@ -1,0 +1,189 @@
+/* Visor 3D de Lana Rosa (paso 2). Sin librerías: cada punto bajo es un cuadrito
+   pintado con su color sobre un lienzo (canvas), con luz y giro con el dedo.
+   Cada vuelta es un anillo con radio = puntos × ancho del punto ÷ 2π.
+   window.LRVisor3D.crear(canvas) -> { mostrar(piezas), ... } */
+(function (raiz) {
+  'use strict';
+  var TAU = Math.PI * 2;
+
+  // Anillos de una pieza en su propio espacio: eje +Y desde el anillo mágico.
+  // La altura de cada anillo sale de la forma pedida (como queda rellena) y el radio,
+  // de los puntos reales de esa vuelta: si cambia una vuelta, cambia la figura.
+  function anillos(res) {
+    var w = res.anchoPunto, h = res.altoVuelta, plana = res.resumen.plana, nV = res.vueltas.length, out = [{ r: 0, y: 0 }];
+    var M = raiz.LRMotor || (typeof require === 'function' ? require('./motor.js') : null), alturaEn = null;
+    if (M && res.pieza && res.pieza.forma) {
+      var f = M.perfil(res.pieza), H = res.pieza.alto, N = 600, arco = [0], zs = [0];
+      for (var i = 1; i <= N; i++) {
+        var z0 = H * (i - 1) / N, z1 = H * i / N, dr = plana ? 0 : f(z1) - f(z0);
+        arco.push(arco[i - 1] + Math.sqrt((z1 - z0) * (z1 - z0) + dr * dr)); zs.push(z1);
+      }
+      var S = arco[N];
+      alturaEn = function (v) { // vuelta v (1..nV) -> altura en la forma
+        var s = res.resumen.cerrada ? (v - 0.5) * S / nV : Math.min(S, (v - 0.5) * h);
+        var lo = 0, hi = N; while (hi - lo > 1) { var m = (lo + hi) >> 1; if (arco[m] < s) lo = m; else hi = m; }
+        var t = arco[hi] > arco[lo] ? (s - arco[lo]) / (arco[hi] - arco[lo]) : 0; return zs[lo] + (zs[hi] - zs[lo]) * t;
+      };
+    }
+    var y = 0, prev = 0;
+    res.vueltas.forEach(function (v, k) {
+      var r = plana ? v.n * w / 4 : v.n * w / TAU;
+      if (alturaEn) y = Math.max(y + h * 0.05, alturaEn(k + 1));
+      else y += plana ? h : Math.sqrt(Math.max(h * h * 0.12, h * h - (r - prev) * (r - prev)));
+      prev = r; out.push({ r: r, y: y });
+    });
+    if (res.resumen.cerrada) out.push({ r: 0, y: alturaEn ? Math.max(y + h * 0.2, res.pieza.alto) : y + h * 0.4 });
+    // el relleno estira el tejido: se suavizan un poco los escalones entre vueltas
+    var suave = out.map(function (a, i) {
+      if (i === 0 || i === out.length - 1 || plana) return a;
+      return { r: (out[i - 1].r + 2 * a.r + out[i + 1].r) / 4, y: a.y };
+    });
+    return suave;
+  }
+
+  // Cuadritos (un punto = un cuadrito) en espacio local.
+  function cuadritos(res, hexDe) {
+    var an = anillos(res), plana = res.resumen.plana, q = [], aplast = plana ? 0.16 : 1;
+    function pt(r, y, t) { var a = TAU * (t - 0.5); return [r * Math.sin(a), y, r * Math.cos(a) * aplast]; }
+    res.vueltas.forEach(function (v, k) {
+      var abajo = an[k], arriba = an[k + 1], n = v.n;
+      for (var i = 0; i < n; i++) {
+        var t0 = i / n, t1 = (i + 1) / n;
+        q.push({ p: [pt(abajo.r, abajo.y, t0), pt(abajo.r, abajo.y, t1), pt(arriba.r, arriba.y, t1), pt(arriba.r, arriba.y, t0)], c: hexDe(v.col[i]) });
+      }
+    });
+    if (res.resumen.cerrada) { // tapa final
+      var ult = res.vueltas[res.vueltas.length - 1], a1 = an[an.length - 2], a2 = an[an.length - 1];
+      for (var i = 0; i < ult.n; i++) q.push({ p: [pt(a1.r, a1.y, i / ult.n), pt(a1.r, a1.y, (i + 1) / ult.n), pt(a2.r, a2.y, (i + 1) / ult.n), pt(a2.r, a2.y, i / ult.n)], c: hexDe(ult.col[i]) });
+    }
+    var maxR = 0; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
+    return { q: q, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an };
+  }
+
+  // Radio de una pieza a cierta altura local.
+  function radioEn(an, y) {
+    for (var i = 1; i < an.length; i++) if (an[i].y >= y) return an[i].r;
+    return an[an.length - 1].r;
+  }
+
+  // Transformaciones simples: rotaciones en grados y traslado; espejo en X.
+  function mat(rx, ry, rz, tx, ty, tz, espejo) {
+    var cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry), cz = Math.cos(rz), sz = Math.sin(rz);
+    return function (p) {
+      var x = p[0] * (espejo ? -1 : 1), y = p[1], z = p[2], t;
+      t = y * cx - z * sx; z = y * sx + z * cx; y = t;           // X
+      t = x * cz - y * sz; y = x * sz + y * cz; x = t;           // Z
+      t = x * cy + z * sy; z = -x * sy + z * cy; x = t;          // Y
+      return [x + tx, y + ty, z + tz];
+    };
+  }
+  var G = Math.PI / 180;
+
+  // Arma el muñeco: cada pieza tiene un papel (cuerpo, cabeza, orejas...).
+  function armar(piezas) {
+    var cuerpo = piezas.find(function (p) { return p.papel === 'cuerpo'; });
+    var cabeza = piezas.find(function (p) { return p.papel === 'cabeza'; });
+    var Hc = cuerpo ? cuerpo.geo.alto : 0, anC = cuerpo ? cuerpo.geo.anillos : [{ r: 2, y: 0 }];
+    var Rh = cabeza ? cabeza.geo.radio : 2, Hh = cabeza ? cabeza.geo.alto : 4;
+    var cabezaY = Hc + Hh * 0.47 - (cuerpo ? Hh * 0.08 : 0); // centro de la cabeza
+    var salida = [], aparte = 0;
+    piezas.forEach(function (p) {
+      var g = p.geo, L = g.alto, r = g.radio, f = [];
+      switch (p.papel) {
+        case 'cuerpo': f.push(mat(0, 0, 0, 0, 0, 0)); break;
+        case 'cabeza': f.push(mat(0, 0, 180 * G, 0, cabezaY + Hh / 2, 0)); break; // anillo arriba
+        case 'hocico': f.push(mat(-90 * G, 0, 0, 0, cabezaY - Rh * 0.2, Rh * 0.78 + L)); break;
+        case 'orejas-caidas':
+          [-1, 1].forEach(function (s) { f.push(mat(0, 0, s * -12 * G, s * Rh * 0.92, cabezaY + Rh * 0.55 - L, 0, s < 0)); }); break;
+        case 'orejas-paradas':
+          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -28 * G, s * (Rh * 0.62 + r * 0.35), cabezaY + Rh * 0.72 + L * 0.9, 0, s < 0)); }); break;
+        case 'brazos':
+          var yh = Hc * 0.85, rc = 0;
+          for (var yy = Math.max(0, yh - L); yy <= yh; yy += 0.2) rc = Math.max(rc, radioEn(anC, yy));
+          [-1, 1].forEach(function (s) { f.push(mat(0, 0, s * 8 * G, s * (rc * 0.92 + r), yh - L, rc * 0.15, s < 0)); }); break;
+        case 'piernas':
+          var rb = radioEn(anC, Hc * 0.2);
+          [-1, 1].forEach(function (s) { f.push(mat(-90 * G, 0, 0, s * rb * 0.5, r, rb * 0.55 + L, s < 0)); }); break;
+        case 'cola': f.push(mat(-110 * G, 0, 0, 0, Hc * 0.18, -(radioEn(anC, Hc * 0.18) * 0.85 + L * 0.9))); break;
+        default:
+          aparte += r + 1.5; f.push(mat(0, 0, 0, (radioEn(anC, Hc * 0.5) || 2) + aparte, 0, 0)); aparte += r;
+      }
+      f.forEach(function (tr) { g.q.forEach(function (c) { salida.push({ p: c.p.map(tr), c: c.c }); }); });
+    });
+    return salida;
+  }
+
+  function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+
+  function crear(canvas) {
+    var ctx = canvas.getContext('2d'), caras = [], centro = [0, 0, 0], radio = 1;
+    var yaw = -0.3, pitch = 0.2, zoom = 1, girando = false, ult = 0, arrastre = null;
+    function preparar(lista) {
+      caras = lista; var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+      caras.forEach(function (c) { c.p.forEach(function (p) { for (var k = 0; k < 3; k++) { if (p[k] < mn[k]) mn[k] = p[k]; if (p[k] > mx[k]) mx[k] = p[k]; } }); c.rgb = rgb(c.c); });
+      centro = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+      radio = Math.max(1, Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2);
+      dibujar();
+    }
+    function dibujar() {
+      var dpr = Math.min(2, window.devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight;
+      if (!W || !H) return;
+      if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+      var esc = zoom * Math.min(W, H) * 0.46 / radio, dist = radio * 4;
+      var L = [0.45, 0.6, 0.66], vis = [];
+      for (var i = 0; i < caras.length; i++) {
+        var c = caras[i], pr = [];
+        for (var k = 0; k < 4; k++) {
+          var x = c.p[k][0] - centro[0], y = c.p[k][1] - centro[1], z = c.p[k][2] - centro[2];
+          var x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+          var y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+          var f = dist / (dist - z2);
+          pr.push([W / 2 + x1 * esc * f, H / 2 - y2 * esc * f, z2]);
+        }
+        // se pintan todas las caras de atrás hacia adelante (sirve también para piezas abiertas y en espejo)
+        var e1 = sub(c.p[2], c.p[0]), e2 = sub(c.p[3], c.p[1]), n = cross(e1, e2), ln = Math.hypot(n[0], n[1], n[2]) || 1;
+        // normal girada igual que la cámara
+        var nx = n[0] * cy + n[2] * sy, nz1 = -n[0] * sy + n[2] * cy, ny = n[1] * cp - nz1 * sp, nz = n[1] * sp + nz1 * cp;
+        if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; } // la cara que se ve mira a la cámara
+        var luz = 0.4 + 0.6 * Math.max(0, (nx * L[0] + ny * L[1] + nz * L[2]) / ln);
+        vis.push({ pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4, c: c.rgb, l: luz });
+      }
+      vis.sort(function (a, b) { return a.z - b.z; });
+      ctx.lineJoin = 'round'; ctx.lineWidth = 0.7;
+      for (var j = 0; j < vis.length; j++) {
+        var v = vis[j], col = 'rgb(' + Math.min(255, v.c[0] * v.l + 12 * v.l) + ',' + Math.min(255, v.c[1] * v.l + 12 * v.l) + ',' + Math.min(255, v.c[2] * v.l + 12 * v.l) + ')';
+        ctx.fillStyle = col; ctx.strokeStyle = col; ctx.beginPath();
+        ctx.moveTo(v.pr[0][0], v.pr[0][1]); ctx.lineTo(v.pr[1][0], v.pr[1][1]); ctx.lineTo(v.pr[2][0], v.pr[2][1]); ctx.lineTo(v.pr[3][0], v.pr[3][1]);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    }
+    function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+    function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+    function bucle(t) {
+      if (!girando) return;
+      if (ult) yaw += (t - ult) * 0.0006;
+      ult = t; dibujar(); requestAnimationFrame(bucle);
+    }
+    canvas.addEventListener('pointerdown', function (e) { arrastre = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); api.girar(false); });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!arrastre) return;
+      yaw += (e.clientX - arrastre[0]) * 0.01; pitch = Math.max(-1.3, Math.min(1.3, pitch + (e.clientY - arrastre[1]) * 0.01));
+      arrastre = [e.clientX, e.clientY]; dibujar();
+    });
+    ['pointerup', 'pointercancel'].forEach(function (ev) { canvas.addEventListener(ev, function () { arrastre = null; }); });
+    var ro = new ResizeObserver(function () { dibujar(); }); ro.observe(canvas);
+    var api = {
+      mostrar: function (piezas) { preparar(armar(piezas)); },
+      zoom: function (f) { zoom = Math.max(0.4, Math.min(4, zoom * f)); dibujar(); },
+      girar: function (si) { girando = si; ult = 0; if (si) requestAnimationFrame(bucle); return girando; },
+      estaGirando: function () { return girando; },
+      vista: function (y, p) { yaw = y; pitch = p; dibujar(); }
+    };
+    return api;
+  }
+
+  var exp = { crear: crear, cuadritos: cuadritos, armar: armar };
+  if (typeof module !== 'undefined' && module.exports) module.exports = exp; else raiz.LRVisor3D = exp;
+})(this);
