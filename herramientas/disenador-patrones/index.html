@@ -1,5 +1,5 @@
 <title>Diseñador de patrones</title>
-<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos, elige los hilos del catálogo de la Mercería y calcula cuánto hilo se necesita. Trae la plantilla del perrito sentado. Muestra la pieza y el muñeco armado en 3D con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
+<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos, elige los hilos del catálogo de la Mercería y calcula cuánto hilo se necesita. Trae la plantilla del perrito sentado. Guarda el avance en la cuenta. Muestra la pieza y el muñeco armado en 3D con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -78,6 +78,7 @@ input[type=color]{padding:2px;width:64px}
     <label for="v4">Vueltas en 4 cm<input id="v4" type="number" inputmode="decimal" min="4" max="30" step="0.5" value="10"></label>
     <label for="linea" style="flex:1 1 240px">Hilo de la Mercería<select id="linea"></select></label>
   </div>
+  <p class="nota" id="nube" role="status">Guardado en este aparato.</p>
   <div class="chips" id="chips"></div>
 </div></header>
 
@@ -232,7 +233,15 @@ if (!E.linea || !deLinea(E.linea).length) E.linea = LINEA0;
 const arreglar = c => porId[c] ? c : hiloDe(c, E.linea);
 const adivinar = p => { const n = (p.nombre || '').toLowerCase(); return n.includes('cabeza') ? 'cabeza' : n.includes('cuerpo') ? 'cuerpo' : n.includes('hocico') ? 'hocico' : n.includes('oreja') ? 'orejas-caidas' : n.includes('brazo') ? 'brazos' : (n.includes('pierna') || n.includes('pata')) ? 'piernas' : n.includes('cola') ? 'cola' : 'otra'; };
 E.piezas.forEach(p => { p.color = arreglar(p.color); p.cantidad = p.cantidad || 1; p.papel = p.papel || adivinar(p); (p.franjas || []).forEach(f => f.color = arreglar(f.color)); (p.manchas || []).forEach(m => m.color = arreglar(m.color)); });
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} };
+// Se guarda en este aparato al momento y, si hay cuenta, también en la cuenta (para verlo desde cualquier aparato).
+let nube = null, nubeLista = false, tNube = null;
+const estadoNube = t => { const el = document.getElementById('nube'); if (el) el.textContent = {ok: 'Guardado en tu cuenta: lo ves igual desde cualquier aparato.', subiendo: 'Guardando en tu cuenta…', local: 'Guardado solo en este aparato.', error: 'No se pudo guardar en tu cuenta; quedó en este aparato y se intenta de nuevo con el próximo cambio.'}[t] || ''; };
+function subir() {
+  if (!nube || !nubeLista) return;
+  clearTimeout(tNube); estadoNube('subiendo');
+  tNube = setTimeout(() => { nube.set(JSON.parse(JSON.stringify(E))).then(() => estadoNube('ok'), () => estadoNube('error')); }, 1200);
+}
+const guardar = () => { E.actualizado = Date.now(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} subir(); };
 const $ = s => document.getElementById(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let hexEtq = {};
@@ -386,7 +395,31 @@ function avance() {
   $('voy').textContent = h === 0 ? 'Aún no empiezas' : (h >= total ? '¡Pieza terminada!' : `Vas en la V${h + 1} · ${h} de ${total} hechas`);
   $('barra').style.width = total ? (100 * h / total) + '%' : '0';
 }
-function todo() { chips(); formulario(); render(); hilos(); parecidos(); guardar(); }
+function pintar() { chips(); formulario(); render(); hilos(); parecidos(); }
+function todo() { pintar(); guardar(); }
+// Conexión con la cuenta: trae lo último guardado (de cualquier aparato) sin pisar cambios más nuevos.
+(async () => {
+  try {
+    const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
+    const uid = db && user ? await user.id() : null;
+    if (!uid) { estadoNube('local'); return; }
+    nube = db.doc('data/users/' + uid + '/disenador');
+    const espera = setTimeout(() => { if (!nubeLista) estadoNube('local'); }, 10000);
+    nube.onSnapshot(snap => {
+      if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+      clearTimeout(espera);
+      const remoto = snap.exists ? snap.data() : null, primera = !nubeLista;
+      nubeLista = true;
+      if (remoto && Array.isArray(remoto.piezas) && (remoto.actualizado || 0) > (E.actualizado || 0)) {
+        E = JSON.parse(JSON.stringify(remoto)); E.progreso = E.progreso || {};
+        try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {}
+        $('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4; cacheP = {k: null, v: null};
+        pintar(); estadoNube('ok');
+      } else if (primera && (!remoto || (E.actualizado || 0) > (remoto.actualizado || 0))) subir();
+      else estadoNube('ok');
+    }, () => estadoNube('error'));
+  } catch (e) { estadoNube('local'); }
+})();
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
