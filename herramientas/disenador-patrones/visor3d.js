@@ -165,6 +165,11 @@
       }
       if (tejido) api.costo = performance.now() - t0;
     }
+    // En hilos oscuros se suma un poco de luz a las patitas para que se vea el tejido.
+    function tonoHilo(c, l, k, extra) {
+      var lum = (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]) / 255, sube = (1 - lum) * (1 - lum) * extra * l;
+      return 'rgb(' + Math.min(255, Math.round((c[0] + 12) * l * k + sube)) + ',' + Math.min(255, Math.round((c[1] + 12) * l * k + sube)) + ',' + Math.min(255, Math.round((c[2] + 12) * l * k + sube)) + ')';
+    }
     function tono(c, l, k) { return 'rgb(' + Math.min(255, Math.round((c[0] + 12) * l * k)) + ',' + Math.min(255, Math.round((c[1] + 12) * l * k)) + ',' + Math.min(255, Math.round((c[2] + 12) * l * k)) + ')'; }
     // Un punto bajo visto de frente: dos «patitas» que forman una V, con sombra entre punto y punto.
     var PATA = [[0.52, 0.0], [0.27, 0.1], [0.02, 0.5], [0.0, 0.98], [0.2, 1.06], [0.42, 0.86], [0.56, 0.38]];
@@ -176,13 +181,13 @@
         var bx = p[3][0] + (p[2][0] - p[3][0]) * u, by = p[3][1] + (p[2][1] - p[3][1]) * u;
         return [ax + (bx - ax) * w, ay + (by - ay) * w];
       }
-      var fondo = tono(v.c, v.l, 0.68);
+      var fondo = tonoHilo(v.c, v.l, 0.62, 0);
       ctx.fillStyle = fondo; ctx.strokeStyle = fondo; ctx.beginPath();
       ctx.moveTo(p[0][0], p[0][1]); ctx.lineTo(p[1][0], p[1][1]); ctx.lineTo(p[2][0], p[2][1]); ctx.lineTo(p[3][0], p[3][1]);
       ctx.closePath(); ctx.fill(); ctx.stroke();
       var tam = Math.abs(p[2][0] - p[0][0]) + Math.abs(p[2][1] - p[0][1]);
       if (tam < 2.5) return; // muy chiquito: basta la sombra
-      ctx.fillStyle = tono(v.c, v.l, 1.04); ctx.strokeStyle = tono(v.c, v.l, 0.8); ctx.lineWidth = Math.min(0.8, tam / 14);
+      ctx.fillStyle = tonoHilo(v.c, v.l, 1.04, 62); ctx.strokeStyle = tonoHilo(v.c, v.l, 0.8, 20); ctx.lineWidth = Math.min(0.8, tam / 14);
       [0, 1].forEach(function (lado) {
         ctx.beginPath();
         PATA.forEach(function (q, k) {
@@ -192,9 +197,9 @@
         ctx.closePath(); ctx.fill(); if (tam > 6) ctx.stroke();
         if (tam > 9) { // brillo del hilo a lo largo de la patita
           var a1 = P(lado ? 1 - BRILLO[0][0] : BRILLO[0][0], BRILLO[0][1]), a2 = P(lado ? 1 - BRILLO[1][0] : BRILLO[1][0], BRILLO[1][1]);
-          ctx.save(); ctx.strokeStyle = tono(v.c, v.l, 1.22); ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(0.6, tam / 18);
+          ctx.save(); ctx.strokeStyle = tonoHilo(v.c, v.l, 1.22, 110); ctx.globalAlpha = 0.55; ctx.lineWidth = Math.max(0.6, tam / 18);
           ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.stroke(); ctx.restore();
-          ctx.strokeStyle = tono(v.c, v.l, 0.8);
+          ctx.strokeStyle = tonoHilo(v.c, v.l, 0.8, 20);
         }
       });
     }
