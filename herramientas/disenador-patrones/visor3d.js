@@ -42,20 +42,43 @@
   }
 
   // Cuadritos (un punto = un cuadrito) en espacio local.
+  // El relleno redondea la pieza: se suaviza el contorno (puntas, aumentos y cierres)
+  // sin cambiar su ancho ni su largo.
+  function redondear(an, cerrada) {
+    var maxR = 0, largo = an[an.length - 1].y; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
+    var p = an.map(function (a) { return { r: a.r, y: a.y }; });
+    for (var it = 0; it < 6; it++) {
+      var nuevo = p.map(function (a) { return { r: a.r, y: a.y }; });
+      for (var i = 1; i < p.length - 1; i++) {
+        nuevo[i].r = 0.5 * p[i].r + 0.25 * (p[i - 1].r + p[i + 1].r);
+        nuevo[i].y = 0.5 * p[i].y + 0.25 * (p[i - 1].y + p[i + 1].y);
+      }
+      p = nuevo;
+    }
+    var mR = 0; p.forEach(function (a) { if (a.r > mR) mR = a.r; });
+    var kr = mR > 0 ? maxR / mR : 1, ky = p[p.length - 1].y > 0 ? largo / p[p.length - 1].y : 1;
+    return p.map(function (a) { return { r: a.r * kr, y: a.y * ky }; });
+  }
   function cuadritos(res, hexDe) {
-    var an = anillos(res), plana = res.resumen.plana, q = [], aplast = plana ? 0.16 : 1;
+    var plana = res.resumen.plana, an = anillos(res), q = [], aplast = plana ? 0.16 : 1;
+    if (!plana) an = redondear(an, res.resumen.cerrada);
     function pt(r, y, t) { var a = TAU * (t - 0.5); return [r * Math.sin(a), y, r * Math.cos(a) * aplast]; }
-    res.vueltas.forEach(function (v, k) {
-      var abajo = an[k], arriba = an[k + 1], n = v.n;
+    // normal suave de la banda entre dos anillos (para que la luz no marque escalones)
+    function normal(k, t) {
+      var a0 = an[Math.max(0, k - 1)], a1 = an[Math.min(an.length - 1, k + 2)], dr = a1.r - a0.r, dy = a1.y - a0.y, a = TAU * (t - 0.5);
+      if (plana) return [0, 0, 1];
+      var nn = [dy * Math.sin(a), -dr, dy * Math.cos(a)], l = Math.hypot(nn[0], nn[1], nn[2]) || 1;
+      return [nn[0] / l, nn[1] / l, nn[2] / l];
+    }
+    function banda(k, n, colores) {
+      var abajo = an[k], arriba = an[k + 1];
       for (var i = 0; i < n; i++) {
         var t0 = i / n, t1 = (i + 1) / n;
-        q.push({ p: [pt(abajo.r, abajo.y, t0), pt(abajo.r, abajo.y, t1), pt(arriba.r, arriba.y, t1), pt(arriba.r, arriba.y, t0)], c: hexDe(v.col[i]) });
+        q.push({ p: [pt(abajo.r, abajo.y, t0), pt(abajo.r, abajo.y, t1), pt(arriba.r, arriba.y, t1), pt(arriba.r, arriba.y, t0)], c: hexDe(colores[i]), n: normal(k, (t0 + t1) / 2) });
       }
-    });
-    if (res.resumen.cerrada) { // tapa final
-      var ult = res.vueltas[res.vueltas.length - 1], a1 = an[an.length - 2], a2 = an[an.length - 1];
-      for (var i = 0; i < ult.n; i++) q.push({ p: [pt(a1.r, a1.y, i / ult.n), pt(a1.r, a1.y, (i + 1) / ult.n), pt(a2.r, a2.y, (i + 1) / ult.n), pt(a2.r, a2.y, i / ult.n)], c: hexDe(ult.col[i]) });
     }
+    res.vueltas.forEach(function (v, k) { banda(k, v.n, v.col); });
+    if (res.resumen.cerrada) { var ult = res.vueltas[res.vueltas.length - 1]; banda(an.length - 2, ult.n, ult.col); } // tapa final
     var maxR = 0; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
     return { q: q, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an };
   }
@@ -113,15 +136,23 @@
         case 'piernas':
           var rb = radioEn(anC, Hc * 0.2);
           [-1, 1].forEach(function (s) { f.push(mat(-90 * G, 0, 0, s * rb * 0.5, r, rb * 0.55 + L, s < 0)); }); break;
-        case 'cola': f.push(mat(-110 * G, 0, 0, 0, Hc * 0.18, -(radioEn(anC, Hc * 0.18) * 0.85 + L * 0.9))); break;
+        case 'cola':
+          var yc = Hc * 0.2, rcol = radioEn(anC, yc) * 0.9;
+          f.push(mat(110 * G, 0, 0, 0, yc + 0.34 * L, -(rcol + 0.94 * L))); break;
         default:
           aparte += r + 1.5; f.push(mat(0, 0, 0, (radioEn(anC, Hc * 0.5) || 2) + aparte, 0, 0)); aparte += r;
       }
-      f.forEach(function (tr) { g.q.forEach(function (c) { salida.push({ p: c.p.map(tr), c: c.c }); }); });
+      f.forEach(function (tr) {
+        g.q.forEach(function (c) {
+          var p0 = tr(c.p[0]), nn = c.n ? sub(tr([c.p[0][0] + c.n[0], c.p[0][1] + c.n[1], c.p[0][2] + c.n[2]]), p0) : null;
+          salida.push({ p: c.p.map(tr), c: c.c, n: nn });
+        });
+      });
     });
     return salida;
   }
 
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
 
   function crear(canvas) {
@@ -153,7 +184,7 @@
           pr.push([W / 2 + x1 * esc * f, H / 2 - y2 * esc * f, z2]);
         }
         // se pintan todas las caras de atrás hacia adelante (sirve también para piezas abiertas y en espejo)
-        var e1 = sub(c.p[2], c.p[0]), e2 = sub(c.p[3], c.p[1]), n = cross(e1, e2), ln = Math.hypot(n[0], n[1], n[2]) || 1;
+        var n = c.n || cross(sub(c.p[2], c.p[0]), sub(c.p[3], c.p[1])), ln = Math.hypot(n[0], n[1], n[2]) || 1;
         // normal girada igual que la cámara
         var nx = n[0] * cy + n[2] * sy, nz1 = -n[0] * sy + n[2] * cy, ny = n[1] * cp - nz1 * sp, nz = n[1] * sp + nz1 * cp;
         if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; } // la cara que se ve mira a la cámara
