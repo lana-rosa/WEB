@@ -49,7 +49,13 @@
     var resCab = M.desdeCuentas({ nombre: 'Cabeza', cuentas: cab, ventanas: ventanas, color: colorCabeza, cerrada: true }, m);
     var vOjo = mFin + 3, sep = par(12 * sW), nOjo = cab[vOjo - 1];
     var ojoMm = OJOS.reduce(function (a, b) { return Math.abs(b - 14 * o.alto / 20) < Math.abs(a - 14 * o.alto / 20) ? b : a; });
-    piezas.push({ parte: 'cabeza', nombre: 'Cabeza con hocico', papel: 'cabeza-hocico', cantidad: 1, res: resCab,
+    var narizMm = Math.round(20 * o.alto / 20), vNariz = Math.max(2, Math.round(Mh / 12)), vNariz2 = Mh / 6;
+    var detCab = [
+      { tipo: 'ojo', v: vOjo, t: (nOjo / 2 - sep / 2) / nOjo, mm: ojoMm },
+      { tipo: 'ojo', v: vOjo, t: (nOjo / 2 + sep / 2) / nOjo, mm: ojoMm },
+      { tipo: 'nariz', v: Math.round((vNariz + vNariz2) / 2), t: 0.5, mm: narizMm }
+    ];
+    piezas.push({ parte: 'cabeza', nombre: 'Cabeza con hocico', papel: 'cabeza-hocico', cantidad: 1, res: resCab, detalles: detCab,
       nota: 'Empieza por la punta del hocico (V1 a V' + mFin + ', ' + base.toLowerCase() + '). El inicio de cada vuelta (tu marcador) queda en el centro de abajo, bajo el mentón; la frente queda en la mitad de la vuelta. Rellena antes de cerrar.' });
     armado.push('Ojos de ' + ojoMm + ' mm entre V' + vOjo + ' y V' + (vOjo + 1) + ' de la cabeza, con ' + sep + ' pb de separación: el centro de la frente está entre el punto ' + (nOjo / 2) + ' y el ' + (nOjo / 2 + 1) + ' de la V' + vOjo + '; un ojo entre los puntos ' + (nOjo / 2 - sep / 2) + ' y ' + (nOjo / 2 - sep / 2 + 1) + ', el otro entre los puntos ' + (nOjo / 2 + sep / 2) + ' y ' + (nOjo / 2 + sep / 2 + 1) + '.');
     armado.push('Nariz (de seguridad o bordada) en la parte de arriba de la punta del hocico, entre V' + Math.max(2, Math.round(Mh / 12)) + ' y V' + (Mh / 6) + ', centrada con la frente. Boquita bordada debajo.');
@@ -83,7 +89,8 @@
     while (pat.length < largoPata) pat.push(L);
     var filasPata = {}; if (o.pintas) [0.45, 0.6, 0.75, 0.9].forEach(function (fr, x) { filasPata[Math.round(largoPata * fr)] = [[1], [-2], [2], [-1]][x]; });
     var resPat = M.desdeCuentas({ nombre: 'Pata delantera', cuentas: pat, ventanas: vd, color: function (v, n, i) { return pintaEn(n, i, filasPata[v] || []) ? dos : base; } }, m);
-    piezas.push({ parte: 'patad', nombre: 'Patas delanteras', papel: 'patas-delanteras', cantidad: 2, res: resPat,
+    var vU = P / 6, detPat = [-0.07, 0, 0.07].map(function (d) { return { tipo: 'una', v: Math.max(1, vU - 1), v2: vU + 1, t: 0.5 + d }; });
+    piezas.push({ parte: 'patad', nombre: 'Patas delanteras', papel: 'patas-delanteras', cantidad: 2, res: resPat, detalles: detPat,
       nota: 'El frente de la patita es la mitad de la vuelta (donde están las disminuciones). Rellena el pie y casi toda la pata. Al final, aplana con las disminuciones hacia adelante y une los dos lados con ' + Math.floor(L / 2) + ' pb. Uñitas bordadas.' });
 
     // ---------- MUSLOS (patas traseras en bolita) ----------

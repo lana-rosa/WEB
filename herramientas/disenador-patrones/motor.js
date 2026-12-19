@@ -1,6 +1,6 @@
 /* Motor de patrones de Lana Rosa (paso 1).
    Forma + medidas + muestra -> vuelta por vuelta en punto bajo, con colores
-   y la regla de Jennifer: cada punto se cierra en el color del punto que va encima.
+   y el cambio de color sencillo: el último lazo del punto anterior se hace con el color nuevo.
    Funciona en el navegador (window.LRMotor) y en node (module.exports). */
 (function (raiz) {
   'use strict';
@@ -152,14 +152,10 @@
   }
 
   function terminar(vueltas, p, anchoPunto, altoVuelta, plana) {
-    for (var k = 0; k < vueltas.length - 1; k++) {
-      var abajo = vueltas[k], arriba = vueltas[k + 1], j = 0, o = 0;
-      arriba.ops.forEach(function (op) {
-        if (op === 'pb') { abajo.cierre[j] = arriba.col[o]; j++; o++; }
-        else if (op === 'aum') { abajo.cierre[j] = arriba.col[o]; j++; o += 2; }
-        else { abajo.cierre[j] = arriba.col[o]; abajo.cierre[j + 1] = arriba.col[o]; j += 2; o++; }
-      });
-    }
+    // cada punto se cierra con el color del punto que sigue (el último, con el primero de la vuelta siguiente)
+    vueltas.forEach(function (vu, k) {
+      for (var i = 0; i < vu.n; i++) vu.cierre[i] = i + 1 < vu.n ? vu.col[i + 1] : (vueltas[k + 1] ? vueltas[k + 1].col[0] : vu.col[i]);
+    });
     vueltas.forEach(function (vu) { vu.texto = textoVuelta(vu); vu.tramos = tramos(vu); });
     var n = vueltas.map(function (x) { return x.n; }), nmax = Math.max.apply(null, n), vmax = n.indexOf(nmax) + 1;
     return {
@@ -189,19 +185,16 @@
 
   var INI = { BLANCO: 'B', NEGRO: 'N' };
   function corto(c) { return INI[c] || String(c).split(/\s+/).map(function (w) { return w.charAt(0); }).join(''); }
+  // Cambio de color sencillo (Jennifer, 19-dic-2026): el último lazo del punto anterior se hace con el
+  // color nuevo. Es la forma de siempre, así que el texto no lleva marcas; solo un aumento partido lo dice.
   function fichas(vu) {
     var out = [], idx = 0;
     vu.ops.forEach(function (op) {
       if (op === 'aum') {
-        var a = vu.col[idx], b = vu.col[idx + 1], ca = vu.cierre[idx], cb = vu.cierre[idx + 1]; idx += 2;
-        if (a === b) {
-          var marca = (ca === a && cb === a) ? '' : (ca === cb ? '↑' + corto(ca) : '↑' + corto(ca) + '/' + corto(cb));
-          out.push({ c: a, t: 'aum' + marca });
-        } else out.push({ c: '', t: 'aum (' + a.toLowerCase() + ' + ' + b.toLowerCase() + ')' });
-      } else {
-        var cc = vu.col[idx], cl = vu.cierre[idx]; idx++;
-        out.push({ c: cc, t: op + (cl === cc ? '' : '↑' + corto(cl)) });
-      }
+        var a = vu.col[idx], b = vu.col[idx + 1]; idx += 2;
+        if (a === b) out.push({ c: a, t: 'aum' });
+        else out.push({ c: '', t: 'aum (' + a.toLowerCase() + ' + ' + b.toLowerCase() + ')' });
+      } else { out.push({ c: vu.col[idx], t: op }); idx++; }
     });
     return out;
   }

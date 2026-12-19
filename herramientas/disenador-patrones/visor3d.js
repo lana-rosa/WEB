@@ -77,7 +77,7 @@
     }
     return p;
   }
-  function cuadritos(res, hexDe) {
+  function cuadritos(res, hexDe, detalles) {
     var plana = res.resumen.plana, an = anillos(res), q = [], aplast = plana ? 0.16 : 1;
     if (!plana) an = redondear(an, res.resumen.cerrada);
     function pt(r, y, t) { var a = TAU * (t - 0.5); return [r * Math.sin(a), y, r * Math.cos(a) * aplast]; }
@@ -98,7 +98,15 @@
     res.vueltas.forEach(function (v, k) { banda(k, v.n, v.col); });
     if (res.resumen.cerrada) { var ult = res.vueltas[res.vueltas.length - 1]; banda(an.length - 2, ult.n, ult.col); } // tapa final
     var maxR = 0; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
-    return { q: q, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an };
+    // Ojos, nariz y uñitas: v = vuelta (van entre la V v y la siguiente), t = lugar en la vuelta (0,5 = frente).
+    var extras = [];
+    function sobre(k, t, sale) { var a = an[Math.max(0, Math.min(an.length - 1, k))], p0 = pt(a.r, a.y, t), nn = normal(Math.min(an.length - 2, k), t); return [p0[0] + nn[0] * sale, p0[1] + nn[1] * sale, p0[2] + nn[2] * sale]; }
+    (detalles || []).forEach(function (d) {
+      if (d.tipo === 'ojo') { var ro = d.mm / 20; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, ro * 0.35), r: ro, color: '#151316' }); }
+      else if (d.tipo === 'nariz') { var rn = d.mm / 26; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, rn * 0.3), r: rn, color: '#1d1a1c', ancho: 1.3 }); }
+      else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: 0.09, color: '#2b2729' });
+    });
+    return { q: q, extras: extras, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an };
   }
 
   // Radio de una pieza a cierta altura local.
@@ -165,6 +173,10 @@
           var p0 = tr(c.p[0]), nn = c.n ? sub(tr([c.p[0][0] + c.n[0], c.p[0][1] + c.n[1], c.p[0][2] + c.n[2]]), p0) : null;
           salida.push({ p: c.p.map(tr), c: c.c, n: nn });
         });
+        (g.extras || []).forEach(function (x) {
+          if (x.tipo === 'bola') salida.push({ tipo: 'bola', p: [tr(x.p)], r: x.r, c: x.color, ancho: x.ancho || 1 });
+          else salida.push({ tipo: 'linea', p: [tr(x.a), tr(x.b)], w: x.w, c: x.color });
+        });
       });
     });
     return salida;
@@ -194,12 +206,17 @@
       var L = [0.45, 0.6, 0.66], vis = [];
       for (var i = 0; i < caras.length; i++) {
         var c = caras[i], pr = [];
-        for (var k = 0; k < 4; k++) {
+        for (var k = 0; k < c.p.length; k++) {
           var x = c.p[k][0] - centro[0], y = c.p[k][1] - centro[1], z = c.p[k][2] - centro[2];
           var x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
           var y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
           var f = dist / (dist - z2);
           pr.push([W / 2 + x1 * esc * f, H / 2 - y2 * esc * f, z2]);
+        }
+        if (c.tipo) { // ojo, nariz o uñita: se ordena junto con los puntos por su profundidad
+          var zz = 0; pr.forEach(function (q) { zz += q[2]; }); zz = zz / pr.length + (c.tipo === 'bola' ? c.r * 0.6 : 0.05);
+          vis.push({ tipo: c.tipo, pr: pr, z: zz, c: c.rgb, r: c.r ? c.r * esc * dist / (dist - pr[0][2]) : 0, ancho: c.ancho, w: c.w ? Math.max(0.8, c.w * esc) : 0 });
+          continue;
         }
         // se pintan todas las caras de atrás hacia adelante (sirve también para piezas abiertas y en espejo)
         var n = c.n || cross(sub(c.p[2], c.p[0]), sub(c.p[3], c.p[1])), ln = Math.hypot(n[0], n[1], n[2]) || 1;
@@ -214,6 +231,8 @@
       var tejido = api.tejido && !rapido;
       for (var j = 0; j < vis.length; j++) {
         var v = vis[j];
+        if (v.tipo === 'bola') { bola(v); continue; }
+        if (v.tipo === 'linea') { ctx.strokeStyle = tono(v.c, 1, 1); ctx.lineWidth = v.w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(v.pr[0][0], v.pr[0][1]); ctx.lineTo(v.pr[1][0], v.pr[1][1]); ctx.stroke(); ctx.lineWidth = 0.7; continue; }
         if (!tejido) {
           var col = tono(v.c, v.l, 1);
           ctx.fillStyle = col; ctx.strokeStyle = col; ctx.beginPath();
@@ -222,6 +241,17 @@
         } else puntoBajo(v);
       }
       if (tejido) api.costo = performance.now() - t0;
+    }
+    // Ojo o nariz de seguridad: bola oscura y brillante, con un reflejo de luz.
+    function bola(v) {
+      var x = v.pr[0][0], y = v.pr[0][1], r = Math.max(1.5, v.r), ax = v.ancho || 1;
+      ctx.save(); ctx.translate(x, y); ctx.scale(ax, 1);
+      var g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.1, 0, 0, r);
+      g.addColorStop(0, 'rgb(' + Math.min(255, v.c[0] + 90) + ',' + Math.min(255, v.c[1] + 90) + ',' + Math.min(255, v.c[2] + 90) + ')');
+      g.addColorStop(0.45, tono(v.c, 1, 1)); g.addColorStop(1, 'rgb(0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.38, r * 0.2, 0, TAU); ctx.fill();
+      ctx.restore();
     }
     // En hilos oscuros se suma un poco de luz a las patitas para que se vea el tejido.
     function tonoHilo(c, l, k, extra) {
