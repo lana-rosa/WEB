@@ -40,6 +40,8 @@ Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
 
 - **Parejas (20-dic):** `visor3d.js` → `mostrarVarios(grupos)` (`juntar()`: lado a lado, giro de 14° al centro, claves `f0:`/`f1:`). `feria.html`: `pareja`, `sel`, `figs`, `copia()`/`cargar()`, `geomDe()`, `textoDe()`; Rosina devuelve `{pareja, figuras:[izq, der]}`. Prueba: `probar_pareja.js` del scratchpad.
 
+- **3D de hilo real (20-dic):** `hilo3d.js` (three.js r128 en `vendor/three.min.js`, sin CDN: cdnjs está bloqueado en el contenedor y se sacó de npm) + `vista3d.js` (elige hilo real o liviano, `localStorage.lrVista3D`). Subir siempre los 4 archivos (`vendor/three.min.js`, `hilo3d.js`, `vista3d.js`, `visor3d.js`). Prueba: `prueba-hilo.html`; en Playwright usar `--use-gl=swiftshader` (lento).
+
 **Decisiones de Jennifer:**
 - Patrones comprados o de Telegram: nunca se usan para aprender ni se guardan.
 - Modo feria en la página privada; LAROVA después de la feria.

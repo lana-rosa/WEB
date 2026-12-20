@@ -37,7 +37,7 @@
     var yaw = 0.35, pitch = 0.18, zoom = 1, girando = false, ult = 0, centro = new THREE.Vector3(), radio = 10, arrastre = null;
     var V = function (p) { return new THREE.Vector3(p[0], p[1], p[2]); };
 
-    function limpiar() { while (grupo.children.length) { var m = grupo.children.pop(); if (m.geometry && m.geometry !== esfera) m.geometry.dispose(); } }
+    function limpiar() { while (grupo.children.length) { var m = grupo.children.pop(); if (m.geometry && m.geometry !== esfera) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); if (m.dispose) m.dispose(); } }
     function construir(caras) {
       limpiar();
       var quads = caras.filter(function (c) { return !c.tipo && c.p.length === 4; });
@@ -100,7 +100,7 @@
     function dibujar() {
       var W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
       if (canvas.width !== Math.round(W * r.getPixelRatio())) r.setSize(W, H, false);
-      cam.aspect = W / H; var d = radio / Math.sin(cam.fov * Math.PI / 360) / zoom;
+      cam.aspect = W / H; var mv = Math.tan(cam.fov * Math.PI / 360), mh = mv * cam.aspect, d = radio / Math.sin(Math.atan(Math.min(mv, mh))) / zoom; // cabe a lo alto y a lo ancho (celular angosto)
       cam.position.set(centro.x + d * Math.sin(yaw) * Math.cos(pitch), centro.y + d * Math.sin(pitch), centro.z + d * Math.cos(yaw) * Math.cos(pitch));
       cam.lookAt(centro); cam.updateProjectionMatrix(); r.render(escena, cam);
     }
