@@ -40,7 +40,8 @@
     function colorCabeza(v, n, i) {
       if (!o.cara || v <= mFin) return base;
       var B, W;
-      if (v <= fFin) { var t = (v - mFin) / F; B = interp([0.62, 0.42, 0.22, 0.1, 0.09, 0.083], t); W = 0.29 + 0.02 * t; }
+      if (v <= fFin) { // el negro aparece primero junto a los ojos y baja en diagonal por los cachetes (Jennifer, 20-dic)
+        var t = (v - mFin) / F; B = interp([0.56, 0.44, 0.33, 0.23, 0.15, 0.1], t); W = interp([0.44, 0.4, 0.36, 0.33, 0.31, 0.3], t); }
       else if (v <= sFin) { var u = (v - fFin) / S; B = 0.055 - 0.027 * u; W = 0.3 - 0.05 * u; }
       else { B = 0; W = Math.max(0, 0.24 * (n - 24) / (Hm - 24)); }
       if (aMitad(n, i) < par(B * n) / 2 || aInicio(n, i) < par(W * n) / 2) return base;
