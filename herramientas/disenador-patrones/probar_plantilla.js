@@ -11,4 +11,15 @@ const v3 = P.perritoSentado({alto: 20, hocico: 'medio', orejas: 'caidas', base: 
 const cab = v3.piezas[0].res.vueltas.map(v => v.n);
 ok(cab.slice(0, 12).join() === '6,12,18,24,30,36,36,36,36,36,36,36' && Math.max(...cab) === 72, 'cabeza igual a la v3: ' + cab.join());
 ok(v3.armado[0].includes('V15 y V16'), 'ojos entre V15 y V16');
+// persona de pie
+{
+  let f2 = 0;
+  for (const alto of [12, 20, 30]) for (const ropa of ['pantalon', 'falda', 'vestido']) for (const peinado of ['corto', 'largo']) for (const pb4 of [8, 10, 12]) {
+    const r = P.personaDePie({alto, piel: 'PIEL', pelo: 'PELO', camisa: 'CAMISA', abajo: 'ABAJO', zapatos: 'ZAPATOS', peinado, manga: 'corta', ropa}, {pb4, v4: pb4});
+    if (!r.piezas.length || !r.armado.length) f2++;
+    r.piezas.forEach(p => { if (p.res.resumen.cerrada && p.res.vueltas.at(-1).n !== 6) f2++; });
+  }
+  console.log(f2 ? f2 + ' fallas (persona)' : 'Todo bien (persona)'); if (f2) process.exit(1);
+}
+
 console.log(fallas ? fallas + ' fallas' : 'Todo bien (plantilla)'); process.exit(fallas ? 1 : 0);

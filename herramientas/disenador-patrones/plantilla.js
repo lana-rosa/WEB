@@ -129,6 +129,101 @@
     return { piezas: piezas, armado: armado, ojoMm: ojoMm };
   }
 
-  var exp = { perritoSentado: perritoSentado };
+
+  /* «Persona de pie de Lana Rosa». Proporciones de los muñecos de la página
+     (img/inicio/tejer-persona.webp y tejer-pareja.webp): cabeza ~36 % del alto, torso ~27 %,
+     piernas con zapatos ~38 %; ancho del torso ~0,75 de la cabeza; ojos grandes en la mitad de abajo
+     de la cara, bien separados. Base: 20 cm con muestra de 25 × 25 en 10 cm.
+     o: { alto, piel, pelo, camisa, abajo, zapatos (etiquetas de color), peinado:'corto'|'largo',
+          manga:'corta'|'larga', ropa:'pantalon'|'falda'|'vestido' } */
+  function personaDePie(o, m) {
+    var w = 4 / m.pb4, h = 4 / m.v4, sW = (o.alto / 20) * (0.4 / w), sH = (o.alto / 20) * (0.4 / h);
+    var piezas = [], armado = [], vestido = o.ropa === 'vestido';
+
+    // ---------- CABEZA: empieza arriba (coronilla); el inicio de la vuelta queda atrás, en la nuca ----------
+    var Hd = r6(54 * sW), cab = hasta(6, Hd, 6), tope = cab.length;
+    cab = cab.concat(veces(Hd, Math.max(3, Math.round(8 * sH)))); var rectas = cab.length;
+    cab = cab.concat(hasta(Hd - 6, 6, -6));
+    var V = cab.length, pelo = o.pelo, piel = o.piel, largo = o.peinado === 'largo';
+    var finPeloCorto = Math.round(rectas + (V - rectas) * 0.35);
+    function colorCabeza(v, n, i) {
+      if (v <= Math.max(2, tope - 2)) return pelo;                       // coronilla
+      var t = (i + 0.5) / n, atras = Math.min(t, 1 - t);                 // 0 = nuca, 0,5 = cara
+      var cubre;                                                         // cuánto de la vuelta es pelo, desde la nuca
+      if (v <= tope) cubre = 0.42;                                       // frente y patillas
+      else if (largo) cubre = 0.3;
+      else if (v <= finPeloCorto) cubre = 0.3 - 0.18 * (v - tope) / Math.max(1, finPeloCorto - tope);
+      else cubre = 0;
+      return atras < cubre ? pelo : piel;
+    }
+    var resCab = M.desdeCuentas({ nombre: 'Cabeza', cuentas: cab, color: colorCabeza, cerrada: true }, m);
+    var vOjo = Math.round(rectas - 1), nOjo = cab[vOjo - 1], sep = par(nOjo * 0.2);
+    var ojoMm = OJOS.reduce(function (a, b) { var obj = 12 * o.alto / 20; return Math.abs(b - obj) < Math.abs(a - obj) ? b : a; });
+    piezas.push({ parte: 'cabeza', nombre: 'Cabeza', papel: 'cabeza-persona', cantidad: 1, res: resCab,
+      detalles: [{ tipo: 'ojo', v: vOjo, t: (nOjo / 2 - sep / 2) / nOjo, mm: ojoMm }, { tipo: 'ojo', v: vOjo, t: (nOjo / 2 + sep / 2) / nOjo, mm: ojoMm }],
+      nota: 'Empieza por la coronilla. El inicio de cada vuelta (tu marcador) queda atrás, en la nuca; la cara queda en la mitad de la vuelta. Pon los ojos antes de rellenar y cierra.' });
+    armado.push('Ojos de ' + ojoMm + ' mm entre V' + vOjo + ' y V' + (vOjo + 1) + ' de la cabeza, con ' + sep + ' pb de separación: la cara está entre el punto ' + (nOjo / 2) + ' y el ' + (nOjo / 2 + 1) + '; un ojo entre los puntos ' + (nOjo / 2 - sep / 2) + ' y ' + (nOjo / 2 - sep / 2 + 1) + ', el otro entre los puntos ' + (nOjo / 2 + sep / 2) + ' y ' + (nOjo / 2 + sep / 2 + 1) + '.');
+    armado.push('Cejas, boca y nariz bordadas; si quieres, un toque de rubor rosado bajo los ojos.');
+
+    // ---------- OREJAS (piel), solo con pelo corto ----------
+    if (!largo) {
+      var ore = [6, 9, 9, 9];
+      var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return piel; }, plana: true }, m);
+      piezas.push({ parte: 'oreja', nombre: 'Orejas', papel: 'orejas-persona', cantidad: 2, res: resOre, nota: 'Pequeñas, sin rellenar. Aplana y cose a los lados de la cabeza, a la altura de los ojos.' });
+    } else {
+      // ---------- MELENA (pelo largo): pieza plana que cae detrás de la cabeza ----------
+      var Wm = r6(36 * sW), mel = [6, 12, 18, 24]; for (var x = 30; x <= Wm; x += 6) mel.push(x);
+      mel = mel.concat(veces(Wm, Math.max(4, Math.round(16 * sH))));
+      var resMel = M.desdeCuentas({ nombre: 'Melena', cuentas: mel, color: function () { return pelo; }, plana: true }, m);
+      piezas.push({ parte: 'melena', nombre: 'Melena', papel: 'melena', cantidad: 1, res: resMel, nota: 'Pieza plana, sin rellenar: se cose en la parte de atrás de la cabeza desde la coronilla y cae hasta los hombros. Puedes agregar rizos o mechones encima.' });
+    }
+
+    // ---------- TORSO: empieza en la cadera; el inicio de la vuelta queda atrás ----------
+    var Tb = r6(42 * sW), Nk = Math.max(12, r6(18 * sW)), tor = hasta(6, Tb, 6), base = tor.length;
+    tor = tor.concat(veces(Tb, Math.max(3, Math.round(9 * sH))));
+    var hom = Math.max(2, Math.round(3 * sH)), pasos = (Tb - Nk) / 6;
+    for (var k = 0; k < pasos; k++) tor.push(Tb - 6 * (k + 1));
+    while (tor.length < base + Math.round(9 * sH) + hom + pasos) tor.push(Nk);
+    var cadera = base + Math.max(1, Math.round(3 * sH));
+    var resTor = M.desdeCuentas({ nombre: 'Torso', cuentas: tor, color: function (v) { return (!vestido && v <= cadera) ? o.abajo : o.camisa; }, cerrada: false }, m);
+    piezas.push({ parte: 'torso', nombre: vestido ? 'Torso (vestido)' : 'Torso', papel: 'torso', cantidad: 1, res: resTor,
+      nota: 'Empieza por la cadera' + (vestido ? '' : ' (color de abajo) y sigue con la camisa') + '. Rellena firme y deja hebra para coser la cabeza.' });
+
+    // ---------- PIERNAS con zapatos ----------
+    var Lp = r3(18 * sW), Zp = r6(Math.max(18, 24 * sW)), pie = hasta(6, Zp, 6);
+    var zap = pie.length + Math.max(2, Math.round(2 * sH));
+    pie = pie.concat(veces(Zp, Math.max(2, Math.round(2 * sH))));
+    pie.push(Math.max(Lp, Zp - Math.round((Zp - Lp) / 2 / 3) * 3)); pie.push(Lp);
+    var largoPierna = Math.round(19 * sH); while (pie.length < largoPierna) pie.push(Lp);
+    var colorPierna = function (v) { if (v <= zap) return o.zapatos; if (o.ropa === 'pantalon') return o.abajo; return piel; };
+    var resPie = M.desdeCuentas({ nombre: 'Pierna', cuentas: pie, color: colorPierna, cerrada: false }, m);
+    piezas.push({ parte: 'pierna', nombre: 'Piernas', papel: 'piernas-pie', cantidad: 2, res: resPie,
+      nota: 'Empieza por la suela del zapato. Rellena firme para que el muñeco quede de pie. Se cosen o se unen debajo del torso.' });
+
+    // ---------- FALDA o VESTIDO (sale de la cintura hacia abajo) ----------
+    if (o.ropa !== 'pantalon') {
+      var cint = Tb, fin = r6(cint * (vestido ? 1.9 : 1.35)), filas = Math.round((vestido ? 20 : 7) * sH), fal = [cint];
+      for (var f = 1; f < filas; f++) fal.push(r6(cint + (fin - cint) * f / (filas - 1)));
+      for (var g = 1; g < fal.length; g++) if (fal[g] - fal[g - 1] > fal[g - 1]) fal[g] = 2 * fal[g - 1];
+      var resFal = M.desdeCuentas({ nombre: vestido ? 'Falda del vestido' : 'Falda', cuentas: fal, color: function () { return vestido ? o.camisa : o.abajo; } }, m);
+      piezas.push({ parte: 'falda', nombre: vestido ? 'Falda del vestido' : 'Falda', papel: vestido ? 'vestido' : 'falda', cantidad: 1, res: resFal,
+        nota: 'Se teje sobre la cintura del torso, recogiendo ' + cint + ' puntos (o empieza con ' + cint + ' cadenetas cerradas en anillo) y baja abriéndose. No se rellena.' });
+    }
+
+    // ---------- BRAZOS ----------
+    var Ab = r3(Math.max(9, 9 * sW)), bra = [6]; for (var y = 9; y <= Ab; y += 3) bra.push(y);
+    var mano = bra.length + 2; bra = bra.concat(veces(Ab, Math.max(6, Math.round(11 * sH))));
+    var corta = o.manga === 'corta', largoB = bra.length;
+    var resBra = M.desdeCuentas({ nombre: 'Brazo', cuentas: bra, color: function (v) { if (v <= mano) return piel; if (corta && v < largoB * 0.62) return piel; return o.camisa; } }, m);
+    piezas.push({ parte: 'brazo', nombre: 'Brazos', papel: 'brazos-persona', cantidad: 2, res: resBra, nota: 'Empieza por la mano. Rellena solo la mano y un poco del brazo; aplana arriba y cose en los hombros.' });
+
+    armado.push('Piernas unidas debajo del torso, con unos ' + par(4 * sW) + ' pb entre ellas.');
+    armado.push('Cabeza cosida sobre el cuello, con la nuca (columna del marcador) hacia atrás.');
+    armado.push('Brazos en los hombros, a los lados de la última vuelta ancha del torso.');
+    if (!largo) armado.push('Orejas a los lados de la cabeza, a la altura de los ojos.'); else armado.push('Melena cosida atrás, desde la coronilla; agrega mechones o rizos a tu gusto.');
+    return { piezas: piezas, armado: armado, ojoMm: ojoMm };
+  }
+
+  var exp = { perritoSentado: perritoSentado, personaDePie: personaDePie };
   if (typeof module !== 'undefined' && module.exports) module.exports = exp; else raiz.LRPlantillas = exp;
 })(this);

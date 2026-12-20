@@ -138,11 +138,27 @@
     var Rh = cabeza ? cabeza.geo.radio : 2, Hh = cabeza ? cabeza.geo.alto : 4;
     var cabezaY = horizontal ? Hc + Rh * 0.7 : Hc + Hh * 0.47 - (cuerpo ? Hh * 0.08 : 0); // centro de la cabeza
     var orejaZ = horizontal ? -Lh * 0.12 : 0;
+    // Persona de pie: piernas abajo, torso encima, cabeza sobre el cuello
+    var torso = piezas.find(function (p) { return p.papel === 'torso'; }), pierna = piezas.find(function (p) { return p.papel === 'piernas-pie'; });
+    var Lpie = pierna ? pierna.geo.alto * 0.97 : 0, rPie = pierna ? pierna.geo.radio : 1;
+    var anT = torso ? torso.geo.anillos : [{ r: 2, y: 0 }], Ht = torso ? torso.geo.alto : 0, rT = 0;
+    anT.forEach(function (a) { if (a.r > rT) rT = a.r; });
+    var cabP = piezas.find(function (p) { return p.papel === 'cabeza-persona'; });
+    var RhP = cabP ? cabP.geo.radio : 2, HhP = cabP ? cabP.geo.alto : 4, cabPY = Lpie - rT * 0.62 + Ht + HhP * 0.4;
     var salida = [], aparte = 0;
     piezas.forEach(function (p) {
       var g = p.geo, L = g.alto, r = g.radio, f = [];
       switch (p.papel) {
         case 'cuerpo': f.push(mat(0, 0, 0, 0, 0, 0)); break;
+        case 'torso': f.push(mat(0, 0, 0, 0, Lpie - rT * 0.62, 0)); break;
+        case 'piernas-pie': [-1, 1].forEach(function (s) { f.push(mat(0, 0, 0, s * Math.max(r * 1.02, rT * 0.42), 0, 0, s < 0)); }); break;
+        case 'cabeza-persona': f.push(mat(0, 0, 180 * G, 0, cabPY + HhP / 2, 0)); break;
+        case 'orejas-persona': [-1, 1].forEach(function (s) { f.push(mat(0, s * 90 * G, 0, s * RhP * 1.0, cabPY - RhP * 0.2 - L * 0.5, 0, s < 0)); }); break;
+        case 'melena': f.push(mat(0, 0, 180 * G, 0, cabPY + HhP * 0.48, -RhP * 0.72)); break;
+        case 'falda': case 'vestido': f.push(mat(0, 0, 180 * G, 0, Lpie - rT * 0.62 + Ht * (p.papel === 'vestido' ? 0.42 : 0.3), 0)); break;
+        case 'brazos-persona':
+          var yHombro = Lpie - rT * 0.62 + Ht * 0.84;
+          [-1, 1].forEach(function (s) { f.push(mat(0, 0, s * 7 * G, s * (rT * 0.95 + r * 0.55), yHombro - L, 0, s < 0)); }); break;
         case 'cabeza': f.push(mat(0, 0, 180 * G, 0, cabezaY + Hh / 2, 0)); break; // anillo arriba
         case 'cabeza-hocico': f.push(mat(-90 * G, 0, 0, 0, cabezaY, Lh * 0.5)); break; // punta del hocico adelante
         case 'patas-delanteras':

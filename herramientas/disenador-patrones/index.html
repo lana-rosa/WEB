@@ -1,5 +1,5 @@
 <title>Diseñador de patrones</title>
-<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos, elige los hilos del catálogo de la Mercería y calcula cuánto hilo se necesita. Trae la plantilla del perrito sentado. Guarda el avance en la cuenta. Permite subir la foto de la mascota, tomar sus colores, pedir una propuesta y pintar puntos sobre el 3D. Muestra la pieza y el muñeco armado en 3D con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
+<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos, elige los hilos del catálogo de la Mercería y calcula cuánto hilo se necesita. Trae las plantillas del perrito sentado y de la persona de pie. Guarda el avance en la cuenta. Permite subir la foto de la mascota, tomar sus colores, pedir una propuesta y pintar puntos sobre el 3D. Muestra la pieza y el muñeco armado en 3D con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -102,6 +102,23 @@ input[type=color]{padding:2px;width:64px}
       </div>
       <h2 style="margin-top:16px;font-size:18px">Armado</h2>
       <ul id="armado" class="nota" style="padding-left:18px"></ul>
+    </div>
+    <div class="panel" id="panel-persona" hidden>
+      <h2>Persona de pie de Lana Rosa</h2>
+      <p class="nota" style="margin-top:0">Con las proporciones de nuestros muñecos de la página: cabeza grande, ojos grandes y bien separados, torso, piernas con zapatos y brazos. Cambia el alto, la ropa y los colores: todas las piezas se recalculan.</p>
+      <div class="campos">
+        <label for="p-alto">Alto de pie (cm)<input id="p-alto" type="number" inputmode="decimal" min="10" max="45" step="1"></label>
+        <label for="p-peinado">Pelo<select id="p-peinado"><option value="corto">Corto</option><option value="largo">Largo</option></select></label>
+        <label for="p-ropa">Ropa de abajo<select id="p-ropa"><option value="pantalon">Pantalón</option><option value="falda">Falda</option><option value="vestido">Vestido largo</option></select></label>
+        <label for="p-manga">Mangas<select id="p-manga"><option value="corta">Cortas</option><option value="larga">Largas</option></select></label>
+        <label class="full" for="p-piel">Piel<span class="conColor"><span class="sw" id="sw-p-piel"></span><select id="p-piel"></select></span></label>
+        <label class="full" for="p-pelo">Pelo<span class="conColor"><span class="sw" id="sw-p-pelo"></span><select id="p-pelo"></select></span></label>
+        <label class="full" for="p-camisa">Camisa (o vestido)<span class="conColor"><span class="sw" id="sw-p-camisa"></span><select id="p-camisa"></select></span></label>
+        <label class="full" for="p-abajo">Pantalón o falda<span class="conColor"><span class="sw" id="sw-p-abajo"></span><select id="p-abajo"></select></span></label>
+        <label class="full" for="p-zapatos">Zapatos<span class="conColor"><span class="sw" id="sw-p-zapatos"></span><select id="p-zapatos"></select></span></label>
+      </div>
+      <h2 style="margin-top:16px;font-size:18px">Armado</h2>
+      <ul id="armado-p" class="nota" style="padding-left:18px"></ul>
     </div>
     <div class="panel" id="panel-pieza">
       <h2 id="tit-pieza">Pieza</h2>
@@ -272,10 +289,19 @@ let resultado = null;
 const PL = window.LRPlantillas;
 const plantilla0 = () => ({alto: 20, hocico: 'medio', orejas: 'caidas', base: hiloDe('blanco', E.linea), dos: hiloDe('negro', E.linea), cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'});
 if (E.plantilla) { E.plantilla.base = arreglar(E.plantilla.base); E.plantilla.dos = arreglar(E.plantilla.dos); }
-const enPlantilla = () => E.modo === 'plantilla' && E.plantilla;
+const persona0 = () => ({alto: 20, peinado: 'corto', ropa: 'pantalon', manga: 'corta', piel: hiloDe('piel claro', E.linea), pelo: hiloDe('café', E.linea), camisa: hiloDe('blanco', E.linea), abajo: hiloDe('azul índigo', E.linea), zapatos: hiloDe('negro', E.linea)});
+const COL_P = ['piel', 'pelo', 'camisa', 'abajo', 'zapatos'];
+if (E.persona) COL_P.forEach(k => E.persona[k] = arreglar(E.persona[k]));
+const enPersona = () => E.modo === 'persona' && E.persona;
+const enPlantilla = () => (E.modo === 'plantilla' && E.plantilla) || enPersona();
 const mapaDe = ids => { const m = {}; ids.forEach(id => m[etiqueta(id)] = id); return m; };
 let cacheP = {k: null, v: null};
 function plantillaRes() {
+  if (enPersona()) {
+    const o = E.persona, k = JSON.stringify(['persona', o, E.muestra]);
+    if (cacheP.k !== k) { const et = {}; COL_P.forEach(c => et[c] = etiqueta(o[c])); cacheP = {k, v: PL.personaDePie(Object.assign({}, o, et), E.muestra)}; }
+    return cacheP.v;
+  }
   const o = E.plantilla, k = JSON.stringify([o, E.muestra]);
   if (cacheP.k !== k) cacheP = {k, v: PL.perritoSentado(Object.assign({}, o, {base: etiqueta(o.base), dos: etiqueta(o.dos)}), E.muestra)};
   return cacheP.v;
@@ -283,8 +309,8 @@ function plantillaRes() {
 // Lista uniforme de piezas (libres o de la plantilla) con su patrón ya calculado
 let items = function () {
   if (enPlantilla()) {
-    const r = plantillaRes(), mapa = mapaDe([E.plantilla.base, E.plantilla.dos]);
-    return r.piezas.map(p => ({key: 'perrito:' + p.parte, nombre: p.nombre, papel: p.papel, cantidad: p.cantidad, res: p.res, mapa, nota: p.nota, detalles: p.detalles}));
+    const r = plantillaRes(), pre = enPersona() ? 'persona:' : 'perrito:', mapa = enPersona() ? mapaDe(COL_P.map(c => E.persona[c])) : mapaDe([E.plantilla.base, E.plantilla.dos]);
+    return r.piezas.map(p => ({key: pre + p.parte, nombre: p.nombre, papel: p.papel, cantidad: p.cantidad, res: p.res, mapa, nota: p.nota, detalles: p.detalles}));
   }
   return E.piezas.map(p => {
     const mapa = mapaDe([p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(m => m.color)]);
@@ -317,11 +343,18 @@ function chips() {
     return;
   }
   $('chips').innerHTML = E.piezas.map((p, i) => `<button type="button" class="chip min" aria-pressed="${i === E.activa}" data-i="${i}">${esc(p.nombre || 'Pieza')}</button>`).join('')
-    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="a-plantilla">Plantilla: perrito sentado</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
+    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="a-plantilla">Plantilla: perrito sentado</button><button type="button" class="min" id="a-persona">Plantilla: persona de pie</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
 }
 function formulario() {
-  $('panel-plantilla').hidden = !enPlantilla(); $('panel-pieza').hidden = !!enPlantilla(); $('det-buscar').hidden = !!enPlantilla();
+  $('panel-plantilla').hidden = !enPlantilla() || !!enPersona(); $('panel-persona').hidden = !enPersona(); $('panel-pieza').hidden = !!enPlantilla(); $('det-buscar').hidden = !!enPlantilla();
   $('linea').value = E.linea;
+  if (enPersona()) {
+    const o = E.persona;
+    ['alto', 'peinado', 'ropa', 'manga'].forEach(k => $('p-' + k).value = o[k]);
+    COL_P.forEach(c => { $('p-' + c).innerHTML = opcionesColor(o[c]); $('sw-p-' + c).style.background = hex(o[c]); });
+    $('armado-p').innerHTML = plantillaRes().armado.map(a => `<li>${esc(a)}</li>`).join('');
+    return;
+  }
   if (enPlantilla()) {
     const o = E.plantilla;
     $('t-alto').value = o.alto; $('t-hocico').value = o.hocico; $('t-orejas').value = o.orejas;
@@ -431,7 +464,7 @@ function pintar() { chips(); formulario(); render(); hilos(); parecidos(); color
 // ---------- pincel ----------
 let colPincel = null, pendiente = false;
 function colorPincel() {
-  const o = E.plantilla, def = enPlantilla() ? o.dos : hiloDe('negro', E.linea);
+  const o = E.plantilla, def = enPersona() ? E.persona.pelo : (enPlantilla() ? o.dos : hiloDe('negro', E.linea));
   if (!colPincel || !porId[colPincel] || (porId[colPincel].marca + '|' + porId[colPincel].linea) !== E.linea) colPincel = def;
   $('color-pincel').innerHTML = opcionesColor(colPincel); $('sw-pincel').style.background = hex(colPincel);
 }
@@ -450,7 +483,7 @@ function verFoto(file) {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.style.display = 'block';
     c.toBlob(b => { fotoBlob = b; }, 'image/jpeg', 0.85);
     URL.revokeObjectURL(url);
-    $('rosina-propone').hidden = !sampleOk || !enPlantilla();
+    $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona();
   };
   img.src = url;
 }
@@ -462,12 +495,12 @@ function colorDeFoto(e) {
   const top = masParecido(hx, E.linea).slice(0, 3);
   $('color-foto').innerHTML = `<p class="nota" style="flex-basis:100%">Color tocado <span class="sw" style="background:${hx}"></span> · hilos más parecidos:</p>`
     + top.map(h => `<span class="chip min" style="display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1.5px solid var(--linea)"><span class="sw" style="background:${h.hex}"></span>${esc(h.nombre)} · ${esc(h.codigo)}`
-      + (enPlantilla() ? ` <button type="button" class="sec min" data-foto="base" data-hilo="${esc(h.id)}">Principal</button><button type="button" class="sec min" data-foto="dos" data-hilo="${esc(h.id)}">Manchas</button>` : '')
+      + (enPlantilla() && !enPersona() ? ` <button type="button" class="sec min" data-foto="base" data-hilo="${esc(h.id)}">Principal</button><button type="button" class="sec min" data-foto="dos" data-hilo="${esc(h.id)}">Manchas</button>` : '')
       + ` <button type="button" class="sec min" data-foto="pincel" data-hilo="${esc(h.id)}">Pincel</button></span>`).join('');
 }
 // ---------- Rosina propone (lee la foto con Claude) ----------
 let sample = null, sampleOk = false;
-(async () => { try { sample = await window.claude?.use?.('sample'); const lim = sample ? await sample.limits() : null; sampleOk = !!(lim && lim.images); } catch (e) { sampleOk = false; } if (fotoBlob) $('rosina-propone').hidden = !sampleOk || !enPlantilla(); })();
+(async () => { try { sample = await window.claude?.use?.('sample'); const lim = sample ? await sample.limits() : null; sampleOk = !!(lim && lim.images); } catch (e) { sampleOk = false; } if (fotoBlob) $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona(); })();
 async function rosinaPropone(btn) {
   if (!sample || !fotoBlob) return;
   btn.disabled = true; $('rosina-dice').textContent = 'Rosina está mirando la foto…';
@@ -519,6 +552,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const p = pieza(), it = activo();
   if (t.dataset.i != null && t.classList.contains('chip')) { if (enPlantilla()) E.activaP = +t.dataset.i; else E.activa = +t.dataset.i; todo(); }
+  else if (t.id === 'a-persona') { E.persona = E.persona || persona0(); E.modo = 'persona'; E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo(); }
   else if (t.id === 'a-plantilla') { E.plantilla = E.plantilla || plantilla0(); E.modo = 'plantilla'; E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo(); }
   else if (t.id === 'a-libre') { E.modo = 'libre'; todo(); }
   else if (t.id === 'ver-pieza' || t.id === 'ver-muneco') { modo = t.id === 'ver-pieza' ? 'pieza' : 'muneco'; $('ver-pieza').setAttribute('aria-pressed', modo === 'pieza'); $('ver-muneco').setAttribute('aria-pressed', modo === 'muneco'); ver3d(); }
@@ -555,6 +589,11 @@ document.addEventListener('change', e => {
   if (t.id === 'buscar') { parecidos(); return; }
   if (t.id === 'foto') { if (t.files && t.files[0]) verFoto(t.files[0]); return; }
   if (t.id === 'color-pincel') { colPincel = t.value; colorPincel(); return; }
+  if (t.id.startsWith('p-') && E.persona) {
+    const k = t.id.slice(2);
+    if (k === 'alto') { const v = parseFloat(t.value); if (v >= 10 && v <= 45) E.persona.alto = v; } else E.persona[k] = t.value;
+    todo(); return;
+  }
   if (t.id.startsWith('t-')) {
     const k = t.id.slice(2), o = E.plantilla;
     if (k === 'alto') { const v = parseFloat(t.value); if (v >= 8 && v <= 45) o.alto = v; }
@@ -566,6 +605,7 @@ document.addEventListener('change', e => {
     const nueva = t.value, cambia = id => (masParecido(hex(id), nueva)[0] || {}).id || id;
     E.piezas.forEach(q => { q.color = cambia(q.color); q.franjas.forEach(f => f.color = cambia(f.color)); q.manchas.forEach(m => m.color = cambia(m.color)); });
     if (E.plantilla) { E.plantilla.base = cambia(E.plantilla.base); E.plantilla.dos = cambia(E.plantilla.dos); }
+    if (E.persona) COL_P.forEach(c => E.persona[c] = cambia(E.persona[c]));
     E.linea = nueva; todo(); return;
   }
   if (t.dataset.l) { const it = p[t.dataset.l][+t.dataset.i]; it[t.dataset.k] = t.type === 'number' ? (parseFloat(t.value) || 1) : t.value; listas(); render(); hilos(); guardar(); return; }
