@@ -350,14 +350,13 @@
     piezas.push({ parte: 'brazo', nombre: 'Brazos', papel: 'dino-brazo', cantidad: 2,
       res: M.desdeCuentas({ nombre: 'Brazo', cuentas: bra, corre: cb, color: uno(V) }, m),
       nota: 'Empieza por la mano. Rellena bien la mano y poquito el brazo para que se doble (alambre forrado solo si no es para niños pequeños).' });
-    // ---------- COLA: empieza por la base (círculo plano que va contra el cuerpo) y se angosta hacia la punta ----------
-    var Tb = r6(30 * sW), col = hasta(6, Tb, 6), ct = {};
-    col = col.concat(veces(Tb, Math.max(1, Math.round(2 * sH)))); var vBaseCola = col.length;
-    for (var t = Tb - 3; t >= 6; t -= 3) { col.push(t); ct[col.length] = { centro: 0.5, ancho: 0.5 }; if (t > Tb / 2) col = col.concat(veces(t, Math.max(1, Math.round(sH)))); } // disminuciones solo arriba: la punta se levanta; larga y en punta
-    if (col[col.length - 1] !== 6) col.push(6);
-    piezas.push({ parte: 'cola', nombre: 'Cola', papel: 'dino-cola', cantidad: 1,
-      res: M.desdeCuentas({ nombre: 'Cola', cuentas: col, ventanas: ct, color: uno(V), cerrada: true }, m),
-      nota: 'Empieza por la base: de la V1 a la V' + vBaseCola + ' es un círculo plano y su borde, que va cosido contra el cuerpo. El inicio de cada vuelta (tu marcador) queda abajo, del lado del piso; las disminuciones van solo arriba y así la punta se levanta. Rellena firme la base y poquito la punta. Cierra.' });
+    // ---------- COLA: cuña desde la punta, aumentando solo arriba y abajo (técnica general); la base abierta se cose ancha ----------
+    var Tb = 2 * Math.round(r6(30 * sW) / 2), col = [6], mk = {};
+    for (var t = 8; t <= Tb; t += 2) { var pr = col[col.length - 1]; col.push(t); mk[col.length] = [0, pr / 2]; }
+    col = col.concat(veces(Tb, Math.max(1, Math.round(sH))));
+    piezas.push({ parte: 'cola', nombre: 'Cola', papel: 'dino-cola', cantidad: 1, detalles: [{ tipo: 'cuna' }],
+      res: M.desdeCuentas({ nombre: 'Cola', cuentas: col, marcas: mk, color: uno(V) }, m),
+      nota: 'Empieza por la punta. El inicio de cada vuelta (tu marcador) queda abajo, en el centro; los 2 aumentos de cada vuelta caen siempre en el mismo lugar (uno abajo y otro arriba, en la mitad de la vuelta), y así la cola sale en forma de cuña: alta y aplanada a los lados. Rellena firme cerca de la base y poquito en la punta. La base queda abierta y se cose ancha contra el cuerpo.' });
     // ---------- CRESTA Y HOJITAS ----------
     var Cg = r6(24 * sW), Cm = r6(18 * sW), Cc = r6(12 * sW), red = [{ tipo: 'redonda' }];
     piezas.push({ parte: 'petalo-g', nombre: 'Lóbulos grandes', papel: 'dino-petalo-g', cantidad: 5, detalles: red, res: M.desdeCuentas({ nombre: 'Lóbulo grande', cuentas: hasta(6, Cg, 6), color: uno(o.cresta), plana: true }, m), nota: 'Para la cabeza. Es un círculo plano: cierra con pd, dóblalo por la mitad, rellena apenas y cose el borde recto (queda un medio círculo gordito).' });
@@ -374,7 +373,7 @@
     armado.push('Cabeza sobre el cuello (V' + nB + ' del cuerpo), echada hacia adelante: el cuello entra por la parte de abajo y de atrás de la cabeza, más o menos entre la V' + (vOjo + Hr) + ' y la V' + (vOjo + Hr + 3) + ', y el hocico largo queda hacia el frente, por encima de la panza.');
     armado.push('Panza al frente, grande: desde la V' + vt(0.2) + ' del cuerpo hasta el cuello (V' + vt(0.92) + ').');
     armado.push('Brazos arriba, a los lados, justo debajo del cuello (entre la V' + vt(0.66) + ' y la V' + vt(0.74) + ' del cuerpo): uno doblado con la mano en la cintura y el otro levantado y doblado, como mostrando el músculo.');
-    armado.push('Cola: cose la base plana atrás y abajo, centrada en la columna del marcador, entre la V' + vt(0.12) + ' y la V' + vt(0.42) + ' del cuerpo, de modo que la cola toque el piso (así ayuda a que el dinosaurio se pare) y la punta quede hacia arriba.');
+    armado.push('Cola: la abertura (la base) se cose atrás, ancha y vertical, centrada en la columna del marcador, desde la V' + vt(0.08) + ' hasta la V' + vt(0.42) + ' del cuerpo, rellenando mientras coses para que la cola se vea como una continuación del cuerpo; la punta queda hacia atrás y un poco arriba.');
     armado.push('Cresta por el centro, con los lóbulos un poquito montados como escamas: 5 grandes desde la frente hasta la nuca, 6 medianos por el cuello y la espalda, 5 chicos por la cola. Hojitas en la punta de la cola, hacia arriba y en abanico.');
     armado.push('Cara bordada con hilo delgado: sonrisa larga a cada lado del hocico, medialuna en el cachete y pecas bajo los ojos.');
     return { piezas: piezas, armado: armado, esBase: esBase };

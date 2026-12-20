@@ -88,7 +88,8 @@
     // «aplanar»: pieza que se aplana y se cierra uniendo los dos lados (patas del perrito): el final queda plano y cerrado
     var aplanar = (detalles || []).some(function (d) { return d.tipo === 'aplanar'; }), kA = Math.floor(an.length * 0.72);
     function apl(k) { if (!aplanar || k == null || k < kA) return aplast; return aplast * (1 - 0.92 * Math.min(1, (k - kA) / Math.max(1, an.length - 1 - kA))); }
-    function pt(r, y, t, k) { var a = TAU * (t - 0.5); return [r * Math.sin(a), y, r * Math.cos(a) * apl(k)]; }
+    var xs = (detalles || []).some(function (d) { return d.tipo === 'cuna'; }) ? 0.6 : 1; // cola en cuña: aplanada a los lados
+    function pt(r, y, t, k) { var a = TAU * (t - 0.5); return [r * Math.sin(a) * xs, y, r * Math.cos(a) * apl(k)]; }
     // normal suave de la banda entre dos anillos (para que la luz no marque escalones)
     function normal(k, t) {
       var a0 = an[Math.max(0, k - 1)], a1 = an[Math.min(an.length - 1, k + 2)], dr = a1.r - a0.r, dy = a1.y - a0.y, a = TAU * (t - 0.5);
@@ -301,8 +302,8 @@
       poner(bra, manoD, sub(hombroD, manoD), [0, 0, 1]);
     }
     // cola
-    var rC = rEn(an, Hb * 0.18), base = [0, yB + Hb * 0.16, -rC * 0.7], dirC = nor([0, 0.22, -1]), Lco = cola ? cola.geo.alto : 8, tip = add(base, mul(dirC, Lco * 0.95));
-    if (cola) poner(cola, base, dirC, [0, 1, 0.05]); // la cola nace en la base plana pegada al cuerpo y va hacia atrás, apoyada en el piso
+    var rC = rEn(an, Hb * 0.25), base = [0, yB + Hb * 0.25, -rC * 0.55], dirC = nor([0, 0.3, -1]), Lco = cola ? cola.geo.alto : 8, tip = add(base, mul(dirC, Lco * 0.95));
+    if (cola) poner(cola, tip, mul(dirC, -1), [0, 1, 0.2]); // cuña: de la punta a la base abierta, cosida ancha contra el cuerpo
     // cresta y hojitas
     var pet = function (papel, p, n) { var q = P[papel]; if (q) poner(q, add(p, mul(n, q.geo.alto * 0.95)), mul(n, -1), [1, 0, 0]); };
     for (var k1 = 0; k1 < 5; k1++) { var f = (-35 + k1 * 32) * Math.PI / 180, nn = [0, Math.cos(f), -Math.sin(f)]; pet('dino-petalo-g', add(cH, mul(nn, rCab * 0.9)), nn); }
