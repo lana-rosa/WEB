@@ -127,7 +127,8 @@
       ore = ore.concat(veces(El, Math.max(6, Math.round(16 * sH)))).concat([r3(El * 0.84), r3(El * 0.67)]);
     } else {
       ore = [6, 6]; for (var y = 12; y <= E; y += 6) { ore.push(y); ore.push(y); }
-      ore = ore.concat(veces(E, Math.max(1, Math.round(3 * sH)))).concat(veces(r3(E * 0.875), 2)).concat(veces(r3(E * 0.75), Math.max(2, Math.round(4 * sH))));
+      // forma de gota (v3.8, 20-dic): crece, se mantiene un poco y se cierra hacia arriba, donde se cose; así cuelga redondeada
+      ore = ore.concat(veces(E, Math.max(1, Math.round(2 * sH)))).concat([r3(E * 0.875), r3(E * 0.75), r3(E * 0.625), r3(E * 0.5), r3(E * 0.5)]);
     }
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
