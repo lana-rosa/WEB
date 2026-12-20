@@ -19,3 +19,7 @@ Copiar `supabase.js` a `js/vendor/`, subir el número `?v=` en los 4 sitios que 
 Aviso: la librería sabe pedir un decodificador a `gstatic.com` si un modelo usa compresión Draco o KTX2. **Los modelos del sitio se entregan sin esas compresiones** para que no salga ningún pedido a servicios externos (lo comprueba `herramientas/pruebas/probar_visor3d.py`).
 
 Para actualizarlo: `npm pack @google/model-viewer@<versión>`, extraer `package/dist/model-viewer.min.js` a `js/vendor/`, subir el `?v=` de `LIBRERIA` en `js/universo/visor3d.js` y correr `probar_visor3d.py`. Elegir versiones con al menos unas semanas de publicadas.
+
+# three.min.js (bloque «Arma tu muñeco» de Personaliza)
+
+three.js **r128** (MIT), archivo `build/three.min.js` del paquete de npm `three@0.128.0`, sin cambios (copiado de `herramientas/disenador-patrones/vendor/`). Lo carga `js/arma-muneco/arma-muneco.js` **solo cuando el bloque se acerca a la pantalla**, nunca con la página. No pide nada a servicios externos.
