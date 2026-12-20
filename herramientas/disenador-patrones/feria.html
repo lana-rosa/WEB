@@ -110,7 +110,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       <p class="nota" id="real-nota">Foto de ejemplo hecha con inteligencia artificial: muestra la idea, no es una foto del muñeco real.</p>
       <div class="fila" id="real-botones"></div>
     </div>
-    <div class="fila" style="margin:0 0 12px"><button type="button" id="foto-real" hidden>✨ Verlo como foto real</button></div>
+    <div class="fila" style="margin:0 0 12px"><button type="button" id="foto-real">✨ Verlo como foto real</button></div>
     <div class="escena">
       <span class="sello" id="sello">Unos 20 cm</span>
       <canvas id="lienzo" role="img" aria-label="Amigurumi de la mascota en 3D; arrastra para girarlo"></canvas>
@@ -244,7 +244,7 @@ async function crear(btn) {
 // Foto realista con Canva (capacidad mcp): se arma una descripción con lo elegido y lo que vio Rosina
 const CANVA = 'Canva';
 let mcp = null, haciendo = false;
-(async () => { try { mcp = await window.claude?.use?.('mcp'); } catch (e) { mcp = null; } $('foto-real').hidden = !mcp; })();
+const mcpListo = (async () => { try { mcp = await window.claude?.use?.('mcp'); } catch (e) { mcp = null; } return mcp; })();
 const col = id => nombre(id).toLowerCase();
 function descripcion() {
   const base = 'Fotografía realista de producto de un amigurumi tejido a mano a crochet, en punto bajo con hilo de algodón mate, con los puntos bien visibles, relleno y suave, ojos de seguridad negros brillantes, estilo de muñeco tierno con cabeza grande. ';
@@ -266,18 +266,22 @@ function zonaReal(html) { $('real').hidden = false; $('real-zona').innerHTML = h
 function botonesReal(lista) { $('real-botones').innerHTML = lista.map(([id, t]) => `<button type="button" class="sec" id="${id}">${t}</button>`).join(''); }
 function errorCanva(e) {
   const c = e && e.code;
+  if (c === 'sin_mcp') return 'Desde aquí la página no puede usar Canva. Prueba abriéndola en el navegador Chrome del celular o en el computador, entrando con tu cuenta de Claude.';
   if (c === 'server_not_connected' || c === 'needs_reauth') return 'Canva no está conectado. Conéctalo en claude.ai, en Ajustes → Conectores, y vuelve a intentar.';
   if (c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted') return 'Falta dar permiso a esta página para usar Canva. Toca «Verlo como foto real» otra vez y acepta.';
   if (c === 'blocked_by_policy') return 'Canva no deja hacer imágenes desde esta página ahora.';
   if (c === 'tool_error') return 'Canva no pudo hacer la imagen esta vez' + (e.message ? ': ' + String(e.message).slice(0, 160) : '.');
-  return 'Canva no respondió ahora. Espera un momento y vuelve a intentar.';
+  return 'Canva no respondió ahora. Espera un momento y vuelve a intentar. (' + esc(c || 'sin código') + ')';
 }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 async function fotoReal() {
-  if (!mcp || haciendo) return;
+  if (haciendo) return;
   haciendo = true; $('foto-real').disabled = true; botonesReal([]);
-  zonaReal('<div class="cargando">Tejiendo la foto… tarda cerca de un minuto 🧶</div>');
+  zonaReal('<div class="cargando">Preparando… 🧶</div>');
   try {
+    if (!mcp) await Promise.race([mcpListo, espera(20000)]);
+    if (!mcp) throw {code: 'sin_mcp'};
+    zonaReal('<div class="cargando">Tejiendo la foto… tarda cerca de un minuto 🧶</div>');
     const r = await mcp.callTool(CANVA, 'generate-image', {prompt: descripcion(), aspectRatio: 'SQUARE_1_1', user_intent: 'Mostrar a un cliente en una feria cómo quedaría su amigurumi personalizado'});
     const job = (r.payload && r.payload.jobId) || (() => { try { return JSON.parse(r.content.find(b => b.type === 'text').text).jobId; } catch (x) { return null; } })();
     if (!job) throw {code: 'tool_error', message: 'sin número de trabajo'};
