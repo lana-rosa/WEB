@@ -86,11 +86,11 @@
   }
 
   // Reparte |d| aumentos o disminuciones de forma pareja, corridos en cada vuelta.
-  function operaciones(nEnt, d, desfase) {
+  function operaciones(nEnt, d, desfase, correFijo) {
     if (d === 0) return rep('pb', nEnt);
     var k = Math.abs(d), op = d > 0 ? 'aum' : 'dism', usa = op === 'aum' ? 1 : 2, seg = nEnt / k;
     var marcas = {}, i;
-    var corre = Math.round(desfase * (seg - usa)); // en las vueltas corridas, el primer aumento va a media distancia (redondeado hacia arriba, como la versión 3 del perrito)
+    var corre = correFijo != null ? Math.min(correFijo, Math.floor(seg - usa)) : Math.round(desfase * (seg - usa)); // en las vueltas corridas, el primer aumento va a media distancia (redondeado hacia arriba, como la versión 3 del perrito)
     for (i = 0; i < k; i++) marcas[Math.floor(corre + i * seg)] = true;
     var res = []; i = 0;
     while (i < nEnt) {
@@ -136,6 +136,14 @@
     return res;
   }
 
+  // Aumentos o disminuciones en puntos exactos de la vuelta (para copiar un patrón ya escrito a mano).
+  function operacionesMarcas(nEnt, d, pos) {
+    var op = d > 0 ? 'aum' : 'dism', usa = op === 'aum' ? 1 : 2, marcas = {}, res = [], i = 0;
+    pos.forEach(function (x) { marcas[x] = true; });
+    while (i < nEnt) { if (marcas[i] && (op === 'aum' || i + 1 < nEnt)) { res.push(op); i += usa; } else { res.push('pb'); i++; } }
+    return res;
+  }
+
   // Arma una pieza desde la lista de puntos por vuelta (para plantillas).
   // def: { nombre, cuentas:[6,12,...], ventanas:{v:{centro:0..1, ancho:0..1}}, color:function(v,n,i), cerrada, plana }
   function desdeCuentas(def, m) {
@@ -143,6 +151,8 @@
     for (var v = 1; v <= n.length; v++) {
       var ops, d = v > 1 ? n[v - 1] - n[v - 2] : 0, vent = def.ventanas && def.ventanas[v];
       if (v === 1) ops = rep('pb', n[0]);
+      else if (def.marcas && def.marcas[v] && d !== 0) ops = operacionesMarcas(n[v - 2], d, def.marcas[v]);
+      else if (def.corre && def.corre[v] != null && d !== 0) ops = operaciones(n[v - 2], d, 0, def.corre[v]);
       else if (vent && d !== 0) ops = operacionesVentana(n[v - 2], d, vent.centro * n[v - 2], vent.ancho * n[v - 2], (v % 2) * 0.5);
       else ops = operaciones(n[v - 2], d, (v % 2) * 0.5);
       if (v > 1 && (entran(ops) !== n[v - 2] || salen(ops) !== n[v - 1])) throw new Error(def.nombre + ': cuenta mal en V' + v);
@@ -210,7 +220,15 @@
         while (i + (k + 1) * per <= it.length && it.slice(i + k * per, i + (k + 1) * per).join('|') === it.slice(i, i + per).join('|')) k++;
         if (k >= 2 && (!mejor || k * per > mejor[0] * mejor[1])) mejor = [k, per];
       });
-      if (mejor) { res.push('(' + it.slice(i, i + mejor[1]).join(', ') + ') ×' + mejor[0]); i += mejor[0] * mejor[1]; }
+      if (mejor) {
+        // «(1 aum, 1 pb) ×5, 1 aum, 10 pb» se escribe «(1 aum, 1 pb) ×6, 9 pb» (son los mismos puntos)
+        var per = mejor[1], fin = i + mejor[0] * per, grupo = it.slice(i, i + per), ult = grupo[per - 1], mm = /^(\d+) pb$/.exec(it[fin + per - 1] || '');
+        var q = /^(\d+) pb$/.exec(ult);
+        if (q && mm && +mm[1] > +q[1] && it.slice(fin, fin + per - 1).join('|') === grupo.slice(0, per - 1).join('|')) {
+          res.push('(' + grupo.join(', ') + ') ×' + (mejor[0] + 1)); it[fin + per - 1] = (+mm[1] - +q[1]) + ' pb'; i = fin + per - 1; continue;
+        }
+        res.push('(' + grupo.join(', ') + ') ×' + mejor[0]); i += mejor[0] * per;
+      }
       else { res.push(it[i]); i++; }
     }
     return res.join(', ');

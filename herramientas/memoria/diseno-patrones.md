@@ -42,6 +42,8 @@ Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
 
 - **3D de hilo real (20-dic):** `hilo3d.js` (three.js r128 en `vendor/three.min.js`, sin CDN: cdnjs está bloqueado en el contenedor y se sacó de npm) + `vista3d.js` (elige hilo real o liviano, `localStorage.lrVista3D`). Subir siempre los 4 archivos (`vendor/three.min.js`, `hilo3d.js`, `vista3d.js`, `visor3d.js`). Prueba: `prueba-hilo.html`; en Playwright usar `--use-gl=swiftshader` (lento).
 
+- **Dinosaurio de pie (20-dic):** plantilla `dinosaurioDePie` (base 30 cm, chenille 6 × 4,5 en 4 cm) + `armarDino` en el visor + panel «Dinosaurio de pie» en el diseñador (`E.dino`, `COL_D`). `desdeCuentas` acepta `marcas` (puntos exactos) y `corre` (desfase fijo) para copiar un patrón escrito a mano.
+
 **Decisiones de Jennifer:**
 - Patrones comprados o de Telegram: nunca se usan para aprender ni se guardan.
 - Modo feria en la página privada; LAROVA después de la feria.

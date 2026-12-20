@@ -275,6 +275,101 @@
     oso: { hocico: 'corto', orejas: 'redondas', cola: 'bolita' },
     conejo: { hocico: 'muycorto', orejas: 'largas', cola: 'bolita' }
   };
-  var exp = { perritoSentado: perritoSentado, animalSentado: perritoSentado, personaDePie: personaDePie, ESPECIES: ESPECIES };
+
+  /* «Dinosaurio de pie» (pedido de un cliente, diseño propio del cliente; patrón de Lana Rosa del 20-dic-2026).
+     Base: 30 cm en chenille con muestra de 6 pb × 4,5 vueltas en 4 cm; todo se escala con el alto y la muestra.
+     A 30 cm con esa muestra da exactamente el patrón que se le entregó a Jennifer (dinosaurio-30cm-chenille.html).
+     o: { alto, principal, panza, borde, cresta, blanco } (etiquetas de color) */
+  function dinosaurioDePie(o, m) {
+    var w = 4 / m.pb4, h = 4 / m.v4, sW = (o.alto / 30) * ((4 / 6) / w), sH = (o.alto / 30) * ((4 / 4.5) / h);
+    var V = o.principal, piezas = [], armado = [], uno = function (c) { return function () { return c; }; };
+    var esBase = Math.abs(sW - 1) < 0.02 && Math.abs(sH - 1) < 0.02;
+    function fijar(res, filas) { // reemplaza el texto de vueltas que no salen de un anillo (panza, hojitas)
+      filas.forEach(function (f, k) { var vu = res.vueltas[k]; if (!vu) return; vu.tramos = [{ color: f[0], texto: f[1] }]; vu.texto = 'V' + vu.v + ' (' + vu.n + '): ' + f[0] + ' ' + f[1]; });
+      return res;
+    }
+    // ---------- CABEZA: desde la punta del hocico; el marcador queda bajo el mentón ----------
+    var Ms = r6(30 * sW), Hm = Math.max(r6(42 * sW), Ms + 6);
+    var cab = hasta(6, Ms, 6).concat(veces(Ms, Math.max(1, Math.round(3 * sH)))), vent = {}, fr = 0;
+    for (var n = Ms + 6; n <= Hm; n += 6) { cab.push(n); vent[cab.length] = { centro: 0.5, ancho: fr++ === 0 ? 12 / (n - 6) : 18 / (n - 6) }; }
+    var vOjo = cab.length + 1;
+    cab = cab.concat(veces(Hm, Math.max(2, Math.round(4 * sH))));
+    var vRev = cab.length - Math.max(2, Math.round(4 * sH)) + 1, corre = {}, CD = [0, 0, 2, 0, 1];
+    hasta(Hm - 6, 6, -6).forEach(function (x, k) { cab.push(x); if (CD[k] != null) corre[cab.length] = CD[k]; });
+    var vOjosPon = vRev + Math.max(2, Math.round(4 * sH)) + 1;
+    piezas.push({ parte: 'cabeza', nombre: 'Cabeza', papel: 'dino-cabeza', cantidad: 1,
+      res: M.desdeCuentas({ nombre: 'Cabeza', cuentas: cab, ventanas: vent, corre: corre, color: uno(V), cerrada: true }, m),
+      nota: 'Empieza por la punta del hocico. El inicio de cada vuelta (tu marcador) queda en el centro de abajo, bajo el mentón; la frente queda en la mitad de la vuelta. Pon los ojos antes de rellenar (en la V' + vOjosPon + ') y rellena firme antes de cerrar.' });
+    var sepO = par(8 * sW);
+    // ---------- OJOS ----------
+    piezas.push({ parte: 'ojo', nombre: 'Ojos', papel: 'dino-ojo', cantidad: 2,
+      res: M.desdeCuentas({ nombre: 'Ojo', cuentas: hasta(6, r6(12 * sW), 6), color: uno(o.blanco), plana: true }, m),
+      nota: 'Círculo plano: cierra con pd y deja hebra. Pon un ojo de seguridad café en el centro y engánchalo a la cabeza antes de rellenar.' });
+    // ---------- CUERPO: desde la base; el marcador queda en el centro de la espalda ----------
+    var Bm = r6(54 * sW), Nk = Math.min(Bm - 12, r6(30 * sW)), cue = hasta(6, Bm, 6).concat(veces(Bm, Math.max(2, Math.round(4 * sH)))), marcas = {}, cc = {}, paso = 0;
+    for (var b = Bm - 6; b >= Nk; b -= 6) {
+      var prev = cue[cue.length - 1]; cue.push(b);
+      if (b > Nk) { marcas[cue.length] = [1, 4, 7, prev - 9, prev - 6, prev - 3]; cue = cue.concat(veces(b, paso++ === 0 ? Math.max(1, Math.round(2 * sH)) : Math.max(1, Math.round(sH)))); }
+      else { cc[cue.length] = 0; cue = cue.concat(veces(b, Math.max(1, Math.round(2 * sH)))); }
+    }
+    var nB = cue.length;
+    piezas.push({ parte: 'cuerpo', nombre: 'Cuerpo', papel: 'dino-cuerpo', cantidad: 1,
+      res: M.desdeCuentas({ nombre: 'Cuerpo', cuentas: cue, marcas: marcas, corre: cc, color: uno(V) }, m),
+      nota: 'Empieza por la base. El inicio de cada vuelta queda en el centro de la espalda, donde va la cola; la barriga queda en la mitad de la vuelta. Las disminuciones van solo en la espalda para que la barriga salga hacia adelante. Antes de rellenar pon en la base un círculo de cartón o plástico (y, si quieres, un poco de peso). Rellena firme y deja el cuello abierto con hebra larga.' });
+    // ---------- PANZA: óvalo alrededor de una cadeneta ----------
+    var L = Math.max(3, Math.round(9 * sW)), R = Math.max(2, Math.round(4 * sH)), cp = [2 * L + 4];
+    for (var r = 2; r <= R; r++) cp.push(cp[r - 2] + 6);
+    var filasP = [[o.panza, 'cad ' + (L + 2) + '; desde la 2.ª cad: ' + L + ' pb; 3 pb en la última cad; por el otro lado de la cadeneta: ' + (L - 1) + ' pb y 2 pb en la última']];
+    for (var r2 = 2; r2 <= R; r2++) {
+      var k = r2 - 2, g = k ? '(' + k + ' pb, 1 aum)' : '1 aum', g3 = k ? '(' + k + ' pb, 1 aum) ×3' : '3 aum', g2 = k ? '(' + k + ' pb, 1 aum) ×2' : '2 aum';
+      filasP.push([r2 === R ? o.borde : o.panza, g + ', ' + (L - 1) + ' pb, ' + g3 + ', ' + (L - 1) + ' pb, ' + g2 + (r2 === R ? '. Cierra con pd' : '')]);
+    }
+    piezas.push({ parte: 'panza', nombre: 'Panza', papel: 'dino-panza', cantidad: 1,
+      res: fijar(M.desdeCuentas({ nombre: 'Panza', cuentas: cp, color: function (v) { return v === R ? o.borde : o.panza; }, plana: true }, m), filasP),
+      nota: 'Pieza plana y ovalada, tejida alrededor de una cadeneta. Va cosida al frente del cuerpo con el borde hacia afuera. Las «S» se bordan al final con hilo delgado.' });
+    // ---------- PIERNAS ----------
+    var Pm = r6(30 * sW), Pl = Math.min(Pm - 9, r3(21 * sW)), pie = hasta(6, Pm, 6), vBLO = pie.length + 1, vp = {};
+    pie = pie.concat(veces(Pm, Math.max(2, Math.round(2 * sH))));
+    pie.push(Pm - 6); vp[pie.length] = { centro: 0.5, ancho: 12 / Pm };
+    pie.push(Pl); vp[pie.length] = { centro: 0.5, ancho: 2 * (Pm - 6 - Pl) / (Pm - 6) };
+    pie = pie.concat(veces(Pl, Math.max(2, Math.round(4 * sH))));
+    piezas.push({ parte: 'pierna', nombre: 'Piernas', papel: 'dino-pierna', cantidad: 2,
+      res: M.desdeCuentas({ nombre: 'Pierna', cuentas: pie, ventanas: vp, color: uno(V) }, m),
+      nota: 'Empieza por la suela. La V' + vBLO + ' se teje solo por el bucle de atrás (borde de la suela). El inicio de cada vuelta queda en el talón; la punta del pie, en la mitad de la vuelta. Antes de rellenar pon un círculo de cartón en la suela. Deditos bordados.' });
+    // ---------- BRAZOS ----------
+    var Ah = Math.max(r6(12 * sW) + 3, r3(15 * sW)), Ab = Math.min(Ah - 3, r3(12 * sW)), bra = hasta(6, r6(12 * sW), 6), cb = {};
+    bra.push(Ah); cb[bra.length] = 0; bra = bra.concat(veces(Ah, Math.max(1, Math.round(2 * sH)))); bra.push(Ab); bra = bra.concat(veces(Ab, Math.max(2, Math.round(5 * sH))));
+    piezas.push({ parte: 'brazo', nombre: 'Brazos', papel: 'dino-brazo', cantidad: 2,
+      res: M.desdeCuentas({ nombre: 'Brazo', cuentas: bra, corre: cb, color: uno(V) }, m),
+      nota: 'Empieza por la mano. Rellena bien la mano y poquito el brazo para que se doble (alambre forrado solo si no es para niños pequeños).' });
+    // ---------- COLA ----------
+    var Tm = Math.max(12, r3(21 * sW)), col = [6], ct = {};
+    for (var t = 9; t <= Tm; t += 3) { col.push(t); if (t === Tm) ct[col.length] = 0; col = col.concat(veces(t, t === Tm - 3 ? Math.max(1, Math.round(2 * sH)) : Math.max(1, Math.round(sH)))); }
+    piezas.push({ parte: 'cola', nombre: 'Cola', papel: 'dino-cola', cantidad: 1,
+      res: M.desdeCuentas({ nombre: 'Cola', cuentas: col, corre: ct, color: uno(V) }, m),
+      nota: 'Empieza por la punta. Rellena poco en la punta y más en la base. Deja abierta con hebra larga.' });
+    // ---------- CRESTA Y HOJITAS ----------
+    var Cg = r6(12 * sW), Cm = Math.max(9, r3(9 * sW));
+    piezas.push({ parte: 'petalo-g', nombre: 'Pétalos grandes', papel: 'dino-petalo-g', cantidad: 5, res: M.desdeCuentas({ nombre: 'Pétalo grande', cuentas: hasta(6, Cg, 6).concat(veces(Cg, Math.max(1, Math.round(2 * sH)))), color: uno(o.cresta), plana: true }, m), nota: 'Para la cabeza. Aplana, rellena apenas y une los dos lados con ' + Cg / 2 + ' pb.' });
+    piezas.push({ parte: 'petalo-m', nombre: 'Pétalos medianos', papel: 'dino-petalo-m', cantidad: 7, res: M.desdeCuentas({ nombre: 'Pétalo mediano', cuentas: hasta(6, Cm - 3, 6).concat([Cm, Cm]).filter(function (x, i, a) { return i === 0 || x > a[i - 1] || i === a.length - 1; }), color: uno(o.cresta), plana: true }, m), nota: 'Para el cuello y la espalda. Aplana sin rellenar y une con ' + Math.floor(Cm / 2) + ' pb.' });
+    piezas.push({ parte: 'petalo-c', nombre: 'Pétalos chicos', papel: 'dino-petalo-c', cantidad: 6, res: M.desdeCuentas({ nombre: 'Pétalo chico', cuentas: [6, 6], color: uno(o.cresta), plana: true }, m), nota: 'Para la cola. Aplana y une con 3 pb.' });
+    var hl = Math.max(5, Math.round(7 * sW)), hc = hl + 2, hoja = function (cad) { var pa = cad - 6; return 'cad ' + cad + ' · desde la 2.ª cad: 1 pd, 1 pb, 1 mpa, ' + pa + ' pa, 1 mpa, 1 pb · en la última cad: 3 pb · por el otro lado: 1 pb, 1 mpa, ' + pa + ' pa, 1 mpa, 1 pb, 1 pd'; };
+    piezas.push({ parte: 'hojas', nombre: 'Hojitas de la cola', papel: 'dino-hoja', cantidad: 3,
+      res: fijar(M.desdeCuentas({ nombre: 'Hojitas', cuentas: [6, 9], color: uno(o.cresta), plana: true }, m), [[o.cresta, 'lados (2): ' + hoja(hl)], [o.cresta, 'centro (1): ' + hoja(hc)]]),
+      nota: 'Se tejen alrededor de una cadeneta, de ida y de regreso: 2 de los lados y 1 del centro, más larga.' });
+    // ---------- ARMADO ----------
+    var vt = function (f) { return Math.max(1, Math.round(nB * f)); };
+    armado.push('Ojos: círculo blanco con ojo de seguridad café, entre V' + (vOjo - 1) + ' y V' + (vOjo + 1) + ' de la cabeza, arriba de la frente, con unos ' + sepO + ' pb de separación (cada uno a ' + sepO / 2 + ' puntos del centro de la cara).');
+    armado.push('Piernas: abajo del cuerpo, adelante, entre V' + vt(0.13) + ' y V' + vt(0.26) + ' de la base, con unos ' + par(4 * sW) + ' pb de separación y los deditos hacia adelante. Prende con alfileres y prueba que se pare antes de coser.');
+    armado.push('Cabeza sobre el cuello (V' + nB + ' del cuerpo): el mentón sobre la panza y la nuca atrás, en la columna del marcador; un poquito inclinada hacia adelante y hacia un lado.');
+    armado.push('Panza al frente del cuerpo, de la V' + vt(0.22) + ' a la V' + vt(0.87) + '.');
+    armado.push('Brazos a los lados, entre la V' + vt(0.74) + ' y la V' + vt(0.83) + ' del cuerpo: uno con la mano en la cintura y el otro levantado.');
+    armado.push('Cola atrás, en la columna del marcador, entre la V' + vt(0.26) + ' y la V' + vt(0.43) + ' del cuerpo, hacia atrás y un poco hacia arriba.');
+    armado.push('Cresta por el centro de la espalda, los pétalos un poquito montados como escamas: 5 grandes desde la frente hasta la nuca, 7 medianos por el cuello y la espalda, 6 chicos por la cola. Hojitas en la punta de la cola, en abanico.');
+    armado.push('Cara bordada con hilo delgado: sonrisa larga a cada lado del hocico, medialuna en el cachete y pecas bajo los ojos.');
+    return { piezas: piezas, armado: armado, esBase: esBase };
+  }
+
+  var exp = { perritoSentado: perritoSentado, animalSentado: perritoSentado, personaDePie: personaDePie, dinosaurioDePie: dinosaurioDePie, ESPECIES: ESPECIES };
   if (typeof module !== 'undefined' && module.exports) module.exports = exp; else raiz.LRPlantillas = exp;
 })(this);

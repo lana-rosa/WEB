@@ -125,6 +125,20 @@ input[type=color]{padding:2px;width:64px}
       <h2 style="margin-top:16px;font-size:18px">Armado</h2>
       <ul id="armado-p" class="nota" style="padding-left:18px"></ul>
     </div>
+    <div class="panel" id="panel-dino" hidden>
+      <h2>Dinosaurio de pie</h2>
+      <p class="nota" style="margin-top:0">El dinosaurio verde del pedido del cliente: cabeza con hocico, barriga con panza aplicada, piernas con pie para pararse, brazos, cola, cresta de pétalos y hojitas en la cola. Está calculado para 30 cm en chenille (muestra de 6 pb y 4,5 vueltas en 4 cm): con esa muestra arriba da exactamente el patrón que se te entregó. Cambia el alto, la muestra o los colores y todas las piezas se recalculan.</p>
+      <div class="campos">
+        <label for="d-alto">Alto de pie (cm)<input id="d-alto" type="number" inputmode="decimal" min="12" max="50" step="1"></label>
+        <span></span>
+        <label class="full" for="d-principal">Color principal<span class="conColor"><span class="sw" id="sw-d-principal"></span><select id="d-principal"></select></span></label>
+        <label class="full" for="d-panza">Panza<span class="conColor"><span class="sw" id="sw-d-panza"></span><select id="d-panza"></select></span></label>
+        <label class="full" for="d-borde">Borde de la panza<span class="conColor"><span class="sw" id="sw-d-borde"></span><select id="d-borde"></select></span></label>
+        <label class="full" for="d-cresta">Cresta y hojitas<span class="conColor"><span class="sw" id="sw-d-cresta"></span><select id="d-cresta"></select></span></label>
+      </div>
+      <h2 style="margin-top:16px;font-size:18px">Armado</h2>
+      <ul id="armado-d" class="nota" style="padding-left:18px"></ul>
+    </div>
     <div class="panel" id="panel-pieza">
       <h2 id="tit-pieza">Pieza</h2>
       <div class="campos">
@@ -307,11 +321,20 @@ if (E.plantilla) { E.plantilla.base = arreglar(E.plantilla.base); E.plantilla.do
 const persona0 = () => ({alto: 20, peinado: 'corto', ropa: 'pantalon', manga: 'corta', piel: hiloDe('piel claro', E.linea), pelo: hiloDe('café', E.linea), camisa: hiloDe('blanco', E.linea), abajo: hiloDe('azul índigo', E.linea), zapatos: hiloDe('negro', E.linea)});
 const COL_P = ['piel', 'pelo', 'camisa', 'abajo', 'zapatos'];
 if (E.persona) COL_P.forEach(k => E.persona[k] = arreglar(E.persona[k]));
+const COL_D = ['principal', 'panza', 'borde', 'cresta'];
+const dino0 = () => ({alto: 30, principal: (masParecido('#1f7a2e', E.linea)[0] || {}).id, panza: (masParecido('#f3e98a', E.linea)[0] || {}).id, borde: (masParecido('#8bc34a', E.linea)[0] || {}).id, cresta: (masParecido('#f5c518', E.linea)[0] || {}).id});
+if (E.dino) COL_D.forEach(k => E.dino[k] = arreglar(E.dino[k]));
+const enDino = () => E.modo === 'dino' && E.dino;
 const enPersona = () => E.modo === 'persona' && E.persona;
-const enPlantilla = () => (E.modo === 'plantilla' && E.plantilla) || enPersona();
+const enPlantilla = () => (E.modo === 'plantilla' && E.plantilla) || enPersona() || enDino();
 const mapaDe = ids => { const m = {}; ids.forEach(id => m[etiqueta(id)] = id); return m; };
 let cacheP = {k: null, v: null};
 function plantillaRes() {
+  if (enDino()) {
+    const o = E.dino, k = JSON.stringify(['dino', o, E.muestra]);
+    if (cacheP.k !== k) { const et = {}; COL_D.forEach(c => et[c] = etiqueta(o[c])); et.blanco = etiqueta(hiloDe('blanco', E.linea)); cacheP = {k, v: PL.dinosaurioDePie(Object.assign({}, o, et), E.muestra)}; }
+    return cacheP.v;
+  }
   if (enPersona()) {
     const o = E.persona, k = JSON.stringify(['persona', o, E.muestra]);
     if (cacheP.k !== k) { const et = {}; COL_P.forEach(c => et[c] = etiqueta(o[c])); cacheP = {k, v: PL.personaDePie(Object.assign({}, o, et), E.muestra)}; }
@@ -324,7 +347,7 @@ function plantillaRes() {
 // Lista uniforme de piezas (libres o de la plantilla) con su patrón ya calculado
 let items = function () {
   if (enPlantilla()) {
-    const r = plantillaRes(), pre = enPersona() ? 'persona:' : 'perrito:', mapa = enPersona() ? mapaDe(COL_P.map(c => E.persona[c])) : mapaDe([E.plantilla.base, E.plantilla.dos]);
+    const r = plantillaRes(), pre = enDino() ? 'dino:' : enPersona() ? 'persona:' : 'perrito:', mapa = enDino() ? mapaDe(COL_D.map(c => E.dino[c]).concat([hiloDe('blanco', E.linea)])) : enPersona() ? mapaDe(COL_P.map(c => E.persona[c])) : mapaDe([E.plantilla.base, E.plantilla.dos]);
     return r.piezas.map(p => ({key: pre + p.parte, nombre: p.nombre, papel: p.papel, cantidad: p.cantidad, res: p.res, mapa, nota: p.nota, detalles: p.detalles}));
   }
   return E.piezas.map(p => {
@@ -358,11 +381,17 @@ function chips() {
     return;
   }
   $('chips').innerHTML = E.piezas.map((p, i) => `<button type="button" class="chip min" aria-pressed="${i === E.activa}" data-i="${i}">${esc(p.nombre || 'Pieza')}</button>`).join('')
-    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="a-plantilla">Plantilla: animal sentado</button><button type="button" class="min" id="a-persona">Plantilla: persona de pie</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
+    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="a-plantilla">Plantilla: animal sentado</button><button type="button" class="min" id="a-persona">Plantilla: persona de pie</button><button type="button" class="min" id="a-dino">Plantilla: dinosaurio de pie</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
 }
 function formulario() {
-  $('panel-plantilla').hidden = !enPlantilla() || !!enPersona(); $('panel-persona').hidden = !enPersona(); $('panel-pieza').hidden = !!enPlantilla(); $('det-buscar').hidden = !!enPlantilla();
+  $('panel-plantilla').hidden = !enPlantilla() || !!enPersona() || !!enDino(); $('panel-persona').hidden = !enPersona(); $('panel-dino').hidden = !enDino(); $('panel-pieza').hidden = !!enPlantilla(); $('det-buscar').hidden = !!enPlantilla();
   $('linea').value = E.linea;
+  if (enDino()) {
+    const o = E.dino; $('d-alto').value = o.alto;
+    COL_D.forEach(c => { $('d-' + c).innerHTML = opcionesColor(o[c]); $('sw-d-' + c).style.background = hex(o[c]); });
+    $('armado-d').innerHTML = plantillaRes().armado.map(a => `<li>${esc(a)}</li>`).join('');
+    return;
+  }
   if (enPersona()) {
     const o = E.persona;
     ['alto', 'peinado', 'ropa', 'manga'].forEach(k => $('p-' + k).value = o[k]);
@@ -466,7 +495,7 @@ function ver3d() {
     .map(it => ({key: it.key, papel: modo === 'pieza' ? 'cuerpo' : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}));
   visor.mostrar(lista);
   // controles para acomodar piezas (solo con el muñeco armado)
-  $('acomodar').hidden = modo !== 'muneco';
+  $('acomodar').hidden = modo !== 'muneco' || !!enDino(); // el dinosaurio se arma solo
   if (modo === 'muneco') {
     const its = items().filter(it => it.res && it.papel !== 'cuerpo'), sel = $('aj-pieza'), antes = sel.value;
     sel.innerHTML = its.map(it => `<option value="${esc(it.key)}">${esc(it.nombre)}</option>`).join('');
@@ -482,7 +511,7 @@ function pintar() { chips(); formulario(); render(); hilos(); parecidos(); color
 // ---------- pincel ----------
 let colPincel = null, pendiente = false;
 function colorPincel() {
-  const o = E.plantilla, def = enPersona() ? E.persona.pelo : (enPlantilla() ? o.dos : hiloDe('negro', E.linea));
+  const o = E.plantilla, def = enDino() ? E.dino.principal : enPersona() ? E.persona.pelo : (enPlantilla() ? o.dos : hiloDe('negro', E.linea));
   if (!colPincel || !porId[colPincel] || (porId[colPincel].marca + '|' + porId[colPincel].linea) !== E.linea) colPincel = def;
   $('color-pincel').innerHTML = opcionesColor(colPincel); $('sw-pincel').style.background = hex(colPincel);
 }
@@ -501,7 +530,7 @@ function verFoto(file) {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.style.display = 'block';
     c.toBlob(b => { fotoBlob = b; }, 'image/jpeg', 0.85);
     URL.revokeObjectURL(url);
-    $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona();
+    $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona() || !!enDino();
   };
   img.src = url;
 }
@@ -513,12 +542,12 @@ function colorDeFoto(e) {
   const top = masParecido(hx, E.linea).slice(0, 3);
   $('color-foto').innerHTML = `<p class="nota" style="flex-basis:100%">Color tocado <span class="sw" style="background:${hx}"></span> · hilos más parecidos:</p>`
     + top.map(h => `<span class="chip min" style="display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1.5px solid var(--linea)"><span class="sw" style="background:${h.hex}"></span>${esc(h.nombre)} · ${esc(h.codigo)}`
-      + (enPlantilla() && !enPersona() ? ` <button type="button" class="sec min" data-foto="base" data-hilo="${esc(h.id)}">Principal</button><button type="button" class="sec min" data-foto="dos" data-hilo="${esc(h.id)}">Manchas</button>` : '')
+      + (enPlantilla() && !enPersona() && !enDino() ? ` <button type="button" class="sec min" data-foto="base" data-hilo="${esc(h.id)}">Principal</button><button type="button" class="sec min" data-foto="dos" data-hilo="${esc(h.id)}">Manchas</button>` : '')
       + ` <button type="button" class="sec min" data-foto="pincel" data-hilo="${esc(h.id)}">Pincel</button></span>`).join('');
 }
 // ---------- Rosina propone (lee la foto con Claude) ----------
 let sample = null, sampleOk = false;
-(async () => { try { sample = await window.claude?.use?.('sample'); const lim = sample ? await sample.limits() : null; sampleOk = !!(lim && lim.images); } catch (e) { sampleOk = false; } if (fotoBlob) $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona(); })();
+(async () => { try { sample = await window.claude?.use?.('sample'); const lim = sample ? await sample.limits() : null; sampleOk = !!(lim && lim.images); } catch (e) { sampleOk = false; } if (fotoBlob) $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona() || !!enDino(); })();
 async function rosinaPropone(btn) {
   if (!sample || !fotoBlob) return;
   btn.disabled = true; $('rosina-dice').textContent = 'Rosina está mirando la foto…';
@@ -574,6 +603,10 @@ const colN = id => porId[id] ? porId[id].nombre.toLowerCase() : 'blanco';
 function descripcionReal() {
   const base = 'Fotografía realista de producto de un amigurumi tejido a mano a crochet, en punto bajo con hilo de algodón mate, con los puntos bien visibles, relleno y suave, ojos de seguridad negros brillantes, estilo de muñeco tierno con cabeza grande, cara con boquita y cachetes rosados bordados. ';
   const fondo = ' Está sobre una mesa de madera clara, con fondo rosado suave desenfocado y luz natural suave. Sin textos, sin letras ni logos.';
+  if (enDino()) {
+    const D = E.dino;
+    return base + `Un dinosaurio de pie, de unos ${D.alto} cm, tejido en hilo chenille suave y afelpado, color ${colN(D.principal)}, con una panza ovalada color ${colN(D.panza)} con borde ${colN(D.borde)}, una cresta de pétalos redondeados color ${colN(D.cresta)} desde la cabeza hasta la cola, hojitas ${colN(D.cresta)} en la punta de la cola, ojos grandes blancos con pupila café, sonrisa bordada, un brazo en la cintura y el otro levantado saludando, piernas cortas con deditos.` + fondo;
+  }
   if (enPersona()) {
     const P = E.persona, ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];
     return base + `Muñeco de una persona de pie, de unos ${P.alto} cm: piel color ${colN(P.piel)}, pelo ${P.peinado} color ${colN(P.pelo)}, camisa ${colN(P.camisa)} de manga ${P.manga}` + (P.ropa === 'vestido' ? `, vestido largo ${colN(P.camisa)}` : `, ${ropa} ${colN(P.abajo)}`) + `, zapatos ${colN(P.zapatos)}.` + fondo;
@@ -591,7 +624,7 @@ function zonaReal(html) { $('real').hidden = false; $('real-zona').innerHTML = h
 function botonesReal(lista) { $('real-botones').innerHTML = lista.map(([id, t]) => `<button type="button" class="sec min" id="${id}">${t}</button>`).join(''); }
 function errorCanva(e) {
   const c = e && e.code;
-  if (c === 'sin_plantilla') return 'La foto realista sale con las plantillas «Animal sentado» o «Persona de pie». Elige una y vuelve a intentar.';
+  if (c === 'sin_plantilla') return 'La foto realista sale con las plantillas «Animal sentado», «Persona de pie» o «Dinosaurio de pie». Elige una y vuelve a intentar.';
   if (c === 'sin_mcp') return 'Desde aquí la página no puede usar Canva. Ábrela en el navegador Chrome o en el computador, entrando con tu cuenta de Claude.';
   if (c === 'server_not_connected' || c === 'needs_reauth') return 'Canva no está conectado. Conéctalo en claude.ai, en Ajustes → Conectores, y vuelve a intentar.';
   if (c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted') return 'Falta dar permiso a esta página para usar Canva. Toca «Verlo como foto real» otra vez y acepta.';
@@ -643,6 +676,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const p = pieza(), it = activo();
   if (t.dataset.i != null && t.classList.contains('chip')) { if (enPlantilla()) E.activaP = +t.dataset.i; else E.activa = +t.dataset.i; todo(); }
+  else if (t.id === 'a-dino') { E.dino = E.dino || dino0(); E.modo = 'dino'; E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo(); }
   else if (t.id === 'a-persona') { E.persona = E.persona || persona0(); E.modo = 'persona'; E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo(); }
   else if (t.id === 'a-plantilla') { E.plantilla = E.plantilla || plantilla0(); E.modo = 'plantilla'; E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo(); }
   else if (t.id === 'a-libre') { E.modo = 'libre'; todo(); }
@@ -681,6 +715,11 @@ document.addEventListener('change', e => {
   if (t.id === 'buscar') { parecidos(); return; }
   if (t.id === 'foto') { if (t.files && t.files[0]) verFoto(t.files[0]); return; }
   if (t.id === 'color-pincel') { colPincel = t.value; colorPincel(); return; }
+  if (t.id.startsWith('d-') && E.dino) {
+    const k = t.id.slice(2);
+    if (k === 'alto') { const v = parseFloat(t.value); if (v >= 12 && v <= 50) E.dino.alto = v; } else E.dino[k] = t.value;
+    todo(); return;
+  }
   if (t.id.startsWith('p-') && E.persona) {
     const k = t.id.slice(2);
     if (k === 'alto') { const v = parseFloat(t.value); if (v >= 10 && v <= 45) E.persona.alto = v; } else E.persona[k] = t.value;
@@ -699,6 +738,7 @@ document.addEventListener('change', e => {
     E.piezas.forEach(q => { q.color = cambia(q.color); q.franjas.forEach(f => f.color = cambia(f.color)); q.manchas.forEach(m => m.color = cambia(m.color)); });
     if (E.plantilla) { E.plantilla.base = cambia(E.plantilla.base); E.plantilla.dos = cambia(E.plantilla.dos); }
     if (E.persona) COL_P.forEach(c => E.persona[c] = cambia(E.persona[c]));
+    if (E.dino) COL_D.forEach(c => E.dino[c] = cambia(E.dino[c]));
     E.linea = nueva; todo(); return;
   }
   if (t.dataset.l) { const it = p[t.dataset.l][+t.dataset.i]; it[t.dataset.k] = t.type === 'number' ? (parseFloat(t.value) || 1) : t.value; listas(); render(); hilos(); guardar(); return; }

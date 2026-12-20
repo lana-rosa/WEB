@@ -22,6 +22,16 @@ ok(v3.armado[0].includes('V15 y V16'), 'ojos entre V15 y V16');
     filas.forEach((f, i) => { const m = i === 0 ? mias[0].replace(/6 pb$/, '6 pb en am') : mias[i]; ok(m === f || (i === 1 && m.replace(' en am', '') === f), parte + ' V' + (i + 1) + ': «' + m + '» en vez de «' + f + '»'); });
   });
 }
+// dinosaurio de pie: a 30 cm con 6 × 4,5 da el patrón entregado; a otros tamaños y muestras, las cuentas cuadran
+{
+  const ref = require('./referencia_dino.json').piezas, col = {alto: 30, principal: 'VERDE', panza: 'AMARILLO CLARO', borde: 'VERDE LIMÓN', cresta: 'AMARILLO', blanco: 'BLANCO'};
+  const d = P.dinosaurioDePie(col, {pb4: 6, v4: 4.5});
+  Object.entries(ref).forEach(([parte, cuentas]) => { const pz = d.piezas.find(p => p.parte === parte); ok(pz && pz.res.vueltas.map(v => v.n).join() === cuentas.join(), 'dinosaurio ' + parte + ': ' + (pz ? pz.res.vueltas.map(v => v.n).join() : 'falta')); });
+  for (const alto of [15, 20, 30, 40]) for (const pb4 of [6, 8, 10]) {
+    let r; try { r = P.dinosaurioDePie(Object.assign({}, col, {alto}), {pb4, v4: pb4 * 0.75}); } catch (e) { ok(false, 'dinosaurio ' + alto + ' cm, ' + pb4 + ' pb: ' + e.message); continue; }
+    r.piezas.forEach(p => { if (p.res.resumen.cerrada) ok(p.res.vueltas.at(-1).n === 6, 'dinosaurio ' + p.parte + ' cierra en 6'); });
+  }
+}
 // persona de pie
 {
   let f2 = 0;
