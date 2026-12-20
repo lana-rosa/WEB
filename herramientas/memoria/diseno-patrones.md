@@ -34,6 +34,8 @@ Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
 
 - **Foto realista en el modo feria (20-dic, «Diseño de patrones 2»):** `feria.html` declara `mcp` con Canva (`generate-image`, `get-generate-image-job`); `descripcion()` arma el texto con lo elegido y los `detalles` que escribe Rosina; la foto del cliente no sale de la pantalla. Prueba local con Canva simulado (Playwright, script en el scratchpad). Mandar la foto misma a Canva: solo con el visto bueno de la abogada.
 
+- **3D con cara (20-dic):** `visor3d.js` dibuja detalles nuevos: `rubor`, `boca`/`ceja` (curvas por tramos, `sombra:true` para mechones) y `redonda` (oreja de oso en medio círculo); `plantilla.js` los pone en la cabeza (animal y persona) y en la melena. Solo cambia la pantalla, no el patrón escrito. Capturas con `fotos3d.js` del scratchpad (antes/ahora).
+
 **Decisiones de Jennifer:**
 - Patrones comprados o de Telegram: nunca se usan para aprender ni se guardan.
 - Modo feria en la página privada; LAROVA después de la feria.
