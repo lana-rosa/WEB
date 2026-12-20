@@ -301,15 +301,15 @@
       poner(bra, manoD, sub(hombroD, manoD), [0, 0, 1]);
     }
     // cola
-    var rC = rEn(an, Hb * 0.2), base = [0, yB + Hb * 0.2, -rC * 0.85], dirC = nor([0, 0.4, -1]), Lco = cola ? cola.geo.alto : 8, tip = add(base, mul(dirC, Lco));
-    if (cola) poner(cola, tip, mul(dirC, -1), [0, 1, 0.3]);
+    var rC = rEn(an, Hb * 0.18), base = [0, yB + Hb * 0.16, -rC * 0.7], dirC = nor([0, 0.22, -1]), Lco = cola ? cola.geo.alto : 8, tip = add(base, mul(dirC, Lco * 0.95));
+    if (cola) poner(cola, base, dirC, [0, 1, 0.05]); // la cola nace en la base plana pegada al cuerpo y va hacia atrás, apoyada en el piso
     // cresta y hojitas
     var pet = function (papel, p, n) { var q = P[papel]; if (q) poner(q, add(p, mul(n, q.geo.alto * 0.95)), mul(n, -1), [1, 0, 0]); };
     for (var k1 = 0; k1 < 5; k1++) { var f = (-35 + k1 * 32) * Math.PI / 180, nn = [0, Math.cos(f), -Math.sin(f)]; pet('dino-petalo-g', add(cH, mul(nn, rCab * 0.9)), nn); }
     for (var k2 = 0; k2 < 6; k2++) { var yy = Hb * (0.97 - k2 * 0.1), rr = rEn(an, yy); pet('dino-petalo-m', [0, yB + yy, -rr * 0.92], nor([0, 0.2, -1])); }
     if (cola) {
       var up = nor(crz([1, 0, 0], dirC)), rCo = cola.geo.radio;
-      for (var k3 = 0; k3 < 5; k3++) { var uu = 0.12 + k3 * 0.17; pet('dino-petalo-c', add(add(base, mul(dirC, Lco * uu)), mul(up, rCo * (1 - uu * 0.7))), up); }
+      for (var k3 = 0; k3 < 5; k3++) { var uu = 0.2 + k3 * 0.15, rr3 = rEn(cola.geo.anillos, Lco * uu); pet('dino-petalo-c', add(add(base, mul(dirC, Lco * uu)), mul(up, rr3 * 0.95)), up); }
       [20, 45, 70].forEach(function (a) { var r = a * Math.PI / 180, d = nor(add(mul(dirC, Math.cos(r)), mul(up, Math.sin(r)))); var h = P['dino-hoja']; if (h) poner(h, add(tip, mul(d, h.geo.alto * (a === 45 ? 1.6 : 1.3))), mul(d, -1), [1, 0, 0]); });
     }
     return salida;
