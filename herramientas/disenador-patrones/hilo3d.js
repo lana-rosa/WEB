@@ -115,6 +115,7 @@
     var LV = raiz.LRVisor3D;
     return {
       mostrar: function (piezas) { construir(LV.armar(piezas)); },
+      mostrarCaras: function (caras) { construir(caras); }, // caras ya armadas (diseños que no son plantilla)
       mostrarVarios: function (grupos) { construir(LV.juntar ? LV.juntar(grupos.map(LV.armar)) : LV.armar(grupos[0])); },
       girar: function (si) { girando = si; ult = 0; if (si) requestAnimationFrame(bucle); return girando; },
       estaGirando: function () { return girando; },
