@@ -78,7 +78,7 @@
     return p;
   }
   function cuadritos(res, hexDe, detalles) {
-    var plana = res.resumen.plana, an = anillos(res), q = [], aplast = plana ? 0.16 : 1;
+    var plana = res.resumen.plana, an = anillos(res), q = [], aplast = plana ? 0.3 : 1;
     if (!plana) an = redondear(an, res.resumen.cerrada);
     function pt(r, y, t) { var a = TAU * (t - 0.5); return [r * Math.sin(a), y, r * Math.cos(a) * aplast]; }
     // normal suave de la banda entre dos anillos (para que la luz no marque escalones)
@@ -136,7 +136,7 @@
     var horizontal = cabeza && cabeza.papel === 'cabeza-hocico', Lh = cabeza ? cabeza.geo.alto : 4;
     var Hc = cuerpo ? cuerpo.geo.alto : 0, anC = cuerpo ? cuerpo.geo.anillos : [{ r: 2, y: 0 }];
     var Rh = cabeza ? cabeza.geo.radio : 2, Hh = cabeza ? cabeza.geo.alto : 4;
-    var cabezaY = horizontal ? Hc + Rh * 0.78 : Hc + Hh * 0.47 - (cuerpo ? Hh * 0.08 : 0); // centro de la cabeza
+    var cabezaY = horizontal ? Hc + Rh * 0.7 : Hc + Hh * 0.47 - (cuerpo ? Hh * 0.08 : 0); // centro de la cabeza
     var orejaZ = horizontal ? -Lh * 0.12 : 0;
     var salida = [], aparte = 0;
     piezas.forEach(function (p) {
@@ -193,12 +193,13 @@
   function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
 
   function crear(canvas) {
-    var ctx = canvas.getContext('2d'), caras = [], centro = [0, 0, 0], radio = 1;
+    var ctx = canvas.getContext('2d'), caras = [], centro = [0, 0, 0], radio = 1, piso = 0, ancho = 1;
     var yaw = -0.3, pitch = 0.2, zoom = 1, girando = false, ult = 0, arrastre = null;
     function preparar(lista) {
       caras = lista; var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
       caras.forEach(function (c) { c.p.forEach(function (p) { for (var k = 0; k < 3; k++) { if (p[k] < mn[k]) mn[k] = p[k]; if (p[k] > mx[k]) mx[k] = p[k]; } }); c.rgb = rgb(c.c); });
       centro = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+      piso = mn[1]; ancho = Math.max(mx[0] - mn[0], mx[2] - mn[2]);
       radio = Math.max(1, Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2);
       dibujar();
     }
@@ -210,6 +211,15 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
       var esc = zoom * Math.min(W, H) * 0.46 / radio, dist = radio * 4;
+      // sombra suave en el piso, debajo del muñeco
+      (function () {
+        var y = piso - centro[1], y2 = y * cp, z2 = y * sp, f = dist / (dist - z2), sx = W / 2, sy2 = H / 2 - y2 * esc * f;
+        var rx = ancho * 0.62 * esc * f, ry = Math.max(4, rx * Math.abs(sp) * 0.9 + rx * 0.12);
+        var g = ctx.createRadialGradient(sx, sy2, 0, sx, sy2, rx);
+        g.addColorStop(0, 'rgba(60,20,40,.28)'); g.addColorStop(0.6, 'rgba(60,20,40,.12)'); g.addColorStop(1, 'rgba(60,20,40,0)');
+        ctx.save(); ctx.translate(sx, sy2); ctx.scale(1, ry / rx); ctx.translate(-sx, -sy2);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy2, rx, 0, TAU); ctx.fill(); ctx.restore();
+      })();
       var L = [0.45, 0.6, 0.66], vis = [];
       for (var i = 0; i < caras.length; i++) {
         var c = caras[i], pr = [];
@@ -230,7 +240,14 @@
         // normal girada igual que la cámara
         var nx = n[0] * cy + n[2] * sy, nz1 = -n[0] * sy + n[2] * cy, ny = n[1] * cp - nz1 * sp, nz = n[1] * sp + nz1 * cp;
         if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; } // la cara que se ve mira a la cámara
-        var luz = 0.4 + 0.6 * Math.max(0, (nx * L[0] + ny * L[1] + nz * L[2]) / ln);
+        // luz más natural: luz de arriba y de frente, cielo que aclara lo que mira arriba,
+        // lo que mira al piso queda más oscuro, y cada punto con una leve diferencia de tono (hilo real)
+        var arriba = (c.n ? c.n[1] : n[1]) / ln; if (nz === 0) arriba = 0;
+        var dif = Math.max(0, (nx * L[0] + ny * L[1] + nz * L[2]) / ln);
+        var hemi = 0.3 + 0.14 * (arriba + 1) / 2;
+        var borde = Math.pow(1 - Math.min(1, nz / ln), 3) * 0.12; // contorno con un poco de luz por detrás
+        var ruido = c.v != null ? (((c.v * 73856093) ^ (c.i * 19349663)) % 1000) / 1000 : 0.5;
+        var luz = (hemi + 0.58 * dif + borde) * (0.96 + 0.08 * ruido);
         vis.push({ pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4, c: c.rgb, l: luz, key: c.key, v: c.v, i: c.i });
       }
       vis.sort(function (a, b) { return a.z - b.z; });
@@ -273,6 +290,7 @@
     function puntoBajo(v) {
       var p = v.pr;
       function P(u, w) { // u: de izquierda a derecha, w: de abajo hacia arriba
+        u = u + 0.12 * (w - 0.5); // los puntos en espiral se inclinan un poquito, como en el tejido real
         var ax = p[0][0] + (p[1][0] - p[0][0]) * u, ay = p[0][1] + (p[1][1] - p[0][1]) * u;
         var bx = p[3][0] + (p[2][0] - p[3][0]) * u, by = p[3][1] + (p[2][1] - p[3][1]) * u;
         return [ax + (bx - ax) * w, ay + (by - ay) * w];

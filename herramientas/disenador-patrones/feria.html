@@ -1,0 +1,209 @@
+<title>Tu mascota en amigurumi</title>
+<meta name="claude:search" content="Pantalla para mostrar en una feria cómo quedaría la mascota de un cliente tejida en amigurumi: se sube la foto del perro, se proponen los colores y se ve el muñeco en 3D, tejido punto por punto, que se gira con el dedo. Sin patrones ni cuentas; termina con un botón para pedirlo por WhatsApp. Parecido a un probador o vista previa de un producto personalizado.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--rosa:#E74E96;--rosa2:#FBE4EF;--rosa3:#FEF2F7;--lila:#9EA2F9;--ink:#2b2228;--sub:#6d5f67;--linea:#f1d6e3}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 'Hanken Grotesk',system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'DynaPuff','Hanken Grotesk',system-ui,sans-serif;font-weight:600;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,6vw,52px);color:var(--rosa)}
+h2{font-size:22px}
+.band{padding-block:clamp(18px,3vw,32px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{background:var(--rosa3)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--sub);margin:8px 0 0;max-width:60ch;font-size:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.panel{background:var(--rosa3);border:1.5px solid var(--linea);border-radius:22px;padding:18px}
+.paso{display:flex;gap:12px;align-items:center;margin:0 0 10px}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--rosa);color:#fff;display:grid;place-items:center;font-family:'DynaPuff',sans-serif}
+button,.boton{font:inherit;font-weight:700;min-height:48px;padding:10px 20px;border-radius:999px;border:0;background:var(--rosa);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.sec{background:var(--rosa2);color:var(--ink)}
+button:disabled{opacity:.6}
+button:focus-visible,select:focus,input:focus{outline:3px solid var(--rosa);outline-offset:2px}
+.wa{background:#1f9d55}
+select,input{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--linea);border-radius:12px;background:#fff;color:var(--ink);min-height:46px;width:100%}
+label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.campos .full{grid-column:1/-1}
+.check{display:flex;gap:8px;align-items:center}
+.check input{width:22px;min-height:22px}
+.sw{display:inline-block;width:24px;height:24px;border-radius:50%;border:1.5px solid #0003;flex:none}
+.conColor{display:flex;gap:8px;align-items:center}
+#lienzo-foto{display:block;width:100%;border-radius:16px;margin-top:10px;cursor:crosshair;touch-action:none}
+.escena{background:radial-gradient(circle at 50% 38%,#fff,var(--rosa2) 75%);border-radius:24px;padding:10px;position:relative}
+#lienzo{width:100%;height:min(70vh,560px);display:block;touch-action:none;cursor:grab}
+.sello{position:absolute;left:16px;top:14px;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;color:var(--rosa);box-shadow:0 2px 10px #e74e9622}
+.fila{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.nota{font-size:14px;color:var(--sub);margin:8px 0 0}
+.rosina{background:#fff;border-radius:16px;padding:12px 14px;margin-top:10px;border:1.5px solid var(--linea)}
+.colores{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.colores span{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1.5px solid var(--linea);border-radius:999px;padding:6px 6px 6px 10px}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="band top"><div class="wrap">
+  <h1>Tu mascota en amigurumi</h1>
+  <p class="lead">Mira cómo quedaría tu perrito tejido a mano por Lana Rosa Crochet. Sube su foto y gíralo con el dedo.</p>
+</div></header>
+
+<main class="band"><div class="wrap grid">
+  <section>
+    <div class="panel">
+      <p class="paso"><span class="num">1</span><b>La foto de tu mascota</b></p>
+      <label for="foto" class="boton" style="display:inline-flex;width:auto">Tomar o elegir foto<input id="foto" type="file" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px"></label>
+      <canvas id="lienzo-foto" hidden aria-label="Foto de la mascota; toca un color"></canvas>
+      <p class="nota" id="ayuda-foto" hidden>Toca un color de la foto para elegir el hilo más parecido.</p>
+      <div class="colores" id="color-foto"></div>
+
+      <p class="paso" style="margin-top:18px"><span class="num">2</span><b>Rosina lo diseña</b></p>
+      <button type="button" id="crear" disabled>Rosina, ¡créalo!</button>
+      <div class="rosina" id="rosina" hidden></div>
+
+      <details style="margin-top:16px">
+        <summary>Ajustar a mano (para quien atiende)</summary>
+        <div class="campos">
+          <label for="t-alto">Tamaño<select id="t-alto"><option value="15">15 cm</option><option value="20">20 cm</option><option value="25">25 cm</option></select></label>
+          <label for="t-hocico">Hocico<select id="t-hocico"><option value="corto">Corto</option><option value="medio">Medio</option><option value="largo">Largo</option></select></label>
+          <label for="t-orejas">Orejas<select id="t-orejas"><option value="caidas">Caídas</option><option value="paradas">Paradas</option></select></label>
+          <span></span>
+          <label class="full" for="t-base">Color principal<span class="conColor"><span class="sw" id="sw-base"></span><select id="t-base"></select></span></label>
+          <label class="full" for="t-dos">Color de las manchas<span class="conColor"><span class="sw" id="sw-dos"></span><select id="t-dos"></select></span></label>
+          <label class="check full" for="t-cara"><input id="t-cara" type="checkbox"> Antifaz en la cara y línea en la frente</label>
+          <label class="check full" for="t-lomo"><input id="t-lomo" type="checkbox"> Espalda del color de las manchas</label>
+          <label class="check full" for="t-pintas"><input id="t-pintas" type="checkbox"> Pintitas</label>
+          <label for="t-orejasColor">Orejas<select id="t-orejasColor"><option value="dos">Color de manchas</option><option value="base">Color principal</option></select></label>
+          <label for="t-colaColor">Cola<select id="t-colaColor"><option value="dos">Color de manchas</option><option value="base">Color principal</option></select></label>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section>
+    <p class="paso"><span class="num">3</span><b>Así quedaría tejido</b></p>
+    <div class="escena">
+      <span class="sello" id="sello">Unos 20 cm</span>
+      <canvas id="lienzo" role="img" aria-label="Amigurumi de la mascota en 3D; arrastra para girarlo"></canvas>
+    </div>
+    <div class="fila">
+      <button type="button" class="sec" id="girar">Parar</button>
+      <button type="button" class="sec" id="acercar">Acercar</button>
+      <button type="button" class="sec" id="alejar">Alejar</button>
+      <button type="button" class="sec" id="frente">De frente</button>
+    </div>
+    <p class="nota" style="text-align:center">Imagen de referencia: el amigurumi se teje a mano y puede variar un poco. Antes de despachar te enviamos una foto del muñeco terminado para tu aprobación.</p>
+    <div class="fila"><a class="boton wa" id="pedir" href="https://wa.me/573205072801">Lo quiero: pedir por WhatsApp</a></div>
+    <p class="nota" style="text-align:center">WhatsApp de pedidos: 320 507 2801</p>
+  </section>
+</div></main>
+
+<script src="catalogo.js"></script>
+<script src="motor.js"></script>
+<script src="visor3d.js"></script>
+<script src="plantilla.js"></script>
+<script>
+{
+const M = window.LRMotor, PL = window.LRPlantillas, CAT = window.LRCatalogo || [];
+const LINEA = 'Miratex|Hilo Macramé';
+const porId = Object.fromEntries(CAT.map(h => [h.id, h]));
+const deLinea = () => CAT.filter(h => h.marca + '|' + h.linea === LINEA).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const dist = (a, b) => { const [r1, g1, b1] = rgb(a), [r2, g2, b2] = rgb(b), rm = (r1 + r2) / 2; return Math.sqrt((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2); };
+const parecido = hx => deLinea().slice().sort((a, b) => dist(hx, a.hex) - dist(hx, b.hex));
+const hiloDe = n => (deLinea().find(h => h.nombre === n) || deLinea()[0]).id;
+const etiqueta = id => (porId[id] ? porId[id].nombre + ' ' + porId[id].codigo : 'COLOR').toUpperCase();
+const nombre = id => porId[id] ? porId[id].nombre.charAt(0).toUpperCase() + porId[id].nombre.slice(1) : '';
+const $ = s => document.getElementById(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const O = {alto: 20, hocico: 'medio', orejas: 'caidas', base: hiloDe('blanco'), dos: hiloDe('negro'), cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'};
+const muestra = {pb4: 10, v4: 10};
+const visor = window.LRVisor3D.crear($('lienzo'));
+const opciones = sel => deLinea().map(h => `<option value="${esc(h.id)}"${h.id === sel ? ' selected' : ''}>${esc(nombre(h.id))}</option>`).join('');
+
+function dibujar() {
+  const r = PL.perritoSentado(Object.assign({}, O, {base: etiqueta(O.base), dos: etiqueta(O.dos)}), muestra);
+  const mapa = {}; [O.base, O.dos].forEach(id => mapa[etiqueta(id)] = (porId[id] || {}).hex || '#cccccc');
+  const hexDe = c => mapa[c] || '#cccccc';
+  visor.mostrar(r.piezas.map(p => ({key: p.parte, papel: p.papel, geo: window.LRVisor3D.cuadritos(p.res, hexDe, p.detalles)})));
+  // formulario
+  ['alto', 'hocico', 'orejas', 'orejasColor', 'colaColor'].forEach(k => $('t-' + k).value = String(O[k]));
+  ['cara', 'lomo', 'pintas'].forEach(k => $('t-' + k).checked = !!O[k]);
+  $('t-base').innerHTML = opciones(O.base); $('t-dos').innerHTML = opciones(O.dos);
+  $('sw-base').style.background = porId[O.base].hex; $('sw-dos').style.background = porId[O.dos].hex;
+  $('sello').textContent = 'Unos ' + O.alto + ' cm';
+  const msg = `Hola, Lana Rosa. Vi en la feria cómo quedaría mi mascota en amigurumi y lo quiero: perrito sentado de unos ${O.alto} cm, ${nombre(O.base).toLowerCase()} con manchas ${nombre(O.dos).toLowerCase()}.`;
+  $('pedir').href = 'https://wa.me/573205072801?text=' + encodeURIComponent(msg);
+}
+
+// foto: queda solo en esta pantalla
+let foto = null;
+$('foto').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const img = new Image(), url = URL.createObjectURL(f);
+  img.onload = () => {
+    const c = $('lienzo-foto'), k = Math.min(1, 900 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.hidden = false; $('ayuda-foto').hidden = false;
+    c.toBlob(b => { foto = b; $('crear').disabled = !sampleOk; if (!sampleOk) { $('rosina').hidden = false; $('rosina').textContent = 'Toca los colores de la foto para elegir los hilos, o ajusta a mano.'; } }, 'image/jpeg', 0.85);
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+});
+$('lienzo-foto').addEventListener('pointerdown', e => {
+  const c = $('lienzo-foto'), r = c.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) * c.width / r.width), y = Math.floor((e.clientY - r.top) * c.height / r.height);
+  const d = c.getContext('2d').getImageData(Math.max(0, x - 2), Math.max(0, y - 2), 5, 5).data; let R = 0, G = 0, B = 0;
+  for (let k = 0; k < d.length; k += 4) { R += d[k]; G += d[k + 1]; B += d[k + 2]; }
+  const n = d.length / 4, hx = '#' + [R, G, B].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+  const h = parecido(hx)[0];
+  $('color-foto').innerHTML = `<span><span class="sw" style="background:${h.hex}"></span>${esc(nombre(h.id))} <button type="button" class="sec" data-usar="base" data-id="${esc(h.id)}" style="min-height:36px;padding:4px 12px">Principal</button><button type="button" class="sec" data-usar="dos" data-id="${esc(h.id)}" style="min-height:36px;padding:4px 12px">Manchas</button></span>`;
+});
+
+// Rosina mira la foto (capacidad sample con imagen)
+let sample = null, sampleOk = false;
+(async () => { try { sample = await window.claude?.use?.('sample'); const lim = sample ? await sample.limits() : null; sampleOk = !!(lim && lim.images); } catch (e) { sampleOk = false; } if (foto) $('crear').disabled = !sampleOk; })();
+async function crear(btn) {
+  if (!sample || !foto) return;
+  btn.disabled = true; $('rosina').hidden = false; $('rosina').textContent = 'Rosina está mirando la foto…';
+  const hilos = deLinea().map(h => h.nombre + ' ' + h.hex).join('; ');
+  const pedido = 'Eres Rosina, de Lana Rosa Crochet. Mira la foto de un perro y propone cómo tejerlo como amigurumi «perrito sentado». '
+    + 'Responde SOLO un JSON con: hocico ("corto", "medio" o "largo"), orejas ("caidas" o "paradas"), base (color principal del pelo, hex #rrggbb), dos (color de las manchas, hex), '
+    + 'cara (true si tiene antifaz de otro color alrededor de los ojos con línea clara en la frente), lomo (true si la espalda es del color de las manchas), pintas (true si tiene pintitas), '
+    + 'orejasColor ("dos" o "base"), colaColor ("dos" o "base"), nota (una frase alegre y corta para el dueño, en español de Colombia, sobre su mascota; sin precios ni promesas). Si no es un perro, igual propone lo más parecido. Hilos disponibles: ' + hilos;
+  try {
+    const r = await sample.json(pedido, {images: [foto], modelTier: 'default'});
+    const hilo = hx => /^#[0-9a-f]{6}$/i.test(hx || '') ? parecido(hx)[0].id : null;
+    if (['corto', 'medio', 'largo'].includes(r.hocico)) O.hocico = r.hocico;
+    if (['caidas', 'paradas'].includes(r.orejas)) O.orejas = r.orejas;
+    const b = hilo(r.base), d = hilo(r.dos); if (b) O.base = b; if (d) O.dos = d;
+    ['cara', 'lomo', 'pintas'].forEach(k => { if (typeof r[k] === 'boolean') O[k] = r[k]; });
+    ['orejasColor', 'colaColor'].forEach(k => { if (['dos', 'base'].includes(r[k])) O[k] = r[k]; });
+    $('rosina').textContent = typeof r.nota === 'string' ? r.nota.slice(0, 280) : '¡Listo! Así quedaría tu mascota.';
+    dibujar(); visor.vista(-0.3, 0.15);
+  } catch (e) {
+    $('rosina').textContent = e && e.code === 'not_granted' ? 'Rosina no tiene permiso para mirar la foto. Toca los colores de la foto o ajusta a mano.' : 'Rosina no pudo mirar la foto ahora. Toca los colores de la foto o ajusta a mano.';
+  } finally { btn.disabled = false; }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'crear') crear(t);
+  else if (t.dataset.usar) { O[t.dataset.usar] = t.dataset.id; dibujar(); }
+  else if (t.id === 'girar') { const g = visor.girar(!visor.estaGirando()); t.textContent = g ? 'Parar' : 'Girar solo'; }
+  else if (t.id === 'acercar') visor.zoom(1.2);
+  else if (t.id === 'alejar') visor.zoom(1 / 1.2);
+  else if (t.id === 'frente') visor.vista(0, 0.1);
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (!t.id || !t.id.startsWith('t-')) return;
+  const k = t.id.slice(2);
+  if (t.type === 'checkbox') O[k] = t.checked; else if (k === 'alto') O.alto = parseInt(t.value, 10); else O[k] = t.value;
+  dibujar();
+});
+dibujar();
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) visor.girar(true); else $('girar').textContent = 'Girar solo';
+}
+</script>
