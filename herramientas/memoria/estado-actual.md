@@ -43,4 +43,4 @@
 
 - **Casilla sin retracto (10-dic-2026):** la web ya la muestra a quien paga un personalizado (#914). Migración 43 aplicada y `crear-pago-wompi` v38 desplegado (10-dic): el servidor ya la exige. Falta probar un pedido personalizado real.
 
-- **Diseño de patrones (20-dic-2026; sigue en «Diseño de patrones 2»):** `diseno-patrones.md` (resumen y texto de arranque). Diseñador privado (motor, 3D, plantillas de animal y persona, hilos de la Mercería, avance en la cuenta) y modo feria privado (https://claude.ai/artifact/AuNjrCSaYRnPCUXjiJV7rs). LAROVA después de la feria. Nunca usar patrones comprados ni de Telegram.
+- **Diseño de patrones (20-dic-2026; sigue en «Diseño de patrones 2»):** `diseno-patrones.md` (resumen y texto de arranque). Diseñador privado (motor, 3D, plantillas de animal y persona, hilos de la Mercería, avance en la cuenta) y modo feria privado (https://claude.ai/artifact/AuNjrCSaYRnPCUXjiJV7rs). LAROVA después de la feria. Nunca usar patrones comprados ni de Telegram. 20-dic: el modo feria hace una foto realista con Canva (solo funciona en Chrome o en el computador, no en la aplicación de Claude).
