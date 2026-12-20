@@ -58,6 +58,12 @@
       { tipo: 'ojo', v: vOjo, t: (nOjo / 2 + sep / 2) / nOjo, mm: ojoMm },
       { tipo: 'nariz', v: Math.round((vNariz + vNariz2) / 2), t: 0.5, mm: narizMm }
     ];
+    // Bordados para el 3D: boquita en «w» debajo de la nariz y cachetes rosados junto a los ojos.
+    var vN = Math.round((vNariz + vNariz2) / 2), sB = o.alto / 20;
+    detCab.push({ tipo: 'boca', w: 0.08 * sB, puntos: [[vN - 0.6, 0.5], [0.9, 0.5], [0.5, 0.25], [0.9, 0]] });
+    detCab.push({ tipo: 'boca', w: 0.08 * sB, puntos: [[0.9, 0], [1.6, -0.1], [2.1, -0.18]] });
+    detCab.push({ tipo: 'boca', w: 0.08 * sB, puntos: [[0.9, 0], [1.6, 0.1], [2.1, 0.18]] });
+    [-1, 1].forEach(function (k) { detCab.push({ tipo: 'rubor', v: vOjo - 1.5, t: 0.5 + k * (sep / 2 / nOjo + 0.07), r: 0.8 * sB }); });
     piezas.push({ parte: 'cabeza', nombre: 'Cabeza con hocico', papel: 'cabeza-hocico', cantidad: 1, res: resCab, detalles: detCab,
       nota: 'Empieza por la punta del hocico (V1 a V' + mFin + ', ' + base.toLowerCase() + '). El inicio de cada vuelta (tu marcador) queda en el centro de abajo, bajo el mentón; la frente queda en la mitad de la vuelta. Rellena antes de cerrar.' });
     armado.push('Ojos de ' + ojoMm + ' mm entre V' + vOjo + ' y V' + (vOjo + 1) + ' de la cabeza, con ' + sep + ' pb de separación: el centro de la frente está entre el punto ' + (nOjo / 2) + ' y el ' + (nOjo / 2 + 1) + ' de la V' + vOjo + '; un ojo entre los puntos ' + (nOjo / 2 - sep / 2) + ' y ' + (nOjo / 2 - sep / 2 + 1) + ', el otro entre los puntos ' + (nOjo / 2 + sep / 2) + ' y ' + (nOjo / 2 + sep / 2 + 1) + '.');
@@ -124,6 +130,7 @@
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
     piezas.push({ parte: 'oreja', nombre: NOMBRE_O[tipoO] || 'Orejas', papel: PAPEL_O[tipoO] || 'orejas-caidas', cantidad: 2, res: resOre,
+      detalles: tipoO === 'redondas' ? [{ tipo: 'redonda' }] : undefined,
       nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. Deja hebra larga para coser.' });
 
     // ---------- COLA ----------
@@ -179,7 +186,23 @@
     var vOjo = Math.round(rectas - 1), nOjo = cab[vOjo - 1], sep = par(nOjo * 0.2);
     var ojoMm = OJOS.reduce(function (a, b) { var obj = 12 * o.alto / 20; return Math.abs(b - obj) < Math.abs(a - obj) ? b : a; });
     piezas.push({ parte: 'cabeza', nombre: 'Cabeza', papel: 'cabeza-persona', cantidad: 1, res: resCab,
-      detalles: [{ tipo: 'ojo', v: vOjo, t: (nOjo / 2 - sep / 2) / nOjo, mm: ojoMm }, { tipo: 'ojo', v: vOjo, t: (nOjo / 2 + sep / 2) / nOjo, mm: ojoMm }],
+      detalles: (function () {
+        var tO = sep / 2 / nOjo, sB = o.alto / 20, d = [{ tipo: 'ojo', v: vOjo, t: 0.5 - tO, mm: ojoMm }, { tipo: 'ojo', v: vOjo, t: 0.5 + tO, mm: ojoMm }];
+        // Bordados para el 3D: cejas finas, sonrisa y cachetes rosados (en el muñeco se bordan).
+        [-1, 1].forEach(function (k) {
+          var c = 0.5 + k * tO;
+          var cc = c - k * 0.012;
+          d.push({ tipo: 'ceja', w: 0.12 * sB, color: '#4a3328', puntos: [[vOjo - 2.1, cc - 0.034], [vOjo - 2.6, cc - 0.012], [vOjo - 2.6, cc + 0.012], [vOjo - 2.2, cc + 0.034]] });
+          d.push({ tipo: 'rubor', v: vOjo + 1.8, t: c + k * 0.015, r: 0.65 * sB });
+        });
+        // Mechones: líneas suaves de sombra que bajan desde la coronilla (el pelo se ve peinado).
+        [0.06, 0.16, 0.26, 0.34, 0.66, 0.74, 0.84, 0.94].forEach(function (t) {
+          var fin = Math.abs(t - 0.5) < 0.2 ? tope + 0.5 : (largo ? V - 1 : finPeloCorto - 0.5), curva = (t < 0.5 ? -1 : 1) * 0.02;
+          d.push({ tipo: 'ceja', sombra: true, w: 0.11 * sB, puntos: [0, 0.2, 0.4, 0.6, 0.8, 1].map(function (u) { return [1.2 + (fin - 1.2) * u, t - curva + 2 * curva * u * u]; }) });
+        });
+        d.push({ tipo: 'boca', w: 0.085 * sB, color: '#7a3346', puntos: [[vOjo + 2.5, 0.455], [vOjo + 3.2, 0.475], [vOjo + 3.4, 0.5], [vOjo + 3.2, 0.525], [vOjo + 2.5, 0.545]] });
+        return d;
+      })(),
       nota: 'Empieza por la coronilla. El inicio de cada vuelta (tu marcador) queda atrás, en la nuca; la cara queda en la mitad de la vuelta. Pon los ojos antes de rellenar y cierra.' });
     armado.push('Ojos de ' + ojoMm + ' mm entre V' + vOjo + ' y V' + (vOjo + 1) + ' de la cabeza, con ' + sep + ' pb de separación: la cara está entre el punto ' + (nOjo / 2) + ' y el ' + (nOjo / 2 + 1) + '; un ojo entre los puntos ' + (nOjo / 2 - sep / 2) + ' y ' + (nOjo / 2 - sep / 2 + 1) + ', el otro entre los puntos ' + (nOjo / 2 + sep / 2) + ' y ' + (nOjo / 2 + sep / 2 + 1) + '.');
     armado.push('Cejas, boca y nariz bordadas; si quieres, un toque de rubor rosado bajo los ojos.');
@@ -194,7 +217,8 @@
       var Wm = r6(36 * sW), mel = [6, 12, 18, 24]; for (var x = 30; x <= Wm; x += 6) mel.push(x);
       mel = mel.concat(veces(Wm, Math.max(4, Math.round(16 * sH))));
       var resMel = M.desdeCuentas({ nombre: 'Melena', cuentas: mel, color: function () { return pelo; }, plana: true }, m);
-      piezas.push({ parte: 'melena', nombre: 'Melena', papel: 'melena', cantidad: 1, res: resMel, nota: 'Pieza plana, sin rellenar: se cose en la parte de atrás de la cabeza desde la coronilla y cae hasta los hombros. Puedes agregar rizos o mechones encima.' });
+      piezas.push({ parte: 'melena', nombre: 'Melena', papel: 'melena', cantidad: 1, res: resMel,
+        detalles: [0.08, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8, 0.92].map(function (t, k) { var nV = resMel.vueltas.length; return { tipo: 'ceja', sombra: true, w: 0.11 * o.alto / 20, puntos: [0, 0.2, 0.4, 0.6, 0.8, 1].map(function (u) { return [1 + (nV - 1.3) * u, t + (k % 2 ? 0.012 : -0.012) * Math.sin(Math.PI * u)]; }) }; }), nota: 'Pieza plana, sin rellenar: se cose en la parte de atrás de la cabeza desde la coronilla y cae hasta los hombros. Puedes agregar rizos o mechones encima.' });
     }
 
     // ---------- TORSO: empieza en la cadera; el inicio de la vuelta queda atrás ----------

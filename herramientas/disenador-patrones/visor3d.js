@@ -79,7 +79,12 @@
   }
   function cuadritos(res, hexDe, detalles) {
     var plana = res.resumen.plana, an = anillos(res), q = [], aplast = plana ? 0.3 : 1;
-    if (!plana) an = redondear(an, res.resumen.cerrada);
+    var redonda = (detalles || []).some(function (d) { return d.tipo === 'redonda'; }); // oreja de oso: punta en medio círculo
+    if (!plana) an = redondear(an, res.resumen.cerrada); else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba
+      var Lr = an[an.length - 1].y, Rr = 0; an.forEach(function (a) { if (a.r > Rr) Rr = a.r; });
+      an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });
+      aplast = 0.42;
+    }
     function pt(r, y, t) { var a = TAU * (t - 0.5); return [r * Math.sin(a), y, r * Math.cos(a) * aplast]; }
     // normal suave de la banda entre dos anillos (para que la luz no marque escalones)
     function normal(k, t) {
@@ -102,10 +107,19 @@
     // Ojos, nariz y uñitas: v = vuelta (van entre la V v y la siguiente), t = lugar en la vuelta (0,5 = frente).
     var extras = [];
     function sobre(k, t, sale) { var a = an[Math.max(0, Math.min(an.length - 1, k))], p0 = pt(a.r, a.y, t), nn = normal(Math.min(an.length - 2, k), t); return [p0[0] + nn[0] * sale, p0[1] + nn[1] * sale, p0[2] + nn[2] * sale]; }
+    function sobreF(v, t, sale) {
+      var k0 = Math.max(0, Math.min(an.length - 1, Math.floor(v))), k1 = Math.min(an.length - 1, k0 + 1), f = Math.max(0, Math.min(1, v - k0));
+      var r = an[k0].r * (1 - f) + an[k1].r * f, y = an[k0].y * (1 - f) + an[k1].y * f, p0 = pt(r, y, t), nn = normalF(v, t);
+      return [p0[0] + nn[0] * sale, p0[1] + nn[1] * sale, p0[2] + nn[2] * sale];
+    }
+    function normalF(v, t) { return normal(Math.max(0, Math.min(an.length - 2, Math.round(v))), t); }
     (detalles || []).forEach(function (d) {
       if (d.tipo === 'ojo') { var ro = d.mm / 20; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, ro * 0.35), r: ro, color: '#151316' }); }
       else if (d.tipo === 'nariz') { var rn = d.mm / 26; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, rn * 0.3), r: rn, color: '#1d1a1c', ancho: 1.3 }); }
       else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: 0.09, color: '#2b2729' });
+      // Bordados de la cara: rubor (cachete rosado), boca y cejas (puntos [v, t] sobre la pieza, con v decimal).
+      else if (d.tipo === 'rubor') extras.push({ tipo: 'rubor', p: sobreF(d.v, d.t, 0.03), n: normalF(d.v, d.t), r: d.r || 0.45, color: d.color || '#F28FC0' });
+      else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sombra ? 0.07 : 0.03); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color || '#3b2a31', sombra: !!d.sombra });
     });
     return { q: q, extras: extras, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an };
   }
@@ -180,7 +194,7 @@
           var rb = radioEn(anC, Hc * 0.2);
           [-1, 1].forEach(function (s) { f.push(mat(-90 * G, 0, 0, s * rb * 0.5, r, rb * 0.55 + L, s < 0)); }); break;
         case 'orejas-redondas':
-          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -25 * G, s * Rh * 0.62, cabezaY + Rh * 0.72 + L * 1.05, horizontal ? -Lh * 0.12 : 0, s < 0)); }); break;
+          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -14 * G, s * Rh * 0.6, cabezaY + Rh * 0.72 + L * 1.05, horizontal ? -Lh * 0.12 : 0, s < 0)); }); break;
         case 'cola-bolita':
           var yb = Hc * 0.16, rbol = radioEn(anC, yb) * 0.92;
           f.push(mat(-90 * G, 0, 0, 0, yb, -(rbol + L * 0.25))); break;
@@ -203,6 +217,10 @@
         });
         (g.extras || []).forEach(function (x) {
           if (x.tipo === 'bola') salida.push({ tipo: 'bola', p: [tr(x.p)], r: x.r, c: x.color, ancho: x.ancho || 1 });
+          else if (x.tipo === 'rubor' || x.tipo === 'curva') {
+            var base = x.tipo === 'rubor' ? x.p : x.pts[Math.floor(x.pts.length / 2)], b0 = tr(base);
+            salida.push({ tipo: x.tipo, p: x.tipo === 'rubor' ? [b0] : x.pts.map(tr), r: x.r, w: x.w, c: x.color, sombra: x.sombra, n: sub(tr([base[0] + x.n[0], base[1] + x.n[1], base[2] + x.n[2]]), b0) });
+          }
           else salida.push({ tipo: 'linea', p: [tr(x.a), tr(x.b)], w: x.w, c: x.color });
         });
       });
@@ -251,6 +269,17 @@
           var f = dist / (dist - z2);
           pr.push([W / 2 + x1 * esc * f, H / 2 - y2 * esc * f, z2]);
         }
+        if (c.tipo === 'rubor' || c.tipo === 'curva') { // bordado: solo si mira hacia la cámara
+          var bn = c.n, bnz = -bn[0] * sy * cp + bn[2] * cy * cp + bn[1] * sp, bl = Math.hypot(bn[0], bn[1], bn[2]) || 1;
+          if (!c.sombra && bnz / bl < 0.15) continue;
+          if (c.tipo === 'curva' && pr.length > 2) { // cada tramo con su profundidad (si no, el tejido lo tapa)
+            for (var sg = 0; sg < pr.length - 1; sg++) vis.push({ tipo: 'curva', pr: [pr[sg], pr[sg + 1]], z: (pr[sg][2] + pr[sg + 1][2]) / 2 + 0.04, c: c.rgb, sombra: c.sombra, w: c.w ? Math.max(1, c.w * esc) : 0 });
+            continue;
+          }
+          var zb = 0; pr.forEach(function (q) { zb += q[2]; }); zb = zb / pr.length + 0.04;
+          vis.push({ tipo: c.tipo, pr: pr, z: zb, c: c.rgb, sombra: c.sombra, r: c.r ? c.r * esc * dist / (dist - pr[0][2]) : 0, w: c.w ? Math.max(1, c.w * esc) : 0, cara: bnz / bl });
+          continue;
+        }
         if (c.tipo) { // ojo, nariz o uñita: se ordena junto con los puntos por su profundidad
           var zz = 0; pr.forEach(function (q) { zz += q[2]; }); zz = zz / pr.length + (c.tipo === 'bola' ? c.r * 0.6 : 0.05);
           vis.push({ tipo: c.tipo, pr: pr, z: zz, c: c.rgb, r: c.r ? c.r * esc * dist / (dist - pr[0][2]) : 0, ancho: c.ancho, w: c.w ? Math.max(0.8, c.w * esc) : 0 });
@@ -278,6 +307,8 @@
       for (var j = 0; j < vis.length; j++) {
         var v = vis[j];
         if (v.tipo === 'bola') { bola(v); continue; }
+        if (v.tipo === 'rubor') { rubor(v); continue; }
+        if (v.tipo === 'curva') { ctx.strokeStyle = v.sombra ? 'rgba(35,18,8,.5)' : tono(v.c, 1, 1); ctx.lineWidth = v.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); v.pr.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.lineWidth = 0.7; continue; }
         if (v.tipo === 'linea') { ctx.strokeStyle = tono(v.c, 1, 1); ctx.lineWidth = v.w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(v.pr[0][0], v.pr[0][1]); ctx.lineTo(v.pr[1][0], v.pr[1][1]); ctx.stroke(); ctx.lineWidth = 0.7; continue; }
         if (!tejido) {
           var col = tono(v.c, v.l, 1);
@@ -287,6 +318,14 @@
         } else puntoBajo(v);
       }
       if (tejido) api.costo = performance.now() - t0;
+    }
+    // Cachete rosado: mancha suave que se desvanece en los bordes.
+    function rubor(v) {
+      var x = v.pr[0][0], y = v.pr[0][1], r = Math.max(2, v.r), a = 0.75 * Math.min(1, v.cara * 1.5);
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.62);
+      var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, 'rgba(' + v.c[0] + ',' + v.c[1] + ',' + v.c[2] + ',' + a + ')'); g.addColorStop(1, 'rgba(' + v.c[0] + ',' + v.c[1] + ',' + v.c[2] + ',0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.restore();
     }
     // Ojo o nariz de seguridad: bola oscura y brillante, con un reflejo de luz.
     function bola(v) {
