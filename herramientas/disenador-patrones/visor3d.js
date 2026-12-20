@@ -88,15 +88,16 @@
       var nn = [dy * Math.sin(a), -dr, dy * Math.cos(a)], l = Math.hypot(nn[0], nn[1], nn[2]) || 1;
       return [nn[0] / l, nn[1] / l, nn[2] / l];
     }
+    var vNum = 0;
     function banda(k, n, colores) {
       var abajo = an[k], arriba = an[k + 1];
       for (var i = 0; i < n; i++) {
         var t0 = i / n, t1 = (i + 1) / n;
-        q.push({ p: [pt(abajo.r, abajo.y, t0), pt(abajo.r, abajo.y, t1), pt(arriba.r, arriba.y, t1), pt(arriba.r, arriba.y, t0)], c: hexDe(colores[i]), n: normal(k, (t0 + t1) / 2) });
+        q.push({ p: [pt(abajo.r, abajo.y, t0), pt(abajo.r, abajo.y, t1), pt(arriba.r, arriba.y, t1), pt(arriba.r, arriba.y, t0)], c: hexDe(colores[i]), n: normal(k, (t0 + t1) / 2), v: vNum, i: i });
       }
     }
-    res.vueltas.forEach(function (v, k) { banda(k, v.n, v.col); });
-    if (res.resumen.cerrada) { var ult = res.vueltas[res.vueltas.length - 1]; banda(an.length - 2, ult.n, ult.col); } // tapa final
+    res.vueltas.forEach(function (v, k) { vNum = v.v; banda(k, v.n, v.col); });
+    if (res.resumen.cerrada) { var ult = res.vueltas[res.vueltas.length - 1]; vNum = ult.v; banda(an.length - 2, ult.n, ult.col); } // tapa final
     var maxR = 0; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
     // Ojos, nariz y uñitas: v = vuelta (van entre la V v y la siguiente), t = lugar en la vuelta (0,5 = frente).
     var extras = [];
@@ -177,7 +178,7 @@
       f.forEach(function (tr) {
         g.q.forEach(function (c) {
           var p0 = tr(c.p[0]), nn = c.n ? sub(tr([c.p[0][0] + c.n[0], c.p[0][1] + c.n[1], c.p[0][2] + c.n[2]]), p0) : null;
-          salida.push({ p: c.p.map(tr), c: c.c, n: nn });
+          salida.push({ p: c.p.map(tr), c: c.c, n: nn, key: p.key, v: c.v, i: c.i });
         });
         (g.extras || []).forEach(function (x) {
           if (x.tipo === 'bola') salida.push({ tipo: 'bola', p: [tr(x.p)], r: x.r, c: x.color, ancho: x.ancho || 1 });
@@ -230,9 +231,10 @@
         var nx = n[0] * cy + n[2] * sy, nz1 = -n[0] * sy + n[2] * cy, ny = n[1] * cp - nz1 * sp, nz = n[1] * sp + nz1 * cp;
         if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; } // la cara que se ve mira a la cámara
         var luz = 0.4 + 0.6 * Math.max(0, (nx * L[0] + ny * L[1] + nz * L[2]) / ln);
-        vis.push({ pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4, c: c.rgb, l: luz });
+        vis.push({ pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4, c: c.rgb, l: luz, key: c.key, v: c.v, i: c.i });
       }
       vis.sort(function (a, b) { return a.z - b.z; });
+      dibujados = vis;
       ctx.lineJoin = 'round'; ctx.lineWidth = 0.7;
       var tejido = api.tejido && !rapido;
       for (var j = 0; j < vis.length; j++) {
@@ -297,7 +299,18 @@
         }
       });
     }
-    var rapido = false, tLento = null;
+    var rapido = false, tLento = null, dibujados = [];
+    // ¿Qué punto quedó bajo el dedo? (el de más adelante que contenga el punto tocado)
+    function dentro(px, py, pr) {
+      var s = 0;
+      for (var k = 0; k < 4; k++) { var a = pr[k], b = pr[(k + 1) % 4], c = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]); if (c !== 0) { if (s && Math.sign(c) !== s) return false; s = Math.sign(c); } }
+      return true;
+    }
+    function tocado(e) {
+      var rc = canvas.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+      for (var j = dibujados.length - 1; j >= 0; j--) { var d = dibujados[j]; if (!d.tipo && d.key != null && dentro(x, y, d.pr)) return { key: d.key, v: d.v, i: d.i }; }
+      return null;
+    }
     function moviendo() { rapido = true; clearTimeout(tLento); tLento = setTimeout(function () { rapido = false; dibujar(); }, 180); }
     function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
     function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
@@ -306,16 +319,22 @@
       if (ult) yaw += (t - ult) * 0.0006;
       ult = t; if (api.costo > 45) moviendo(); dibujar(); requestAnimationFrame(bucle);
     }
-    canvas.addEventListener('pointerdown', function (e) { arrastre = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); api.girar(false); });
+    var pintando = false;
+    canvas.addEventListener('pointerdown', function (e) {
+      canvas.setPointerCapture(e.pointerId); api.girar(false);
+      if (api.pincel) { pintando = true; var h = tocado(e); if (h) api.pincel(h); return; }
+      arrastre = [e.clientX, e.clientY];
+    });
     canvas.addEventListener('pointermove', function (e) {
+      if (pintando && api.pincel) { var h = tocado(e); if (h) api.pincel(h); return; }
       if (!arrastre) return;
       yaw += (e.clientX - arrastre[0]) * 0.01; pitch = Math.max(-1.3, Math.min(1.3, pitch + (e.clientY - arrastre[1]) * 0.01));
       arrastre = [e.clientX, e.clientY]; moviendo(); dibujar();
     });
-    ['pointerup', 'pointercancel'].forEach(function (ev) { canvas.addEventListener(ev, function () { arrastre = null; }); });
+    ['pointerup', 'pointercancel'].forEach(function (ev) { canvas.addEventListener(ev, function () { arrastre = null; pintando = false; if (api.alSoltar) api.alSoltar(); }); });
     var ro = new ResizeObserver(function () { dibujar(); }); ro.observe(canvas);
     var api = {
-      tejido: true, costo: 0,
+      tejido: true, costo: 0, pincel: null, alSoltar: null,
       mostrar: function (piezas) { preparar(armar(piezas)); },
       zoom: function (f) { zoom = Math.max(0.4, Math.min(6, zoom * f)); dibujar(); },
       verTejido: function (si) { api.tejido = si; dibujar(); },

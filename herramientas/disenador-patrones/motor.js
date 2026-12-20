@@ -225,6 +225,8 @@
     return 'V' + vu.v + ' (' + vu.n + '): ' + t;
   }
 
-  var api = { FORMAS: FORMAS, generar: generar, desdeCuentas: desdeCuentas, perfil: perfil, operaciones: operaciones, operacionesVentana: operacionesVentana };
+  // Vuelve a escribir el texto de una pieza después de cambiar colores a mano (pintura sobre el 3D).
+  function retexto(res) { return terminar(res.vueltas, res.pieza, res.anchoPunto, res.altoVuelta, res.resumen.plana); }
+  var api = { FORMAS: FORMAS, generar: generar, desdeCuentas: desdeCuentas, retexto: retexto, perfil: perfil, operaciones: operaciones, operacionesVentana: operacionesVentana };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRMotor = api;
 })(this);
