@@ -1,5 +1,5 @@
 <title>Diseñador de patrones</title>
-<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos, elige los hilos del catálogo de la Mercería y calcula cuánto hilo se necesita. Trae la plantilla del perrito sentado. Guarda el avance en la cuenta. Muestra la pieza y el muñeco armado en 3D con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
+<meta name="claude:search" content="Herramienta para diseñar piezas de amigurumi en crochet: eliges la forma, las medidas, tu muestra y los colores, y escribe el patrón vuelta por vuelta en punto bajo con aumentos y disminuciones repartidos, elige los hilos del catálogo de la Mercería y calcula cuánto hilo se necesita. Trae la plantilla del perrito sentado. Guarda el avance en la cuenta. Permite subir la foto de la mascota, tomar sus colores, pedir una propuesta y pintar puntos sobre el 3D. Muestra la pieza y el muñeco armado en 3D con sus colores y deja marcar en qué vuelta vas mientras tejes. Parecido a una calculadora de patrones o un contador de vueltas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -129,12 +129,23 @@ input[type=color]{padding:2px;width:64px}
         <div class="lista" id="manchas"></div>
         <button type="button" class="sec min" id="mas-mancha">Agregar mancha</button>
       </details>
-      <details id="det-buscar"><summary>Busca el hilo más parecido a un color</summary>
+            <details id="det-buscar"><summary>Busca el hilo más parecido a un color</summary>
         <p class="nota">Elige el color que quieres (por ejemplo, el de una foto) y te muestro los hilos de la Mercería que más se parecen.</p>
         <label for="buscar" style="display:flex;gap:10px;align-items:center">Color que buscas <input id="buscar" type="color" value="#e74e96"></label>
         <div class="parecidos" id="parecidos"></div>
       </details>
       <div class="chips"><button type="button" class="sec min" id="borrar">Quitar esta pieza</button></div>
+    </div>
+    <div class="panel" style="margin-top:16px">
+      <details id="det-foto" open>
+        <summary><h2 style="margin:0">Foto del cliente</h2></summary>
+        <p class="nota">Sube la foto de la mascota. Toca un color en la foto para encontrar el hilo más parecido, o pide a Rosina que proponga el diseño. La foto queda solo en esta pantalla: no se guarda.</p>
+        <label for="foto" class="sec" style="display:inline-flex;align-items:center;min-height:44px">Elegir foto <input id="foto" type="file" accept="image/*" style="margin-left:8px;border:0;padding:0;min-height:0;width:auto"></label>
+        <canvas id="lienzo-foto" style="display:none;width:100%;margin-top:10px;border-radius:12px;cursor:crosshair;touch-action:none" aria-label="Foto del cliente; toca un color"></canvas>
+        <div class="parecidos" id="color-foto"></div>
+        <div class="chips"><button type="button" class="min" id="rosina-propone" hidden>Que Rosina proponga el diseño</button></div>
+        <p class="nota" id="rosina-dice" role="status"></p>
+      </details>
     </div>
     <div class="panel" style="margin-top:16px">
       <h2>Hilos que necesitas</h2>
@@ -158,6 +169,12 @@ input[type=color]{padding:2px;width:64px}
         <button type="button" class="sec min" id="alejar" aria-label="Alejar">Alejar</button>
         <button type="button" class="sec min" id="frente">De frente</button>
         <button type="button" class="sec min" id="liso">Ver liso</button>
+      </div>
+      <div class="controles" id="pintura">
+        <button type="button" class="sec min" id="pincel" aria-pressed="false">Pintar puntos</button>
+        <span class="conColor" style="min-width:200px"><span class="sw" id="sw-pincel"></span><select id="color-pincel" aria-label="Color del pincel"></select></span>
+        <button type="button" class="sec min" id="borrar-pintura">Quitar todo lo pintado</button>
+        <p class="nota" style="flex-basis:100%;text-align:center;margin:0" id="ayuda-pincel" hidden>Pincel prendido: toca o arrastra sobre el muñeco para pintar puntos. Para girarlo, apaga el pincel. El patrón se escribe solo con lo que pintes.</p>
       </div>
       <div class="controles" id="acomodar" hidden>
         <label for="aj-pieza" style="flex:1 1 100%">Acomodar una pieza<select id="aj-pieza"></select></label>
@@ -264,7 +281,7 @@ function plantillaRes() {
   return cacheP.v;
 }
 // Lista uniforme de piezas (libres o de la plantilla) con su patrón ya calculado
-function items() {
+let items = function () {
   if (enPlantilla()) {
     const r = plantillaRes(), mapa = mapaDe([E.plantilla.base, E.plantilla.dos]);
     return r.piezas.map(p => ({key: 'perrito:' + p.parte, nombre: p.nombre, papel: p.papel, cantidad: p.cantidad, res: p.res, mapa, nota: p.nota, detalles: p.detalles}));
@@ -275,6 +292,21 @@ function items() {
     return {key: p.id, nombre: p.nombre || 'Pieza', papel: p.papel || 'otra', cantidad: p.cantidad || 1, res, error, mapa};
   });
 }
+// Puntos pintados a mano sobre el 3D: E.pintura[clave]['v:i'] = id del hilo
+function conPintura(it) {
+  const pin = (E.pintura || {})[it.key];
+  if (!it.res || !pin || !Object.keys(pin).length) return it;
+  const res = Object.assign({}, it.res, {vueltas: it.res.vueltas.map(v => Object.assign({}, v, {col: v.col.slice(), cierre: v.col.slice()}))});
+  const mapa = Object.assign({}, it.mapa);
+  Object.entries(pin).forEach(([vi, id]) => {
+    const [v, i] = vi.split(':').map(Number), vu = res.vueltas[v - 1];
+    if (vu && i < vu.n && porId[id]) { const e = etiqueta(id); mapa[e] = id; vu.col[i] = e; }
+  });
+  M.retexto(res);
+  return Object.assign({}, it, {res, mapa});
+}
+const itemsBase = items;
+items = () => itemsBase().map(conPintura);
 const activo = () => { const it = items(); return it[Math.min(enPlantilla() ? (E.activaP || 0) : E.activa, it.length - 1)]; };
 const hexMapa = mapa => c => (mapa[c] && porId[mapa[c]] ? porId[mapa[c]].hex : '#cccccc');
 
@@ -380,7 +412,7 @@ const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franja
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
 function ver3d() {
   const lista = (modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
-    .map(it => ({papel: modo === 'pieza' ? 'cuerpo' : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}));
+    .map(it => ({key: it.key, papel: modo === 'pieza' ? 'cuerpo' : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}));
   visor.mostrar(lista);
   // controles para acomodar piezas (solo con el muñeco armado)
   $('acomodar').hidden = modo !== 'muneco';
@@ -395,7 +427,69 @@ function avance() {
   $('voy').textContent = h === 0 ? 'Aún no empiezas' : (h >= total ? '¡Pieza terminada!' : `Vas en la V${h + 1} · ${h} de ${total} hechas`);
   $('barra').style.width = total ? (100 * h / total) + '%' : '0';
 }
-function pintar() { chips(); formulario(); render(); hilos(); parecidos(); }
+function pintar() { chips(); formulario(); render(); hilos(); parecidos(); colorPincel(); }
+// ---------- pincel ----------
+let colPincel = null, pendiente = false;
+function colorPincel() {
+  const o = E.plantilla, def = enPlantilla() ? o.dos : hiloDe('negro', E.linea);
+  if (!colPincel || !porId[colPincel] || (porId[colPincel].marca + '|' + porId[colPincel].linea) !== E.linea) colPincel = def;
+  $('color-pincel').innerHTML = opcionesColor(colPincel); $('sw-pincel').style.background = hex(colPincel);
+}
+function pincelar(h) {
+  E.pintura = E.pintura || {}; const pin = E.pintura[h.key] = E.pintura[h.key] || {}, k = h.v + ':' + h.i;
+  if (pin[k] === colPincel) return; pin[k] = colPincel;
+  if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; ver3d(); }); }
+}
+// ---------- foto del cliente ----------
+let fotoBlob = null;
+function verFoto(file) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const c = $('lienzo-foto'), k = Math.min(1, 900 / Math.max(img.width, img.height));
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.style.display = 'block';
+    c.toBlob(b => { fotoBlob = b; }, 'image/jpeg', 0.85);
+    URL.revokeObjectURL(url);
+    $('rosina-propone').hidden = !sampleOk || !enPlantilla();
+  };
+  img.src = url;
+}
+function colorDeFoto(e) {
+  const c = $('lienzo-foto'), r = c.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) * c.width / r.width), y = Math.floor((e.clientY - r.top) * c.height / r.height);
+  const d = c.getContext('2d').getImageData(Math.max(0, x - 2), Math.max(0, y - 2), 5, 5).data; let R = 0, G = 0, B = 0;
+  for (let k = 0; k < d.length; k += 4) { R += d[k]; G += d[k + 1]; B += d[k + 2]; }
+  const n = d.length / 4, hx = '#' + [R, G, B].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+  const top = masParecido(hx, E.linea).slice(0, 3);
+  $('color-foto').innerHTML = `<p class="nota" style="flex-basis:100%">Color tocado <span class="sw" style="background:${hx}"></span> · hilos más parecidos:</p>`
+    + top.map(h => `<span class="chip min" style="display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1.5px solid var(--linea)"><span class="sw" style="background:${h.hex}"></span>${esc(h.nombre)} · ${esc(h.codigo)}`
+      + (enPlantilla() ? ` <button type="button" class="sec min" data-foto="base" data-hilo="${esc(h.id)}">Principal</button><button type="button" class="sec min" data-foto="dos" data-hilo="${esc(h.id)}">Manchas</button>` : '')
+      + ` <button type="button" class="sec min" data-foto="pincel" data-hilo="${esc(h.id)}">Pincel</button></span>`).join('');
+}
+// ---------- Rosina propone (lee la foto con Claude) ----------
+let sample = null, sampleOk = false;
+(async () => { try { sample = await window.claude?.use?.('sample'); const lim = sample ? await sample.limits() : null; sampleOk = !!(lim && lim.images); } catch (e) { sampleOk = false; } if (fotoBlob) $('rosina-propone').hidden = !sampleOk || !enPlantilla(); })();
+async function rosinaPropone(btn) {
+  if (!sample || !fotoBlob) return;
+  btn.disabled = true; $('rosina-dice').textContent = 'Rosina está mirando la foto…';
+  const hilos = deLinea(E.linea).map(h => h.nombre + ' ' + h.codigo + ' ' + h.hex).join('; ');
+  const pedido = 'Eres Rosina, de Lana Rosa Crochet. Mira la foto de una mascota (perro) y propone cómo tejerla con la plantilla «perrito sentado». '
+    + 'Responde SOLO un JSON con estas claves: hocico ("corto", "medio" o "largo"), orejas ("caidas" o "paradas"), base (color principal del pelo, en hex #rrggbb), dos (color de las manchas, en hex), '
+    + 'cara (true si tiene antifaz de otro color alrededor de los ojos con línea clara en la frente), lomo (true si la espalda es del color de las manchas), pintas (true si tiene pintitas pequeñas), '
+    + 'orejasColor ("dos" o "base"), colaColor ("dos" o "base"), nota (una frase corta en español de Colombia, sin términos técnicos, explicando lo que viste). Hilos disponibles para orientarte: ' + hilos;
+  try {
+    const r = await sample.json(pedido, {images: [fotoBlob], modelTier: 'default'});
+    const o = E.plantilla, hilo = hx => /^#[0-9a-f]{6}$/i.test(hx || '') ? (masParecido(hx, E.linea)[0] || {}).id : null;
+    if (['corto', 'medio', 'largo'].includes(r.hocico)) o.hocico = r.hocico;
+    if (['caidas', 'paradas'].includes(r.orejas)) o.orejas = r.orejas;
+    const b = hilo(r.base), d = hilo(r.dos); if (b) o.base = b; if (d) o.dos = d;
+    ['cara', 'lomo', 'pintas'].forEach(k => { if (typeof r[k] === 'boolean') o[k] = r[k]; });
+    ['orejasColor', 'colaColor'].forEach(k => { if (['dos', 'base'].includes(r[k])) o[k] = r[k]; });
+    $('rosina-dice').textContent = (typeof r.nota === 'string' ? r.nota.slice(0, 300) + ' ' : '') + 'Revisa y ajusta lo que haga falta.';
+    todo();
+  } catch (e) {
+    $('rosina-dice').textContent = e && e.code === 'not_granted' ? 'No diste permiso para que Rosina mire la foto; puedes elegir los colores tocando la foto.' : 'Rosina no pudo mirar la foto ahora. Intenta en un rato o elige los colores tocando la foto.';
+  } finally { btn.disabled = false; }
+}
 function todo() { pintar(); guardar(); }
 // Conexión con la cuenta: trae lo último guardado (de cualquier aparato) sin pisar cambios más nuevos.
 (async () => {
@@ -433,6 +527,10 @@ document.addEventListener('click', e => {
   else if (t.id === 'alejar') visor.zoom(1 / 1.2);
   else if (t.id === 'frente') visor.vista(0, 0.1);
   else if (t.id === 'liso') { const tej = !visor.tejido; visor.verTejido(tej); t.textContent = tej ? 'Ver liso' : 'Ver tejido'; }
+  else if (t.id === 'pincel') { const on = !visor.pincel; visor.pincel = on ? pincelar : null; visor.alSoltar = on ? () => { render(); hilos(); guardar(); } : null; t.setAttribute('aria-pressed', on); t.textContent = on ? 'Pincel prendido' : 'Pintar puntos'; $('ayuda-pincel').hidden = !on; }
+  else if (t.id === 'borrar-pintura') { if (t.dataset.ok) { E.pintura = {}; delete t.dataset.ok; t.textContent = 'Quitar todo lo pintado'; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Quitar todo lo pintado'; }, 3000); } }
+  else if (t.dataset.foto) { const id = t.dataset.hilo; if (t.dataset.foto === 'pincel') { colPincel = id; colorPincel(); } else { E.plantilla[t.dataset.foto] = id; todo(); } }
+  else if (t.id === 'rosina-propone') rosinaPropone(t);
   else if (t.dataset.aj) { const k = $('aj-pieza').value; if (!k) return; E.ajustes = E.ajustes || {}; const a = E.ajustes[k] = E.ajustes[k] || {}; a[t.dataset.aj] = Math.round(((a[t.dataset.aj] || 0) + parseFloat(t.dataset.paso)) * 10) / 10; ver3d(); guardar(); }
   else if (t.id === 'aj-reset') { const k = $('aj-pieza').value; if (E.ajustes) delete E.ajustes[k]; ver3d(); guardar(); }
   else if (t.dataset.usar) { p.color = t.dataset.usar; todo(); }
@@ -455,6 +553,8 @@ document.addEventListener('change', e => {
   if (t.id === 'pb4' || t.id === 'v4') { const v = parseFloat(t.value); if (v > 0) E.muestra[t.id] = v; render(); hilos(); guardar(); return; }
   if (t.id === 'cmpunto') { const v = parseFloat(t.value); E.cmPunto = v > 0 ? v : null; hilos(); guardar(); return; }
   if (t.id === 'buscar') { parecidos(); return; }
+  if (t.id === 'foto') { if (t.files && t.files[0]) verFoto(t.files[0]); return; }
+  if (t.id === 'color-pincel') { colPincel = t.value; colorPincel(); return; }
   if (t.id.startsWith('t-')) {
     const k = t.id.slice(2), o = E.plantilla;
     if (k === 'alto') { const v = parseFloat(t.value); if (v >= 8 && v <= 45) o.alto = v; }
@@ -481,6 +581,7 @@ document.addEventListener('change', e => {
   todo();
 });
 $('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4;
+$('lienzo-foto').addEventListener('pointerdown', colorDeFoto);
 if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); }
 todo();
 }
