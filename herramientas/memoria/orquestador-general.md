@@ -82,7 +82,7 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
   - Nueva: que el enlace de reseñas del correo conserve `#resenas` después de iniciar sesión.
   - Nueva: sección corta «Amigurumis en Manizales y Villamaría».
 
-**Sesión actual del orquestador general:** (la anota el nuevo; renovado el 20-dic) — anterior: `session_01H2X8gZgBnb5aYRwNLY7ryF` (13 al 20-dic), para archivar.
+**Sesión actual del orquestador general:** `session_01H2X8gXyjB6UnZkhxH4ENYd` (desde el 20-dic) — anterior: `session_01H2X8gZgBnb5aYRwNLY7ryF` (13 al 20-dic), archivada el 20-dic.
 
 ## En qué vamos (actualizado el 20-dic-2026; máx. 15 líneas)
 - **Apertura:** la del 26-dic se APLAZÓ sin fecha. Web publicada con «Próximamente anunciaremos la fecha de apertura»; `js/apertura.js` sin fechas (FECHA_APERTURA = null); «Recoger en la tienda» apagado en `js/pago.js` (TIENDA_FISICA_ABRE); falta cerrar `recogida` en `crear-pago-wompi` (pendiente del chat Base de datos y pagos). ERP avisado (nada depende del 26/28-dic).
