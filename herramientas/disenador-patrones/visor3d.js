@@ -228,6 +228,26 @@
     return salida;
   }
 
+  function juntar(armados) {
+    if (armados.length === 1) return armados[0];
+    var n = armados.length, giro = 14 * G, sep = 0.8, salida = [];
+    var cajas = armados.map(function (a, k) {
+      var ang = n === 2 ? (k === 0 ? giro : -giro) : 0, c = Math.cos(ang), s = Math.sin(ang), mn = 1e9, mx = -1e9, zc = 0, cnt = 0;
+      var rot = function (p) { return [p[0] * c + p[2] * s, p[1], -p[0] * s + p[2] * c]; };
+      a.forEach(function (f) { f.p.forEach(function (p) { var q = rot(p); if (q[0] < mn) mn = q[0]; if (q[0] > mx) mx = q[0]; zc += q[2]; cnt++; }); });
+      return { rot: rot, mn: mn, mx: mx, zc: cnt ? zc / cnt : 0 };
+    });
+    var total = cajas.reduce(function (t, b) { return t + (b.mx - b.mn); }, 0) + sep * (n - 1), x = -total / 2;
+    armados.forEach(function (a, k) {
+      var b = cajas[k], dx = x - b.mn, dz = -b.zc; x += (b.mx - b.mn) + sep;
+      a.forEach(function (f) {
+        var g = Object.assign({}, f, { p: f.p.map(function (p) { var q = b.rot(p); return [q[0] + dx, q[1], q[2] + dz]; }), key: f.key != null ? 'f' + k + ':' + f.key : f.key });
+        if (f.n) g.n = b.rot(f.n);
+        salida.push(g);
+      });
+    });
+    return salida;
+  }
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
 
@@ -414,6 +434,8 @@
     var api = {
       tejido: true, costo: 0, pincel: null, alSoltar: null,
       mostrar: function (piezas) { preparar(armar(piezas)); },
+      // Parejas: varios muñecos en una sola escena, uno al lado del otro y un poquito girados hacia el centro.
+      mostrarVarios: function (grupos) { preparar(juntar(grupos.map(armar))); },
       zoom: function (f) { zoom = Math.max(0.4, Math.min(6, zoom * f)); dibujar(); },
       verTejido: function (si) { api.tejido = si; dibujar(); },
       girar: function (si) { girando = si; ult = 0; if (si) requestAnimationFrame(bucle); return girando; },
