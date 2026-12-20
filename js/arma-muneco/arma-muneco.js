@@ -78,7 +78,10 @@
     var F = FIGURAS[E.fig], extra = E.fig === 'persona' ? ' (cabello ' + E.pelo + ', ' + { pantalon: 'pantalón', falda: 'falda', vestido: 'vestido' }[E.ropa] + ')'
       : (['perro', 'gato', 'oso', 'conejo'].indexOf(E.fig) >= 0 ? ' (' + { uno: 'un color', dos: 'orejas y cola de otro color', manchas: 'con manchas' }[E.manchas] + ')' : '');
     var cols = zonasVisibles().map(function (z) { return z[1].toLowerCase() + ': ' + E.col[E.fig][z[0]]; }).join(', ');
-    return { texto: 'Diseño armado en «Arma tu muñeco»: ' + F.nombre + extra + ', ' + E.tam + ' cm.', colores: cols };
+    // código que Lana Rosa pega en su diseñador privado para generar el patrón del pedido (no lleva el patrón)
+    var cod = ['LR3D 1', 'figura=' + E.fig].concat(E.fig === 'persona' ? ['cabello=' + E.pelo, 'ropa=' + E.ropa] : E.fig === 'dino' ? [] : ['colores=' + E.manchas])
+      .concat(['tam=' + E.tam]).concat(zonasVisibles().map(function (z) { return z[0] + '=' + E.col[E.fig][z[0]]; }));
+    return { texto: 'Diseño armado en «Arma tu muñeco»: ' + F.nombre + extra + ', ' + E.tam + ' cm.', colores: cols, codigo: '[' + cod.join(' · ') + ']' };
   }
   op.addEventListener('click', function (ev) {
     var b = ev.target.closest('button'); if (!b) return;
@@ -96,11 +99,12 @@
   function usar() {
     var d = descripcion(), desc = document.getElementById('descripcion'), col = document.getElementById('colores'), form = document.getElementById('pide-el-tuyo');
     if (desc && form) {
-      desc.value = (desc.value && desc.value.indexOf('«Arma tu muñeco»') < 0 ? desc.value + '\n' : '') + d.texto;
+      var previo = (desc.value || '').split('\n').filter(function (l) { return l.indexOf('«Arma tu muñeco»') < 0 && l.indexOf('[LR3D') < 0; }).join('\n').trim();
+      desc.value = (previo ? previo + '\n' : '') + d.texto + '\nCódigo de diseño: ' + d.codigo;
       if (col) col.value = d.colores.slice(0, 160);
       form.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(function () { desc.focus({ preventScroll: true }); }, 600);
     } else {
-      var a = document.createElement('a'); a.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola Lana Rosa 💕 Quiero cotizar este amigurumi. ' + d.texto + ' Colores: ' + d.colores + '.'); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+      var a = document.createElement('a'); a.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola Lana Rosa 💕 Quiero cotizar este amigurumi. ' + d.texto + ' Colores: ' + d.colores + '. Código de diseño: ' + d.codigo); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
     }
   }
 
