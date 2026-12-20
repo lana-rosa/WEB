@@ -39,6 +39,9 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .sello{position:absolute;left:16px;top:14px;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;color:var(--rosa);box-shadow:0 2px 10px #e74e9622}
 .fila{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
 .nota{font-size:14px;color:var(--sub);margin:8px 0 0}
+.real{background:#fff;border:1.5px solid var(--linea);border-radius:24px;padding:12px;margin-bottom:14px;text-align:center}
+.real img{display:block;width:100%;max-width:560px;margin:0 auto;border-radius:18px;aspect-ratio:1;object-fit:cover;background:var(--rosa2)}
+.cargando{display:grid;place-items:center;aspect-ratio:1;max-width:560px;margin:0 auto;border-radius:18px;background:radial-gradient(circle at 50% 38%,#fff,var(--rosa2) 75%);color:var(--sub);font-weight:600;padding:20px}
 .rosina{background:#fff;border-radius:16px;padding:12px 14px;margin-top:10px;border:1.5px solid var(--linea)}
 .colores{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .colores span{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1.5px solid var(--linea);border-radius:999px;padding:6px 6px 6px 10px}
@@ -102,6 +105,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
   <section>
     <p class="paso"><span class="num">3</span><b>Así quedaría tejido</b></p>
+    <div class="real" id="real" hidden>
+      <div id="real-zona"></div>
+      <p class="nota" id="real-nota">Foto de ejemplo hecha con inteligencia artificial: muestra la idea, no es una foto del muñeco real.</p>
+      <div class="fila" id="real-botones"></div>
+    </div>
+    <div class="fila" style="margin:0 0 12px"><button type="button" id="foto-real" hidden>✨ Verlo como foto real</button></div>
     <div class="escena">
       <span class="sello" id="sello">Unos 20 cm</span>
       <canvas id="lienzo" role="img" aria-label="Amigurumi de la mascota en 3D; arrastra para girarlo"></canvas>
@@ -169,10 +178,10 @@ function dibujar() {
   $('pedir').href = 'https://wa.me/573205072801?text=' + encodeURIComponent(msg);
 }
 
-// foto: queda solo en esta pantalla
-let foto = null;
+// foto: queda solo en esta pantalla (a Canva solo va una descripción escrita, nunca la foto)
+let foto = null, detalles = '';
 $('foto').addEventListener('change', e => {
-  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const f = e.target.files && e.target.files[0]; if (!f) return; detalles = '';
   const img = new Image(), url = URL.createObjectURL(f);
   img.onload = () => {
     const c = $('lienzo-foto'), k = Math.min(1, 900 / Math.max(img.width, img.height));
@@ -201,7 +210,7 @@ async function crear(btn) {
   btn.disabled = true; $('rosina').hidden = false; $('rosina').textContent = 'Rosina está mirando la foto…';
   const hilos = deLinea().map(h => h.nombre + ' ' + h.hex).join('; ');
   const pedido = 'Eres Rosina, de Lana Rosa Crochet. Mira la foto y propone cómo tejerla como amigurumi. Primero decide el tipo: "persona" (una o varias personas: usa la principal) o "animal" (una mascota o animal de cuatro patas). '
-    + 'Responde SOLO un JSON con: tipo ("persona" o "perro"), nota (una frase alegre y corta en español de Colombia, sin precios ni promesas). '
+    + 'Responde SOLO un JSON con: tipo ("persona" o "perro"), nota (una frase alegre y corta en español de Colombia, sin precios ni promesas), detalles (máximo 40 palabras en español que describan lo que hace especial a esta persona o mascota para tejerlo: peinado, accesorios, gafas, collar, forma de las manchas, expresión; sin nombres ni datos personales). '
     + 'Si es persona agrega: piel, pelo, camisa, abajo, zapatos (colores en hex #rrggbb), peinado ("corto" o "largo"), ropa ("pantalon", "falda" o "vestido"), manga ("corta" o "larga"). '
     + 'Si es animal agrega: especie ("perro", "gato", "oso" o "conejo"; elige el más parecido), hocico ("muycorto", "corto", "medio" o "largo"), orejas ("caidas", "paradas", "gato", "redondas" o "largas"), cola ("normal", "larga" o "bolita"), base y dos (colores del pelo y de las manchas, hex), cara (antifaz con línea clara en la frente, true/false), lomo (espalda del color de manchas, true/false), pintas (true/false), orejasColor y colaColor ("dos" o "base"). '
     + 'Hilos disponibles: ' + hilos;
@@ -224,6 +233,7 @@ async function crear(btn) {
       ['cara', 'lomo', 'pintas'].forEach(k => { if (typeof r[k] === 'boolean') O[k] = r[k]; });
       ['orejasColor', 'colaColor'].forEach(k => { if (['dos', 'base'].includes(r[k])) O[k] = r[k]; });
     }
+    detalles = typeof r.detalles === 'string' ? r.detalles.replace(/[\r\n]+/g, ' ').slice(0, 300) : '';
     $('rosina').textContent = typeof r.nota === 'string' ? r.nota.slice(0, 280) : '¡Listo! Así quedaría tejido.';
     dibujar(); visor.vista(-0.3, 0.15);
   } catch (e) {
@@ -231,9 +241,73 @@ async function crear(btn) {
   } finally { btn.disabled = false; }
 }
 
+// Foto realista con Canva (capacidad mcp): se arma una descripción con lo elegido y lo que vio Rosina
+const CANVA = 'Canva';
+let mcp = null, haciendo = false;
+(async () => { try { mcp = await window.claude?.use?.('mcp'); } catch (e) { mcp = null; } $('foto-real').hidden = !mcp; })();
+const col = id => nombre(id).toLowerCase();
+function descripcion() {
+  const base = 'Fotografía realista de producto de un amigurumi tejido a mano a crochet, en punto bajo con hilo de algodón mate, con los puntos bien visibles, relleno y suave, ojos de seguridad negros brillantes, estilo de muñeco tierno con cabeza grande. ';
+  const fondo = ' Está sobre una mesa de madera clara, con fondo rosado suave desenfocado y luz natural suave. Sin textos, sin letras ni logos.';
+  let sujeto;
+  if (tipo === 'persona') {
+    const ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];
+    sujeto = `Muñeco de una persona de pie, de unos ${P.alto} cm: piel color ${col(P.piel)}, pelo ${P.peinado} color ${col(P.pelo)}, camisa ${col(P.camisa)} de manga ${P.manga}` + (P.ropa === 'vestido' ? `, vestido largo ${col(P.camisa)}` : `, ${ropa} ${col(P.abajo)}`) + `, zapatos ${col(P.zapatos)}.`;
+  } else {
+    const an = {perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'}[O.especie] || 'perrito';
+    const orejas = {caidas: 'orejas caídas', paradas: 'orejas paradas', gato: 'orejas de gato en punta', redondas: 'orejas redondas', largas: 'orejas largas de conejo'}[O.orejas];
+    const hoc = {muycorto: 'hocico muy corto', corto: 'hocico corto', medio: 'hocico mediano', largo: 'hocico largo'}[O.hocico];
+    const marcas = [O.cara && `antifaz de color ${col(O.dos)} alrededor de los ojos con una línea de color ${col(O.base)} en la frente`, O.lomo && `la espalda de color ${col(O.dos)}`, O.pintas && `pintitas de color ${col(O.dos)}`].filter(Boolean);
+    sujeto = `Un ${an} sentado, de unos ${O.alto} cm, color ${col(O.base)}` + (marcas.length ? ` con ${marcas.join(', ')}` : '') + `, ${orejas} color ${col(O.orejasColor === 'dos' ? O.dos : O.base)}, ${hoc}, nariz bordada.`;
+  }
+  return base + sujeto + (detalles ? ' Detalles: ' + detalles : '') + fondo;
+}
+function zonaReal(html) { $('real').hidden = false; $('real-zona').innerHTML = html; }
+function botonesReal(lista) { $('real-botones').innerHTML = lista.map(([id, t]) => `<button type="button" class="sec" id="${id}">${t}</button>`).join(''); }
+function errorCanva(e) {
+  const c = e && e.code;
+  if (c === 'server_not_connected' || c === 'needs_reauth') return 'Canva no está conectado. Conéctalo en claude.ai, en Ajustes → Conectores, y vuelve a intentar.';
+  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted') return 'Falta dar permiso a esta página para usar Canva. Toca «Verlo como foto real» otra vez y acepta.';
+  if (c === 'blocked_by_policy') return 'Canva no deja hacer imágenes desde esta página ahora.';
+  if (c === 'tool_error') return 'Canva no pudo hacer la imagen esta vez' + (e.message ? ': ' + String(e.message).slice(0, 160) : '.');
+  return 'Canva no respondió ahora. Espera un momento y vuelve a intentar.';
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+async function fotoReal() {
+  if (!mcp || haciendo) return;
+  haciendo = true; $('foto-real').disabled = true; botonesReal([]);
+  zonaReal('<div class="cargando">Tejiendo la foto… tarda cerca de un minuto 🧶</div>');
+  try {
+    const r = await mcp.callTool(CANVA, 'generate-image', {prompt: descripcion(), aspectRatio: 'SQUARE_1_1', user_intent: 'Mostrar a un cliente en una feria cómo quedaría su amigurumi personalizado'});
+    const job = (r.payload && r.payload.jobId) || (() => { try { return JSON.parse(r.content.find(b => b.type === 'text').text).jobId; } catch (x) { return null; } })();
+    if (!job) throw {code: 'tool_error', message: 'sin número de trabajo'};
+    let img = null, enlace = null;
+    for (let i = 0; i < 30 && !img; i++) {
+      await espera(i ? 5000 : 15000);
+      let j;
+      try { j = await mcp.callTool(CANVA, 'get-generate-image-job', {jobId: job, user_intent: 'Ver la foto del amigurumi'}, {cache: false}); }
+      catch (e) { if (e && e.retryable && i < 29) continue; throw e; }
+      const bloques = j.content || [];
+      const b = bloques.find(x => x.type === 'image' && typeof x.data === 'string' && /^image\/(png|jpeg|webp)$/.test(x.mimeType || ''));
+      if (b) img = 'data:' + b.mimeType + ';base64,' + b.data;
+      const ln = bloques.find(x => x.type === 'resource_link' && typeof x.uri === 'string' && x.uri.startsWith('https://'));
+      if (ln) enlace = ln.uri;
+      const st = j.payload && j.payload.status;
+      if (st === 'FAILURE') throw {code: 'tool_error', message: j.payload.failureMessage || ''};
+      if (!img && enlace && st === 'SUCCESS') break;
+    }
+    if (img) { zonaReal(`<img alt="Foto de ejemplo del amigurumi tejido" src="${img}">`); botonesReal([['real-otra', 'Hacer otra'], ['real-cerrar', 'Quitar foto']]); }
+    else if (enlace) { zonaReal(`<p>La foto quedó lista en Canva.</p><a class="boton" target="_blank" rel="noopener" href="${esc(enlace)}">Abrir la foto</a>`); botonesReal([['real-cerrar', 'Quitar']]); }
+    else { zonaReal('<p>La foto está tardando más de lo normal. Vuelve a intentar en un momento.</p>'); botonesReal([['real-otra', 'Intentar otra vez']]); }
+  } catch (e) {
+    zonaReal('<p>' + esc(errorCanva(e)) + '</p>'); botonesReal([['real-cerrar', 'Cerrar']]);
+  } finally { haciendo = false; $('foto-real').disabled = false; }
+}
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'crear') crear(t);
+  else if (t.id === 'foto-real' || t.id === 'real-otra') fotoReal();
+  else if (t.id === 'real-cerrar') { $('real').hidden = true; $('real-zona').innerHTML = ''; }
   else if (t.dataset.usar) { (tipo === 'persona' ? P : O)[t.dataset.usar] = t.dataset.id; dibujar(); }
   else if (t.id === 'tipo-persona' || t.id === 'tipo-perro') { tipo = t.id === 'tipo-persona' ? 'persona' : 'perro'; $('color-foto').innerHTML = ''; dibujar(); }
   else if (t.id === 'girar') { const g = visor.girar(!visor.estaGirando()); t.textContent = g ? 'Parar' : 'Girar solo'; }

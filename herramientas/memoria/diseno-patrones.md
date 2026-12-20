@@ -32,6 +32,8 @@ Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
 - **Modo feria** (página privada aparte, sin patrón; para el cliente): https://claude.ai/artifact/AuNjrCSaYRnPCUXjiJV7rs (capacidad `sample` con imagen). Persona o animal; Rosina propone desde la foto; botón de WhatsApp 573205072801.
 - **Reglas de Jennifer:** están en la sección «Cómo diseña Jennifer» de arriba: muestra de 25 × 25 en 10 cm, un solo marcador, cambio de color SENCILLO (sin ↑), medidas aproximadas y manchas de la cara que cambian poco a poco.
 
+- **Foto realista en el modo feria (20-dic, «Diseño de patrones 2»):** `feria.html` declara `mcp` con Canva (`generate-image`, `get-generate-image-job`); `descripcion()` arma el texto con lo elegido y los `detalles` que escribe Rosina; la foto del cliente no sale de la pantalla. Prueba local con Canva simulado (Playwright, script en el scratchpad). Mandar la foto misma a Canva: solo con el visto bueno de la abogada.
+
 **Decisiones de Jennifer:**
 - Patrones comprados o de Telegram: nunca se usan para aprender ni se guardan.
 - Modo feria en la página privada; LAROVA después de la feria.
