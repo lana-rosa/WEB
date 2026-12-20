@@ -1,7 +1,7 @@
 <title>Dinosaurio en 3D</title>
 <style>body{margin:0;background:#fff;font:16px system-ui}.caja{background:radial-gradient(circle at 50% 40%,#fff,#FBE4EF 80%);margin:10px;border-radius:20px}canvas{width:100%;height:86vh;display:block;touch-action:none}</style>
 <div class="caja"><canvas id="c"></canvas></div>
-<script src="vendor/three.min.js"></script><script src="motor.js"></script><script src="visor3d.js"></script><script src="hilo3d.js"></script>
+<script src="vendor/three.min.js"></script><script src="motor.js"></script><script src="visor3d.js"></script><script src="plantilla.js"></script><script src="hilo3d.js"></script>
 <script>
 // Dinosaurio verde de 30 cm en chenille: las cuentas del patrón (muestra 6 pb × 4,5 vueltas en 4 cm).
 const M = window.LRMotor, VZ = window.LRVisor3D, m = {pb4: 6, v4: 4.5};
@@ -17,45 +17,10 @@ function poner(geo, origen, Y, Z) {
   const T = p => add(origen, add(add(mul(X, p[0]), mul(Y, p[1])), mul(Z, p[2]))), R = n => add(add(mul(X, n[0]), mul(Y, n[1])), mul(Z, n[2]));
   geo.q.forEach(c => caras.push({p: c.p.map(T), c: c.c, n: c.n ? R(c.n) : null, v: c.v, i: c.i}));
 }
-// piezas
-const cab = pieza([6, 12, 18, 24, 30, 30, 30, 30, 36, 42, 42, 42, 42, 42, 36, 30, 24, 18, 12, 6], {cerrada: true, ventanas: {9: {centro: 0.5, ancho: 0.4}, 10: {centro: 0.5, ancho: 0.5}}});
-const panza = (v, n, i) => { const d = Math.abs((i + 0.5) / n - 0.5) * n, hw = v < 5 || v > 20 ? 0 : 6 * Math.sqrt(Math.max(0, 1 - ((v - 12.5) / 8.2) ** 2)); return d < hw - 1.2 ? 'PANZA' : d < hw ? 'LIMON' : 'VERDE'; };
-const cue = pieza([6, 12, 18, 24, 30, 36, 42, 48, 54, 54, 54, 54, 54, 48, 48, 48, 42, 42, 36, 36, 30, 30, 30], {color: panza, ventanas: {14: {centro: 0, ancho: 18 / 54}, 17: {centro: 0, ancho: 18 / 48}, 19: {centro: 0, ancho: 18 / 42}}});
-const pie = () => pieza([6, 12, 18, 24, 30, 30, 30, 24, 21, 21, 21, 21, 21], {ventanas: {8: {centro: 0.5, ancho: 0.4}, 9: {centro: 0.5, ancho: 0.25}}});
-const brazo = () => pieza([6, 12, 15, 15, 15, 12, 12, 12, 12, 12, 12]);
-const cola = pieza([6, 9, 9, 12, 12, 15, 15, 18, 18, 18, 21, 21]);
-const am = () => 'AMARILLO', pet = {g: () => pieza([6, 12, 12, 12], {plana: true, color: am}), m: () => pieza([6, 9, 9], {plana: true, color: am}), c: () => pieza([6, 6], {plana: true, color: am})};
-const radioEn = (an, y) => { for (let i = 1; i < an.length; i++) if (an[i].y >= y) return an[i].r; return an[an.length - 1].r; };
-// armado
-const Lp = pie().alto, yB = Lp * 0.55;
-[-1, 1].forEach(s => poner(pie(), v3(s * 3.1, 0, 0.6), v3(0, 1, 0), v3(0, 0, 1)));
-poner(cue, v3(0, yB, 0), v3(0, 1, 0), v3(0, 0, 1));
-const Hb = cue.alto, yTop = yB + Hb, rCab = Math.max(...cab.anillos.map(a => a.r)), Lc = cab.alto;
-const cH = v3(0, yTop + rCab * 0.55, 1.0), punta = add(cH, v3(0, -rCab * 0.25, Lc * 0.5));
-poner(cab, punta, v3(0, 0.12, -1), v3(0, 1, 0.12));
-// ojos (círculo blanco + ojo café) y sonrisa bordada
-[-1, 1].forEach(s => {
-  const e = add(cH, v3(s * 1.7, rCab * 0.82, 1.4));
-  caras.push({tipo: 'bola', p: [e], r: 1.55, c: '#ffffff', ancho: 1});
-  caras.push({tipo: 'bola', p: [add(e, v3(s * 0.15, 0.05, 1.05))], r: 0.85, c: '#4a2a14', ancho: 1});
-  const sm = [], z0 = punta[2];
-  for (let k = 0; k <= 6; k++) { const u = k / 6; sm.push(add(v3(0, punta[1], z0), v3(s * (0.6 + 2.6 * u), -0.9 + 1.4 * u * u, -0.6 - 3.0 * u))); }
-  caras.push({tipo: 'curva', p: sm, w: 0.22, c: '#f5c518'});
-});
-// brazos: uno en la cintura, el otro levantado
-const yH = yB + Hb * 0.72, rH = radioEn(cue.anillos, Hb * 0.72);
-poner(brazo(), v3(-rH - 1.2, yB + Hb * 0.42, 1.2), sub(v3(-rH * 0.8, yH, 0), v3(-rH - 1.2, yB + Hb * 0.42, 1.2)), v3(0, 0, 1));
-poner(brazo(), v3(rH + 2.6, yH + 6.5, 1.0), sub(v3(rH * 0.8, yH, 0), v3(rH + 2.6, yH + 6.5, 1.0)), v3(0, 0, 1));
-// cola
-const rC = radioEn(cue.anillos, Hb * 0.25), base = v3(0, yB + Hb * 0.25, -rC + 0.6), dirC = nor(v3(0, 0.35, -1)), Lco = cola.alto, tip = add(base, mul(dirC, Lco));
-poner(cola, tip, mul(dirC, -1), v3(0, 1, 0.3));
-// cresta: 5 grandes en la cabeza, 7 medianos en la espalda, 6 chicos en la cola
-const ponPet = (g, p, n) => poner(g, add(p, mul(n, g.alto * 0.95)), mul(n, -1), v3(1, 0, 0));
-for (let k = 0; k < 5; k++) { const f = (-15 + k * 30) * Math.PI / 180, n = v3(0, Math.cos(f), -Math.sin(f)); ponPet(pet.g(), add(cH, mul(n, rCab * 0.9)), n); }
-for (let k = 0; k < 7; k++) { const y = Hb * (0.95 - k * 0.1), r = radioEn(cue.anillos, y); ponPet(pet.m(), v3(0, yB + y, -r * 0.92), nor(v3(0, 0.25, -1))); }
-for (let k = 0; k < 6; k++) { const u = 0.1 + k * 0.15, p = add(base, mul(dirC, Lco * u)), up = nor(crz(v3(1, 0, 0), dirC)); ponPet(pet.c(), add(p, mul(up, 1.6 * (1 - u * 0.7))), up); }
-// hojitas en la punta de la cola
-[-35, 0, 35].forEach(a => { const r = a * Math.PI / 180, d = nor(add(mul(dirC, Math.cos(r)), v3(0, Math.sin(r), 0))); poner(pet.m(), add(tip, mul(d, 3.2)), mul(d, -1), v3(1, 0, 0)); });
+const PL=window.LRPlantillas; const r = PL.dinosaurioDePie({alto: 30, principal: 'VERDE', panza: 'PANZA', borde: 'LIMON', cresta: 'AMARILLO', blanco: 'BLANCO'}, m);
+HEX.BLANCO = '#ffffff';
+const piezas = r.piezas.map(p => ({key: p.parte, papel: p.papel, geo: VZ.cuadritos(p.res, hexDe, p.detalles)}));
+caras.push(...VZ.armar(piezas));
 window.vista = window.LRHilo3D.crear(document.getElementById('c'));
 vista.mostrarCaras(caras); vista.vista(-0.5, 0.12);
 </script>

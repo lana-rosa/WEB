@@ -1,5 +1,5 @@
 {
- "nota": "Dinosaurio de 30 cm en chenille (6 × 4,5 en 4 cm), puntos por vuelta del patrón entregado a Jennifer el 20-dic-2026.",
+ "nota": "Dinosaurio de 30 cm en chenille (6 × 4,5 en 4 cm), versión 2 del 20-dic-2026 (más parecida al dibujo del cliente): puntos por vuelta del patrón entregado.",
  "piezas": {
   "cabeza": [
    6,
@@ -7,14 +7,17 @@
    18,
    24,
    30,
-   30,
-   30,
-   30,
+   36,
+   36,
+   36,
+   36,
+   36,
    36,
    42,
-   42,
-   42,
-   42,
+   48,
+   48,
+   48,
+   48,
    42,
    36,
    30,
@@ -46,6 +49,9 @@
    36,
    30,
    30,
+   30,
+   30,
+   30,
    30
   ],
   "pierna": [
@@ -59,22 +65,23 @@
    24,
    21,
    21,
-   21,
-   21,
    21
   ],
   "brazo": [
    6,
    12,
+   18,
+   18,
+   18,
    15,
    15,
    15,
-   12,
-   12,
-   12,
-   12,
-   12,
-   12
+   15,
+   15,
+   15,
+   15,
+   15,
+   15
   ],
   "cola": [
    6,
@@ -86,24 +93,28 @@
    15,
    18,
    18,
-   18,
    21,
-   21
+   21,
+   24,
+   24,
+   27,
+   27,
+   27
   ],
   "petalo-g": [
    6,
    12,
-   12,
-   12
+   18,
+   24
   ],
   "petalo-m": [
    6,
-   9,
-   9
+   12,
+   18
   ],
   "petalo-c": [
    6,
-   6
+   12
   ]
  }
 }
