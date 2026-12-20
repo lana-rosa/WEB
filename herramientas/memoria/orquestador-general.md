@@ -82,18 +82,15 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
   - Nueva: que el enlace de reseñas del correo conserve `#resenas` después de iniciar sesión.
   - Nueva: sección corta «Amigurumis en Manizales y Villamaría».
 
-**Sesión actual del orquestador general:** `session_01H2X8gZgBnb5aYRwNLY7ryF` (abierta el dom 13-dic-2026). Archivar la anterior: `session_01H2X8gXmpZecW3BLyjcLFwJ`.
+**Sesión actual del orquestador general:** (la anota el nuevo; renovado el 20-dic) — anterior: `session_01H2X8gZgBnb5aYRwNLY7ryF` (13 al 20-dic), para archivar.
 
-## En qué vamos (actualizado el 13-dic-2026; máx. 15 líneas)
-- **Fechas (18-dic):** la apertura del 26-dic se APLAZÓ, sin fecha nueva: «Próximamente anunciaremos la fecha de apertura». Encargado: textos y `js/apertura.js` al chat Sitio 6; «Recoger en la tienda» de `js/pago.js` al chat Base de datos y pagos (🔴); Perfil de Google y Merchant sin horario (Tienda); aviso a los chats del ERP vía ERP Contabilidad. Todo debe quedar publicado antes del 24-dic.
-- **Abogada (lo más urgente antes de abrir):** carpeta Drive «Para la abogada» (1Gqy-ncup89vYv4OQ7PapnURTCNXRlzYk) con 6.2 política, 7 términos Academy, 8/8.1/8.2 Supabase (DPA v2.1, nota, subencargados). El chat 6 corrige 4 puntos de la 6.2 y el 7 (ver `herramientas/legal/RESPUESTAS-ABOGADA-2026-12-09.md`, al final); luego Jennifer manda la carpeta. Concepto 6.1: aprobación condicionada; la abogada no firma hasta ver la versión corregida.
-- **Casilla de personalizados:** texto de la abogada con frase corta y «ver detalle», hecho en la rama del chat 6 (versión 2026-12-10-v2), sin publicar: primero servidor (crear-pago-wompi), luego web, con el sí de Jennifer en ese chat. Después, pedido de prueba real de Jennifer.
-- **Guías de envío:** encargado al chat Tienda (privadas, enlace firmado, borrar a los 30 días de entregadas); falta su respuesta.
-- **Cloudflare:** caída 526 del 8-dic resuelta (SSL «Full», no estricto; Always Use HTTPS). Web Analytics verificado con fotos: sin cookies; GA solo tras aceptar.
-- **Abogado laboralista:** mensaje de 14 preguntas entregado a Jennifer (9-dic); respuestas van a ERP Personal.
-- **Contabilidad:** contadora Ana Marcela; 3130.01/.03 y 3805→313003 esperan su visto bueno; solo se le comparte la carpeta FONDO EMPRENDER. Decisiones del 8-dic arriba en este archivo.
-- **Fondo Emprender:** legalización al día siguiente del desembolso; formato de informes y fechas de visitas sin respuesta de la interventora.
-- **Seguridad LAROVA:** verificación en dos pasos una vez al día desde el 28-dic (ERP Menú); Supabase Pro: no por ahora.
-- **Propiedad intelectual:** avisos de vencimiento de marca (2036) y diseño de Rosina (2035, no renovable) encargados al SO.
-- **14-dic:** CRM vinculó 16 pedidos a su cliente (migración `crm_vinculo_tercero_16_pedidos`, relectura 16/16, asesor 0 errores, CRM PR #55); sin cliente quedan PED-2026-00553, 00562 y 00589 (decide Jennifer). Falta la línea en `docs/PENDIENTES.md` del ERP (Chat 2): la pone el próximo chat del ERP. Orden de productos: campo «Posición en la tienda web» en el ERP (`inventario_items.orden_web`, ERP PR 387); falta que la tienda lo use (chat Tienda).
-- **Pendientes de Jennifer:** Perfil de Google Maps; bloqueo de Windows del local; pedido personalizado de prueba; mandar la carpeta a la abogada.
+## En qué vamos (actualizado el 20-dic-2026; máx. 15 líneas)
+- **Apertura:** la del 26-dic se APLAZÓ sin fecha. Web publicada con «Próximamente anunciaremos la fecha de apertura»; `js/apertura.js` sin fechas (FECHA_APERTURA = null); «Recoger en la tienda» apagado en `js/pago.js` (TIENDA_FISICA_ABRE); falta cerrar `recogida` en `crear-pago-wompi` (pendiente del chat Base de datos y pagos). ERP avisado (nada depende del 26/28-dic).
+- **Sobre nosotras:** «Formación y reconocimientos» publicada (SENA 31-jul-2025 nivel avanzado, Fondo Emprender, ZASCA, YSA, Sello Rosa 2025 de la Alcaldía de Manizales, Expo EVAS, Artesanías de Caldas) con schema y llms.txt. Falta publicar «Nuestra historia» nueva: el chat Sitio 6 le pregunta a Jennifer diferencias (YSA y curso UAM fueron de Jennifer, Camila cofundadora o tejedora, Mecatrónica, 4 países). Camila sí; Manuela sin permiso todavía.
+- **Rosina:** `rosina-web` v92 completa (comparada 19-dic, solo cambia el comentario). En la tienda no salieron tarjetas de producto: lo revisa el chat Agenda · Rosina e idiomas.
+- **Orden de productos:** campo «Posición en la tienda web» en el ERP (`inventario_items.orden_web`); falta que la tienda lo use (chat Tienda).
+- **CRM:** 16 pedidos vinculados a su cliente (14-dic); quedan sin cliente PED-2026-00553, 00562 y 00589 (decide Jennifer).
+- **Diseño de patrones (chat nuevo 19-dic):** motor de patrones, visor 3D y «modo feria» en página privada (foto → 3D → WhatsApp). LAROVA después de la feria (decidir Rosina o API y abogada). Patrones comprados: solo estudio, no se copian.
+- **Leyes 2027:** encargado a ERP Personal (salario mínimo, auxilio, reforma laboral Ley 2466) y ERP Contabilidad (UVT 2027, reforma tributaria, calendario); tablas antes/después con fuente y sí de Jennifer; Ana Marcela valida.
+- **Chats renovados 19-dic:** ERP Compras SENA 2, ERP Ventas 2, Chat SO Lana Rosa 2. El orquestador puede renovar chats sin preguntar (regla 5b).
+- **Pendientes de Jennifer:** permiso de Manuela; 3 pedidos sin cliente; cotizaciones nuevas a proveedores; caja del 7-ago (+$95.000); carpeta a la abogada; Perfil de Google sin horario hasta tener fecha.
