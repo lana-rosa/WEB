@@ -85,7 +85,10 @@
       an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });
       aplast = 0.55;
     }
-    function pt(r, y, t) { var a = TAU * (t - 0.5); return [r * Math.sin(a), y, r * Math.cos(a) * aplast]; }
+    // «aplanar»: pieza que se aplana y se cierra uniendo los dos lados (patas del perrito): el final queda plano y cerrado
+    var aplanar = (detalles || []).some(function (d) { return d.tipo === 'aplanar'; }), kA = Math.floor(an.length * 0.72);
+    function apl(k) { if (!aplanar || k == null || k < kA) return aplast; return aplast * (1 - 0.92 * Math.min(1, (k - kA) / Math.max(1, an.length - 1 - kA))); }
+    function pt(r, y, t, k) { var a = TAU * (t - 0.5); return [r * Math.sin(a), y, r * Math.cos(a) * apl(k)]; }
     // normal suave de la banda entre dos anillos (para que la luz no marque escalones)
     function normal(k, t) {
       var a0 = an[Math.max(0, k - 1)], a1 = an[Math.min(an.length - 1, k + 2)], dr = a1.r - a0.r, dy = a1.y - a0.y, a = TAU * (t - 0.5);
@@ -98,7 +101,7 @@
       var abajo = an[k], arriba = an[k + 1];
       for (var i = 0; i < n; i++) {
         var t0 = i / n, t1 = (i + 1) / n;
-        q.push({ p: [pt(abajo.r, abajo.y, t0), pt(abajo.r, abajo.y, t1), pt(arriba.r, arriba.y, t1), pt(arriba.r, arriba.y, t0)], c: hexDe(colores[i]), n: normal(k, (t0 + t1) / 2), v: vNum, i: i });
+        q.push({ p: [pt(abajo.r, abajo.y, t0, k), pt(abajo.r, abajo.y, t1, k), pt(arriba.r, arriba.y, t1, k + 1), pt(arriba.r, arriba.y, t0, k + 1)], c: hexDe(colores[i]), n: normal(k, (t0 + t1) / 2), v: vNum, i: i });
       }
     }
     res.vueltas.forEach(function (v, k) { vNum = v.v; banda(k, v.n, v.col); });
@@ -177,8 +180,10 @@
         case 'cabeza': f.push(mat(0, 0, 180 * G, 0, cabezaY + Hh / 2, 0)); break; // anillo arriba
         case 'cabeza-hocico': f.push(mat(-90 * G, 0, 0, 0, cabezaY, Lh * 0.5)); break; // punta del hocico adelante
         case 'patas-delanteras':
-          var rp = radioEn(anC, Hc * 0.3);
-          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 0, s * rp * 0.4, 0, rp * 0.78 + r * 0.55, s < 0)); }); break;
+          // la patita adelante en el piso y la parte de arriba (aplanada y cerrada) cosida al pecho
+          var rp = radioEn(anC, Hc * 0.3), z0 = rp * 0.78 + r * 0.55, rTop = radioEn(anC, Math.min(Hc * 0.95, L)), z1 = rTop * 0.82 + r * 0.25;
+          var incl = -Math.asin(Math.max(-0.6, Math.min(0.6, (z0 - z1) / L)));
+          [-1, 1].forEach(function (s) { f.push(mat(incl, 0, 0, s * rp * 0.4, 0, z0, s < 0)); }); break;
         case 'muslos':
           var rm = radioEn(anC, r);
           [-1, 1].forEach(function (s) { f.push(mat(90 * G, 0, 0, s * (rm * 0.78 + r * 0.45), r * 1.05, -L * 0.62, s < 0)); }); break;
