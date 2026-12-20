@@ -38,6 +38,8 @@ Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
 
 - **Plantilla igual a la v3 (20-dic):** `referencia_v3.json` guarda las vueltas de cuerpo, patas, muslos, orejas y cola del archivo v3 que Jennifer teje; `probar_plantilla.js` las compara. Cambios: `motor.js` (desfase redondeado en `operaciones`; ventana sin +1) y `plantilla.js` (disminuciones del cuerpo cada 4 desde V22, `PINTAS` y pintas de las patas de la v3). La cabeza sigue con la diagonal.
 
+- **Parejas (20-dic):** `visor3d.js` → `mostrarVarios(grupos)` (`juntar()`: lado a lado, giro de 14° al centro, claves `f0:`/`f1:`). `feria.html`: `pareja`, `sel`, `figs`, `copia()`/`cargar()`, `geomDe()`, `textoDe()`; Rosina devuelve `{pareja, figuras:[izq, der]}`. Prueba: `probar_pareja.js` del scratchpad.
+
 **Decisiones de Jennifer:**
 - Patrones comprados o de Telegram: nunca se usan para aprender ni se guardan.
 - Modo feria en la página privada; LAROVA después de la feria.
