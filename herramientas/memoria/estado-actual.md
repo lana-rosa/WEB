@@ -43,4 +43,4 @@
 
 - **Casilla sin retracto (10-dic-2026):** la web ya la muestra a quien paga un personalizado (#914). Migración 43 aplicada y `crear-pago-wompi` v38 desplegado (10-dic): el servidor ya la exige. Falta probar un pedido personalizado real.
 
-- **Diseño de patrones (19-dic-2026):** `diseno-patrones.md`. El diseñador privado (https://claude.ai/artifact/7C4BVnx4vSb59XN3112HdE; código en `herramientas/disenador-patrones/`) tiene: motor, hilos de la Mercería, contador de vueltas, 3D tejido y suave (aprobado por Jennifer) y la plantilla «Perrito sentado». Jennifer teje el perrito del cliente (versión 3). Falta: su foto en la V16, ojos y nariz en el 3D, guardar el avance en su cuenta y el paso 3 (de la foto al diseño).
+- **Diseño de patrones (20-dic-2026; sigue en «Diseño de patrones 2»):** `diseno-patrones.md` (resumen y texto de arranque). Diseñador privado (motor, 3D, plantillas de animal y persona, hilos de la Mercería, avance en la cuenta) y modo feria privado (https://claude.ai/artifact/AuNjrCSaYRnPCUXjiJV7rs). LAROVA después de la feria. Nunca usar patrones comprados ni de Telegram.
