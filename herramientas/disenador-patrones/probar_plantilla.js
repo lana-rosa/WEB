@@ -43,4 +43,16 @@ ok(v3.armado[0].includes('V15 y V16'), 'ojos entre V15 y V16');
   console.log(f2 ? f2 + ' fallas (persona)' : 'Todo bien (persona)'); if (f2) process.exit(1);
 }
 
+// mapa de colores: los tramos del texto de cada vuelta caen exactamente sobre los colores punto por punto (v.col)
+{
+  const sale = t => { let x = t; for (;;) { const m = x.match(/\(([^()]*)\)\s*×(\d+)/); if (!m) break; x = x.replace(m[0], Array(+m[2]).fill(m[1]).join(', ')); }
+    let n = 0; x.split(',').forEach(q => { q = q.trim(); let m; if ((m = q.match(/^(\d+) pb/))) n += +m[1]; else if ((m = q.match(/^(\d+) aum/))) n += 2 * m[1]; else if ((m = q.match(/^(\d+) dism/))) n += +m[1]; }); return n; };
+  const r = P.perritoSentado({alto: 20, especie: 'perro', hocico: 'medio', orejas: 'caidas', cola: 'normal', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'}, {pb4: 10, v4: 10});
+  r.piezas.forEach(p => p.res.vueltas.forEach(v => {
+    if (v.tramos.length < 2) return; let k = 0, bien = true;
+    v.tramos.forEach(tr => { const mix = /aum \(/.test(tr.texto), n = mix ? 2 : sale(tr.texto); if (!mix && tr.color && v.col.slice(k, k + n).some(c => c !== tr.color)) bien = false; k += n; });
+    ok(bien && k === v.n, 'mapa de colores ' + p.nombre + ' V' + v.v);
+  }));
+}
+
 console.log(fallas ? fallas + ' fallas' : 'Todo bien (plantilla)'); process.exit(fallas ? 1 : 0);

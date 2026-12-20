@@ -59,6 +59,13 @@ svg{width:100%;height:auto;max-height:420px}
 .vuelta.hecha{background:var(--hecho);color:var(--sub)}
 .vuelta.hecha .v{color:var(--verde)}
 .vuelta.actual{outline:3px solid var(--rosa);background:var(--rosa3)}
+.mapa-ley{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0 10px;font-size:14px}.mapa-ley span{display:inline-flex;align-items:center;gap:5px}
+.mapa{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--linea);border-radius:12px;padding:8px;max-width:100%}
+.mfila{display:flex;align-items:center;gap:6px;margin:0 0 3px;min-width:max-content}.mfila .mv{flex:0 0 64px;font-size:12px;font-weight:700;color:var(--sub);position:sticky;left:0;background:var(--bg);z-index:1}
+.mceldas{display:flex}.mc{width:15px;height:22px;border:1px solid #0002;box-sizing:border-box;font:700 9px/26px system-ui;text-align:center;position:relative;font-style:normal}
+.mc.diez{margin-right:3px}.mc.cam{border-left:3px solid #000}.mc.a::before{content:"";position:absolute;top:2px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#E74E96;box-shadow:0 0 0 1px #fff}
+.mc.d::before{content:"";position:absolute;top:2px;left:2px;right:2px;height:3px;background:#2F7DE1;box-shadow:0 0 0 1px #fff}
+.mcambios{font-size:12px;color:var(--sub);margin:0 0 8px;padding-left:70px;position:sticky;left:0;max-width:min(860px,calc(100vw - 70px));box-sizing:border-box}
 .tag{display:inline-block;border-radius:6px;padding:0 6px;font-weight:700;font-size:14px;border:1px solid #0003;margin-right:2px}
 .sw{display:inline-block;width:22px;height:22px;border-radius:50%;border:1.5px solid #0003;vertical-align:middle;flex:none}
 .conColor{display:flex;gap:8px;align-items:center}
@@ -243,6 +250,11 @@ input[type=color]{padding:2px;width:64px}
     </div>
     <p class="nota">Toca la vuelta que acabas de terminar: quedan marcadas en verde todas hasta ahí. <b>Cambio de color:</b> el último lazo del punto anterior, con el color nuevo.</p>
     <div id="vueltas"></div>
+    <details id="det-mapa"><summary>Mapa de colores punto por punto</summary>
+      <p class="nota">Cada casilla es un punto real de la vuelta, contado desde el primer punto después de tu marcador. Las rayas grises marcan cada 10 puntos. <b>Puntito rosado</b>: el punto sale de un aumento (2 casillas por aumento). <b>Raya azul</b>: el punto es una disminución. La letra es la inicial del color. El borde negro grueso marca dónde cambia el color.</p>
+      <div id="mapa-ley" class="mapa-ley"></div>
+      <div id="mapa" class="mapa"></div>
+    </details>
   </section>
 </div></main>
 
@@ -459,7 +471,29 @@ function render() {
     return `<button type="button" class="vuelta ${cls}" data-v="${v.v}"><span class="v">V${v.v}<small>(${v.n})</small></span><span>${txt}</span></button>`;
   }).join('');
   avance();
+  if ($('det-mapa').open) mapaColores();
 }
+// Mapa de colores: una casilla por punto real; marca aumentos, disminuciones y cambios de color (método técnico de Jennifer)
+function mapaColores() {
+  const r = resultado; if (!r) { $('mapa').innerHTML = ''; $('mapa-ley').innerHTML = ''; return; }
+  const nombres = [], letra = {}, usadas = new Set(), sinColor = [];
+  r.vueltas.forEach(v => v.col.forEach(c => { if (c in letra) return; nombres.push(c); const pal = String(c).toUpperCase().replace(/[^A-ZÁÉÍÓÚÑ]/g, ''); let l = [...pal].find(x => !usadas.has(x)) || String(nombres.length); usadas.add(l); letra[c] = l; }));
+  const fg = c => oscuro(hex(c)) ? '#fff' : '#222';
+  $('mapa-ley').innerHTML = nombres.map(c => `<span><i class="mc" style="background:${hex(c)};color:${fg(c)}">${letra[c]}</i>${esc(c)}</span>`).join('');
+  let total = 0;
+  $('mapa').innerHTML = r.vueltas.map(v => {
+    const tipo = []; v.ops.forEach(o => { if (o === 'aum') tipo.push('a', 'a'); else tipo.push(o === 'dism' ? 'd' : ''); });
+    const cambios = [];
+    const celdas = v.col.map((c, k) => {
+      total++; if (!c || hex(c) === '#cccccc') sinColor.push('V' + v.v + ' p' + (k + 1));
+      const cam = k > 0 && c !== v.col[k - 1]; if (cam) cambios.push(`punto ${k + 1} → ${esc(c)} (último lazo del punto ${k} con ${esc(c)})`);
+      return `<i class="mc ${tipo[k] || ''}${cam ? ' cam' : ''}${(k + 1) % 10 === 0 ? ' diez' : ''}" style="background:${hex(c)};color:${fg(c)}" title="V${v.v}, punto ${k + 1}: ${esc(c)}">${letra[c]}</i>`;
+    }).join('');
+    const ini = `empieza en ${esc(v.col[0])}`;
+    return `<div class="mfila"><span class="mv">V${v.v} (${v.n})</span><span class="mceldas">${celdas}</span></div>` + (cambios.length || v.v === 1 || v.col[0] !== (r.vueltas[v.v - 2] || {col: []}).col.slice(-1)[0] ? `<p class="mcambios">${ini}${cambios.length ? ' · ' + cambios.join(' · ') : ''}</p>` : '');
+  }).join('') + `<p class="nota" style="margin:8px 0 0">${total} puntos en esta pieza · ${sinColor.length ? 'sin color: ' + sinColor.slice(0, 10).join(', ') : 'todos tienen color'}.</p>`;
+}
+$('det-mapa').addEventListener('toggle', () => { if ($('det-mapa').open) mapaColores(); });
 const oscuro = h => { const [r, g, b] = rgb(h); return (r * 299 + g * 587 + b * 114) / 1000 < 140; };
 const anchoPunto = () => 4 / E.muestra.pb4;
 const cmPunto = () => E.cmPunto || Math.round(anchoPunto() * 4.75 * 10) / 10;
