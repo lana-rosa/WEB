@@ -346,13 +346,23 @@
     if (pie) [-1, 1].forEach(function (s) { topePie = ponerPie(pie, s * rBot * 0.66); });
     var yB = pie ? topePie * 0.75 : 0, yTop = yB + L;
     // cabeza un poco echada hacia adelante (el hocico va cosido aparte)
-    var fwd = rCab * 0.22;
-    function fh(y) { return y <= yH ? 1 : (y >= yN ? 0 : 1 - (y - yH) / (yN - yH)); }
-    function T(q) { var f = fh(q[1]); return [q[0], yTop - q[1], q[2] * (1 + 0.08 * f) + fwd * f]; }
+    // cabeza en óvalo (empieza en cadeneta): de lado a lado es angosta y de atrás hacia adelante larga; el mentón
+    // se cierra solo al frente, así la nuca sigue derecha con la espalda y el hocico queda adelante, sobre el cuello
+    var nPor = {}; g.q.forEach(function (c) { nPor[c.v] = Math.max(nPor[c.v] || 0, c.i + 1); });
+    var nDe = function (v) { var k = Math.max(1, Math.min(an.length - 1, Math.round(v))); while (k > 1 && !nPor[k]) k--; return nPor[k] || 6; };
+    var vDeY = function (y) { for (var k = 1; k < an.length; k++) if (an[k].y >= y) { var d = an[k].y - an[k - 1].y; return k - 1 + (d > 0 ? (y - an[k - 1].y) / d : 0); } return an.length - 1; };
+    var c0 = Z.c0 || 7, rN = rAt(Z.vCf);
+    var ovalo = function (v) {
+      var r = Math.max(rAt(v), 1e-3), gg = v <= Z.vHf ? 1 : (v >= Z.vCf ? 0 : 1 - (v - Z.vHf) / (Z.vCf - Z.vHf)), P = 2 * Math.PI * r;
+      var phi = Math.min(0.85, 2 * (c0 - 2) / nDe(v + 1)) * gg, S = phi * P / 2, d = (P - 2 * S) / Math.PI;
+      return { sx: (d / 2) / r, sz: ((S + d) / 2) / r, a: (S + d) / 2 };
+    };
+    var aH = ovalo(Z.vHf).a, cH = aH - rN;
+    var cz = function (v) { return v <= Z.vHf ? cH : (v >= Z.vCf ? 0 : -rN + ovalo(v).a); };
+    function T(q) { var v = vDeY(q[1]), o = ovalo(v); return [q[0] * o.sx, yTop - q[1], q[2] * o.sz + cz(v)]; }
     function Rn(n) { return [n[0], -n[1], n[2]]; }
     // panza pintada encima (en el patrón es pieza aparte)
-    var pz = P['dino-panza'], colP = pz ? pz.geo.q[0].c : null, colB = pz ? pz.geo.q[pz.geo.q.length - 1].c : null, nPor = {};
-    g.q.forEach(function (c) { nPor[c.v] = Math.max(nPor[c.v] || 0, c.i + 1); });
+    var pz = P['dino-panza'], colP = pz ? pz.geo.q[0].c : null, colB = pz ? pz.geo.q[pz.geo.q.length - 1].c : null;
     g.q.forEach(function (c) {
       var col = c.c;
       if (pz && c.v > Z.vCf && c.v <= Z.vBf) {
@@ -364,16 +374,11 @@
     var sobre = function (v, t, sale) { var y = yAt(v), r = rAt(v) + (sale || 0), a = 2 * Math.PI * (t - 0.5); return T([r * Math.sin(a), y, r * Math.cos(a)]); };
     // hocico cosido al frente, con la sonrisa encima; ojos grandes justo arriba
     var ojo = P['dino-ojo'], blanco = ojo ? ojo.geo.q[0].c : '#ffffff', rO = ojo ? ojo.geo.radio * 0.5 : rCab * 0.3;
-    var amar = P['dino-petalo-g'] ? P['dino-petalo-g'].geo.q[0].c : '#f5c518', hoc = P['dino-hocico'];
-    var vM = Z.vHf + 1.6, cara = sobre(vM, 0.5, 0), dH = nor([0, -0.12, 1]);
-    if (hoc) {
-      var Lh = hoc.geo.alto, Rh = hoc.geo.radio, cH = add(cara, mul(dH, Lh * 0.15));
-      poner(hoc, add(cH, mul(dH, Lh * 0.95)), mul(dH, -1), [0, 1, 0]);
-      var sm = []; for (var k = 0; k <= 12; k++) { var u = k / 6 - 1; sm.push(add(add(cH, mul(dH, Lh * 0.95 * Math.sqrt(Math.max(0.05, 1 - u * u * 0.75)) + 0.03)), [u * Rh * 1.2, -Rh * 0.28 + Rh * 0.22 * u * u, 0])); }
-      salida.push({ tipo: 'curva', p: sm, w: rCab * 0.05, c: amar, n: [0, -0.2, 1] });
-    }
+    var amar = P['dino-petalo-g'] ? P['dino-petalo-g'].geo.q[0].c : '#f5c518';
+    var sm = []; for (var k = 0; k <= 12; k++) { var u = k / 6 - 1; sm.push(sobre(Z.vHf - 0.4 + 0.9 * (1 - u * u), 0.5 + u * 0.13, 0.04)); }
+    salida.push({ tipo: 'curva', p: sm, w: rCab * 0.05, c: amar, n: [0, -0.2, 1] });
     [-1, 1].forEach(function (s) {
-      var e = sobre(Z.vOjo + 0.8, 0.5 + s * 0.068, -rO * 0.1);
+      var e = sobre(Z.vOjo + 0.8, 0.5 + s * 0.062, -rO * 0.1);
       salida.push({ tipo: 'bola', p: [e], r: rO, c: blanco, ancho: 1 });
       salida.push({ tipo: 'bola', p: [add(e, [s * rO * 0.12, 0, rO * 0.7])], r: rO * 0.55, c: '#4a2a14', ancho: 1 });
     });
