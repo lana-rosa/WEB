@@ -244,7 +244,7 @@
       g.q.forEach(function (c) { salida.push({ p: c.p.map(T), c: recolor ? recolor(c) : c.c, n: c.n ? R(c.n) : null, key: p.key, v: c.v, i: c.i }); });
     }
     var cue = P['dino-cuerpo'], cab = P['dino-cabeza'], pie = P['dino-pierna'], bra = P['dino-brazo'], cola = P['dino-cola'];
-    var Lp = pie ? pie.geo.alto : 6, yB = Lp * 0.45, Hb = cue.geo.alto, an = cue.geo.anillos;
+    var Lp = pie ? pie.geo.alto : 6, yB = Lp * 0.45; var Hb = cue.geo.alto, an = cue.geo.anillos;
     // panza: se pinta encima del cuerpo, en la barriga (solo en el 3D; en el patrón es una pieza aparte)
     var pz = P['dino-panza'], colP = null, colB = null, nPor = {}, vMax = 0;
     if (pz) { var qz = pz.geo.q; colP = qz[0].c; colB = qz[qz.length - 1].c; pz.geo.q.forEach(function (c) { if (c.v > vMax) vMax = c.v; }); }
@@ -255,7 +255,24 @@
       var n = nPor[c.v], d = Math.abs((c.i + 0.5) / n - 0.5) * n, hw = n * 0.27 * Math.sqrt(Math.max(0, 1 - Math.pow(2 * u - 1, 2))) * (1.08 - 0.2 * u);
       return d < hw - 1.2 ? colP : d < hw ? colB : c.c;
     } : null;
-    if (pie) [-1, 1].forEach(function (s) { poner(pie, [s * pie.geo.radio * 1.15, 0, pie.geo.radio * 0.7], [0, 1, 0], [0, 0, 1]); });
+    // pierna en «L»: el pie va hacia adelante (desde la punta) y la pierna sube desde el talón
+    function ponerPie(p, sx) {
+      var g = p.geo, an2 = g.anillos, nP = {}, Mx = 0, vU = 0, fR = 0;
+      g.q.forEach(function (c) { nP[c.v] = Math.max(nP[c.v] || 0, c.i + 1); });
+      Object.keys(nP).forEach(function (v) { if (nP[v] > Mx) Mx = nP[v]; });
+      Object.keys(nP).forEach(function (v) { if (nP[v] === Mx && +v > vU) vU = +v; });
+      an2.forEach(function (a) { if (a.r > fR) fR = a.r; });
+      var vPie = vU - 1, Lf = an2[Math.min(an2.length - 1, vPie)].y, zToe = Lf * 0.75, oy = fR * 0.85;
+      var O2 = [sx, oy * 0.7, zToe - Lf + fR * 0.9];
+      g.q.forEach(function (c) {
+        var pie = c.v <= vPie;
+        var T = pie ? function (q) { return [sx + q[0], oy + q[2], zToe - q[1]]; } : function (q) { return [O2[0] + q[0], O2[1] + (q[1] - Lf), O2[2] + q[2]]; };
+        var R = pie ? function (q) { return [q[0], q[2], -q[1]]; } : function (q) { return q; };
+        salida.push({ p: c.p.map(T), c: c.c, n: c.n ? R(c.n) : null, key: p.key, v: c.v, i: c.i });
+      });
+      return O2[1] + (an2[an2.length - 1].y - Lf);
+    }
+    if (pie) { var topePie = 0; [-1, 1].forEach(function (s) { topePie = ponerPie(pie, s * pie.geo.radio * 1.2); }); yB = topePie * 0.6; }
     poner(cue, [0, yB, 0], [0, 1, 0], [0, 0, 1], panza);
     var yTop = yB + Hb, rCab = 0; cab.geo.anillos.forEach(function (a) { if (a.r > rCab) rCab = a.r; });
     var Lc = cab.geo.alto, cH = [0, yTop + rCab * 0.4, rCab * 0.55], punta = add(cH, [0, -rCab * 0.08, Lc * 0.5]);

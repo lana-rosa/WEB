@@ -330,15 +330,19 @@
     piezas.push({ parte: 'panza', nombre: 'Panza', papel: 'dino-panza', cantidad: 1,
       res: fijar(M.desdeCuentas({ nombre: 'Panza', cuentas: cp, color: function (v) { return v === R ? o.borde : o.panza; }, plana: true }, m), filasP),
       nota: 'Pieza plana y ovalada, tejida alrededor de una cadeneta. Va cosida al frente del cuerpo con el borde hacia afuera. Las «S» se bordan al final con hilo delgado.' });
-    // ---------- PIERNAS ----------
-    var Pm = r6(30 * sW), Pl = Math.min(Pm - 9, r3(21 * sW)), pie = hasta(6, Pm, 6), vBLO = pie.length + 1, vp = {};
-    pie = pie.concat(veces(Pm, Math.max(2, Math.round(2 * sH))));
-    pie.push(Pm - 6); vp[pie.length] = { centro: 0.5, ancho: 12 / Pm };
-    pie.push(Pl); vp[pie.length] = { centro: 0.5, ancho: 2 * (Pm - 6 - Pl) / (Pm - 6) };
-    pie = pie.concat(veces(Pl, Math.max(1, Math.round(2 * sH)))); // cortas y gorditas (v2)
-    piezas.push({ parte: 'pierna', nombre: 'Piernas', papel: 'dino-pierna', cantidad: 2,
-      res: M.desdeCuentas({ nombre: 'Pierna', cuentas: pie, ventanas: vp, color: uno(V) }, m),
-      nota: 'Empieza por la suela. La V' + vBLO + ' se teje solo por el bucle de atrás (borde de la suela). El inicio de cada vuelta queda en el talón; la punta del pie, en la mitad de la vuelta. Antes de rellenar pon un círculo de cartón en la suela. Deditos bordados.' });
+    // ---------- PIERNAS: pie hacia adelante y talón con filas cortas (técnica general del crochet) ----------
+    var Pm = r6(24 * sW), Pl = Pm - 3, pie = hasta(6, Pm, 6), vp = {};
+    pie = pie.concat(veces(Pm, Math.max(2, Math.round(3 * sH)))); var vPie = pie.length;
+    pie.push(Pm); var vTal = pie.length;                                   // vuelta del talón
+    pie.push(Pl); vp[pie.length] = { centro: 0.5, ancho: 6 / Pm };          // empeine: 3 dism al frente
+    pie = pie.concat(veces(Pl, Math.max(2, Math.round(3 * sH))));
+    var mitad = Pm / 2, nf = Math.max(3, Math.round(4 * sH)), filas = [];
+    for (var fi = 0; fi < nf; fi++) filas.push('fila ' + (fi + 1) + ': gira, salta el 1.er punto y teje ' + Math.max(3, mitad - 1 - 2 * fi) + ' pb');
+    var talon = 'TALÓN: teje ' + Pm / 4 + ' pb (llegas al costado del pie); ' + filas.join('; ') + '; gira y teje pb alrededor hasta cerrar la vuelta, tomando también los bordes de las filas cortas: deben quedar ' + Pm + ' pb (si te da otro número, ajusta con 1 aum o 1 dism atrás, en el talón)';
+    var resPie = M.desdeCuentas({ nombre: 'Pierna', cuentas: pie, ventanas: vp, color: uno(V) }, m);
+    resPie.vueltas[vTal - 1].tramos = [{ color: V, texto: talon }]; resPie.vueltas[vTal - 1].texto = 'V' + vTal + ' (' + Pm + '): ' + V + ' ' + talon;
+    piezas.push({ parte: 'pierna', nombre: 'Piernas', papel: 'dino-pierna', cantidad: 2, res: resPie, vPie: vPie,
+      nota: 'Empieza por la punta del pie. El inicio de cada vuelta (tu marcador) queda abajo, en el centro de la planta. De la V1 a la V' + vPie + ' se teje el pie, que apunta hacia adelante; en la V' + vTal + ' se hace el talón con filas cortas de ida y vuelta, que doblan la pieza como una «L»; desde la V' + (vTal + 1) + ' sube la pierna derecha (las disminuciones de esa vuelta quedan al frente, en el empeine). Antes de rellenar pon en la planta un óvalo de cartón o plástico de unos ' + Math.round(vPie * h * 0.8) + ' × ' + Math.round(Pm * w / Math.PI * 0.8) + ' cm. Rellena firme. Deditos: 2 líneas bordadas sobre la punta del pie.' });
     // ---------- BRAZOS ----------
     var Ah = r6(18 * sW), Ab = Math.min(Ah - 3, r3(15 * sW)), bra = hasta(6, Ah, 6), cb = {}; // gruesos y largos (v2)
     bra = bra.concat(veces(Ah, Math.max(1, Math.round(2 * sH)))); bra.push(Ab); bra = bra.concat(veces(Ab, Math.max(3, Math.round(8 * sH))));
@@ -363,7 +367,7 @@
     // ---------- ARMADO ----------
     var vt = function (f) { return Math.max(1, Math.round(nB * f)); };
     armado.push('Ojos: círculo blanco con ojo de seguridad café, entre V' + (vOjo - 1) + ' y V' + (vOjo + 1) + ' de la cabeza, arriba de la frente, con unos ' + sepO + ' pb de separación (cada uno a ' + sepO / 2 + ' puntos del centro de la cara).');
-    armado.push('Piernas: abajo del cuerpo, adelante, entre V' + vt(0.12) + ' y V' + vt(0.24) + ' de la base, bien separadas (unos ' + par(8 * sW) + ' pb entre las dos) y los deditos hacia adelante. Prende con alfileres y prueba que se pare antes de coser.');
+    armado.push('Piernas: abajo del cuerpo, entre V' + vt(0.12) + ' y V' + vt(0.24) + ' de la base, bien separadas (unos ' + par(8 * sW) + ' pb entre las dos), con el pie hacia adelante y el talón atrás. Prende con alfileres y prueba que se pare antes de coser.');
     armado.push('Cabeza sobre el cuello (V' + nB + ' del cuerpo), echada hacia adelante: el cuello entra por la parte de abajo y de atrás de la cabeza, más o menos entre la V' + (vOjo + Hr) + ' y la V' + (vOjo + Hr + 3) + ', y el hocico largo queda hacia el frente, por encima de la panza.');
     armado.push('Panza al frente, grande: desde la V' + vt(0.2) + ' del cuerpo hasta el cuello (V' + vt(0.92) + ').');
     armado.push('Brazos arriba, a los lados, justo debajo del cuello (entre la V' + vt(0.66) + ' y la V' + vt(0.74) + ' del cuerpo): uno doblado con la mano en la cintura y el otro levantado y doblado, como mostrando el músculo.');
