@@ -445,6 +445,6 @@
     return api;
   }
 
-  var exp = { crear: crear, cuadritos: cuadritos, armar: armar };
+  var exp = { crear: crear, cuadritos: cuadritos, armar: armar, juntar: juntar };
   if (typeof module !== 'undefined' && module.exports) module.exports = exp; else raiz.LRVisor3D = exp;
 })(this);

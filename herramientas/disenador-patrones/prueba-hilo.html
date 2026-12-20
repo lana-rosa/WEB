@@ -1,0 +1,40 @@
+<title>Prueba 3D de hilo real</title>
+<style>
+:root{color-scheme:light;--rosa:#E74E96;--rosa2:#FBE4EF;--rosa3:#FEF2F7;--ink:#2b2228;--sub:#6d5f67}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:16px}
+h1{color:var(--rosa);font-size:26px;margin:0 0 6px}.grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+.caja{background:radial-gradient(circle at 50% 40%,#fff,var(--rosa2) 80%);border-radius:20px;padding:8px}
+canvas{width:100%;height:min(64vh,520px);display:block;touch-action:none;cursor:grab}
+h2{font-size:18px;margin:4px 8px}.fila{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 18px;border-radius:999px;border:0;background:var(--rosa2);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--rosa);color:#fff}
+</style>
+<h1>Prueba: 3D de hilo real</h1>
+<p style="color:var(--sub);margin:0">A la izquierda, como se ve hoy. A la derecha, la prueba con puntos de hilo con relieve. Arrastra para girar.</p>
+<div class="fila"><button id="b-perro" aria-pressed="true">Perrito</button><button id="b-persona" aria-pressed="false">Persona</button><button id="b-girar">Girar</button><button id="b-mas">Acercar</button><button id="b-menos">Alejar</button></div>
+<div class="grid">
+  <div class="caja"><h2>Hoy</h2><canvas id="antes"></canvas></div>
+  <div class="caja"><h2>Prueba: hilo real</h2><canvas id="ahora"></canvas></div>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="catalogo.js"></script><script src="motor.js"></script><script src="visor3d.js"></script><script src="plantilla.js"></script><script src="hilo3d.js"></script>
+<script>
+const PL = window.LRPlantillas, VZ = window.LRVisor3D, CAT = window.LRCatalogo || [];
+const hexDe = c => ({BLANCO: '#f4f1ec', NEGRO: '#26232a', PIEL: '#f1c9a5', PELO: '#6b4a2f', CAMISA: '#e8478b', ABAJO: '#3c4f9a', ZAPATOS: '#2a2a2a'}[c] || '#cccccc');
+const antes = VZ.crear(document.getElementById('antes')), ahora = window.LRHilo3D.crear(document.getElementById('ahora'));
+function mostrar(tipo) {
+  const r = tipo === 'persona'
+    ? PL.personaDePie({alto: 20, peinado: 'largo', ropa: 'falda', manga: 'corta', piel: 'PIEL', pelo: 'PELO', camisa: 'CAMISA', abajo: 'ABAJO', zapatos: 'ZAPATOS'}, {pb4: 10, v4: 10})
+    : PL.perritoSentado({alto: 20, especie: 'perro', hocico: 'medio', orejas: 'caidas', cola: 'normal', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'}, {pb4: 10, v4: 10});
+  const piezas = r.piezas.map(p => ({key: p.parte, papel: p.papel, geo: VZ.cuadritos(p.res, hexDe, p.detalles)}));
+  antes.mostrar(piezas); ahora.mostrar(piezas); antes.vista(-0.35, 0.18); ahora.vista(-0.35, 0.18);
+  document.getElementById('b-perro').setAttribute('aria-pressed', tipo !== 'persona'); document.getElementById('b-persona').setAttribute('aria-pressed', tipo === 'persona');
+}
+document.getElementById('b-perro').onclick = () => mostrar('perro');
+document.getElementById('b-persona').onclick = () => mostrar('persona');
+document.getElementById('b-girar').onclick = () => { const g = !ahora.estaGirando(); ahora.girar(g); antes.girar(g); };
+document.getElementById('b-mas').onclick = () => { antes.zoom(1.4); ahora.zoom(1.4); };
+document.getElementById('b-menos').onclick = () => { antes.zoom(1 / 1.4); ahora.zoom(1 / 1.4); };
+mostrar('perro');
+</script>
