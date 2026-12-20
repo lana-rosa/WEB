@@ -332,17 +332,18 @@
       nota: 'Pieza plana y ovalada, tejida alrededor de una cadeneta. Va cosida al frente del cuerpo con el borde hacia afuera. Las «S» se bordan al final con hilo delgado.' });
     // ---------- PIERNAS: pie hacia adelante y talón con filas cortas (técnica general del crochet) ----------
     var Pm = r6(24 * sW), Pl = Pm - 3, pie = hasta(6, Pm, 6), vp = {};
-    pie = pie.concat(veces(Pm, Math.max(2, Math.round(3 * sH)))); var vPie = pie.length;
+    pie = pie.concat(veces(Pm, Math.max(3, Math.round(5 * sH)))); var vPie = pie.length; // pie largo (v6): con el chenille 3 vueltas daban un pie redondo y corto
     pie.push(Pm); var vTal = pie.length;                                   // vuelta del talón
     pie.push(Pl); vp[pie.length] = { centro: 0.5, ancho: 6 / Pm };          // empeine: 3 dism al frente
-    pie = pie.concat(veces(Pl, Math.max(2, Math.round(3 * sH))));
+    var Pl2 = Pl - 3; pie.push(Pl2); vp[pie.length] = { centro: 0.5, ancho: 6 / Pl }; // y 3 más: la pierna queda más delgada que el pie
+    pie = pie.concat(veces(Pl2, Math.max(2, Math.round(3 * sH))));
     var mitad = Pm / 2, nf = Math.max(3, Math.round(4 * sH)), filas = [];
     for (var fi = 0; fi < nf; fi++) filas.push('fila ' + (fi + 1) + ': gira, salta el 1.er punto y teje ' + Math.max(3, mitad - 1 - 2 * fi) + ' pb');
     var talon = 'TALÓN: teje ' + Pm / 4 + ' pb (llegas al costado del pie); ' + filas.join('; ') + '; gira y teje pb alrededor hasta cerrar la vuelta, tomando también los bordes de las filas cortas: deben quedar ' + Pm + ' pb (si te da otro número, ajusta con 1 aum o 1 dism atrás, en el talón)';
     var resPie = M.desdeCuentas({ nombre: 'Pierna', cuentas: pie, ventanas: vp, color: uno(V) }, m);
     resPie.vueltas[vTal - 1].tramos = [{ color: V, texto: talon }]; resPie.vueltas[vTal - 1].texto = 'V' + vTal + ' (' + Pm + '): ' + V + ' ' + talon;
     piezas.push({ parte: 'pierna', nombre: 'Piernas', papel: 'dino-pierna', cantidad: 2, res: resPie, vPie: vPie,
-      nota: 'Empieza por la punta del pie. El inicio de cada vuelta (tu marcador) queda abajo, en el centro de la planta. De la V1 a la V' + vPie + ' se teje el pie, que apunta hacia adelante; en la V' + vTal + ' se hace el talón con filas cortas de ida y vuelta, que doblan la pieza como una «L»; desde la V' + (vTal + 1) + ' sube la pierna derecha (las disminuciones de esa vuelta quedan al frente, en el empeine). Antes de rellenar pon en la planta un óvalo de cartón o plástico de unos ' + Math.round(vPie * h * 0.8) + ' × ' + Math.round(Pm * w / Math.PI * 0.8) + ' cm. Rellena firme. Deditos: 2 líneas bordadas sobre la punta del pie.' });
+      nota: 'Empieza por la punta del pie. El inicio de cada vuelta (tu marcador) queda abajo, en el centro de la planta. De la V1 a la V' + vPie + ' se teje el pie, que apunta hacia adelante; en la V' + vTal + ' se hace el talón con filas cortas de ida y vuelta, que doblan la pieza como una «L»; desde la V' + (vTal + 1) + ' sube la pierna derecha (las disminuciones de la V' + (vTal + 1) + ' y la V' + (vTal + 2) + ' quedan al frente, en el empeine, y la pierna queda más delgada que el pie). Antes de rellenar pon en la planta un óvalo de cartón o plástico de unos ' + Math.round(vPie * h * 0.8) + ' × ' + Math.round(Pm * w / Math.PI * 0.8) + ' cm. Rellena firme. Deditos: 2 líneas bordadas sobre la punta del pie.' });
     // ---------- BRAZOS ----------
     var Ah = r3(15 * sW), Ab = Math.min(Ah - 3, r3(12 * sW)), bra = hasta(6, Ah - 3, 6).concat([Ah]), cb = {}; // delgados como en el dibujo (v4)
     bra = bra.concat(veces(Ah, Math.max(1, Math.round(2 * sH)))); bra.push(Ab); bra = bra.concat(veces(Ab, Math.max(3, Math.round(8 * sH))));
@@ -357,9 +358,9 @@
       res: M.desdeCuentas({ nombre: 'Cola', cuentas: col, ventanas: ct, color: uno(V) }, m),
       nota: 'Empieza por la punta. El inicio de cada vuelta (tu marcador) queda abajo, en la barriga de la cola: desde la V4 los 3 aumentos de cada vuelta van juntos ahí, y así la cola se curva hacia arriba. Rellena firme cerca de la base y poquito en la punta. La base queda abierta y se cose ancha contra la espalda baja.' });
     // ---------- CRESTA Y HOJITAS ----------
-    var Cg = r6(24 * sW), Cm = r6(18 * sW), Cc = r6(12 * sW), red = [{ tipo: 'redonda' }];
+    var Cg = r6(18 * sW), Cm = r3(15 * sW), Cc = r6(12 * sW), red = [{ tipo: 'redonda' }];
     piezas.push({ parte: 'petalo-g', nombre: 'Lóbulos grandes', papel: 'dino-petalo-g', cantidad: 5, detalles: red, res: M.desdeCuentas({ nombre: 'Lóbulo grande', cuentas: hasta(6, Cg, 6), color: uno(o.cresta), plana: true }, m), nota: 'Para la cabeza. Es un círculo plano: cierra con pd, dóblalo por la mitad, rellena apenas y cose el borde recto (queda un medio círculo gordito).' });
-    piezas.push({ parte: 'petalo-m', nombre: 'Lóbulos medianos', papel: 'dino-petalo-m', cantidad: 6, detalles: red, res: M.desdeCuentas({ nombre: 'Lóbulo mediano', cuentas: hasta(6, Cm, 6), color: uno(o.cresta), plana: true }, m), nota: 'Para el cuello y la espalda. Círculo plano: dóblalo por la mitad y cose el borde recto.' });
+    piezas.push({ parte: 'petalo-m', nombre: 'Lóbulos medianos', papel: 'dino-petalo-m', cantidad: 6, detalles: red, res: M.desdeCuentas({ nombre: 'Lóbulo mediano', cuentas: hasta(6, Cm - (Cm % 6 ? 3 : 0), 6).concat(Cm % 6 ? [Cm] : []), color: uno(o.cresta), plana: true }, m), nota: 'Para el cuello y la espalda. Círculo plano: dóblalo por la mitad y cose el borde recto.' });
     piezas.push({ parte: 'petalo-c', nombre: 'Lóbulos chicos', papel: 'dino-petalo-c', cantidad: 5, detalles: red, res: M.desdeCuentas({ nombre: 'Lóbulo chico', cuentas: hasta(6, Cc, 6), color: uno(o.cresta), plana: true }, m), nota: 'Para la cola. Círculo plano: dóblalo por la mitad y cose el borde recto.' });
     var hl = Math.max(6, Math.round(9 * sW)), hc = hl + 2, hoja = function (cad) { var pa = cad - 6; return 'cad ' + cad + ' · desde la 2.ª cad: 1 pd, 1 pb, 1 mpa, ' + pa + ' pa, 1 mpa, 1 pb · en la última cad: 3 pb · por el otro lado: 1 pb, 1 mpa, ' + pa + ' pa, 1 mpa, 1 pb, 1 pd'; };
     piezas.push({ parte: 'hojas', nombre: 'Hojitas de la cola', papel: 'dino-hoja', cantidad: 3,
