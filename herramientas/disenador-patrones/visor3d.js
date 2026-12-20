@@ -125,7 +125,8 @@
       else if (d.tipo === 'rubor') extras.push({ tipo: 'rubor', p: sobreF(d.v, d.t, 0.03), n: normalF(d.v, d.t), r: d.r || 0.45, color: d.color || '#F28FC0' });
       else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sombra ? 0.07 : 0.03); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color || '#3b2a31', sombra: !!d.sombra });
     });
-    return { q: q, extras: extras, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an };
+    var zonas = (detalles || []).filter(function (d) { return d.tipo === 'zonas'; })[0] || null;
+    return { q: q, extras: extras, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an, zonas: zonas };
   }
 
   // Radio de una pieza a cierta altura local.
@@ -149,7 +150,7 @@
 
   // Arma el muñeco: cada pieza tiene un papel (cuerpo, cabeza, orejas...).
   function armar(piezas) {
-    if (piezas.some(function (p) { return p.papel === 'dino-cuerpo'; })) return armarDino(piezas);
+    if (piezas.some(function (p) { return p.papel === 'dino-cuerpo' || p.papel === 'dino-cabezacuerpo'; })) return armarDino(piezas);
     var cuerpo = piezas.find(function (p) { return p.papel === 'cuerpo'; });
     var cabeza = piezas.find(function (p) { return p.papel === 'cabeza' || p.papel === 'cabeza-hocico'; });
     var horizontal = cabeza && cabeza.papel === 'cabeza-hocico', Lh = cabeza ? cabeza.geo.alto : 4;
@@ -249,6 +250,7 @@
       var T = function (q) { return add(origen, add(add(mul(X, q[0]), mul(Y, q[1])), mul(Z, q[2]))); }, R = function (q) { return add(add(mul(X, q[0]), mul(Y, q[1])), mul(Z, q[2])); };
       g.q.forEach(function (c) { salida.push({ p: c.p.map(T), c: recolor ? recolor(c) : c.c, n: c.n ? R(c.n) : null, key: p.key, v: c.v, i: c.i }); });
     }
+    if (P['dino-cabezacuerpo']) return armarDinoUno(P, salida, poner, add, mul, dot, nor, crz, rEn);
     var cue = P['dino-cuerpo'], cab = P['dino-cabeza'], pie = P['dino-pierna'], bra = P['dino-brazo'], cola = P['dino-cola'];
     var Lp = pie ? pie.geo.alto : 6, yB = Lp * 0.45; var Hb = cue.geo.alto, an = cue.geo.anillos;
     // panza: se pinta encima del cuerpo, en la barriga (solo en el 3D; en el patrón es una pieza aparte)
@@ -312,6 +314,83 @@
       var up = nor(crz([1, 0, 0], dirC)), rCo = cola.geo.radio;
       for (var k3 = 0; k3 < 5; k3++) { var uu = 0.2 + k3 * 0.15, rr3 = rEn(cola.geo.anillos, Lco * uu); pet('dino-petalo-c', add(add(base, mul(dirC, Lco * uu)), mul(up, rr3 * 0.95)), up); }
       [20, 45, 70].forEach(function (a) { var r = a * Math.PI / 180, d = nor(add(mul(dirC, Math.cos(r)), mul(up, Math.sin(r)))); var h = P['dino-hoja']; if (h) poner(h, add(tip, mul(d, h.geo.alto * (a === 45 ? 1.6 : 1.3))), mul(d, -1), [1, 0, 0]); });
+    }
+    return salida;
+  }
+
+  // Dinosaurio con cabeza, cuello y cuerpo en una sola pieza (de arriba hacia abajo).
+  function armarDinoUno(P, salida, poner, add, mul, dot, nor, crz, rEn) {
+    var cc = P['dino-cabezacuerpo'], g = cc.geo, an = g.anillos, Z = g.zonas || { vHf: 11, vCf: 17, vBf: 29, vOjo: 4 };
+    var pie = P['dino-pierna'], bra = P['dino-brazo'], cola = P['dino-cola'];
+    var ent = function (v, k) { v = Math.max(0, Math.min(an.length - 1, v)); var a = Math.floor(v), b = Math.min(an.length - 1, a + 1), f = v - a; return an[a][k] * (1 - f) + an[b][k] * f; };
+    var yAt = function (v) { return ent(v, 'y'); }, rAt = function (v) { return ent(v, 'r'); };
+    var yH = yAt(Z.vHf), yN = yAt(Z.vCf), L = g.alto, rCab = 0; for (var v0 = 0; v0 <= Z.vHf; v0++) rCab = Math.max(rCab, rAt(v0));
+    // piernas en «L»
+    var topePie = 0;
+    function ponerPie(p, sx) {
+      var g2 = p.geo, an2 = g2.anillos, nP = {}, Mx = 0, vU = 0, fR = 0;
+      g2.q.forEach(function (c) { nP[c.v] = Math.max(nP[c.v] || 0, c.i + 1); });
+      Object.keys(nP).forEach(function (v) { if (nP[v] > Mx) Mx = nP[v]; });
+      Object.keys(nP).forEach(function (v) { if (nP[v] === Mx && +v > vU) vU = +v; });
+      an2.forEach(function (a) { if (a.r > fR) fR = a.r; });
+      var vPie = vU - 1, Lf = an2[Math.min(an2.length - 1, vPie)].y, zToe = Lf * 0.85, oy = fR * 0.85, O2 = [sx, oy * 0.7, zToe - Lf + fR * 0.9];
+      g2.q.forEach(function (c) {
+        var es = c.v <= vPie, T = es ? function (q) { return [sx + q[0], oy + q[2], zToe - q[1]]; } : function (q) { return [O2[0] + q[0], O2[1] + (q[1] - Lf), O2[2] + q[2]]; };
+        var R = es ? function (q) { return [q[0], q[2], -q[1]]; } : function (q) { return q; };
+        salida.push({ p: c.p.map(T), c: c.c, n: c.n ? R(c.n) : null, key: p.key, v: c.v, i: c.i });
+      });
+      return O2[1] + (an2[an2.length - 1].y - Lf);
+    }
+    var rBot = rAt(Z.vBf);
+    if (pie) [-1, 1].forEach(function (s) { topePie = ponerPie(pie, s * rBot * 0.5); });
+    var yB = pie ? topePie * 0.55 : 0, yTop = yB + L;
+    // cabeza echada hacia adelante y alargada (óvalo): se corre hacia el frente arriba del cuello
+    var fwd = rCab * 0.55;
+    function fh(y) { return y <= yH ? 1 : (y >= yN ? 0 : 1 - (y - yH) / (yN - yH)); }
+    function T(q) { var f = fh(q[1]); return [q[0], yTop - q[1], q[2] * (1 + 0.28 * f) + fwd * f]; }
+    function Rn(n) { return [n[0], -n[1], n[2]]; }
+    // panza pintada encima (en el patrón es pieza aparte)
+    var pz = P['dino-panza'], colP = pz ? pz.geo.q[0].c : null, colB = pz ? pz.geo.q[pz.geo.q.length - 1].c : null, nPor = {};
+    g.q.forEach(function (c) { nPor[c.v] = Math.max(nPor[c.v] || 0, c.i + 1); });
+    g.q.forEach(function (c) {
+      var col = c.c;
+      if (pz && c.v > Z.vCf && c.v <= Z.vBf) {
+        var u = (c.v - Z.vCf) / (Z.vBf - Z.vCf + 1), n = nPor[c.v], d = Math.abs((c.i + 0.5) / n - 0.5) * n, hw = n * 0.22 * Math.sqrt(Math.max(0, 1 - Math.pow(2 * u - 1, 2)));
+        col = d < hw - 1.1 ? colP : d < hw ? colB : c.c;
+      }
+      salida.push({ p: c.p.map(T), c: col, n: c.n ? Rn(c.n) : null, key: cc.key, v: c.v, i: c.i });
+    });
+    var sobre = function (v, t, sale) { var y = yAt(v), r = rAt(v) + (sale || 0), a = 2 * Math.PI * (t - 0.5); return T([r * Math.sin(a), y, r * Math.cos(a)]); };
+    // ojos grandes arriba, hacia el hocico, y sonrisa
+    var ojo = P['dino-ojo'], blanco = ojo ? ojo.geo.q[0].c : '#ffffff', rO = ojo ? ojo.geo.radio * 0.5 : rCab * 0.3;
+    var amar = P['dino-petalo-g'] ? P['dino-petalo-g'].geo.q[0].c : '#f5c518';
+    [-1, 1].forEach(function (s) {
+      var e = add(sobre(Z.vOjo, 0.5 + s * 0.11, rO * 0.2), [0, rO * 0.35, 0]);
+      salida.push({ tipo: 'bola', p: [e], r: rO, c: blanco, ancho: 1 });
+      salida.push({ tipo: 'bola', p: [add(e, [s * rO * 0.1, 0.02, rO * 0.68])], r: rO * 0.55, c: '#4a2a14', ancho: 1 });
+      var sm = []; for (var k = 0; k <= 6; k++) { var u = k / 6; sm.push(sobre(Z.vHf - 1 - 2 * u, 0.5 + s * (0.02 + 0.16 * u), 0.05)); }
+      salida.push({ tipo: 'curva', p: sm, w: rCab * 0.05, c: amar, n: [s * 0.4, -0.2, 0.9] });
+    });
+    // brazos: uno en la cintura y otro levantado
+    if (bra) {
+      var vS = Z.vCf + 3, yS = yTop - yAt(vS), rS = rAt(vS), La = bra.geo.alto;
+      var hI = [-rS * 0.9, yS, rS * 0.1], mI = add(hI, mul(nor([-0.75, -0.75, 0.45]), La * 0.85)); poner(bra, mI, sub(hI, mI), [0, 0, 1]);
+      var hD = [rS * 0.9, yS, rS * 0.1], mD = add(hD, mul(nor([1, 0.55, 0.15]), La * 0.85)); poner(bra, mD, sub(hD, mD), [0, 0, 1]);
+    }
+    // cola: sale de la espalda baja hacia atrás, apoyada, y se curva hacia arriba
+    var vT = Z.vBf + 2, base = [0, yTop - yAt(vT), -rAt(vT) * 0.75], dirC = nor([0, 0.2, -1]), Lco = cola ? cola.geo.alto : 8, tip = add(base, mul(dirC, Lco));
+    if (cola) poner(cola, tip, mul(dirC, -1), [0, 1, 0.15]);
+    // cresta: grandes sobre la cabeza (de la frente a la nuca), medianos por la espalda, chicos por la cola
+    var pet = function (papel, p, n) { var q = P[papel]; if (q) poner(q, add(p, mul(n, q.geo.alto * 0.95)), mul(n, -1), [1, 0, 0]); };
+    for (var k1 = 0; k1 < 5; k1++) {
+      var tt = k1 < 2 ? 0.5 : 0, vv = k1 < 2 ? 2 - k1 * 1 : 1 + (k1 - 2) * Math.max(1, (Z.vHf - 1) / 3);
+      var p1 = sobre(vv, tt, 0), p0 = sobre(vv, tt, -0.5); pet('dino-petalo-g', p1, nor(add(sub(p1, p0), [0, 1.2, 0])));
+    }
+    for (var k2 = 0; k2 < 6; k2++) { var v2 = Z.vHf + 1 + k2 * (Z.vBf - Z.vHf - 1) / 6, p2 = sobre(v2, 0, 0), q2 = sobre(v2, 0, -0.5); pet('dino-petalo-m', p2, nor(sub(p2, q2))); }
+    if (cola) {
+      var up = nor(crz([1, 0, 0], dirC));
+      for (var k3 = 0; k3 < 5; k3++) { var uu = 0.15 + k3 * 0.16, rr3 = rEn(cola.geo.anillos, Lco * (1 - uu)); pet('dino-petalo-c', add(add(base, mul(dirC, Lco * uu)), mul(up, rr3 * 0.9)), up); }
+      [20, 45, 70].forEach(function (a) { var r = a * Math.PI / 180, d = nor(add(mul(dirC, Math.cos(r)), mul(up, Math.sin(r)))), h = P['dino-hoja']; if (h) poner(h, add(tip, mul(d, h.geo.alto * (a === 45 ? 1.6 : 1.3))), mul(d, -1), [1, 0, 0]); });
     }
     return salida;
   }

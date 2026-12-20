@@ -44,6 +44,8 @@ Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
 
 - **Dinosaurio de pie (20-dic):** plantilla `dinosaurioDePie` (base 30 cm, chenille 6 × 4,5 en 4 cm) + `armarDino` en el visor + panel «Dinosaurio de pie» en el diseñador (`E.dino`, `COL_D`). `desdeCuentas` acepta `marcas` (puntos exactos) y `corre` (desfase fijo) para copiar un patrón escrito a mano.
 
+- **Dinosaurio v3 (20-dic):** pieza `dino-cabezacuerpo` (una sola pieza con zonas `vHf`/`vCf`/`vBf`/`vOjo` en el detalle `zonas`); `armarDinoUno` en `visor3d.js`. Regla aplicada: de patrones ajenos que Jennifer muestra para un pedido se toman solo técnicas generales, con cuentas propias, y el PDF no se guarda.
+
 **Decisiones de Jennifer:**
 - Patrones comprados o de Telegram: nunca se usan para aprender ni se guardan.
 - Modo feria en la página privada; LAROVA después de la feria.
