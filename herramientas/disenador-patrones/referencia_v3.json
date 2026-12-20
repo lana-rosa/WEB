@@ -1,5 +1,5 @@
 {
- "nota": "Perrito blanco y negro de 20 cm, versión 3 (diseño propio de Lana Rosa que Jennifer tejió en dic-2026). Muestra 25 × 25 en 10 cm. La cabeza no está: la plantilla usa la cara corregida (diagonal). Orejas con punta redondeada desde la versión 3.9 (20-dic-2026).",
+ "nota": "Perrito blanco y negro de 20 cm, versión 3 (diseño propio de Lana Rosa que Jennifer tejió en dic-2026). Muestra 25 × 25 en 10 cm. La cabeza no está: la plantilla usa la cara corregida (diagonal). Orejas ovaladas desde la versión 3.10 (20-dic-2026).",
  "piezas": {
   "cuerpo": [
    "BLANCO 6 pb en am",
@@ -89,16 +89,17 @@
    "NEGRO 6 pb en am",
    "NEGRO 6 aum",
    "NEGRO (1 pb, 1 aum) ×6",
-   "NEGRO (1 aum, 2 pb) ×6",
-   "NEGRO 24 pb",
-   "NEGRO 24 pb",
-   "NEGRO 24 pb",
-   "NEGRO 24 pb",
-   "NEGRO 3 pb, (1 dism, 6 pb) ×2, 1 dism, 3 pb",
-   "NEGRO (1 dism, 5 pb) ×3",
-   "NEGRO 2 pb, (1 dism, 4 pb) ×2, 1 dism, 2 pb",
-   "NEGRO (1 dism, 3 pb) ×3",
-   "NEGRO 12 pb"
+   "NEGRO (1 aum, 5 pb) ×3",
+   "NEGRO 21 pb",
+   "NEGRO 21 pb",
+   "NEGRO 21 pb",
+   "NEGRO 21 pb",
+   "NEGRO 21 pb",
+   "NEGRO 21 pb",
+   "NEGRO 21 pb",
+   "NEGRO 21 pb",
+   "NEGRO 3 pb, (1 dism, 5 pb) ×2, 1 dism, 2 pb",
+   "NEGRO (1 dism, 1 pb) ×6"
   ],
   "cola": [
    "NEGRO 6 pb en am",

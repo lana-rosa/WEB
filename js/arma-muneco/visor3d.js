@@ -80,6 +80,16 @@
   function cuadritos(res, hexDe, detalles) {
     var plana = res.resumen.plana, an = anillos(res), q = [], aplast = plana ? 0.3 : 1;
     var redonda = (detalles || []).some(function (d) { return d.tipo === 'redonda'; }); // oreja de oso: punta en medio círculo
+    if (plana && (detalles || []).some(function (d) { return d.tipo === 'ovalada'; })) { // pieza plana ovalada (oreja caída): extremos en arco, no en pico
+      var Ro = 0, kI = 0, kF = an.length - 1; an.forEach(function (a) { if (a.r > Ro) Ro = a.r; });
+      while (kI < an.length - 1 && an[kI].r < Ro * 0.98) kI++; while (kF > 0 && an[kF].r < Ro * 0.98) kF--;
+      var yI = an[kI].y, yF = an[kF].y, yE = an[an.length - 1].y, hF = Math.max(yE - yF, 1e-3);
+      an = an.map(function (a, i) {
+        if (i <= kI && yI > 0) { var t = 1 - a.y / yI; return { r: Ro * Math.sqrt(Math.max(0, 1 - t * t)), y: a.y }; }
+        if (i >= kF) { var t2 = (a.y - yF) / hF; return { r: Ro * Math.sqrt(Math.max(0.2, 1 - t2 * t2 * 0.8)), y: a.y }; }
+        return { r: Ro, y: a.y };
+      });
+    }
     if (!plana) an = redondear(an, res.resumen.cerrada); else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
       var Lr = an[an.length - 1].y, Rr = 0; an.forEach(function (a) { if (a.r > Rr) Rr = a.r; });
       an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });

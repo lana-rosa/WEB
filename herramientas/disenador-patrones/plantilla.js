@@ -126,13 +126,13 @@
       var El = r3(18 * sW); ore = [6]; for (var xl = 9; xl <= El; xl += 3) ore.push(xl);
       ore = ore.concat(veces(El, Math.max(6, Math.round(16 * sH)))).concat([r3(El * 0.84), r3(El * 0.67)]);
     } else {
-      // punta redondeada (v3.9, 20-dic): crece en cada vuelta (medio círculo), se mantiene y se cierra hacia arriba, donde se cose
-      ore = hasta(6, E, 6).concat(veces(E, Math.max(2, Math.round(4 * sH)))).concat([r3(E * 0.875), r3(E * 0.75), r3(E * 0.625), r3(E * 0.5), r3(E * 0.5)]);
+      // ovalada (v3.10, 20-dic): crece rápido (redonda abajo), sigue derecha (más larga que ancha) y cierra rápido (redonda arriba, sin punta)
+      var Eo = r3(21 * sW); ore = hasta(6, Eo - 3, 6).concat([Eo]).concat(veces(Eo, Math.max(4, Math.round(8 * sH)))).concat([r3(Eo * 0.86), r3(Eo * 0.57)]);
     }
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
     piezas.push({ parte: 'oreja', nombre: NOMBRE_O[tipoO] || 'Orejas', papel: PAPEL_O[tipoO] || 'orejas-caidas', cantidad: 2, res: resOre,
-      detalles: tipoO === 'redondas' ? [{ tipo: 'redonda' }] : undefined,
+      detalles: tipoO === 'redondas' ? [{ tipo: 'redonda' }] : tipoO === 'caidas' ? [{ tipo: 'ovalada' }] : undefined,
       nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. Deja hebra larga para coser.' });
 
     // ---------- COLA ----------
