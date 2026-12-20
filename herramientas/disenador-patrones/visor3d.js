@@ -89,6 +89,7 @@
     var aplanar = (detalles || []).some(function (d) { return d.tipo === 'aplanar'; }), kA = Math.floor(an.length * 0.72);
     function apl(k) { if (!aplanar || k == null || k < kA) return aplast; return aplast * (1 - 0.92 * Math.min(1, (k - kA) / Math.max(1, an.length - 1 - kA))); }
     var xs = (detalles || []).some(function (d) { return d.tipo === 'cuna'; }) ? 0.6 : 1; // cola en cuña: aplanada a los lados
+    (detalles || []).forEach(function (d) { if (d.tipo === 'ovalo') { xs = d.x || 1; aplast *= d.z || 1; } }); // hocico ovalado
     function pt(r, y, t, k) { var a = TAU * (t - 0.5); return [r * Math.sin(a) * xs, y, r * Math.cos(a) * apl(k)]; }
     // normal suave de la banda entre dos anillos (para que la luz no marque escalones)
     function normal(k, t) {
@@ -342,12 +343,12 @@
       return O2[1] + (an2[an2.length - 1].y - Lf);
     }
     var rBot = rAt(Z.vBf);
-    if (pie) [-1, 1].forEach(function (s) { topePie = ponerPie(pie, s * rBot * 0.5); });
-    var yB = pie ? topePie * 0.55 : 0, yTop = yB + L;
-    // cabeza echada hacia adelante y alargada (óvalo): se corre hacia el frente arriba del cuello
-    var fwd = rCab * 0.55;
+    if (pie) [-1, 1].forEach(function (s) { topePie = ponerPie(pie, s * rBot * 0.66); });
+    var yB = pie ? topePie * 0.75 : 0, yTop = yB + L;
+    // cabeza un poco echada hacia adelante (el hocico va cosido aparte)
+    var fwd = rCab * 0.22;
     function fh(y) { return y <= yH ? 1 : (y >= yN ? 0 : 1 - (y - yH) / (yN - yH)); }
-    function T(q) { var f = fh(q[1]); return [q[0], yTop - q[1], q[2] * (1 + 0.28 * f) + fwd * f]; }
+    function T(q) { var f = fh(q[1]); return [q[0], yTop - q[1], q[2] * (1 + 0.08 * f) + fwd * f]; }
     function Rn(n) { return [n[0], -n[1], n[2]]; }
     // panza pintada encima (en el patrón es pieza aparte)
     var pz = P['dino-panza'], colP = pz ? pz.geo.q[0].c : null, colB = pz ? pz.geo.q[pz.geo.q.length - 1].c : null, nPor = {};
@@ -361,21 +362,36 @@
       salida.push({ p: c.p.map(T), c: col, n: c.n ? Rn(c.n) : null, key: cc.key, v: c.v, i: c.i });
     });
     var sobre = function (v, t, sale) { var y = yAt(v), r = rAt(v) + (sale || 0), a = 2 * Math.PI * (t - 0.5); return T([r * Math.sin(a), y, r * Math.cos(a)]); };
-    // ojos grandes arriba, hacia el hocico, y sonrisa
+    // hocico cosido al frente, con la sonrisa encima; ojos grandes justo arriba
     var ojo = P['dino-ojo'], blanco = ojo ? ojo.geo.q[0].c : '#ffffff', rO = ojo ? ojo.geo.radio * 0.5 : rCab * 0.3;
-    var amar = P['dino-petalo-g'] ? P['dino-petalo-g'].geo.q[0].c : '#f5c518';
+    var amar = P['dino-petalo-g'] ? P['dino-petalo-g'].geo.q[0].c : '#f5c518', hoc = P['dino-hocico'];
+    var vM = Z.vHf + 1.6, cara = sobre(vM, 0.5, 0), dH = nor([0, -0.12, 1]);
+    if (hoc) {
+      var Lh = hoc.geo.alto, Rh = hoc.geo.radio, cH = add(cara, mul(dH, Lh * 0.15));
+      poner(hoc, add(cH, mul(dH, Lh * 0.95)), mul(dH, -1), [0, 1, 0]);
+      var sm = []; for (var k = 0; k <= 12; k++) { var u = k / 6 - 1; sm.push(add(add(cH, mul(dH, Lh * 0.95 * Math.sqrt(Math.max(0.05, 1 - u * u * 0.75)) + 0.03)), [u * Rh * 1.2, -Rh * 0.28 + Rh * 0.22 * u * u, 0])); }
+      salida.push({ tipo: 'curva', p: sm, w: rCab * 0.05, c: amar, n: [0, -0.2, 1] });
+    }
     [-1, 1].forEach(function (s) {
-      var e = add(sobre(Z.vOjo, 0.5 + s * 0.11, rO * 0.2), [0, rO * 0.35, 0]);
+      var e = sobre(Z.vOjo + 0.8, 0.5 + s * 0.068, -rO * 0.1);
       salida.push({ tipo: 'bola', p: [e], r: rO, c: blanco, ancho: 1 });
-      salida.push({ tipo: 'bola', p: [add(e, [s * rO * 0.1, 0.02, rO * 0.68])], r: rO * 0.55, c: '#4a2a14', ancho: 1 });
-      var sm = []; for (var k = 0; k <= 6; k++) { var u = k / 6; sm.push(sobre(Z.vHf - 1 - 2 * u, 0.5 + s * (0.02 + 0.16 * u), 0.05)); }
-      salida.push({ tipo: 'curva', p: sm, w: rCab * 0.05, c: amar, n: [s * 0.4, -0.2, 0.9] });
+      salida.push({ tipo: 'bola', p: [add(e, [s * rO * 0.12, 0, rO * 0.7])], r: rO * 0.55, c: '#4a2a14', ancho: 1 });
     });
     // brazos: uno en la cintura y otro levantado
     if (bra) {
-      var vS = Z.vCf + 3, yS = yTop - yAt(vS), rS = rAt(vS), La = bra.geo.alto;
-      var hI = [-rS * 0.9, yS, rS * 0.1], mI = add(hI, mul(nor([-0.75, -0.75, 0.45]), La * 0.85)); poner(bra, mI, sub(hI, mI), [0, 0, 1]);
-      var hD = [rS * 0.9, yS, rS * 0.1], mD = add(hD, mul(nor([1, 0.55, 0.15]), La * 0.85)); poner(bra, mD, sub(hD, mD), [0, 0, 1]);
+      var vS = Z.vCf + 3, yS = yTop - yAt(vS), rS = rAt(vS), La = bra.geo.alto, ye = La * 0.48;
+      // brazo doblado en el codo: la parte de arriba (hombro a codo) y la de abajo (codo a mano) son tramos rectos
+      var doblar = function (hombro, dSup, dInf, ref) {
+        var E = add(hombro, mul(dSup, La - ye)), Y1 = mul(dSup, -1), Y2 = mul(dInf, -1);
+        var mk = function (Y) { var Zz = nor(sub(ref, mul(Y, dot(ref, Y)))); return { Y: Y, Z: Zz, X: crz(Y, Zz) }; }, F1 = mk(Y1), F2 = mk(Y2);
+        bra.geo.q.forEach(function (c) {
+          var map = function (q) { var arr = q[1] >= ye, F = arr ? F1 : F2, base = add(E, mul(F.Y, q[1] - ye)); return add(base, add(mul(F.X, q[0]), mul(F.Z, q[2]))); };
+          var yc = (c.p[0][1] + c.p[2][1]) / 2, F = yc >= ye ? F1 : F2;
+          salida.push({ p: c.p.map(map), c: c.c, n: c.n ? add(add(mul(F.X, c.n[0]), mul(F.Y, c.n[1])), mul(F.Z, c.n[2])) : null, key: bra.key, v: c.v, i: c.i });
+        });
+      };
+      doblar([-rS * 0.92, yS, rS * 0.05], nor([-0.85, -0.5, -0.05]), nor([0.75, -0.25, 0.6]), [0, 0, 1]);   // mano en la cintura
+      doblar([rS * 0.92, yS, rS * 0.05], nor([1, -0.05, 0.25]), nor([-0.05, 1, 0.15]), [0, 0, 1]);       // mostrando el músculo
     }
     // cola: sale de la espalda baja hacia atrás, apoyada, y se curva hacia arriba
     var vT = Z.vBf + 2, base = [0, yTop - yAt(vT), -rAt(vT) * 0.75], dirC = nor([0, 0.2, -1]), Lco = cola ? cola.geo.alto : 8, tip = add(base, mul(dirC, Lco));

@@ -1,31 +1,27 @@
 {
- "nota": "Dinosaurio de 30 cm en chenille (6 × 4,5 en 4 cm), versión 3 del 20-dic-2026: cabeza, cuello y cuerpo en una sola pieza; cola curvada; piernas con talón.",
+ "nota": "Dinosaurio de 30 cm en chenille (6 × 4,5 en 4 cm), versión 4 del 20-dic-2026: cabeza ancha y baja con hocico aparte; brazos delgados; cabeza, cuello y cuerpo en una pieza; cola curvada; piernas con talón.",
  "piezas": {
   "cabezacuerpo": [
-   14,
-   20,
-   26,
-   32,
-   38,
-   44,
-   44,
-   44,
-   44,
-   44,
-   44,
-   38,
-   32,
-   26,
-   24,
-   24,
-   24,
+   16,
+   22,
    28,
-   32,
-   38,
-   44,
-   50,
-   54,
-   54,
+   34,
+   40,
+   46,
+   52,
+   52,
+   52,
+   46,
+   40,
+   34,
+   28,
+   26,
+   26,
+   30,
+   34,
+   40,
+   46,
+   52,
    54,
    54,
    54,
@@ -39,6 +35,23 @@
    18,
    12,
    6
+  ],
+  "hocico": [
+   18,
+   24,
+   30,
+   30,
+   30
+  ],
+  "ojo": [
+   6,
+   12
+  ],
+  "panza": [
+   22,
+   28,
+   34,
+   40
   ],
   "pierna": [
    6,
@@ -57,18 +70,18 @@
   "brazo": [
    6,
    12,
-   18,
-   18,
-   18,
    15,
    15,
    15,
-   15,
-   15,
-   15,
-   15,
-   15,
-   15
+   12,
+   12,
+   12,
+   12,
+   12,
+   12,
+   12,
+   12,
+   12
   ],
   "cola": [
    6,
@@ -96,6 +109,10 @@
   "petalo-c": [
    6,
    12
+  ],
+  "hojas": [
+   6,
+   9
   ]
  }
 }

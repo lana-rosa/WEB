@@ -291,30 +291,40 @@
     }
     // ---------- CABEZA, CUELLO Y CUERPO EN UNA SOLA PIEZA (técnica general: inicio en óvalo, disminuciones del mentón
     //            juntas al frente para la curva del cuello, aumentos de la barriga al frente) ----------
-    var c0 = Math.max(5, Math.round(7 * sW)), mO = c0 - 3, Hm0 = 44 * sW, K = Math.max(2, Math.round((Hm0 - 2 * c0) / 6));
+    var c0 = Math.max(5, Math.round(8 * sW)), mO = c0 - 3, Hm0 = 52 * sW, K = Math.max(2, Math.round((Hm0 - 2 * c0) / 6));
     var cc = [2 * c0], txt = [[V, 'cad ' + c0 + '; desde la 2.ª cad: ' + (c0 - 2) + ' pb, 3 pb en la última cad; por el otro lado de la cadeneta: ' + (c0 - 3) + ' pb y 2 pb en la primera (el lado donde haces los 3 pb es el hocico; el comienzo de la vuelta, la nuca)']];
     for (var k0 = 0; k0 < K; k0++) {
       cc.push(cc[cc.length - 1] + 6);
       txt.push([V, k0 === 0 ? '1 aum, ' + mO + ' pb, 3 aum, ' + mO + ' pb, 2 aum' : '(' + k0 + ' pb, 1 aum), ' + mO + ' pb, (' + k0 + ' pb, 1 aum) ×3, ' + mO + ' pb, (' + k0 + ' pb, 1 aum) ×2']);
     }
-    var Hm = cc[cc.length - 1], vOjo = Math.max(3, Math.round(K * 0.6) + 1);
-    cc = cc.concat(veces(Hm, Math.max(3, Math.round(5 * sH)))); var vHf = cc.length;          // fin de la cabeza
+    var Hm = cc[cc.length - 1];
+    cc = cc.concat(veces(Hm, Math.max(2, Math.round(2 * sH)))); var vHf = cc.length, vOjo = Math.max(3, vHf - 3); // cabeza ancha y baja (el chenille da vueltas altas)          // fin de la cabeza
     var vb = {}, mk0 = {};
-    for (var q = 0; q < 3 && cc[cc.length - 1] - 6 >= 18; q++) { var pv = cc[cc.length - 1]; cc.push(pv - 6); vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 18 / pv) }; } // mentón
+    for (var q = 0; q < 4 && cc[cc.length - 1] - 6 >= 24; q++) { var pv = cc[cc.length - 1]; cc.push(pv - 6); vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 18 / pv) }; } // mentón
     var pv2 = cc[cc.length - 1], Nk = Math.max(12, pv2 - 2); if (Nk < pv2) { cc.push(Nk); mk0[cc.length] = [Math.round(pv2 / 4), Math.round(3 * pv2 / 4)]; }
-    cc = cc.concat(veces(Nk, Math.max(1, Math.round(2 * sH)))); var vCf = cc.length;          // fin del cuello
+    cc = cc.concat(veces(Nk, Math.max(1, Math.round(1 * sH)))); var vCf = cc.length;          // fin del cuello
     var Bm = r6(Math.max(Nk + 12, 54 * sW)), paso0 = 0;
     while (cc[cc.length - 1] < Bm) {
       var pb0 = cc[cc.length - 1], d0 = paso0 < 2 ? 4 : 6; if (pb0 + d0 > Bm) d0 = Bm - pb0;
       cc.push(pb0 + d0); if (paso0 < 2 || paso0 % 2 === 1) vb[cc.length] = { centro: 0.5, ancho: Math.min(1, (paso0 < 2 ? 2 + paso0 : 3) * d0 / pb0) }; // barriga al frente
       paso0++;
     }
-    var vBi = cc.length + 1; cc = cc.concat(veces(Bm, Math.max(3, Math.round(6 * sH)))); var vBf = cc.length;
+    var vBi = cc.length + 1; cc = cc.concat(veces(Bm, Math.max(3, Math.round(4 * sH)))); var vBf = cc.length;
     var corB = {}; hasta(Bm - 6, 6, -6).forEach(function (x) { cc.push(x); corB[cc.length] = 0; });
     var nB = cc.length, resCC = M.desdeCuentas({ nombre: 'Cabeza y cuerpo', cuentas: cc, ventanas: vb, marcas: mk0, corre: corB, color: uno(V), cerrada: true }, m);
     txt.forEach(function (t, k) { var vu = resCC.vueltas[k]; vu.tramos = [{ color: t[0], texto: t[1] }]; vu.texto = 'V' + vu.v + ' (' + vu.n + '): ' + t[0] + ' ' + t[1]; });
     piezas.push({ parte: 'cabezacuerpo', nombre: 'Cabeza, cuello y cuerpo', papel: 'dino-cabezacuerpo', cantidad: 1, res: resCC, detalles: [{ tipo: 'zonas', vHf: vHf, vCf: vCf, vBf: vBf, vOjo: vOjo }],
       nota: 'Una sola pieza, de arriba hacia abajo. Empieza en óvalo sobre la coronilla: la cadeneta va de atrás (nuca) hacia adelante (hocico), y así la cabeza sale alargada. El inicio de cada vuelta (tu marcador) queda atrás, en la nuca y luego en la espalda; el hocico y la barriga quedan en la mitad de la vuelta. V1 a V' + vHf + ': cabeza. V' + (vHf + 1) + ' a V' + vCf + ': mentón y cuello (las disminuciones van juntas al frente, bajo el hocico, y así la cabeza queda echada hacia adelante). V' + (vCf + 1) + ' a V' + vBf + ': barriga (los aumentos van al frente). Después se cierra la base. Pon los ojos antes de rellenar la cabeza; rellena a medida que avanzas y, antes de las últimas 3 vueltas, pon en la base un círculo de cartón o plástico de unos ' + Math.round(Bm * (4 / m.pb4) / Math.PI * 0.8) + ' cm.' });
+    // ---------- HOCICO: óvalo en copa, cosido al frente de la cara (le da el hocico redondo del dibujo) ----------
+    var Lh = Math.max(4, Math.round(7 * sW)), ch = [2 * Lh + 4], Rh = Math.max(2, Math.round(3 * sW));
+    for (var rh = 2; rh <= Rh; rh++) ch.push(ch[rh - 2] + 6);
+    var Hh = ch[ch.length - 1], nRh = Math.max(2, Math.round(2 * sH));
+    var filasH = [[V, 'cad ' + (Lh + 2) + '; desde la 2.ª cad: ' + Lh + ' pb; 3 pb en la última cad; por el otro lado de la cadeneta: ' + (Lh - 1) + ' pb y 2 pb en la última']];
+    for (var rh2 = 2; rh2 <= Rh; rh2++) { var kh = rh2 - 2, gh = kh ? '(' + kh + ' pb, 1 aum)' : '1 aum', gh3 = kh ? '(' + kh + ' pb, 1 aum) ×3' : '3 aum', gh2 = kh ? '(' + kh + ' pb, 1 aum) ×2' : '2 aum'; filasH.push([V, gh + ', ' + (Lh - 1) + ' pb, ' + gh3 + ', ' + (Lh - 1) + ' pb, ' + gh2]); }
+    ch = ch.concat(veces(Hh, nRh));
+    piezas.push({ parte: 'hocico', nombre: 'Hocico', papel: 'dino-hocico', cantidad: 1, detalles: [{ tipo: 'ovalo', x: 1.45, z: 0.7 }],
+      res: fijar(M.desdeCuentas({ nombre: 'Hocico', cuentas: ch, color: uno(V) }, m), filasH),
+      nota: 'Óvalo tejido alrededor de una cadeneta; después de los aumentos sigue derecho y queda como una copita. No cierres: deja hebra larga. La cadeneta queda acostada (de lado a lado de la cara). Rellena un poco al coserlo.' });
     // ---------- OJOS ----------
     piezas.push({ parte: 'ojo', nombre: 'Ojos', papel: 'dino-ojo', cantidad: 2,
       res: M.desdeCuentas({ nombre: 'Ojo', cuentas: hasta(6, r6(12 * sW), 6), color: uno(o.blanco), plana: true }, m),
@@ -344,11 +354,11 @@
     piezas.push({ parte: 'pierna', nombre: 'Piernas', papel: 'dino-pierna', cantidad: 2, res: resPie, vPie: vPie,
       nota: 'Empieza por la punta del pie. El inicio de cada vuelta (tu marcador) queda abajo, en el centro de la planta. De la V1 a la V' + vPie + ' se teje el pie, que apunta hacia adelante; en la V' + vTal + ' se hace el talón con filas cortas de ida y vuelta, que doblan la pieza como una «L»; desde la V' + (vTal + 1) + ' sube la pierna derecha (las disminuciones de esa vuelta quedan al frente, en el empeine). Antes de rellenar pon en la planta un óvalo de cartón o plástico de unos ' + Math.round(vPie * h * 0.8) + ' × ' + Math.round(Pm * w / Math.PI * 0.8) + ' cm. Rellena firme. Deditos: 2 líneas bordadas sobre la punta del pie.' });
     // ---------- BRAZOS ----------
-    var Ah = r6(18 * sW), Ab = Math.min(Ah - 3, r3(15 * sW)), bra = hasta(6, Ah, 6), cb = {}; // gruesos y largos (v2)
+    var Ah = r3(15 * sW), Ab = Math.min(Ah - 3, r3(12 * sW)), bra = hasta(6, Ah - 3, 6).concat([Ah]), cb = {}; // delgados como en el dibujo (v4)
     bra = bra.concat(veces(Ah, Math.max(1, Math.round(2 * sH)))); bra.push(Ab); bra = bra.concat(veces(Ab, Math.max(3, Math.round(8 * sH))));
     piezas.push({ parte: 'brazo', nombre: 'Brazos', papel: 'dino-brazo', cantidad: 2,
       res: M.desdeCuentas({ nombre: 'Brazo', cuentas: bra, corre: cb, color: uno(V) }, m),
-      nota: 'Empieza por la mano. Rellena bien la mano y poquito el brazo para que se doble (alambre forrado solo si no es para niños pequeños).' });
+      nota: 'Empieza por la mano. Rellena bien la mano y poquito el brazo. Para doblar el codo, a la mitad del brazo da 2 o 3 puntadas por dentro que junten los dos lados de la curva (alambre forrado solo si no es para niños pequeños).' });
     // ---------- COLA: desde la punta, con los aumentos juntos abajo (técnica general): así se curva hacia arriba ----------
     var Tb = r3(30 * sW), col = [6, 9, 12], ct = {};
     while (col[col.length - 1] < Tb) { var pt0 = col[col.length - 1]; col.push(Math.min(Tb, pt0 + 3)); ct[col.length] = { centro: 0, ancho: Math.min(1, 6 / pt0) }; }
@@ -367,13 +377,14 @@
       nota: 'Se tejen alrededor de una cadeneta, de ida y de regreso: 2 de los lados y 1 del centro, más larga.' });
     // ---------- ARMADO ----------
     var vt = function (f) { return Math.max(1, Math.round(nB * f)); }, vBase = nB - 3;
-    armado.push('Ojos: círculo blanco con ojo de seguridad café, arriba de la cabeza y hacia el hocico, entre la V' + vOjo + ' y la V' + (vOjo + 2) + ', a unos ' + par(5 * sW) + ' puntos a cada lado de la línea de la cadeneta.');
+    armado.push('Ojos: círculo blanco con ojo de seguridad café, al frente de la cara, entre la V' + vOjo + ' y la V' + (vOjo + 2) + ', justo encima del hocico, a unos ' + par(6 * sW) + ' puntos a cada lado del centro.');
+    armado.push('Hocico al frente de la cara, con la cadeneta acostada, entre la V' + (vHf - 1) + ' y la V' + (vHf + 3) + ' (la parte de arriba toca justo debajo de los ojos). Rellena un poco mientras coses.');
     armado.push('Panza al frente, desde la V' + (vCf + 1) + ' (debajo del mentón) hasta la V' + vBf + ', centrada en la mitad de la vuelta.');
     armado.push('Brazos a los lados, entre la V' + (vCf + 2) + ' y la V' + (vCf + 4) + ': uno doblado con la mano en la cintura y el otro levantado y doblado, como mostrando el músculo.');
     armado.push('Piernas abajo, entre la V' + (vBf - 1) + ' y la V' + (vBase) + ', bien separadas (unos ' + par(8 * sW) + ' pb entre las dos), con el pie hacia adelante. Prende con alfileres y prueba que se pare antes de coser.');
     armado.push('Cola atrás, centrada en la columna del marcador, cosida ancha entre la V' + (vBf - 4) + ' y la V' + (vBase + 1) + ', rellenando mientras coses; la curva hacia arriba y la cola tocando el piso, para que ayude a pararse.');
     armado.push('Cresta por el centro de atrás, con los lóbulos un poquito montados como escamas: 5 grandes desde la frente hasta la nuca, 6 medianos por el cuello y la espalda, 5 chicos por la cola. Hojitas en la punta de la cola, hacia arriba y en abanico.');
-    armado.push('Cara bordada con hilo delgado: sonrisa larga a cada lado del hocico, medialuna en el cachete y pecas bajo los ojos.');
+    armado.push('Cara bordada con hilo delgado: sonrisa larga de lado a lado sobre el hocico, medialuna en el cachete y pecas bajo los ojos.');
     return { piezas: piezas, armado: armado, esBase: esBase };
   }
 

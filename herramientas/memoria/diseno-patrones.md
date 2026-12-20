@@ -44,6 +44,7 @@ Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
 
 - **Dinosaurio de pie (20-dic):** plantilla `dinosaurioDePie` (base 30 cm, chenille 6 × 4,5 en 4 cm) + `armarDino` en el visor + panel «Dinosaurio de pie» en el diseñador (`E.dino`, `COL_D`). `desdeCuentas` acepta `marcas` (puntos exactos) y `corre` (desfase fijo) para copiar un patrón escrito a mano.
 
+- **Dinosaurio v4 (20-dic):** con chenille (6 × 4,5 en 4 cm) cada vuelta es más alta que ancha: una cabeza «redonda» sale alta; para que se vea ancha se usan más puntos y menos vueltas, y el hocico va aparte. Visor: detalle `ovalo` (x, z) en `cuadritos` y brazos doblados en el codo (`doblar` en `armarDinoUno`). Generador del archivo: `hacer_dino_html_v4.js` en el espacio temporal.
 - **Dinosaurio v3 (20-dic):** pieza `dino-cabezacuerpo` (una sola pieza con zonas `vHf`/`vCf`/`vBf`/`vOjo` en el detalle `zonas`); `armarDinoUno` en `visor3d.js`. Regla aplicada: de patrones ajenos que Jennifer muestra para un pedido se toman solo técnicas generales, con cuentas propias, y el PDF no se guarda.
 
 **Decisiones de Jennifer:**
