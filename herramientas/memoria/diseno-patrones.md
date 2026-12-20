@@ -36,6 +36,8 @@ Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
 
 - **3D con cara (20-dic):** `visor3d.js` dibuja detalles nuevos: `rubor`, `boca`/`ceja` (curvas por tramos, `sombra:true` para mechones) y `redonda` (oreja de oso en medio círculo); `plantilla.js` los pone en la cabeza (animal y persona) y en la melena. Solo cambia la pantalla, no el patrón escrito. Capturas con `fotos3d.js` del scratchpad (antes/ahora).
 
+- **Plantilla igual a la v3 (20-dic):** `referencia_v3.json` guarda las vueltas de cuerpo, patas, muslos, orejas y cola del archivo v3 que Jennifer teje; `probar_plantilla.js` las compara. Cambios: `motor.js` (desfase redondeado en `operaciones`; ventana sin +1) y `plantilla.js` (disminuciones del cuerpo cada 4 desde V22, `PINTAS` y pintas de las patas de la v3). La cabeza sigue con la diagonal.
+
 **Decisiones de Jennifer:**
 - Patrones comprados o de Telegram: nunca se usan para aprender ni se guardan.
 - Modo feria en la página privada; LAROVA después de la feria.

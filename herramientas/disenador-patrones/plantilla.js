@@ -19,7 +19,7 @@
   function aMitad(n, i) { return Math.abs((i + 0.5) / n - 0.5) * n; }
   function aInicio(n, i) { var t = (i + 0.5) / n; return Math.min(t, 1 - t) * n; }
   function pintaEn(n, i, desplaz) { return desplaz.some(function (d) { return i === ((Math.round(n / 2 + d - 0.5) % n) + n) % n; }); }
-  var PINTAS = [[-9, 2, 11], [-5, 7], [-11, 0, 9], [-6, 5], [-8, 3], [-4, 6], [-2, 5]];
+  var PINTAS = [[-10, 2, 10], [-6, 6], [-12, 0, 8], [-7, 5], [-8, 2], [-5, 5], [-3, 5]]; // pintitas del cuerpo de la versión 3 (20 cm)
   var OJOS = [6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24];
 
   function perritoSentado(o, m) {
@@ -73,7 +73,7 @@
     var Bm = r6(60 * sW), Nk = Math.min(Bm - 6, r6(36 * sW)), cue = hasta(6, Bm, 6), dFin = cue.length;
     cue = cue.concat(veces(Bm, Math.max(2, Math.round(10 * sH))));
     var T = Math.max(4, Math.round(18 * sH)), D = (Bm - Nk) / 6, n = Bm, decs = {};
-    for (var j = 0; j < D; j++) decs[Math.round((j + 0.5) * T / D)] = true;
+    var pasoD = Math.max(2, Math.floor(T / (D + 0.5))); for (var j = 0; j < D; j++) decs[1 + j * pasoD] = true; // como la versión 3: V22, V26, V30 y V34 a 20 cm
     for (var k = 0; k < T; k++) { if (decs[k]) n -= 6; cue.push(n); }
     var inicioLomo = dFin + 3, cadaPinta = Math.max(2, Math.round(3 * sH)), filasPinta = {};
     if (o.pintas) for (var f = dFin + 5, q = 0; f < cue.length - 3; f += cadaPinta, q++) filasPinta[f] = PINTAS[q % PINTAS.length].map(function (d) { return d * Bm / 60; });
@@ -92,11 +92,12 @@
     // ---------- PATAS DELANTERAS ----------
     var P = r6(24 * sW), L = Math.min(P - 3, r3(18 * sW)), d1 = Math.max(1, Math.round((P - L) * 2 / 3)), d2 = P - L - d1;
     var pat = hasta(6, P, 6).concat(veces(P, Math.max(1, Math.round(3 * sH)))), vd = {};
-    pat.push(P - d1); vd[pat.length] = { centro: 0.5, ancho: (2 * d1 + 2) / P };
-    if (d2 > 0) { pat.push(L); vd[pat.length] = { centro: 0.5, ancho: (2 * d2 + 2) / (P - d1) }; }
+    pat.push(P - d1); vd[pat.length] = { centro: 0.5, ancho: 2 * d1 / P }; // disminuciones juntas al frente: «8 pb, 4 dism, 8 pb»
+    if (d2 > 0) { pat.push(L); vd[pat.length] = { centro: 0.5, ancho: 2 * d2 / (P - d1) }; }
     var largoPata = Math.max(pat.length + 4, Math.round(24 * sH));
     while (pat.length < largoPata) pat.push(L);
-    var filasPata = {}; if (o.pintas) [0.45, 0.6, 0.75, 0.9].forEach(function (fr, x) { filasPata[Math.round(largoPata * fr)] = [[1], [-2], [2], [-1]][x]; });
+    var filasPata = {}, iniP = Math.round(largoPata * 0.46), pasoP = Math.max(2, Math.round(largoPata / 6));
+    if (o.pintas) [[1], [-3], [1], [-1]].forEach(function (d, x) { var f = iniP + x * pasoP; if (f <= largoPata) filasPata[f] = d; }); // como la versión 3: V11, V15, V19 y V23
     var resPat = M.desdeCuentas({ nombre: 'Pata delantera', cuentas: pat, ventanas: vd, color: function (v, n, i) { return pintaEn(n, i, filasPata[v] || []) ? dos : base; } }, m);
     var vU = P / 6, detPat = [-0.07, 0, 0.07].map(function (d) { return { tipo: 'una', v: Math.max(1, vU - 1), v2: vU + 1, t: 0.5 + d }; });
     piezas.push({ parte: 'patad', nombre: 'Patas delanteras', papel: 'patas-delanteras', cantidad: 2, res: resPat, detalles: detPat,

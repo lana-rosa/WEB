@@ -11,6 +11,17 @@ const v3 = P.perritoSentado({alto: 20, hocico: 'medio', orejas: 'caidas', base: 
 const cab = v3.piezas[0].res.vueltas.map(v => v.n);
 ok(cab.slice(0, 12).join() === '6,12,18,24,30,36,36,36,36,36,36,36' && Math.max(...cab) === 72, 'cabeza igual a la v3: ' + cab.join());
 ok(v3.armado[0].includes('V15 y V16'), 'ojos entre V15 y V16');
+// vuelta por vuelta: cuerpo, patas, muslos, orejas y cola iguales al archivo de la versión 3 (referencia_v3.json)
+{
+  const ref = require('./referencia_v3.json').piezas;
+  const r3 = P.perritoSentado({alto: 20, especie: 'perro', hocico: 'medio', orejas: 'caidas', cola: 'normal', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'}, {pb4: 10, v4: 10});
+  Object.entries(ref).forEach(([parte, filas]) => {
+    const pz = r3.piezas.find(p => p.parte === parte), color = parte === 'cola' ? 'NEGRO' : null;
+    const mias = pz.res.vueltas.map(v => v.tramos.map(b => (b.color ? b.color + ' ' : '') + b.texto).join(' · '));
+    ok(mias.length === filas.length, parte + ': ' + mias.length + ' vueltas, la v3 tiene ' + filas.length);
+    filas.forEach((f, i) => { const m = i === 0 ? mias[0].replace(/6 pb$/, '6 pb en am') : mias[i]; ok(m === f || (i === 1 && m.replace(' en am', '') === f), parte + ' V' + (i + 1) + ': «' + m + '» en vez de «' + f + '»'); });
+  });
+}
 // persona de pie
 {
   let f2 = 0;

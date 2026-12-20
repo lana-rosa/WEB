@@ -90,7 +90,8 @@
     if (d === 0) return rep('pb', nEnt);
     var k = Math.abs(d), op = d > 0 ? 'aum' : 'dism', usa = op === 'aum' ? 1 : 2, seg = nEnt / k;
     var marcas = {}, i;
-    for (i = 0; i < k; i++) marcas[Math.floor(desfase * (seg - usa) + i * seg)] = true;
+    var corre = Math.round(desfase * (seg - usa)); // en las vueltas corridas, el primer aumento va a media distancia (redondeado hacia arriba, como la versión 3 del perrito)
+    for (i = 0; i < k; i++) marcas[Math.floor(corre + i * seg)] = true;
     var res = []; i = 0;
     while (i < nEnt) {
       if (marcas[i] && (op === 'aum' || i + 1 < nEnt)) { res.push(op); i += usa; }
@@ -120,7 +121,7 @@
   function operacionesVentana(nEnt, d, centro, ancho, desfase) {
     if (d === 0) return rep('pb', nEnt);
     var k = Math.abs(d), op = d > 0 ? 'aum' : 'dism', usa = op === 'aum' ? 1 : 2;
-    ancho = Math.max(ancho, k * usa + 1); ancho = Math.min(ancho, nEnt);
+    ancho = Math.max(ancho, k * usa); ancho = Math.min(ancho, nEnt);
     var paso = ancho / k, ini = centro - ancho / 2, marcas = {}, i;
     for (i = 0; i < k; i++) {
       var pos = Math.floor(ini + i * paso + desfase * (paso - usa));
