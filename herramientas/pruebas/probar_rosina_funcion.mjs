@@ -84,6 +84,13 @@ console.log('\n[Núcleo: códigos, tarjetas y limpieza]');
   const sd = NUCLEO.procesarRespuesta('No tengo ese dato. Escríbenos por WhatsApp. [[SIN_DATO]]', mapa);
   verificar('[[SIN_DATO]] se detecta y se quita (también en minúsculas)', sd.sinDato === true && sd.texto === 'No tengo ese dato. Escríbenos por WhatsApp.' && NUCLEO.procesarRespuesta('x [[sin_dato]]', mapa).sinDato === true, sd);
   verificar('un texto normal con corchetes comunes no se toca', NUCLEO.procesarRespuesta('Usa aguja [3,5 mm] y [lana] fina', mapa).texto === 'Usa aguja [3,5 mm] y [lana] fina');
+  // Respaldo por nombre (20-dic-2026): el modelo nombra productos sin escribir códigos.
+  const n1 = REGALOS[1].nombre, n2 = REGALOS[2].nombre, n3 = REGALOS[3].nombre, n4 = REGALOS[4].nombre;
+  const pn = NUCLEO.procesarRespuesta('Te muestro: ' + n2.toUpperCase() + ', ' + n1 + ', ' + n3 + ' y ' + n4 + '. ¿Cuál te gusta?', mapa);
+  verificar('sin códigos, los nombres exactos del catálogo (sin importar mayúsculas) arman hasta 3 tarjetas en orden de aparición', pn.productos.length === 3 && pn.productos.map((x) => x.id).join() === [REGALOS[2].id, REGALOS[1].id, REGALOS[3].id].join(), pn.productos.map((x) => x.nombre));
+  verificar('con un código válido NO se usa el respaldo por nombre', NUCLEO.procesarRespuesta('Mira ' + n1 + ' y ' + n2 + ' [[T3]]', mapa).productos.length === 1);
+  verificar('con [[SIN_DATO]] tampoco se usa el respaldo', NUCLEO.procesarRespuesta('Tenemos ' + n1 + '. [[SIN_DATO]]', mapa).productos.length === 0);
+  verificar('un texto sin nombres del catálogo no genera tarjetas', NUCLEO.procesarRespuesta('Hola, ¿en qué te ayudo? Hay muchos llaveros lindos.', mapa).productos.length === 0);
   const est = REGALOS.find((x) => x.personalizable_base); const ya = REGALOS.find((x) => x.en_existencia && !x.personalizable_base); const enc = REGALOS.find((x) => !x.en_existencia && !x.personalizable_base);
   verificar('el estado de cada tarjeta sale del inventario: existencia, encargo o personalizado', NUCLEO.estadoDe(est) === 'personalizado' && NUCLEO.estadoDe(ya) === 'existencia' && NUCLEO.estadoDe(enc) === 'encargo');
   const p = NUCLEO.limpiarPregunta('Soy ana@correo.com, mi cel 320 507 2801 y mi cédula 1053123456; ver https://x.co/a?b=1 y www.sitio.com ¿tienen un oso?');
