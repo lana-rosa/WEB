@@ -28,8 +28,10 @@
     var cOrejas = o.orejasColor === 'base' ? base : dos, cCola = o.colaColor === 'base' ? base : dos;
 
     // ---------- CABEZA: empieza en la punta del hocico; el inicio de la vuelta queda bajo el mentón ----------
-    var Mh = r6(36 * sW), Hm = Math.max(r6(72 * sW), Mh + 12);
-    var largo = { corto: 3, medio: 6, largo: 9 }[o.hocico] || 6, Lm = Math.max(1, Math.round(largo * sH));
+    // especie: perro (por defecto), gato, oso o conejo. Cambia el ancho del hocico, las orejas y la cola.
+    var esp = o.especie || 'perro', anchoHocico = { perro: 36, gato: 30, oso: 34, conejo: 30 }[esp] || 36;
+    var Mh = r6(anchoHocico * sW), Hm = Math.max(r6(72 * sW), Mh + 12);
+    var largo = { muycorto: 1, corto: 3, medio: 6, largo: 9 }[o.hocico] || 6, Lm = Math.max(1, Math.round(largo * sH));
     var cab = hasta(6, Mh, 6).concat(veces(Mh, Lm));
     var mFin = cab.length, F = (Hm - Mh) / 6;
     cab = cab.concat(hasta(Mh + 6, Hm, 6)); var fFin = cab.length;
@@ -101,24 +103,41 @@
     piezas.push({ parte: 'patat', nombre: 'Muslos (patas traseras)', papel: 'muslos', cantidad: 2, res: resMus, nota: 'Bolitas para los muslos. Rellena y cierra; deja hebra larga para coserlas a los lados.' });
 
     // ---------- OREJAS ----------
-    var E = r6(24 * sW), ore;
-    if (o.orejas === 'paradas') {
+    var E = r6(24 * sW), ore, tipoO = o.orejas || 'caidas';
+    var NOMBRE_O = { caidas: 'Orejas caídas', paradas: 'Orejas paradas', gato: 'Orejas de gato', redondas: 'Orejas redondas', largas: 'Orejas largas' };
+    var PAPEL_O = { caidas: 'orejas-caidas', paradas: 'orejas-paradas', gato: 'orejas-paradas', redondas: 'orejas-redondas', largas: 'orejas-paradas' };
+    if (tipoO === 'paradas') {
       ore = [6]; for (var x = 9; x < E; x += 3) ore.push(x); ore.push(E);
       ore = ore.concat(veces(E, Math.max(2, Math.round(4 * sH))));
+    } else if (tipoO === 'gato') { // triángulo pequeño
+      var Eg = r6(18 * sW); ore = [6]; for (var xg = 9; xg < Eg; xg += 3) ore.push(xg); ore.push(Eg);
+      ore = ore.concat(veces(Eg, Math.max(1, Math.round(2 * sH))));
+    } else if (tipoO === 'redondas') { // medio círculo
+      var Er = r6(24 * sW); ore = hasta(6, Er, 6).concat(veces(Er, Math.max(1, Math.round(2 * sH))));
+    } else if (tipoO === 'largas') { // conejo: largas y angostas
+      var El = r3(18 * sW); ore = [6]; for (var xl = 9; xl <= El; xl += 3) ore.push(xl);
+      ore = ore.concat(veces(El, Math.max(6, Math.round(16 * sH)))).concat([r3(El * 0.84), r3(El * 0.67)]);
     } else {
       ore = [6, 6]; for (var y = 12; y <= E; y += 6) { ore.push(y); ore.push(y); }
       ore = ore.concat(veces(E, Math.max(1, Math.round(3 * sH)))).concat(veces(r3(E * 0.875), 2)).concat(veces(r3(E * 0.75), Math.max(2, Math.round(4 * sH))));
     }
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
-    piezas.push({ parte: 'oreja', nombre: o.orejas === 'paradas' ? 'Orejas paradas' : 'Orejas caídas', papel: o.orejas === 'paradas' ? 'orejas-paradas' : 'orejas-caidas', cantidad: 2, res: resOre,
+    piezas.push({ parte: 'oreja', nombre: NOMBRE_O[tipoO] || 'Orejas', papel: PAPEL_O[tipoO] || 'orejas-caidas', cantidad: 2, res: resOre,
       nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. Deja hebra larga para coser.' });
 
     // ---------- COLA ----------
-    var tc = r3(12 * sW), col = [6]; for (var z = 9; z < tc; z += 3) col.push(z); col.push(tc);
-    col = col.concat(veces(tc, Math.max(3, Math.round(12 * sH))));
-    var resCol = M.desdeCuentas({ nombre: 'Cola', cuentas: col, color: function () { return cCola; } }, m);
-    piezas.push({ parte: 'cola', nombre: 'Cola', papel: 'cola', cantidad: 1, res: resCol, nota: 'No la rellenes. Aplana y une con ' + Math.floor(tc / 2) + ' pb; deja hebra para coser.' });
+    var tipoC = o.cola || { gato: 'larga', oso: 'bolita', conejo: 'bolita' }[esp] || 'normal';
+    if (tipoC === 'bolita') {
+      var Bc = r6(Math.max(12, (esp === 'conejo' ? 24 : 18) * sW)), colB = hasta(6, Bc, 6).concat(veces(Bc, Math.max(1, Math.round(2 * sH)))).concat(hasta(Bc - 6, 6, -6));
+      var resColB = M.desdeCuentas({ nombre: 'Cola', cuentas: colB, color: function () { return cCola; }, cerrada: true }, m);
+      piezas.push({ parte: 'cola', nombre: 'Cola (bolita)', papel: 'cola-bolita', cantidad: 1, res: resColB, nota: 'Bolita: rellena un poquito y cierra. Se cose atrás, abajo.' });
+    } else {
+      var tc = r3((tipoC === 'larga' ? 9 : 12) * sW), col = [6]; for (var z = 9; z < tc; z += 3) col.push(z); col.push(tc);
+      col = col.concat(veces(tc, Math.max(3, Math.round((tipoC === 'larga' ? 22 : 12) * sH))));
+      var resCol = M.desdeCuentas({ nombre: 'Cola', cuentas: col, color: function () { return cCola; } }, m);
+      piezas.push({ parte: 'cola', nombre: tipoC === 'larga' ? 'Cola larga' : 'Cola', papel: 'cola', cantidad: 1, res: resCol, nota: 'No la rellenes. Aplana y une con ' + Math.floor(tc / 2) + ' pb; deja hebra para coser.' });
+    }
 
     var o1 = fFin + Math.round(3 * sH), o2 = fFin + Math.round(7 * sH);
     armado.push('Orejas a los lados de la cabeza, entre V' + o1 + ' y V' + o2 + (o.cara ? ', sobre el color de la cara.' : '.'));
@@ -224,6 +243,13 @@
     return { piezas: piezas, armado: armado, ojoMm: ojoMm };
   }
 
-  var exp = { perritoSentado: perritoSentado, personaDePie: personaDePie };
+  // Valores de partida de cada especie (se pueden cambiar después)
+  var ESPECIES = {
+    perro: { hocico: 'medio', orejas: 'caidas', cola: 'normal' },
+    gato: { hocico: 'muycorto', orejas: 'gato', cola: 'larga' },
+    oso: { hocico: 'corto', orejas: 'redondas', cola: 'bolita' },
+    conejo: { hocico: 'muycorto', orejas: 'largas', cola: 'bolita' }
+  };
+  var exp = { perritoSentado: perritoSentado, animalSentado: perritoSentado, personaDePie: personaDePie, ESPECIES: ESPECIES };
   if (typeof module !== 'undefined' && module.exports) module.exports = exp; else raiz.LRPlantillas = exp;
 })(this);

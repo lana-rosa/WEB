@@ -85,12 +85,13 @@ input[type=color]{padding:2px;width:64px}
 <main class="band"><div class="wrap grid">
   <section>
     <div class="panel" id="panel-plantilla" hidden>
-      <h2>Perrito sentado de Lana Rosa</h2>
+      <h2>Animal sentado de Lana Rosa</h2>
       <p class="nota" style="margin-top:0">Con las proporciones del perrito sentado de nuestra página: cabeza grande, hocico, patas largas adelante y muslos redondos. Cambia el alto y los colores: todas las piezas se recalculan.</p>
       <div class="campos">
+        <label for="t-especie">Animal<select id="t-especie"><option value="perro">Perro</option><option value="gato">Gato</option><option value="oso">Oso</option><option value="conejo">Conejo</option></select></label>
         <label for="t-alto">Alto sentado (cm)<input id="t-alto" type="number" inputmode="decimal" min="8" max="45" step="1"></label>
-        <label for="t-hocico">Hocico<select id="t-hocico"><option value="corto">Corto</option><option value="medio">Medio</option><option value="largo">Largo</option></select></label>
-        <label for="t-orejas">Orejas<select id="t-orejas"><option value="caidas">Caídas</option><option value="paradas">Paradas</option></select></label>
+        <label for="t-hocico">Hocico<select id="t-hocico"><option value="muycorto">Muy corto</option><option value="corto">Corto</option><option value="medio">Medio</option><option value="largo">Largo</option></select></label>
+        <label for="t-orejas">Orejas<select id="t-orejas"><option value="caidas">Caídas</option><option value="paradas">Paradas</option><option value="gato">De gato</option><option value="redondas">Redondas (oso)</option><option value="largas">Largas (conejo)</option></select></label>
         <span></span>
         <label class="full" for="t-base">Color principal<span class="conColor"><span class="sw" id="sw-base"></span><select id="t-base"></select></span></label>
         <label class="full" for="t-dos">Color de las manchas<span class="conColor"><span class="sw" id="sw-dos"></span><select id="t-dos"></select></span></label>
@@ -98,7 +99,8 @@ input[type=color]{padding:2px;width:64px}
         <label class="check full" for="t-lomo"><input id="t-lomo" type="checkbox"> Lomo de color de manchas</label>
         <label class="check full" for="t-pintas"><input id="t-pintas" type="checkbox"> Pintitas en el pecho y las patas</label>
         <label for="t-orejasColor">Color de orejas<select id="t-orejasColor"><option value="dos">De manchas</option><option value="base">Principal</option></select></label>
-        <label for="t-colaColor">Color de cola<select id="t-colaColor"><option value="dos">De manchas</option><option value="base">Principal</option></select></label>
+        <label for="t-cola">Cola<select id="t-cola"><option value="normal">Normal</option><option value="larga">Larga (gato)</option><option value="bolita">Bolita</option></select></label>
+          <label for="t-colaColor">Color de cola<select id="t-colaColor"><option value="dos">De manchas</option><option value="base">Principal</option></select></label>
       </div>
       <h2 style="margin-top:16px;font-size:18px">Armado</h2>
       <ul id="armado" class="nota" style="padding-left:18px"></ul>
@@ -343,7 +345,7 @@ function chips() {
     return;
   }
   $('chips').innerHTML = E.piezas.map((p, i) => `<button type="button" class="chip min" aria-pressed="${i === E.activa}" data-i="${i}">${esc(p.nombre || 'Pieza')}</button>`).join('')
-    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="a-plantilla">Plantilla: perrito sentado</button><button type="button" class="min" id="a-persona">Plantilla: persona de pie</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
+    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="a-plantilla">Plantilla: animal sentado</button><button type="button" class="min" id="a-persona">Plantilla: persona de pie</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
 }
 function formulario() {
   $('panel-plantilla').hidden = !enPlantilla() || !!enPersona(); $('panel-persona').hidden = !enPersona(); $('panel-pieza').hidden = !!enPlantilla(); $('det-buscar').hidden = !!enPlantilla();
@@ -358,6 +360,7 @@ function formulario() {
   if (enPlantilla()) {
     const o = E.plantilla;
     $('t-alto').value = o.alto; $('t-hocico').value = o.hocico; $('t-orejas').value = o.orejas;
+    $('t-especie').value = o.especie || 'perro'; $('t-cola').value = o.cola || PL.ESPECIES[o.especie || 'perro'].cola;
     $('t-base').innerHTML = opcionesColor(o.base); $('t-dos').innerHTML = opcionesColor(o.dos);
     $('sw-base').style.background = hex(o.base); $('sw-dos').style.background = hex(o.dos);
     ['cara', 'lomo', 'pintas'].forEach(k => $('t-' + k).checked = !!o[k]);
@@ -598,6 +601,7 @@ document.addEventListener('change', e => {
     const k = t.id.slice(2), o = E.plantilla;
     if (k === 'alto') { const v = parseFloat(t.value); if (v >= 8 && v <= 45) o.alto = v; }
     else if (t.type === 'checkbox') o[k] = t.checked; else o[k] = t.value;
+    if (k === 'especie') Object.assign(o, PL.ESPECIES[t.value]); // valores de partida de la especie
     todo(); return;
   }
   if (t.id === 'linea') {

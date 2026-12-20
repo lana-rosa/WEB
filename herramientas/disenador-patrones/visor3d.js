@@ -179,6 +179,11 @@
         case 'piernas':
           var rb = radioEn(anC, Hc * 0.2);
           [-1, 1].forEach(function (s) { f.push(mat(-90 * G, 0, 0, s * rb * 0.5, r, rb * 0.55 + L, s < 0)); }); break;
+        case 'orejas-redondas':
+          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -25 * G, s * Rh * 0.62, cabezaY + Rh * 0.72 + L * 1.05, horizontal ? -Lh * 0.12 : 0, s < 0)); }); break;
+        case 'cola-bolita':
+          var yb = Hc * 0.16, rbol = radioEn(anC, yb) * 0.92;
+          f.push(mat(-90 * G, 0, 0, 0, yb, -(rbol + L * 0.25))); break;
         case 'cola':
           var yc = Hc * 0.2, rcol = radioEn(anC, yc) * 0.9;
           f.push(mat(110 * G, 0, 0, 0, yc + 0.34 * L, -(rcol + 0.94 * L))); break;
