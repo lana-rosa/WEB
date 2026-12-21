@@ -402,9 +402,11 @@
     var sm = []; for (var k = 0; k <= 12; k++) { var u = k / 6 - 1; sm.push(sobre(Z.vHf - 0.4 + 0.9 * (1 - u * u), 0.5 + u * 0.13, 0.04)); }
     salida.push({ tipo: 'curva', p: sm, w: rCab * 0.05, c: amar, n: [0, -0.2, 1] });
     [-1, 1].forEach(function (s) {
-      var e = sobre(Z.vOjo + 0.8, 0.5 + s * 0.062, -rO * 0.1);
-      salida.push({ tipo: 'bola', p: [e], r: rO, c: blanco, ancho: 1 });
-      salida.push({ tipo: 'bola', p: [add(e, [s * rO * 0.12, 0, rO * 0.7])], r: rO * 0.55, c: '#4a2a14', ancho: 1 });
+      // ojos al frente y juntos, como en el dibujo: el círculo blanco tejido queda plano contra la cara y el ojo café, grande, mira al frente
+      var e = sobre(Z.vOjo + 0.9, 0.5 + s * 0.05, rO * 0.12);
+      salida.push({ tipo: 'bola', p: [e], r: rO, c: blanco, ancho: 1, prof: 0.45 });
+      salida.push({ tipo: 'bola', p: [add(e, [-s * rO * 0.08, -rO * 0.05, rO * 0.32])], r: rO * 0.62, c: '#4a2a14', ancho: 1, prof: 0.55 });
+      salida.push({ tipo: 'bola', p: [add(e, [-s * rO * 0.2, rO * 0.22, rO * 0.62])], r: rO * 0.13, c: '#ffffff', ancho: 1, prof: 0.5 });
     });
     // brazos: uno en la cintura y otro levantado
     if (bra) {
