@@ -408,6 +408,19 @@
       salida.push({ tipo: 'bola', p: [add(e, [-s * rO * 0.08, -rO * 0.05, rO * 0.32])], r: rO * 0.62, c: '#4a2a14', ancho: 1, prof: 0.55 });
       salida.push({ tipo: 'bola', p: [add(e, [-s * rO * 0.2, rO * 0.22, rO * 0.62])], r: rO * 0.13, c: '#ffffff', ancho: 1, prof: 0.5 });
     });
+    // bordados: medialuna en cada cachete (al final de la sonrisa) y «S» verdes sobre la panza
+    [-1, 1].forEach(function (s) {
+      var ml = []; for (var k = 0; k <= 8; k++) { var u = k / 8, a = Math.PI * (u - 0.5); ml.push(sobre(Z.vHf - 0.6 + 1.3 * Math.sin(a), 0.5 + s * (0.155 + 0.025 * Math.cos(a)), 0.05)); }
+      salida.push({ tipo: 'curva', p: ml, w: rCab * 0.06, c: amar, n: [s * 0.5, 0, 0.85] });
+    });
+    if (pz) {
+      var hVs = Math.max(1e-3, (yAt(Z.vBf) - yAt(Z.vCf)) / Math.max(1, Z.vBf - Z.vCf)), aVs = dimP.largo / hVs / 2, vcS = Z.vCf + 0.2 + aVs, verdeS = '#1f5a33';
+      [[-0.55, -0.045], [-0.15, 0.05], [0.2, -0.03], [0.55, 0.045], [-0.3, 0.012], [0.38, 0.0]].forEach(function (q) {
+        var v0 = vcS + q[0] * aVs, t0 = 0.5 + q[1], pts = [];
+        for (var k = 0; k <= 10; k++) { var u = k / 10; pts.push(sobre(v0 - 0.8 + 1.6 * u, t0 + 0.017 * Math.sin(2 * Math.PI * u), 0.04)); }
+        salida.push({ tipo: 'curva', p: pts, w: rCab * 0.05, c: verdeS, n: [0, 0, 1] });
+      });
+    }
     // brazos: uno en la cintura y otro levantado
     if (bra) {
       var vS = Z.vCf + 3, yS = yTop - yAt(vS), rS = rAt(vS), La = bra.geo.alto, ye = La * 0.48;
