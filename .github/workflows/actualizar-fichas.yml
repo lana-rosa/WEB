@@ -4,7 +4,7 @@ name: Actualizar fichas de producto
 # (precio, descripción, disponibilidad, foto), las revisa y, solo si algo cambió y todo está bien, las publica.
 # Pedido de Jennifer, 21-dic-2026. Ver herramientas/generar_fichas.py.
 # - Solo LEE el inventario (llave pública, la misma de la web). No escribe en Supabase.
-# - Solo deja pasar cambios en productos/ y sitemap.xml; cualquier otro archivo se descarta.
+# - Solo deja pasar cambios en productos/, sitemap.xml y js/fichas-producto.js (índice que usa la tienda); cualquier otro archivo se descarta.
 # - Si la revisión encuentra un error, se detiene y no publica. Cada cambio queda en el historial y se puede revertir.
 on:
   schedule:
@@ -36,13 +36,13 @@ jobs:
         run: python3 herramientas/sincronizar_encabezado.py
       - name: Dejar solo cambios de productos y sitemap
         run: |
-          git diff --name-only | grep -vE '^(productos/|sitemap\.xml$)' | xargs -r git checkout --
+          git diff --name-only | grep -vE '^(productos/|sitemap\.xml$|js/fichas-producto\.js$)' | xargs -r git checkout --
           git ls-files --others --exclude-standard | grep -v '^productos/' | xargs -r rm -f
           git status --short
       - name: Guardar en main
         id: guardar
         run: |
-          git add productos sitemap.xml
+          git add productos sitemap.xml js/fichas-producto.js
           if git diff --cached --quiet; then echo "Sin cambios"; echo "cambio=no" >> "$GITHUB_OUTPUT"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
