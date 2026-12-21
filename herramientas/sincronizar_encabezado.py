@@ -471,11 +471,13 @@ SOLO_PIE = ('404.html', 'baja-recordatorios.html')
 def main():
     # el pie modelo es el de las páginas comunes (contacto.html no tiene casa, así que nunca se modifica)
     modelo = None
-    archivos = sorted(glob.glob(os.path.join(RAIZ, '*.html'))) + [os.path.join(RAIZ, 'p', 'index.html')] + sorted(glob.glob(os.path.join(RAIZ, 'merceria', '**', 'index.html'), recursive=True)) + sorted(glob.glob(os.path.join(RAIZ, 'revista', '*', 'index.html'))) + sorted(glob.glob(os.path.join(RAIZ, 'academy', '**', 'index.html'), recursive=True))
+    archivos = sorted(glob.glob(os.path.join(RAIZ, '*.html'))) + [os.path.join(RAIZ, 'p', 'index.html')] + sorted(glob.glob(os.path.join(RAIZ, 'merceria', '**', 'index.html'), recursive=True)) + sorted(glob.glob(os.path.join(RAIZ, 'revista', '*', 'index.html'))) + sorted(glob.glob(os.path.join(RAIZ, 'productos', '*', 'index.html'))) + sorted(glob.glob(os.path.join(RAIZ, 'academy', '**', 'index.html'), recursive=True))
     for f in archivos:
         rel = os.path.relpath(f, RAIZ).replace(os.sep, '/')
         # merceria/index.html -> merceria; merceria/catalogo/index.html -> merceria-catalogo
         n = rel[:-len('/index.html')].replace('/', '-') if rel.endswith('/index.html') else rel[:-5]
+        if n.startswith('productos-'):
+            CASA_DE.setdefault(n, 'crochet')   # páginas propias de producto (generar_fichas.py): menú y pie de la Tienda
         if rel in SOLO_PIE:
             # páginas sin menú que sí llevan el pie unificado (23-oct-2026): solo se renueva el bloque del pie
             t = open(f, encoding='utf-8').read()
