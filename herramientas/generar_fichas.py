@@ -156,6 +156,21 @@ def main():
         if not simular:
             os.makedirs(os.path.dirname(destino), exist_ok=True)
             open(destino, 'w', encoding='utf-8').write(t)
+    if not simular and not solo:
+        # sitemap.xml: se reemplazan solo las direcciones /productos/ (las demás no se tocan)
+        import datetime
+        sm_path = os.path.join(RAIZ, 'sitemap.xml')
+        sm = open(sm_path, encoding='utf-8').read()
+        sm = re.sub(r'\s*<url>\s*<loc>' + re.escape(SITIO) + r'/productos/[^<]*</loc>.*?</url>', '', sm, flags=re.S)
+        hoy = datetime.date.today().isoformat()
+        bloques = ''.join(f'\n  <url>\n    <loc>{SITIO}{u}</loc>\n    <lastmod>{hoy}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>' for _, u in hechas)
+        sm = sm.replace('\n</urlset>', bloques + '\n</urlset>', 1)
+        open(sm_path, 'w', encoding='utf-8').write(sm)
+        # avisa (sin borrar) si quedan carpetas de productos que ya no salen en la tienda
+        actuales = {u.strip('/').split('/')[-1] for _, u in hechas}
+        sobran = [d for d in os.listdir(os.path.join(RAIZ, 'productos')) if d not in actuales]
+        if sobran:
+            print('OJO, carpetas que ya no corresponden a un producto (revisar y borrar a mano):', ', '.join(sobran))
     for n, u in hechas:
         print(('(simulación) ' if simular else '') + u, '←', n)
     print(len(hechas), 'páginas')
