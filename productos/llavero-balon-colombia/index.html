@@ -296,22 +296,48 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main id="contenido-principal" tabindex="-1" class="contenedor">
   <nav class="migas" aria-label="Estás en"><a href="/">Inicio</a> › <a href="/tienda.html">Tienda</a> › <a href="/tienda.html#llaveros">Llaveros</a> › <span>Llavero Balón Colombia</span></nav>
   <div class="ficha-grid">
-    <figure class="ficha-foto"><img src="/img/productos/llavero-balon-colombia.jpg" alt="Llavero Balón Colombia, tejido a mano por Lana Rosa Crochet" decoding="async"></figure>
+    <figure class="ficha-foto"><img id="ficha-foto" src="/img/productos/llavero-balon-colombia.jpg" alt="Llavero Balón Colombia, tejido a mano por Lana Rosa Crochet" decoding="async"></figure>
     <div>
       <p class="eslogan">Llaveros · Lana Rosa Crochet</p>
       <h1>Llavero Balón Colombia</h1>
-      <p class="ficha-precio">$15.000 <small>COP</small></p>
-      <p>Un balón de fútbol tejido a mano con los colores de la selección Colombia, ideal para los amantes del fútbol que quieren llevar su pasión a todos lados. Un accesorio artesanal lleno de orgullo tricolor.</p>
+      <p class="ficha-precio"><span id="ficha-precio">$15.000</span> <small>COP</small></p>
+      <p id="ficha-descripcion">Un balón de fútbol tejido a mano con los colores de la selección Colombia, ideal para los amantes del fútbol que quieren llevar su pasión a todos lados. Un accesorio artesanal lleno de orgullo tricolor.</p>
+      <p class="ficha-entrega" id="ficha-retirado" hidden>Este producto ya no está disponible en la tienda. <a href="/tienda.html#llaveros">Mira otros llaveros</a> o <a href="/personaliza.html">pide uno personalizado</a>.</p>
       <ul class="ficha-datos"><li>Material: Hilo de algodón/acrílico y relleno sintético</li><li>Técnica: Amigurumi (tejido a mano)</li><li>Uso: Accesorio decorativo o regalo</li></ul>
-      <p class="ficha-entrega"><strong>⏱ Tiempo de entrega:</strong> Se despacha el siguiente día hábil. Envíos a toda Colombia.</p>
+      <p class="ficha-entrega"><strong>⏱ Tiempo de entrega:</strong> <span id="ficha-entrega">Se despacha el siguiente día hábil</span>. Envíos a toda Colombia.</p>
       <div class="ficha-acciones">
-        <a class="boton-primario" href="/tienda.html?producto=e559d7db-6ead-43df-8c15-9145871c735e">Comprar</a>
+        <a class="boton-primario" id="ficha-comprar" href="/tienda.html?producto=e559d7db-6ead-43df-8c15-9145871c735e">Comprar</a>
         <a class="ed-enlace" href="/tienda.html#llaveros">Ver más llaveros →</a>
       </div>
       <h2>Cuidados</h2><ul class="ficha-datos"><li>No usar secadora</li></ul>
       <p style="margin-top:18px">¿Lo quieres con otros colores o de una persona o mascota? <a href="/personaliza.html">Personaliza el tuyo</a>.</p>
     </div>
   </div>
+  <script>
+  // Datos en vivo: precio, disponibilidad, descripción y foto se leen del inventario al abrir la página (generar_fichas.py, 21-dic-2026).
+  (function () {
+    var ID = 'e559d7db-6ead-43df-8c15-9145871c735e', K = 'sb_publishable_2TQ_piaHlSMHa79zjmOOXg_6bEwgkKD';
+    fetch('https://ngjoognzvehwjtpqwrqe.supabase.co/rest/v1/rpc/obtener_tienda_web', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (lista) {
+        if (!lista || !lista.length) return;
+        var p = null;
+        for (var i = 0; i < lista.length; i++) if (lista[i].id === ID) { p = lista[i]; break; }
+        if (!p) {
+          document.getElementById('ficha-retirado').hidden = false;
+          document.getElementById('ficha-comprar').hidden = true;
+          return;
+        }
+        var v = Math.round(Number(p.precio));
+        if (v > 0) document.getElementById('ficha-precio').textContent = '$' + v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        if (p.descripcion_web) document.getElementById('ficha-descripcion').textContent = String(p.descripcion_web).replace(/\s+/g, ' ').trim();
+        document.getElementById('ficha-entrega').textContent = p.disponible_web ? 'Se despacha el siguiente día hábil' : '8 días hábiles de elaboración; se despacha el siguiente día hábil';
+        var img = document.getElementById('ficha-foto');
+        if (p.foto_url && img.getAttribute('src') !== '/img/productos/' + p.foto_url) img.src = '/img/productos/' + encodeURIComponent(p.foto_url);
+      })
+      .catch(function () {});
+  })();
+  </script>
 </main>
 
 <!-- PIE:INICIO (generado) -->

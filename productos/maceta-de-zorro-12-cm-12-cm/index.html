@@ -296,22 +296,48 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <main id="contenido-principal" tabindex="-1" class="contenedor">
   <nav class="migas" aria-label="Estás en"><a href="/">Inicio</a> › <a href="/tienda.html">Tienda</a> › <a href="/tienda.html#macetas">Macetas</a> › <span>Maceta de Zorro 12cm*12cm</span></nav>
   <div class="ficha-grid">
-    <figure class="ficha-foto"><img src="/img/productos/7709298264998.jpg" alt="Maceta de Zorro 12cm*12cm, tejido a mano por Lana Rosa Crochet" decoding="async"></figure>
+    <figure class="ficha-foto"><img id="ficha-foto" src="/img/productos/7709298264998.jpg" alt="Maceta de Zorro 12cm*12cm, tejido a mano por Lana Rosa Crochet" decoding="async"></figure>
     <div>
       <p class="eslogan">Macetas · Lana Rosa Crochet</p>
       <h1>Maceta de Zorro 12cm*12cm</h1>
-      <p class="ficha-precio">$75.000 <small>COP</small></p>
-      <p>Una maceta decorativa con forma de zorro, tejida completamente a mano con un acabado tierno y artesanal. Con 12 x 12 cm, es ideal para acompañar suculentas o plantas pequeñas y darle un toque especial a cualquier rincón de tu casa u oficina.</p>
+      <p class="ficha-precio"><span id="ficha-precio">$75.000</span> <small>COP</small></p>
+      <p id="ficha-descripcion">Una maceta decorativa con forma de zorro, tejida completamente a mano con un acabado tierno y artesanal. Con 12 x 12 cm, es ideal para acompañar suculentas o plantas pequeñas y darle un toque especial a cualquier rincón de tu casa u oficina.</p>
+      <p class="ficha-entrega" id="ficha-retirado" hidden>Este producto ya no está disponible en la tienda. <a href="/tienda.html#macetas">Mira otros macetas</a> o <a href="/personaliza.html">pide uno personalizado</a>.</p>
       <ul class="ficha-datos"><li>Medidas: 12 cm de alto x 12 cm de ancho</li><li>Material: Lana acrílica y relleno sintético</li><li>Técnica: Amigurumi (tejido a mano)</li><li>Uso: Decoración de escritorio, hogar u oficina</li></ul>
-      <p class="ficha-entrega"><strong>⏱ Tiempo de entrega:</strong> Se despacha el siguiente día hábil. Envíos a toda Colombia.</p>
+      <p class="ficha-entrega"><strong>⏱ Tiempo de entrega:</strong> <span id="ficha-entrega">Se despacha el siguiente día hábil</span>. Envíos a toda Colombia.</p>
       <div class="ficha-acciones">
-        <a class="boton-primario" href="/tienda.html?producto=698d3303-8fa5-43b3-8136-32ebf2b527ee">Comprar</a>
+        <a class="boton-primario" id="ficha-comprar" href="/tienda.html?producto=698d3303-8fa5-43b3-8136-32ebf2b527ee">Comprar</a>
         <a class="ed-enlace" href="/tienda.html#macetas">Ver más macetas →</a>
       </div>
       <h2>Cuidados</h2><ul class="ficha-datos"><li>No usar secadora</li></ul>
       <p style="margin-top:18px">¿Lo quieres con otros colores o de una persona o mascota? <a href="/personaliza.html">Personaliza el tuyo</a>.</p>
     </div>
   </div>
+  <script>
+  // Datos en vivo: precio, disponibilidad, descripción y foto se leen del inventario al abrir la página (generar_fichas.py, 21-dic-2026).
+  (function () {
+    var ID = '698d3303-8fa5-43b3-8136-32ebf2b527ee', K = 'sb_publishable_2TQ_piaHlSMHa79zjmOOXg_6bEwgkKD';
+    fetch('https://ngjoognzvehwjtpqwrqe.supabase.co/rest/v1/rpc/obtener_tienda_web', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (lista) {
+        if (!lista || !lista.length) return;
+        var p = null;
+        for (var i = 0; i < lista.length; i++) if (lista[i].id === ID) { p = lista[i]; break; }
+        if (!p) {
+          document.getElementById('ficha-retirado').hidden = false;
+          document.getElementById('ficha-comprar').hidden = true;
+          return;
+        }
+        var v = Math.round(Number(p.precio));
+        if (v > 0) document.getElementById('ficha-precio').textContent = '$' + v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        if (p.descripcion_web) document.getElementById('ficha-descripcion').textContent = String(p.descripcion_web).replace(/\s+/g, ' ').trim();
+        document.getElementById('ficha-entrega').textContent = p.disponible_web ? 'Se despacha el siguiente día hábil' : '8 días hábiles de elaboración; se despacha el siguiente día hábil';
+        var img = document.getElementById('ficha-foto');
+        if (p.foto_url && img.getAttribute('src') !== '/img/productos/' + p.foto_url) img.src = '/img/productos/' + encodeURIComponent(p.foto_url);
+      })
+      .catch(function () {});
+  })();
+  </script>
 </main>
 
 <!-- PIE:INICIO (generado) -->
