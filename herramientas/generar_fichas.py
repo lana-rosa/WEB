@@ -196,6 +196,14 @@ def verificar(paginas):
     return errores
 
 
+def escribir_indice(indice):
+    ruta = os.path.join(RAIZ, 'js', 'fichas-producto.js')
+    t = ('// Generado por herramientas/generar_fichas.py: no se edita a mano.\n'
+         '// id del producto → su página propia; tienda.html enlaza el nombre de la tarjeta y el ItemList.\n'
+         'window.FICHAS_PRODUCTO = ' + json.dumps(dict(sorted(indice.items())), ensure_ascii=False, indent=0) + ';\n')
+    open(ruta, 'w', encoding='utf-8').write(t)
+
+
 def main():
     simular = '--simular' in sys.argv
     solo = sys.argv[sys.argv.index('--solo') + 1] if '--solo' in sys.argv else None
@@ -206,6 +214,7 @@ def main():
     if not productos:
         raise SystemExit('La tienda no devolvió productos: no se toca nada.')
     hechas, cambiadas, sin_foto = [], set(), []
+    indice = {}   # id del producto → su página (lo usa tienda.html para enlazar la tarjeta y los datos estructurados)
     for p in productos:
         n = p['nombre'] or ''
         if p['id'] in personajes or re.search(r'inspirad[oa] en', n, re.I) or re.match(r'^Amigurumi personalizado \d+ cm$', n):
@@ -221,6 +230,7 @@ def main():
             raise SystemExit('ruta fuera de productos/: ' + destino)
         u = '/productos/' + s + '/'
         hechas.append((n, u))
+        indice[p['id']] = u
         viejo = open(destino, encoding='utf-8').read() if os.path.exists(destino) else ''
         if viejo:
             t = con_bloques_actuales(t, viejo)
@@ -239,6 +249,7 @@ def main():
         bloques = ''.join(f'\n  <url>\n    <loc>{SITIO}{u}</loc>\n    <lastmod>{hoy if u in cambiadas or u not in previas else previas[u]}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>' for _, u in hechas)
         sm = sm.replace('\n</urlset>', bloques + '\n</urlset>', 1)
         open(sm_path, 'w', encoding='utf-8').write(sm)
+        escribir_indice(indice)
         # productos que ya no están en la tienda: su página queda con «noindex» y fuera del sitemap (no se borra)
         actuales = {u.strip('/').split('/')[-1] for _, u in hechas}
         for d in sorted(os.listdir(carpeta)):
