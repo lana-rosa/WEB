@@ -373,7 +373,7 @@
     armado.push('Panza al frente, desde la V' + (vCf + 1) + ' (debajo del mentón) hasta la V' + vBf + ', centrada en la mitad de la vuelta.');
     armado.push('Brazos a los lados, entre la V' + (vCf + 2) + ' y la V' + (vCf + 4) + ': uno doblado con la mano en la cintura y el otro levantado y doblado, como mostrando el músculo.');
     armado.push('Piernas a los lados del cuerpo, abajo, entre la V' + (vBf - 1) + ' y la V' + (vBase) + ': una a cada lado, más o menos a un cuarto de vuelta del centro de la barriga (unos ' + par(Bm / 4) + ' pb de la mitad de la vuelta), con el pie hacia adelante. Prende con alfileres y prueba que se pare antes de coser.');
-    armado.push('Cola atrás, centrada en la columna del marcador, cosida ancha entre la V' + (vBf - 4) + ' y la V' + (vBase + 1) + ', rellenando mientras coses; la curva hacia arriba y la cola tocando el piso, para que ayude a pararse.');
+    armado.push('Cola atrás, en la espalda baja (no debajo del cuerpo), centrada en la columna del marcador: cose la base abierta entre la V' + (vBf - 6) + ' y la V' + vBf + ', rellenando mientras coses; la cola sale hacia atrás y se curva hacia arriba.');
     armado.push('Cresta por el centro de atrás, con los lóbulos un poquito montados como escamas: 5 grandes desde la frente hasta la nuca, 6 medianos por el cuello y la espalda, 5 chicos por la cola. Hojitas en la punta de la cola, hacia arriba y en abanico.');
     armado.push('Cara bordada con hilo delgado: sonrisa larga de lado a lado sobre el hocico, entre la V' + (vHf - 1) + ' y la V' + (vHf + 1) + ' (justo encima de donde empiezan las disminuciones del mentón), medialuna en el cachete y pecas bajo los ojos.');
     return { piezas: piezas, armado: armado, esBase: esBase };
