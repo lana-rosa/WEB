@@ -5,7 +5,10 @@
 const P=window.LRPlantillas,S=window.LRSimular;
 const d=P.dinosaurioDePie({alto:30,principal:'V',panza:'P',borde:'B',cresta:'A',blanco:'W'},{pb4:6,v4:4.5});
 const M=window.LRMotor; let r=d.piezas[0].res, n=16;
-if(location.hash==='#v13'){ // cabeza del boceto: coronilla 36, trompa 42 y 48 al frente, mentón al frente 41, 33, 26 y cuello de 26
+if(location.hash.startsWith('#c=')){ // cabeza de prueba: {cu:[cuentas], vb:{vuelta:[centro,ancho]}}
+  const o=JSON.parse(decodeURIComponent(location.hash.slice(3))), vb={}; Object.entries(o.vb||{}).forEach(([k,v])=>vb[k]={centro:v[0],ancho:v[1]});
+  r=M.desdeCuentas({nombre:'c',cuentas:o.cu,ventanas:vb,color:()=>'V'},{pb4:6,v4:4.5}); n=o.cu.length; }
+else if(location.hash==='#v13'){ // cabeza del boceto: coronilla 36, trompa 42 y 48 al frente, mentón al frente 41, 33, 26 y cuello de 26
   const cu=[6,12,18,24,30,36,42,48,41,33,26,26,26,26,30,34], vb={7:{centro:0.5,ancho:12/36},8:{centro:0.5,ancho:12/42},9:{centro:0.5,ancho:Math.min(1,21/48)},10:{centro:0.5,ancho:Math.min(1,24/41)},11:{centro:0.5,ancho:Math.min(1,21/33)},15:{centro:0.5,ancho:0.5},16:{centro:0.5,ancho:0.5}};
   r=M.desdeCuentas({nombre:'c',cuentas:cu,ventanas:vb,color:()=>'V'},{pb4:6,v4:4.5}); n=16; }
 const cab=Object.assign({},r,{vueltas:r.vueltas.slice(0,n),resumen:Object.assign({},r.resumen,{cerrada:n>=r.vueltas.length})});
