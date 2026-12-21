@@ -11,6 +11,7 @@ Uso:
   python3 herramientas/generar_fichas.py --solo "Peluche Oso 21cm"   # una sola página (ejemplo)
   python3 herramientas/generar_fichas.py                            # todas
   python3 herramientas/generar_fichas.py --simular                  # muestra qué haría, sin escribir
+  python3 herramientas/generar_fichas.py --verificar                # todas y revisa antes de publicar (lo usa el flujo diario)
 """
 import json, os, re, sys, unicodedata, urllib.request, html
 
@@ -99,22 +100,48 @@ def pagina(p, cascaron):
     main = f'''<main id="contenido-principal" tabindex="-1" class="contenedor">
   <nav class="migas" aria-label="Estás en"><a href="/">Inicio</a> › <a href="/tienda.html">Tienda</a> › <a href="{url_cat}">{esc(cat)}</a> › <span>{esc(nombre)}</span></nav>
   <div class="ficha-grid">
-    <figure class="ficha-foto"><img src="{esc(foto.replace(SITIO, ''))}" alt="{esc(nombre)}, tejido a mano por Lana Rosa Crochet" decoding="async"></figure>
+    <figure class="ficha-foto"><img id="ficha-foto" src="{esc(foto.replace(SITIO, ''))}" alt="{esc(nombre)}, tejido a mano por Lana Rosa Crochet" decoding="async"></figure>
     <div>
       <p class="eslogan">{esc(cat)} · Lana Rosa Crochet</p>
       <h1>{esc(nombre)}</h1>
-      <p class="ficha-precio">{precio(p['precio'])} <small>COP</small></p>
-      <p>{esc(desc_larga)}</p>
+      <p class="ficha-precio"><span id="ficha-precio">{precio(p['precio'])}</span> <small>COP</small></p>
+      <p id="ficha-descripcion">{esc(desc_larga)}</p>
+      <p class="ficha-entrega" id="ficha-retirado" hidden>Este producto ya no está disponible en la tienda. <a href="{url_cat}">Mira otros {esc(cat.lower())}</a> o <a href="/personaliza.html">pide uno personalizado</a>.</p>
       {lista(specs)}
-      <p class="ficha-entrega"><strong>⏱ Tiempo de entrega:</strong> {entrega}. Envíos a toda Colombia.</p>
+      <p class="ficha-entrega"><strong>⏱ Tiempo de entrega:</strong> <span id="ficha-entrega">{entrega}</span>. Envíos a toda Colombia.</p>
       <div class="ficha-acciones">
-        <a class="boton-primario" href="/tienda.html?producto={esc(p['id'])}">Comprar</a>
+        <a class="boton-primario" id="ficha-comprar" href="/tienda.html?producto={esc(p['id'])}">Comprar</a>
         <a class="ed-enlace" href="{url_cat}">Ver más {esc(cat.lower())} →</a>
       </div>
       {('<h2>Cuidados</h2>' + lista(cuidados)) if cuidados else ''}
       <p style="margin-top:18px">¿Lo quieres con otros colores o de una persona o mascota? <a href="/personaliza.html">Personaliza el tuyo</a>.</p>
     </div>
   </div>
+  <script>
+  // Datos en vivo: precio, disponibilidad, descripción y foto se leen del inventario al abrir la página (generar_fichas.py, 21-dic-2026).
+  (function () {{
+    var ID = '{esc(p['id'])}', K = '{LLAVE}';
+    fetch('{SUPABASE}/rest/v1/rpc/obtener_tienda_web', {{ method: 'POST', headers: {{ apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }}, body: '{{}}' }})
+      .then(function (r) {{ return r.ok ? r.json() : null; }})
+      .then(function (lista) {{
+        if (!lista || !lista.length) return;
+        var p = null;
+        for (var i = 0; i < lista.length; i++) if (lista[i].id === ID) {{ p = lista[i]; break; }}
+        if (!p) {{
+          document.getElementById('ficha-retirado').hidden = false;
+          document.getElementById('ficha-comprar').hidden = true;
+          return;
+        }}
+        var v = Math.round(Number(p.precio));
+        if (v > 0) document.getElementById('ficha-precio').textContent = '$' + v.toString().replace(/\\B(?=(\\d{{3}})+(?!\\d))/g, '.');
+        if (p.descripcion_web) document.getElementById('ficha-descripcion').textContent = String(p.descripcion_web).replace(/\\s+/g, ' ').trim();
+        document.getElementById('ficha-entrega').textContent = p.disponible_web ? '{ENTREGA_DISPONIBLE}' : '{ENTREGA_PEDIDO}';
+        var img = document.getElementById('ficha-foto');
+        if (p.foto_url && img.getAttribute('src') !== '/img/productos/' + p.foto_url) img.src = '/img/productos/' + encodeURIComponent(p.foto_url);
+      }})
+      .catch(function () {{}});
+  }})();
+  </script>
 </main>'''
 
     t = cascaron
@@ -135,45 +162,105 @@ def pagina(p, cascaron):
     return s, t
 
 
+def con_bloques_actuales(t, viejo):
+    """Pone en la página nueva el menú y el pie que ya tiene la actual (los mantiene sincronizar_encabezado.py),
+    para que una página sin cambios de datos quede idéntica y no se reescriba."""
+    for a, b in (('<!-- CASAS:INICIO', '<!-- CASAS:FIN -->'), ('<!-- PIE:INICIO', '<!-- PIE:FIN -->')):
+        if a in viejo and a in t:
+            bloque = viejo[viejo.index(a):viejo.index(b) + len(b)]
+            t = t[:t.index(a)] + bloque + t[t.index(b) + len(b):]
+    for a, b in (('<!-- CASAS:FIN -->', '<main'),):   # barra de Rosina u otro bloque que el sincronizador pone después del menú
+        if a in viejo and a in t:
+            t = t[:t.index(a)] + viejo[viejo.index(a):viejo.index(b)] + t[t.index(b):]
+    return t
+
+
+def verificar(paginas):
+    """Revisión antes de publicar: datos estructurados válidos, foto existente, canonical propio, sin piezas de personajes."""
+    errores = []
+    for ruta in paginas:
+        t = open(ruta, encoding='utf-8').read()
+        for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', t, re.S):
+            try:
+                json.loads(m)
+            except ValueError as e:
+                errores.append(f'{ruta}: JSON-LD inválido ({e})')
+        img = re.search(r'<img id="ficha-foto" src="([^"]+)"', t)
+        if not img or not os.path.exists(os.path.join(RAIZ, img.group(1).lstrip('/'))):
+            errores.append(f'{ruta}: falta la foto')
+        carpeta = os.path.basename(os.path.dirname(ruta))
+        if f'<link rel="canonical" href="{SITIO}/productos/{carpeta}/">' not in t:
+            errores.append(f'{ruta}: canonical incorrecto')
+        if re.search(r'inspirad[oa] en', t, re.I):
+            errores.append(f'{ruta}: parece una pieza de personaje')
+    return errores
+
+
 def main():
     simular = '--simular' in sys.argv
     solo = sys.argv[sys.argv.index('--solo') + 1] if '--solo' in sys.argv else None
+    carpeta = os.path.join(RAIZ, 'productos')
     cascaron = open(MODELO, encoding='utf-8').read()
     productos = rpc('obtener_tienda_web')
     personajes = {x['id'] for x in rpc('obtener_productos_personaje')}
-    hechas = []
+    if not productos:
+        raise SystemExit('La tienda no devolvió productos: no se toca nada.')
+    hechas, cambiadas, sin_foto = [], set(), []
     for p in productos:
         n = p['nombre'] or ''
         if p['id'] in personajes or re.search(r'inspirad[oa] en', n, re.I) or re.match(r'^Amigurumi personalizado \d+ cm$', n):
             continue
         if solo and n.strip() != solo:
             continue
+        if not p.get('foto_url') or not os.path.exists(os.path.join(RAIZ, 'img', 'productos', p['foto_url'])):
+            sin_foto.append(n)   # sin foto en la web: no se crea página (se avisa)
+            continue
         s, t = pagina(p, cascaron)
-        destino = os.path.join(RAIZ, 'productos', s, 'index.html')
-        if not os.path.realpath(destino).startswith(os.path.join(RAIZ, 'productos') + os.sep):
+        destino = os.path.join(carpeta, s, 'index.html')
+        if not os.path.realpath(destino).startswith(carpeta + os.sep):
             raise SystemExit('ruta fuera de productos/: ' + destino)
-        hechas.append((n, '/productos/' + s + '/'))
-        if not simular:
-            os.makedirs(os.path.dirname(destino), exist_ok=True)
-            open(destino, 'w', encoding='utf-8').write(t)
+        u = '/productos/' + s + '/'
+        hechas.append((n, u))
+        viejo = open(destino, encoding='utf-8').read() if os.path.exists(destino) else ''
+        if viejo:
+            t = con_bloques_actuales(t, viejo)
+        if t != viejo:
+            cambiadas.add(u)
+            if not simular:
+                os.makedirs(os.path.dirname(destino), exist_ok=True)
+                open(destino, 'w', encoding='utf-8').write(t)
     if not simular and not solo:
-        # sitemap.xml: se reemplazan solo las direcciones /productos/ (las demás no se tocan)
         import datetime
+        hoy = datetime.date.today().isoformat()
         sm_path = os.path.join(RAIZ, 'sitemap.xml')
         sm = open(sm_path, encoding='utf-8').read()
+        previas = dict(re.findall(r'<loc>' + re.escape(SITIO) + r'(/productos/[^<]*)</loc>\s*<lastmod>([^<]*)</lastmod>', sm))
         sm = re.sub(r'\s*<url>\s*<loc>' + re.escape(SITIO) + r'/productos/[^<]*</loc>.*?</url>', '', sm, flags=re.S)
-        hoy = datetime.date.today().isoformat()
-        bloques = ''.join(f'\n  <url>\n    <loc>{SITIO}{u}</loc>\n    <lastmod>{hoy}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>' for _, u in hechas)
+        bloques = ''.join(f'\n  <url>\n    <loc>{SITIO}{u}</loc>\n    <lastmod>{hoy if u in cambiadas or u not in previas else previas[u]}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.6</priority>\n  </url>' for _, u in hechas)
         sm = sm.replace('\n</urlset>', bloques + '\n</urlset>', 1)
         open(sm_path, 'w', encoding='utf-8').write(sm)
-        # avisa (sin borrar) si quedan carpetas de productos que ya no salen en la tienda
+        # productos que ya no están en la tienda: su página queda con «noindex» y fuera del sitemap (no se borra)
         actuales = {u.strip('/').split('/')[-1] for _, u in hechas}
-        sobran = [d for d in os.listdir(os.path.join(RAIZ, 'productos')) if d not in actuales]
-        if sobran:
-            print('OJO, carpetas que ya no corresponden a un producto (revisar y borrar a mano):', ', '.join(sobran))
+        for d in sorted(os.listdir(carpeta)):
+            ruta = os.path.join(carpeta, d, 'index.html')
+            if d in actuales or not os.path.exists(ruta):
+                continue
+            t = open(ruta, encoding='utf-8').read()
+            if 'name="robots"' not in t:
+                t = t.replace('<meta name="viewport"', '<meta name="robots" content="noindex, follow">\n<meta name="viewport"', 1)
+                open(ruta, 'w', encoding='utf-8').write(t)
+                print('retirada (noindex):', '/productos/' + d + '/')
     for n, u in hechas:
-        print(('(simulación) ' if simular else '') + u, '←', n)
-    print(len(hechas), 'páginas')
+        print(('(simulación) ' if simular else '') + ('cambia ' if u in cambiadas else 'igual  ') + u, '←', n)
+    if sin_foto:
+        print('OJO, sin foto en /img/productos/ (no se creó página):', '; '.join(sin_foto))
+    print(len(hechas), 'páginas,', len(cambiadas), 'con cambios')
+    if '--verificar' in sys.argv and not simular:
+        errores = verificar([os.path.join(carpeta, u.strip('/').split('/')[-1], 'index.html') for _, u in hechas])
+        if errores:
+            print('ERRORES:\n' + '\n'.join(errores))
+            sys.exit(1)
+        print('verificación: OK')
 
 
 if __name__ == '__main__':
