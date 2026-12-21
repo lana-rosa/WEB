@@ -1,5 +1,5 @@
 {
- "nota": "Dinosaurio de 30 cm en chenille (6 × 4,5 en 4 cm), versión 6 del 20-dic-2026: cabeza en óvalo de una sola pieza (54 pb); pie más largo (24 pb × 5 vueltas) y pierna más delgada que el pie (18 pb); lóbulos de 18, 15 y 12 pb; brazos delgados; cola curvada. Brazos 12/9 pb desde el 21-dic. Cuerpo en forma de pera desde el 21-dic (versión 8). Cabeza alargada de 48 pb (cad 9) y cuello de 5 vueltas desde el 22-dic (versión 10). Cabeza con coronilla redonda y trompa (aumentos al frente) desde el 22-dic (versión 11).",
+ "nota": "Dinosaurio de 30 cm en chenille (6 × 4,5 en 4 cm), versión 6 del 20-dic-2026: cabeza en óvalo de una sola pieza (54 pb); pie más largo (24 pb × 5 vueltas) y pierna más delgada que el pie (18 pb); lóbulos de 18, 15 y 12 pb; brazos delgados; cola curvada. Brazos 12/9 pb desde el 21-dic. Cuerpo en forma de pera desde el 21-dic (versión 8). Cabeza alargada de 48 pb (cad 9) y cuello de 5 vueltas desde el 22-dic (versión 10). Cabeza con coronilla redonda y trompa (aumentos al frente) desde el 22-dic (versión 11). Panza cad 7 con 6 vueltas (2 de borde) desde el 22-dic (versión 12).",
  "piezas": {
   "cabezacuerpo": [
    6,
@@ -44,10 +44,12 @@
    12
   ],
   "panza": [
-   22,
-   28,
-   34,
-   40
+   14,
+   20,
+   26,
+   32,
+   38,
+   44
   ],
   "pierna": [
    6,

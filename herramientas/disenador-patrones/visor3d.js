@@ -395,8 +395,8 @@
         var n = nPor[c.v], rr = Math.max(rAt(c.v - 0.5), 0.1), wP = 2 * Math.PI * rr / n, hV = Math.max(1e-3, (yAt(Z.vBf) - yAt(Z.vCf)) / Math.max(1, Z.vBf - Z.vCf));
         var aV = dimP.largo / hV / 2, vc = Z.vCf + 0.2 + aV, t = (c.v - 0.5 - vc) / aV;
         if (Math.abs(t) < 1) {
-          var hw = (dimP.ancho / 2) / wP * Math.sqrt(1 - t * t), d = Math.abs((c.i + 0.5) / n - 0.5) * n, borde = Math.abs(t) > 1 - 1.1 / aV;
-          col = d < hw - 1 && !borde ? colP : d < hw ? colB : c.c;
+          var nBo = dimP.bordes || 1, bS = nBo * hV / wP, hw = (dimP.ancho / 2) / wP * Math.sqrt(1 - t * t), d = Math.abs((c.i + 0.5) / n - 0.5) * n, borde = Math.abs(t) > 1 - nBo * 1.05 / aV;
+          col = d < hw - bS && !borde ? colP : d < hw ? colB : c.c;
         }
       }
       salida.push({ p: c.p.map(T), c: col, n: c.n ? Rn(c.n) : null, key: cc.key, v: c.v, i: c.i });
