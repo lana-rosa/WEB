@@ -303,6 +303,7 @@ html[data-cat] .categorias-visual, html[data-cat] .ver-mas-categorias, body.vist
 .aviso-personalizado a.boton-primario { display: inline-block; margin-top: 10px; background: var(--rosa-boton); color: var(--sobre-principal) !important; text-decoration: none; padding: 10px 24px; border-radius: 999px; font-weight: 600; }
 button.boton-primario { background: var(--rosa-boton); color: var(--sobre-principal); font: inherit; font-weight: 600; padding: 12px 20px; border-radius: 999px; }
 button.boton-primario:hover { filter: brightness(0.95); }
+.inspirado-en { margin: 2px 0 6px; font-size: 0.95rem; font-weight: 600; color: var(--rosa-texto, #C2185B); }
 .aviso-personaje { font-size: 0.82rem; color: var(--tinta-suave); background: var(--blanco-hueso); border-left: 3px solid var(--rosa-medio); border-radius: 8px; padding: 8px 12px; margin: 8px 0 12px; }
 /* Categorías con foto, como en el Inicio (29-sep-2026) */
 .categorias-visual { display: flex; flex-wrap: nowrap; gap: 16px; margin: 22px 0 8px; padding: 4px 2px 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--rosa-medio) var(--rosa-suave); }
@@ -975,7 +976,10 @@ document.addEventListener('DOMContentLoaded', function () {
   try {
     // Productos inspirados en personajes: se les muestra un aviso en la ficha
     rpcTienda('obtener_productos_personaje').then(function (r) {
-      window.PRODUCTOS_PERSONAJE = new Set(((r && r.data) || []).map(function (x) { return x.id; }));
+      var filas = (r && r.data) || [];
+      window.PERSONAJE_DE = {};   // id → nombre del personaje (dato aparte del nombre del producto, 21-dic-2026)
+      filas.forEach(function (x) { if (x.personaje) window.PERSONAJE_DE[x.id] = x.personaje; });
+      window.PRODUCTOS_PERSONAJE = new Set(filas.map(function (x) { return x.id; }));
     });
     const { data, error } = await rpcTienda('obtener_tienda_web');
     if (error) throw error;
@@ -1364,6 +1368,7 @@ function inicializarBuscadorTienda() {
       </div>
       <div class="modal-info-producto">
         <h2 id="modal-nombre"></h2>
+        <p class="inspirado-en" id="modal-inspirado" hidden></p>
         <button type="button" class="boton-favorito boton-favorito-modal" id="modal-favorito" aria-pressed="false"></button>
         <p class="calificacion-modal" id="modal-calificacion"></p>
         <p class="precio-modal" id="modal-precio"></p>
@@ -1475,7 +1480,11 @@ var RESENAS_POR_PRODUCTO = {};
     if (!avisoPj.dataset.textoPersonaje) avisoPj.dataset.textoPersonaje = avisoPj.textContent;
     // Aviso de personaje con el nombre del personaje tomado del nombre del producto («… inspirado en X»), sin la franquicia entre paréntesis; texto de Jennifer, 21-dic-2026.
     var mPj = /inspirad[oa] en (.+)$/i.exec(producto.nombre || '');
-    var textoPj = mPj ? 'Esta creación está inspirada en ' + mPj[1].replace(/\s*\([^)]*\)\s*$/, '').trim() + ', elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.' : avisoPj.dataset.textoPersonaje;
+    var pjNombre = (window.PERSONAJE_DE || {})[id] || (mPj ? mPj[1].replace(/\s*\([^)]*\)\s*$/, '').trim() : '');
+    var inspEl = document.getElementById('modal-inspirado');
+    inspEl.textContent = pjNombre && !mPj ? 'Inspirado en ' + pjNombre : '';
+    inspEl.hidden = !inspEl.textContent;
+    var textoPj = pjNombre ? 'Esta creación está inspirada en ' + pjNombre + ', elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.' : avisoPj.dataset.textoPersonaje;
     avisoPj.textContent = esFiguraPublica ? 'Pieza artesanal tejida a mano, inspirada en una figura pública. Es una creación artesanal independiente y no corresponde a un producto oficial.' : textoPj;
     avisoPj.hidden = !(esFiguraPublica || (window.PRODUCTOS_PERSONAJE && window.PRODUCTOS_PERSONAJE.has(id)));
     var persFicha = window.datosPersonalizado({ id: id, nombre: producto.nombre });
