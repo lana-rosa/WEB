@@ -334,7 +334,7 @@ const persona0 = () => ({alto: 20, peinado: 'corto', ropa: 'pantalon', manga: 'c
 const COL_P = ['piel', 'pelo', 'camisa', 'abajo', 'zapatos'];
 if (E.persona) COL_P.forEach(k => E.persona[k] = arreglar(E.persona[k]));
 const COL_D = ['principal', 'panza', 'borde', 'cresta'];
-const dino0 = () => ({alto: 30, principal: (masParecido('#1f7a2e', E.linea)[0] || {}).id, panza: (masParecido('#f3e98a', E.linea)[0] || {}).id, borde: (masParecido('#8bc34a', E.linea)[0] || {}).id, cresta: (masParecido('#f5c518', E.linea)[0] || {}).id});
+const dino0 = () => ({alto: 30, principal: (masParecido('#1f7a2e', E.linea)[0] || {}).id, panza: (masParecido('#f5d130', E.linea)[0] || {}).id, borde: (masParecido('#8bc34a', E.linea)[0] || {}).id, cresta: (masParecido('#c99a1e', E.linea)[0] || {}).id});
 if (E.dino) COL_D.forEach(k => E.dino[k] = arreglar(E.dino[k]));
 const enDino = () => E.modo === 'dino' && E.dino;
 const enPersona = () => E.modo === 'persona' && E.persona;

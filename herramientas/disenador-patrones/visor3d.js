@@ -137,7 +137,7 @@
       else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sombra ? 0.07 : 0.03); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color || '#3b2a31', sombra: !!d.sombra });
     });
     var zonas = (detalles || []).filter(function (d) { return d.tipo === 'zonas'; })[0] || null;
-    return { q: q, extras: extras, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an, zonas: zonas };
+    return { q: q, extras: extras, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an, zonas: zonas, detalles: detalles || null };
   }
 
   // Radio de una pieza a cierta altura local.
@@ -382,11 +382,16 @@
     function Rn(n) { return [n[0], -n[1], n[2]]; }
     // panza pintada encima (en el patrón es pieza aparte)
     var pz = P['dino-panza'], colP = pz ? pz.geo.q[0].c : null, colB = pz ? pz.geo.q[pz.geo.q.length - 1].c : null;
+    var dimP = (pz && (pz.detalles || pz.geo.detalles || []).filter(function (d) { return d.tipo === 'panza'; })[0]) || { largo: 12, ancho: 7 };
     g.q.forEach(function (c) {
       var col = c.c;
-      if (pz && c.v > Z.vCf && c.v <= Z.vBf) {
-        var u = (c.v - Z.vCf) / (Z.vBf - Z.vCf + 1), n = nPor[c.v], d = Math.abs((c.i + 0.5) / n - 0.5) * n, hw = n * 0.22 * Math.sqrt(Math.max(0, 1 - Math.pow(2 * u - 1, 2)));
-        col = d < hw - 1.1 ? colP : d < hw ? colB : c.c;
+      if (pz) { // del tamaño real de la pieza (largo × ancho del patrón), desde justo debajo del mentón
+        var n = nPor[c.v], rr = Math.max(rAt(c.v - 0.5), 0.1), wP = 2 * Math.PI * rr / n, hV = Math.max(1e-3, (yAt(Z.vBf) - yAt(Z.vCf)) / Math.max(1, Z.vBf - Z.vCf));
+        var aV = dimP.largo / hV / 2, vc = Z.vCf + 0.2 + aV, t = (c.v - 0.5 - vc) / aV;
+        if (Math.abs(t) < 1) {
+          var hw = (dimP.ancho / 2) / wP * Math.sqrt(1 - t * t), d = Math.abs((c.i + 0.5) / n - 0.5) * n, borde = Math.abs(t) > 1 - 1.1 / aV;
+          col = d < hw - 1 && !borde ? colP : d < hw ? colB : c.c;
+        }
       }
       salida.push({ p: c.p.map(T), c: col, n: c.n ? Rn(c.n) : null, key: cc.key, v: c.v, i: c.i });
     });

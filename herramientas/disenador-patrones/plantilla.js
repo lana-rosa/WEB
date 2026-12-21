@@ -327,7 +327,7 @@
       var k = r2 - 2, g = k ? '(' + k + ' pb, 1 aum)' : '1 aum', g3 = k ? '(' + k + ' pb, 1 aum) ×3' : '3 aum', g2 = k ? '(' + k + ' pb, 1 aum) ×2' : '2 aum';
       filasP.push([r2 === R ? o.borde : o.panza, g + ', ' + (L - 1) + ' pb, ' + g3 + ', ' + (L - 1) + ' pb, ' + g2 + (r2 === R ? '. Cierra con pd' : '')]);
     }
-    piezas.push({ parte: 'panza', nombre: 'Panza', papel: 'dino-panza', cantidad: 1,
+    piezas.push({ parte: 'panza', nombre: 'Panza', papel: 'dino-panza', cantidad: 1, detalles: [{ tipo: 'panza', largo: +((L + 1) * w + 2 * R * h).toFixed(2), ancho: +((2 * R + 1) * h).toFixed(2) }],
       res: fijar(M.desdeCuentas({ nombre: 'Panza', cuentas: cp, color: function (v) { return v === R ? o.borde : o.panza; }, plana: true }, m), filasP),
       nota: 'Pieza plana y ovalada, tejida alrededor de una cadeneta. Va cosida al frente del cuerpo con el borde hacia afuera. Las «S» se bordan al final con hilo delgado.' });
     // ---------- PIERNAS: pie hacia adelante y talón con filas cortas (técnica general del crochet) ----------

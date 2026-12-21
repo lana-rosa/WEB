@@ -5,7 +5,7 @@
 <script>
 // Dinosaurio verde de 30 cm en chenille: las cuentas del patrón (muestra 6 pb × 4,5 vueltas en 4 cm).
 const M = window.LRMotor, VZ = window.LRVisor3D, m = {pb4: 6, v4: 4.5};
-const HEX = {VERDE: '#1f7a2e', PANZA: '#f3e98a', LIMON: '#8bc34a', AMARILLO: '#f5c518'}, hexDe = c => HEX[c] || '#cccccc';
+const HEX = {VERDE: '#1f7a2e', PANZA: '#f5d130', LIMON: '#8bc34a', AMARILLO: '#e6b020'}, hexDe = c => HEX[c] || '#cccccc';
 const pieza = (cuentas, extra) => VZ.cuadritos(M.desdeCuentas(Object.assign({nombre: 'p', cuentas, color: () => 'VERDE'}, extra || {}), m), hexDe, (extra || {}).detalles);
 const v3 = (a, b, c) => [a, b, c], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
