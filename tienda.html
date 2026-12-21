@@ -1900,12 +1900,13 @@ formResena.addEventListener('submit', async (evento) => {
 </script>
 <script>
 // Datos estructurados para Google (lista de productos): se arman con los productos reales de la tienda,
-// con foto, descripción y marca. No incluye los productos inspirados en personajes.
+// con foto, descripción y marca. Incluye las piezas de personajes (nombre propio, 21-dic-2026).
 (function () {
   var intentos = 0;
   function construir() {
     if (!window.PRODUCTOS_PERSONAJE) { if (intentos++ < 50) setTimeout(construir, 100); return; }
-    var ids = Object.keys(window.DATOS_PRODUCTOS || {}).filter(function (id) { return !PRODUCTOS_PERSONAJE.has(id); });
+    // Desde el 21-dic-2026 (Jennifer) también las piezas de personajes, ya con nombre propio; los personalizados por tamaño siguen fuera.
+    var ids = Object.keys(window.DATOS_PRODUCTOS || {}).filter(function (id) { return !/^Amigurumi personalizado \d+ cm$/.test(DATOS_PRODUCTOS[id].nombre || ''); });
     if (!ids.length) return;
     var lista = ids.map(function (id, i) {
       var p = DATOS_PRODUCTOS[id];
