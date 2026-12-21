@@ -1365,7 +1365,7 @@ function inicializarBuscadorTienda() {
         <p class="calificacion-modal" id="modal-calificacion"></p>
         <p class="precio-modal" id="modal-precio"></p>
         <p class="descripcion-modal" id="modal-descripcion"></p>
-        <p class="aviso-personaje" id="modal-aviso-personaje" hidden>Pieza artesanal tejida a mano, interpretación artística inspirada en un personaje de ficción. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.</p>
+        <p class="aviso-personaje" id="modal-aviso-personaje" hidden>Esta creación está inspirada en un personaje de ficción, elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.</p>
         <div class="fila-compra" id="modal-fila-compra">
           <div class="cantidad-producto">
             <button type="button" id="modal-menos" aria-label="Menos">−</button>
@@ -1470,7 +1470,10 @@ var RESENAS_POR_PRODUCTO = {};
     var avisoPj = document.getElementById('modal-aviso-personaje');
     var esFiguraPublica = IDS_FIGURA_PUBLICA.indexOf(id) !== -1;
     if (!avisoPj.dataset.textoPersonaje) avisoPj.dataset.textoPersonaje = avisoPj.textContent;
-    avisoPj.textContent = esFiguraPublica ? 'Pieza artesanal tejida a mano, inspirada en una figura pública. Es una creación artesanal independiente y no corresponde a un producto oficial.' : avisoPj.dataset.textoPersonaje;
+    // Aviso de personaje con el nombre del personaje tomado del nombre del producto («… inspirado en X»); texto de Jennifer, 21-dic-2026.
+    var mPj = /inspirad[oa] en (.+)$/i.exec(producto.nombre || '');
+    var textoPj = mPj ? 'Esta creación está inspirada en ' + mPj[1].trim() + ', elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.' : avisoPj.dataset.textoPersonaje;
+    avisoPj.textContent = esFiguraPublica ? 'Pieza artesanal tejida a mano, inspirada en una figura pública. Es una creación artesanal independiente y no corresponde a un producto oficial.' : textoPj;
     avisoPj.hidden = !(esFiguraPublica || (window.PRODUCTOS_PERSONAJE && window.PRODUCTOS_PERSONAJE.has(id)));
     var persFicha = window.datosPersonalizado({ id: id, nombre: producto.nombre });
     document.getElementById('modal-fila-compra').hidden = !!persFicha;
