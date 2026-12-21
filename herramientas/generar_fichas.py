@@ -41,6 +41,7 @@ CSS = '''<style>
 .ficha-acciones .boton-primario:hover { background: var(--rosa-boton-hover); }
 .ficha-acciones .ed-enlace { color: var(--rosa-texto); font-weight: 600; }
 .ficha-grid h2 { margin-top: 28px; }
+.inspirado-en { margin: 2px 0 8px; font-size: 1rem; font-weight: 600; color: var(--rosa-texto); }
 .aviso-personaje { font-size: 0.88rem; color: var(--tinta-suave); background: var(--blanco-hueso); border-left: 3px solid var(--rosa-medio); border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; }
 </style>'''
 
@@ -75,14 +76,17 @@ def sin_franquicia(t):
     return re.sub(r'\s*\([^)]*\)\s*$', '', t).strip()
 
 
-def pagina(p, cascaron, personaje=False):
+def pagina(p, cascaron, personaje=False, pj_nombre=''):
     nombre = p['nombre'].strip()
     aviso = ''
     if personaje:
         # diseño de ficha de Jennifer (21-dic-2026): sin la franquicia entre paréntesis y con el aviso aprobado
         nombre = sin_franquicia(nombre)
         m = re.search(r'inspirad[oa] en (.+)$', nombre, re.I)
-        aviso = AVISO_FIGURA if p['id'] in IDS_FIGURA_PUBLICA else AVISO_PERSONAJE.format(pj=(m.group(1).strip() if m else 'un personaje de ficción'))
+        pj_nombre = pj_nombre or (m.group(1).strip() if m else '')
+        aviso = AVISO_FIGURA if p['id'] in IDS_FIGURA_PUBLICA else AVISO_PERSONAJE.format(pj=(pj_nombre or 'un personaje de ficción'))
+        if m:
+            pj_nombre = ''   # el nombre ya dice «inspirado en»: sin subtítulo repetido
     s = slug(nombre)
     url = f'{SITIO}/productos/{s}/'
     cat = p.get('categoria_web') or 'Tienda'
@@ -120,6 +124,7 @@ def pagina(p, cascaron, personaje=False):
     <div>
       <p class="eslogan">{esc(cat)} · Lana Rosa Crochet</p>
       <h1>{esc(nombre)}</h1>
+      {('<p class="inspirado-en">Inspirado en ' + esc(pj_nombre) + '</p>') if pj_nombre else ''}
       <p class="ficha-precio"><span id="ficha-precio">{precio(p['precio'])}</span> <small>COP</small></p>
       <p id="ficha-descripcion">{esc(desc_larga)}</p>
       <p class="ficha-entrega" id="ficha-retirado" hidden>Este producto ya no está disponible en la tienda. <a href="{url_cat}">Mira otros {esc(cat.lower())}</a> o <a href="/personaliza.html">pide uno personalizado</a>.</p>
@@ -192,7 +197,7 @@ def con_bloques_actuales(t, viejo):
     return t
 
 
-def verificar(paginas):
+def verificar(paginas, paginas_pj=()):
     """Revisión antes de publicar: datos estructurados válidos, foto existente, canonical propio, sin piezas de personajes."""
     errores = []
     for ruta in paginas:
@@ -211,6 +216,8 @@ def verificar(paginas):
         h1 = re.search(r'<h1>(.*?)</h1>', t, re.S).group(1)
         if re.search(r'inspirad[oa] en', h1, re.I) and ('(' in h1 or 'class="aviso-personaje"' not in t):
             errores.append(f'{ruta}: pieza de personaje sin aviso o con la franquicia en el título')
+        if ruta in paginas_pj and 'class="aviso-personaje"' not in t:
+            errores.append(f'{ruta}: pieza de personaje sin aviso')
     return errores
 
 
@@ -228,10 +235,11 @@ def main():
     carpeta = os.path.join(RAIZ, 'productos')
     cascaron = open(MODELO, encoding='utf-8').read()
     productos = rpc('obtener_tienda_web')
-    personajes = {x['id'] for x in rpc('obtener_productos_personaje')}
+    personajes = {x['id']: (x.get('personaje') or '') for x in rpc('obtener_productos_personaje')}   # id → personaje (dato aparte, 21-dic-2026)
     if not productos:
         raise SystemExit('La tienda no devolvió productos: no se toca nada.')
     hechas, cambiadas, sin_foto = [], set(), []
+    urls_pj = set()
     indice = {}   # id del producto → su página (lo usa tienda.html para enlazar la tarjeta y los datos estructurados)
     for p in productos:
         n = p['nombre'] or ''
@@ -243,12 +251,14 @@ def main():
         if not p.get('foto_url') or not os.path.exists(os.path.join(RAIZ, 'img', 'productos', p['foto_url'])):
             sin_foto.append(n)   # sin foto en la web: no se crea página (se avisa)
             continue
-        s, t = pagina(p, cascaron, es_pj)
+        s, t = pagina(p, cascaron, es_pj, personajes.get(p['id'], ''))
         destino = os.path.join(carpeta, s, 'index.html')
         if not os.path.realpath(destino).startswith(carpeta + os.sep):
             raise SystemExit('ruta fuera de productos/: ' + destino)
         u = '/productos/' + s + '/'
         hechas.append((n, u))
+        if es_pj:
+            urls_pj.add(u)
         indice[p['id']] = u
         viejo = open(destino, encoding='utf-8').read() if os.path.exists(destino) else ''
         if viejo:
@@ -286,7 +296,8 @@ def main():
         print('OJO, sin foto en /img/productos/ (no se creó página):', '; '.join(sin_foto))
     print(len(hechas), 'páginas,', len(cambiadas), 'con cambios')
     if '--verificar' in sys.argv and not simular:
-        errores = verificar([os.path.join(carpeta, u.strip('/').split('/')[-1], 'index.html') for _, u in hechas])
+        ruta_de = lambda u: os.path.join(carpeta, u.strip('/').split('/')[-1], 'index.html')
+        errores = verificar([ruta_de(u) for _, u in hechas], {ruta_de(u) for u in urls_pj})
         if errores:
             print('ERRORES:\n' + '\n'.join(errores))
             sys.exit(1)
