@@ -355,8 +355,8 @@
       pies.push({ x: sx, oy: oy, z: zToe - y0, r: fR, aP: aP });
       return O2[1] + (an2[an2.length - 1].y - Lf);
     }
-    var rBot = rAt(Z.vBf), sxP = rBot * 0.52;
-    if (pie) [-1, 1].forEach(function (s) { topePie = ponerPie(pie, s * sxP, rBot * 0.5); });
+    var rBot = rAt(Z.vBf), sxP = rBot * 0.8; // piernas a los lados del cuerpo (como en el dibujo), no por delante
+    if (pie) [-1, 1].forEach(function (s) { topePie = ponerPie(pie, s * sxP, rBot * 0.15); });
     var vS0 = Z.vBf; while (vS0 < an.length - 1 && rAt(vS0) > sxP) vS0 += 0.1;          // dónde la base del cuerpo pasa por encima de la pierna
     // la base lleva un círculo de cartón: el fondo queda casi plano (se aplasta en el dibujo)
     var yBf = yAt(Z.vBf), yE = function (y) { return y <= yBf ? y : yBf + (y - yBf) * 0.45; }, Le = yE(L);
@@ -418,8 +418,8 @@
       doblar([rS * 0.72, yS, rS * 0.05], nor([1, -0.05, 0.25]), nor([-0.05, 1, 0.15]), [0, 0, 1]);       // mostrando el músculo
     }
     // cola: sale de la espalda baja hacia atrás, casi tocando el piso, y se curva hacia arriba (los aumentos van juntos abajo)
-    var vT = Z.vBf + 2, Lco = cola ? cola.geo.alto : 8, base = [0, yTop - yE(yAt(vT)), -rAt(vT) * 0.6], giroC = 1.15;
-    var dirS = function (sv) { var a = -0.12 + giroC * Math.pow(sv / Lco, 1.4); return [0, Math.sin(a), -Math.cos(a)]; };
+    var vT = Z.vBf + 2, Lco = cola ? cola.geo.alto : 8, base = [0, yTop - yE(yAt(vT)), -rAt(vT) * 0.5], giroC = 1.35; // pegada atrás: sale de la espalda baja y sube pegadita al cuerpo
+    var dirS = function (sv) { var a = -0.1 + giroC * Math.pow(sv / Lco, 1.8); return [0, Math.sin(a), -Math.cos(a)]; };
     var upS = function (sv) { var d = dirS(sv); return [0, -d[2], d[1]]; };
     var camino = []; (function () { var pnt = base.slice(), N = 40; for (var k = 0; k <= N; k++) { camino.push(pnt.slice()); var d = dirS(k * Lco / N); pnt = add(pnt, mul(d, Lco / N)); } })();
     var enCola = function (sv) { var f = Math.max(0, Math.min(40, sv / Lco * 40)), k = Math.min(39, Math.floor(f)), u = f - k; return add(mul(camino[k], 1 - u), mul(camino[k + 1], u)); };

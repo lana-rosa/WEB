@@ -345,7 +345,7 @@
     piezas.push({ parte: 'pierna', nombre: 'Piernas', papel: 'dino-pierna', cantidad: 2, res: resPie, vPie: vPie,
       nota: 'Empieza por la punta del pie. El inicio de cada vuelta (tu marcador) queda abajo, en el centro de la planta. De la V1 a la V' + vPie + ' se teje el pie, que apunta hacia adelante; en la V' + vTal + ' se hace el talón con filas cortas de ida y vuelta, que doblan la pieza como una «L»; desde la V' + (vTal + 1) + ' sube la pierna derecha (las disminuciones de la V' + (vTal + 1) + ' y la V' + (vTal + 2) + ' quedan al frente, en el empeine, y la pierna queda más delgada que el pie). Antes de rellenar pon en la planta un óvalo de cartón o plástico de unos ' + Math.round(vPie * h * 0.8) + ' × ' + Math.round(Pm * w / Math.PI * 0.8) + ' cm. Rellena firme. Deditos: 2 líneas bordadas sobre la punta del pie.' });
     // ---------- BRAZOS ----------
-    var Ah = r3(15 * sW), Ab = Math.min(Ah - 3, r3(12 * sW)), bra = hasta(6, Ah - 3, 6).concat([Ah]), cb = {}; // delgados como en el dibujo (v4)
+    var Ah = r3(12 * sW), Ab = Math.min(Ah - 3, r3(9 * sW)), bra = hasta(6, Ah, 6), cb = {}; // más delgados (21-dic): mano 12, brazo 9
     bra = bra.concat(veces(Ah, Math.max(1, Math.round(2 * sH)))); bra.push(Ab); bra = bra.concat(veces(Ab, Math.max(3, Math.round(8 * sH))));
     piezas.push({ parte: 'brazo', nombre: 'Brazos', papel: 'dino-brazo', cantidad: 2,
       res: M.desdeCuentas({ nombre: 'Brazo', cuentas: bra, corre: cb, color: uno(V) }, m),
@@ -371,7 +371,7 @@
     armado.push('Ojos: círculo blanco con ojo de seguridad café, en la parte de adelante de la cabeza (el lado de los 3 pb de la V1), entre la V' + vOjo + ' y la V' + (vOjo + 2) + ', a unos ' + par(5 * sW) + ' puntos a cada lado del centro. Debajo de los ojos queda el hocico.');
     armado.push('Panza al frente, desde la V' + (vCf + 1) + ' (debajo del mentón) hasta la V' + vBf + ', centrada en la mitad de la vuelta.');
     armado.push('Brazos a los lados, entre la V' + (vCf + 2) + ' y la V' + (vCf + 4) + ': uno doblado con la mano en la cintura y el otro levantado y doblado, como mostrando el músculo.');
-    armado.push('Piernas abajo, entre la V' + (vBf - 1) + ' y la V' + (vBase) + ', bien separadas (unos ' + par(8 * sW) + ' pb entre las dos), con el pie hacia adelante. Prende con alfileres y prueba que se pare antes de coser.');
+    armado.push('Piernas a los lados del cuerpo, abajo, entre la V' + (vBf - 1) + ' y la V' + (vBase) + ': una a cada lado, más o menos a un cuarto de vuelta del centro de la barriga (unos ' + par(Bm / 4) + ' pb de la mitad de la vuelta), con el pie hacia adelante. Prende con alfileres y prueba que se pare antes de coser.');
     armado.push('Cola atrás, centrada en la columna del marcador, cosida ancha entre la V' + (vBf - 4) + ' y la V' + (vBase + 1) + ', rellenando mientras coses; la curva hacia arriba y la cola tocando el piso, para que ayude a pararse.');
     armado.push('Cresta por el centro de atrás, con los lóbulos un poquito montados como escamas: 5 grandes desde la frente hasta la nuca, 6 medianos por el cuello y la espalda, 5 chicos por la cola. Hojitas en la punta de la cola, hacia arriba y en abanico.');
     armado.push('Cara bordada con hilo delgado: sonrisa larga de lado a lado sobre el hocico, entre la V' + (vHf - 1) + ' y la V' + (vHf + 1) + ' (justo encima de donde empiezan las disminuciones del mentón), medialuna en el cachete y pecas bajo los ojos.');
