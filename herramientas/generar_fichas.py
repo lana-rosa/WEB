@@ -2,8 +2,8 @@
 """Genera una página propia por producto de la tienda: /productos/<nombre>/index.html (SEO, plan aprobado por Jennifer, 21-dic-2026).
 
 - Lee los productos con la llave pública de la web (la misma de js/cuenta.js): funciones obtener_tienda_web y obtener_productos_personaje.
-- NO crea páginas para las piezas de personajes ni de figuras públicas (revisión jurídica del 21-dic-2026) ni para los
-  amigurumis personalizados por tamaño (se piden en Personaliza).
+- Las piezas de personajes y figuras públicas SÍ tienen página (decisión de Jennifer, 21-dic-2026), sin la franquicia entre
+  paréntesis y con el aviso aprobado. No se crean páginas para los amigurumis personalizados por tamaño (se piden en Personaliza).
 - El botón «Comprar» lleva a la ficha de siempre (/tienda.html?producto=ID): carrito y pago no cambian.
 - Solo escribe dentro de productos/<nombre>/ (no «tienda/», para no chocar con tienda.html). Después correr sincronizar_encabezado.py (menú y pie) y actualizar_lastmod.py.
 
@@ -41,6 +41,7 @@ CSS = '''<style>
 .ficha-acciones .boton-primario:hover { background: var(--rosa-boton-hover); }
 .ficha-acciones .ed-enlace { color: var(--rosa-texto); font-weight: 600; }
 .ficha-grid h2 { margin-top: 28px; }
+.aviso-personaje { font-size: 0.88rem; color: var(--tinta-suave); background: var(--blanco-hueso); border-left: 3px solid var(--rosa-medio); border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; }
 </style>'''
 
 
@@ -65,8 +66,23 @@ def esc(t):
     return html.escape(str(t or ''), quote=True)
 
 
-def pagina(p, cascaron):
+IDS_FIGURA_PUBLICA = {'f4e20b3c-666a-4ec2-a4c8-656f46ee7604', 'efc61b6c-66fc-4307-8e33-c0728aff61ef'}   # Messi y Michael Jackson (igual que tienda.html)
+AVISO_PERSONAJE = 'Esta creación está inspirada en {pj}, elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.'
+AVISO_FIGURA = 'Pieza artesanal tejida a mano, inspirada en una figura pública. Es una creación artesanal independiente y no corresponde a un producto oficial.'
+
+
+def sin_franquicia(t):
+    return re.sub(r'\s*\([^)]*\)\s*$', '', t).strip()
+
+
+def pagina(p, cascaron, personaje=False):
     nombre = p['nombre'].strip()
+    aviso = ''
+    if personaje:
+        # diseño de ficha de Jennifer (21-dic-2026): sin la franquicia entre paréntesis y con el aviso aprobado
+        nombre = sin_franquicia(nombre)
+        m = re.search(r'inspirad[oa] en (.+)$', nombre, re.I)
+        aviso = AVISO_FIGURA if p['id'] in IDS_FIGURA_PUBLICA else AVISO_PERSONAJE.format(pj=(m.group(1).strip() if m else 'un personaje de ficción'))
     s = slug(nombre)
     url = f'{SITIO}/productos/{s}/'
     cat = p.get('categoria_web') or 'Tienda'
@@ -108,6 +124,7 @@ def pagina(p, cascaron):
       <p id="ficha-descripcion">{esc(desc_larga)}</p>
       <p class="ficha-entrega" id="ficha-retirado" hidden>Este producto ya no está disponible en la tienda. <a href="{url_cat}">Mira otros {esc(cat.lower())}</a> o <a href="/personaliza.html">pide uno personalizado</a>.</p>
       {lista(specs)}
+      {('<p class="aviso-personaje">' + esc(aviso) + '</p>') if aviso else ''}
       <p class="ficha-entrega"><strong>⏱ Tiempo de entrega:</strong> <span id="ficha-entrega">{entrega}</span>. Envíos a toda Colombia.</p>
       <div class="ficha-acciones">
         <a class="boton-primario" id="ficha-comprar" href="/tienda.html?producto={esc(p['id'])}">Comprar</a>
@@ -191,8 +208,9 @@ def verificar(paginas):
         carpeta = os.path.basename(os.path.dirname(ruta))
         if f'<link rel="canonical" href="{SITIO}/productos/{carpeta}/">' not in t:
             errores.append(f'{ruta}: canonical incorrecto')
-        if re.search(r'inspirad[oa] en', t, re.I):
-            errores.append(f'{ruta}: parece una pieza de personaje')
+        h1 = re.search(r'<h1>(.*?)</h1>', t, re.S).group(1)
+        if re.search(r'inspirad[oa] en', h1, re.I) and ('(' in h1 or 'class="aviso-personaje"' not in t):
+            errores.append(f'{ruta}: pieza de personaje sin aviso o con la franquicia en el título')
     return errores
 
 
@@ -217,14 +235,15 @@ def main():
     indice = {}   # id del producto → su página (lo usa tienda.html para enlazar la tarjeta y los datos estructurados)
     for p in productos:
         n = p['nombre'] or ''
-        if p['id'] in personajes or re.search(r'inspirad[oa] en', n, re.I) or re.match(r'^Amigurumi personalizado \d+ cm$', n):
-            continue
+        if re.match(r'^Amigurumi personalizado \d+ cm$', n):
+            continue   # se piden en Personaliza
+        es_pj = p['id'] in personajes or bool(re.search(r'inspirad[oa] en', n, re.I))
         if solo and n.strip() != solo:
             continue
         if not p.get('foto_url') or not os.path.exists(os.path.join(RAIZ, 'img', 'productos', p['foto_url'])):
             sin_foto.append(n)   # sin foto en la web: no se crea página (se avisa)
             continue
-        s, t = pagina(p, cascaron)
+        s, t = pagina(p, cascaron, es_pj)
         destino = os.path.join(carpeta, s, 'index.html')
         if not os.path.realpath(destino).startswith(carpeta + os.sep):
             raise SystemExit('ruta fuera de productos/: ' + destino)
