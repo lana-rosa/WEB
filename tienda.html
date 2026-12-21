@@ -1479,7 +1479,7 @@ var RESENAS_POR_PRODUCTO = {};
     var cuidadosHtml = producto.cuidados.map(function(c) { return '<li>' + escHtml(c) + '</li>'; }).join('');
 
     fichaEl.innerHTML =
-      '<li class="ficha-tiempo"><span>⏱ Tiempo de elaboración</span><span>' + escHtml(producto.tiempo) + '</span></li>' +
+      '<li class="ficha-tiempo"><span>⏱ Tiempo de entrega</span><span>' + ((producto.disponible && !persFicha) ? 'Se despacha el siguiente día hábil' : '8 días hábiles de elaboración; se despacha el siguiente día hábil') + '</span></li>' +
       '<li class="ficha-disponibilidad"><span>Disponibilidad</span><span>' + (persFicha ? 'Bajo pedido (personalizado)' : (producto.disponible ? 'Disponible' : 'Bajo pedido')) + '</span></li>' +
       '<li class="ficha-encabezado">📋 Especificaciones</li>' +
       '<li class="ficha-lista"><ul>' + especificacionesHtml + '</ul></li>' +
