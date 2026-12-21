@@ -294,13 +294,14 @@
     // cabeza (22-dic): coronilla redonda con anillo mágico y TROMPA: los aumentos de 2 vueltas van juntos al frente (sale un bulto
     // redondo hacia adelante, debajo de los ojos); después el mentón se cierra al frente, hasta el cuello
     var vb = {}, mk0 = {}, txt = [], c0 = 2;
-    var Cr = r6(42 * sW), cc = hasta(6, Cr, 6), nCr = cc.length, vMi = nCr + 1;
+    // v13 (21-dic, probada con la simulación del tejido): coronilla que crece de a 8 (queda redonda y no en punta), una vuelta recta
+    var Cr = r6(36 * sW), cc = [6, 12]; while (cc[cc.length - 1] < Cr) cc.push(Math.min(Cr, cc[cc.length - 1] + 8));
+    var nCr = cc.length; cc = cc.concat(veces(Cr, Math.max(1, Math.round(1 * sH)))); var vMi = cc.length + 1;
     for (var km = 0; km < Math.max(1, Math.round(2 * sH)); km++) { var pm = cc[cc.length - 1]; cc.push(pm + 6); vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 12 / pm) }; }
     var Hm = cc[cc.length - 1];
-    cc = cc.concat(veces(Hm, Math.max(1, Math.round(1 * sH)))); var vHf = cc.length, vOjo = Math.max(3, nCr - 2);
-    var Nk0 = Math.max(12, 2 * Math.round(12 * sW));
-    for (var q = 0; q < 4 && cc[cc.length - 1] > Nk0 + 2; q++) { var pv = cc[cc.length - 1], dq = Math.min(pv - Nk0, Math.max(6, Math.round((Hm - Nk0) / 3))); cc.push(pv - dq); vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 3 * dq / pv) }; } // mentón
-    var pv2 = cc[cc.length - 1], Nk = Math.max(12, pv2 - 2); if (Nk < pv2) { cc.push(Nk); mk0[cc.length] = [Math.round(pv2 / 4), Math.round(3 * pv2 / 4)]; }
+    cc = cc.concat(veces(Hm, Math.max(1, Math.round(1 * sH)))); var vHf = cc.length, vOjo = nCr;
+    var Nk = Math.max(12, 2 * Math.round(13 * sW));
+    for (var q = 1; q <= 3; q++) { var pv = cc[cc.length - 1], nv = Math.round(Hm - (Hm - Nk) * q / 3), dq = pv - nv; if (dq <= 0) continue; cc.push(nv); vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 3 * dq / pv) }; } // mentón, todo al frente
     cc = cc.concat(veces(Nk, Math.max(3, Math.round(4 * sH)))); var vCf = cc.length; // cuello largo y delgado (22-dic)          // fin del cuello
     var Bm = r6(Math.max(Nk + 12, 54 * sW)), paso0 = 0;
     while (cc[cc.length - 1] < Bm) {
