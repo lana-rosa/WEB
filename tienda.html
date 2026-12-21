@@ -1470,9 +1470,9 @@ var RESENAS_POR_PRODUCTO = {};
     var avisoPj = document.getElementById('modal-aviso-personaje');
     var esFiguraPublica = IDS_FIGURA_PUBLICA.indexOf(id) !== -1;
     if (!avisoPj.dataset.textoPersonaje) avisoPj.dataset.textoPersonaje = avisoPj.textContent;
-    // Aviso de personaje con el nombre del personaje tomado del nombre del producto («… inspirado en X»); texto de Jennifer, 21-dic-2026.
+    // Aviso de personaje con el nombre del personaje tomado del nombre del producto («… inspirado en X»), sin la franquicia entre paréntesis; texto de Jennifer, 21-dic-2026.
     var mPj = /inspirad[oa] en (.+)$/i.exec(producto.nombre || '');
-    var textoPj = mPj ? 'Esta creación está inspirada en ' + mPj[1].trim() + ', elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.' : avisoPj.dataset.textoPersonaje;
+    var textoPj = mPj ? 'Esta creación está inspirada en ' + mPj[1].replace(/\s*\([^)]*\)\s*$/, '').trim() + ', elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.' : avisoPj.dataset.textoPersonaje;
     avisoPj.textContent = esFiguraPublica ? 'Pieza artesanal tejida a mano, inspirada en una figura pública. Es una creación artesanal independiente y no corresponde a un producto oficial.' : textoPj;
     avisoPj.hidden = !(esFiguraPublica || (window.PRODUCTOS_PERSONAJE && window.PRODUCTOS_PERSONAJE.has(id)));
     var persFicha = window.datosPersonalizado({ id: id, nombre: producto.nombre });
