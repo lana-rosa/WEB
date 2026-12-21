@@ -95,7 +95,7 @@ def pagina(p, cascaron, personaje=False, pj_nombre=''):
     foto = f'{SITIO}/img/productos/{p["foto_url"]}' if p.get('foto_url') else f'{SITIO}/img/og-lana-rosa-2.jpg'
     desc_larga = re.sub(r'\s+', ' ', p.get('descripcion_web') or nombre).strip()
     desc = desc_larga if len(desc_larga) <= 155 else desc_larga[:152].rsplit(' ', 1)[0] + '…'
-    titulo = f'{nombre} tejido a mano | Lana Rosa'
+    titulo = f'{nombre} · Hecho a mano | Lana Rosa'   # sin «tejido/tejida»: muchos nombres son femeninos
     if len(titulo) > 60:
         titulo = f'{nombre} | Lana Rosa'
     disponible = bool(p.get('disponible_web'))
@@ -279,13 +279,28 @@ def main():
         sm = sm.replace('\n</urlset>', bloques + '\n</urlset>', 1)
         open(sm_path, 'w', encoding='utf-8').write(sm)
         escribir_indice(indice)
-        # productos que ya no están en la tienda: su página queda con «noindex» y fuera del sitemap (no se borra)
+        # páginas viejas: si el producto sigue en la tienda con otra dirección (cambió el nombre), la vieja lleva a la nueva;
+        # si el producto ya no está, queda con «noindex» y fuera del sitemap. Nunca se borra nada.
         actuales = {u.strip('/').split('/')[-1] for _, u in hechas}
         for d in sorted(os.listdir(carpeta)):
             ruta = os.path.join(carpeta, d, 'index.html')
             if d in actuales or not os.path.exists(ruta):
                 continue
             t = open(ruta, encoding='utf-8').read()
+            sku = re.search(r'"sku":\s*"([^"]+)"', t) or re.search(r"var ID = '([^']+)'", t) or re.search(r'<!-- sku:([^ ]+) ', t)
+            nueva = indice.get(sku.group(1)) if sku else None
+            if nueva:
+                stub = ('<!DOCTYPE html>\n<html lang="es-CO">\n<head>\n<meta charset="UTF-8">\n'
+                        '<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+                        '<title>Lana Rosa Crochet</title>\n<meta name="robots" content="noindex, follow">\n'
+                        f'<link rel="canonical" href="{SITIO}{nueva}">\n<meta http-equiv="refresh" content="0; url={nueva}">\n'
+                        f"<script>location.replace('{nueva}' + location.search + location.hash);</script>\n"
+                        '<!-- sku:' + sku.group(1) + ' (redirección generada por generar_fichas.py) -->\n</head>\n<body>\n'
+                        f'<p>Este producto ahora está en <a href="{nueva}">lanarosacrochet.com{nueva}</a>.</p>\n</body>\n</html>\n')
+                if t != stub:
+                    open(ruta, 'w', encoding='utf-8').write(stub)
+                    print('redirige:', '/productos/' + d + '/', '→', nueva)
+                continue
             if 'name="robots"' not in t:
                 t = t.replace('<meta name="viewport"', '<meta name="robots" content="noindex, follow">\n<meta name="viewport"', 1)
                 open(ruta, 'w', encoding='utf-8').write(t)
