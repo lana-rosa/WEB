@@ -305,11 +305,12 @@
     cc = cc.concat(veces(Nk, Math.max(1, Math.round(1 * sH)))); var vCf = cc.length;          // fin del cuello
     var Bm = r6(Math.max(Nk + 12, 54 * sW)), paso0 = 0;
     while (cc[cc.length - 1] < Bm) {
-      var pb0 = cc[cc.length - 1], d0 = paso0 < 2 ? 4 : 6; if (pb0 + d0 > Bm) d0 = Bm - pb0;
-      cc.push(pb0 + d0); if (paso0 < 2 || paso0 % 2 === 1) vb[cc.length] = { centro: 0.5, ancho: Math.min(1, (paso0 < 2 ? 2 + paso0 : 3) * d0 / pb0) }; // barriga al frente
+      // forma de pera (21-dic): crece despacio, de a 3 puntos por vuelta; una vuelta al frente (barriga) y otra repartida (costados)
+      var pb0 = cc[cc.length - 1], d0 = Math.max(1, Math.round(3 * sW)); if (pb0 + d0 > Bm) d0 = Bm - pb0;
+      cc.push(pb0 + d0); if (paso0 % 2 === 0) vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 4 * d0 / pb0) }; // barriga al frente
       paso0++;
     }
-    var vBi = cc.length + 1; cc = cc.concat(veces(Bm, Math.max(3, Math.round(4 * sH)))); var vBf = cc.length;
+    var vBi = cc.length + 1; cc = cc.concat(veces(Bm, Math.max(2, Math.round(2 * sH)))); var vBf = cc.length;
     var corB = {}; hasta(Bm - 6, 6, -6).forEach(function (x) { cc.push(x); corB[cc.length] = 0; });
     var nB = cc.length, resCC = M.desdeCuentas({ nombre: 'Cabeza y cuerpo', cuentas: cc, ventanas: vb, marcas: mk0, corre: corB, color: uno(V), cerrada: true }, m);
     txt.forEach(function (t, k) { var vu = resCC.vueltas[k]; vu.tramos = [{ color: t[0], texto: t[1] }]; vu.texto = 'V' + vu.v + ' (' + vu.n + '): ' + t[0] + ' ' + t[1]; });
