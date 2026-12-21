@@ -291,22 +291,22 @@
     }
     // ---------- CABEZA, CUELLO Y CUERPO EN UNA SOLA PIEZA (técnica general: inicio en óvalo, disminuciones del mentón
     //            juntas al frente para la curva del cuello, aumentos de la barriga al frente) ----------
-    var c0 = Math.max(5, Math.round(6 * sW)), mO = c0 - 3, Hm0 = 56 * sW, K = Math.max(2, Math.round((Hm0 - 2 * c0) / 6));
+    var c0 = Math.max(5, Math.round(9 * sW)), mO = c0 - 3, Hm0 = 48 * sW, K = Math.max(2, Math.round((Hm0 - 2 * c0) / 6));
     var cc = [2 * c0], txt = [[V, 'cad ' + c0 + '; desde la 2.ª cad: ' + (c0 - 2) + ' pb, 3 pb en la última cad; por el otro lado de la cadeneta: ' + (c0 - 3) + ' pb y 2 pb en la primera (el lado donde haces los 3 pb es el hocico; el comienzo de la vuelta, la nuca)']];
     for (var k0 = 0; k0 < K; k0++) {
       cc.push(cc[cc.length - 1] + 6);
       txt.push([V, k0 === 0 ? '1 aum, ' + mO + ' pb, 3 aum, ' + mO + ' pb, 2 aum' : '(' + k0 + ' pb, 1 aum), ' + mO + ' pb, (' + k0 + ' pb, 1 aum) ×3, ' + mO + ' pb, (' + k0 + ' pb, 1 aum) ×2']);
     }
     var Hm = cc[cc.length - 1];
-    cc = cc.concat(veces(Hm, Math.max(2, Math.round(2 * sH)))); var vHf = cc.length, vOjo = Math.max(3, vHf - 4); // cabeza ancha y baja (el chenille da vueltas altas)          // fin de la cabeza
+    cc = cc.concat(veces(Hm, Math.max(1, Math.round(1 * sH)))); var vHf = cc.length, vOjo = Math.max(3, vHf - 3); // cabeza ancha y baja (el chenille da vueltas altas)          // fin de la cabeza
     var vb = {}, mk0 = {};
     for (var q = 0; q < 4 && cc[cc.length - 1] - 6 >= 24; q++) { var pv = cc[cc.length - 1]; cc.push(pv - 6); vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 18 / pv) }; } // mentón
     var pv2 = cc[cc.length - 1], Nk = Math.max(12, pv2 - 2); if (Nk < pv2) { cc.push(Nk); mk0[cc.length] = [Math.round(pv2 / 4), Math.round(3 * pv2 / 4)]; }
-    cc = cc.concat(veces(Nk, Math.max(1, Math.round(1 * sH)))); var vCf = cc.length;          // fin del cuello
+    cc = cc.concat(veces(Nk, Math.max(3, Math.round(4 * sH)))); var vCf = cc.length; // cuello largo y delgado (22-dic)          // fin del cuello
     var Bm = r6(Math.max(Nk + 12, 54 * sW)), paso0 = 0;
     while (cc[cc.length - 1] < Bm) {
       // forma de pera (21-dic): crece despacio, de a 3 puntos por vuelta; una vuelta al frente (barriga) y otra repartida (costados)
-      var pb0 = cc[cc.length - 1], d0 = Math.max(1, Math.round(3 * sW)); if (pb0 + d0 > Bm) d0 = Bm - pb0;
+      var pb0 = cc[cc.length - 1], d0 = Math.max(1, Math.round(4 * sW)); if (pb0 + d0 > Bm) d0 = Bm - pb0;
       cc.push(pb0 + d0); if (paso0 % 2 === 0) vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 4 * d0 / pb0) }; // barriga al frente
       paso0++;
     }

@@ -377,7 +377,9 @@
       return { sx: (d / 2) / r, sz: ((S + d) / 2) / r, a: (S + d) / 2 };
     };
     var aH = ovalo(Z.vHf).a, cH = aH - rN;
-    var cz = function (v) { return v <= Z.vHf ? cH : (v >= Z.vCf ? 0 : -rN + ovalo(v).a); };
+    var rMaxB = rAt(Z.vBf);
+    // barriga: los aumentos van al frente, así que la espalda sigue derecha y la barriga sale hacia adelante (perfil en «S»)
+    var cz = function (v) { if (v <= Z.vHf) return cH; if (v < Z.vCf) return -rN + ovalo(v).a; return 0.65 * (Math.min(rAt(v), rMaxB) - rN) * (v <= Z.vBf ? 1 : 1); };
     function T(q) { var v = vDeY(q[1]), o = ovalo(v); return [q[0] * o.sx, yTop - yE(q[1]), q[2] * o.sz + cz(v)]; }
     function Rn(n) { return [n[0], -n[1], n[2]]; }
     // panza pintada encima (en el patrón es pieza aparte)
