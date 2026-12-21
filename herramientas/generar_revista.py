@@ -155,7 +155,7 @@ def main():
   <nav class="categorias-revista" aria-label="Categorías de la Revista">
     {chips}
   </nav>
-  <p class="sin-articulos" id="sin-articulos" hidden>Muy pronto vamos a publicar más artículos aquí. Mientras tanto, <button type="button" data-filtro="todas">mira todas las categorías</button>.</p>
+  <p class="sin-articulos" id="sin-articulos" hidden>Todavía no hay artículos en esta categoría. <button type="button" data-filtro="todas">Ver todos los artículos</button>.</p>
 
   <div class="tarjetas-revista">
   {chr(10).join('  ' + tarjeta(d) for d in arts).lstrip()}
