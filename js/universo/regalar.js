@@ -154,7 +154,7 @@ export async function iniciarRegalar(raiz) {
       a.append(puntos);
     }
     if (esIdea) a.append(nodo('span', 'ur-estado-prod ur-idea', 'Se teje a partir de tu foto o idea · las fotos son de referencia'));
-    else a.append(nodo('span', 'ur-estado-prod ' + (p.en_existencia ? 'ur-ya' : 'ur-enc'), p.en_existencia ? 'En existencia' : 'Por encargo' + (p.tiempo_elaboracion ? ' · ' + p.tiempo_elaboracion : '')));
+    else a.append(nodo('span', 'ur-estado-prod ' + (p.en_existencia ? 'ur-ya' : 'ur-enc'), p.en_existencia ? 'En existencia · se despacha el siguiente día hábil' : 'Por encargo · 8 días hábiles + siguiente día hábil'));
     a.addEventListener('click', () => evento('regalar_abre_ficha', { item_id: p.id, seccion: clave }));
     return a;
   }
@@ -238,7 +238,7 @@ export async function iniciarRegalar(raiz) {
       resultados.append(vacio);
     }
     [seccion('disponibles', 'Disponibles ya', 'Hay unidades listas en nuestro taller (según el inventario).', r.disponibles, false),
-     seccion('encargo', 'Por encargo', 'Los tejemos cuando los pides; el tiempo de elaboración es el que ya indica cada ficha.', r.encargo, false),
+     seccion('encargo', 'Por encargo', 'Los tejemos cuando los pides; 8 días hábiles de elaboración y se despachan el siguiente día hábil.', r.encargo, false),
      seccion('ideas', 'Ideas para personalizar', 'Tejemos un amigurumi a partir de tu foto o tu idea. El precio es el base de una pieza con detalles como los de la imagen de muestra; te confirmamos antes de empezar si necesita más.', r.ideas, true)]
       .forEach((s) => { if (s) resultados.append(s); });
     const cierre = nodo('div', 'ur-cierre');
