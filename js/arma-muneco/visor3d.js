@@ -430,14 +430,45 @@
       salida.push({ p: c.p.map(map), c: c.c, n: c.n ? add(add([c.n[0], 0, 0], mul(d, -c.n[1])), mul(uS, c.n[2])) : null, key: cola.key, v: c.v, i: c.i });
     });
     // cresta: grandes sobre la cabeza (de la frente a la nuca), medianos por la espalda, chicos por la cola
-    var pet = function (papel, p, n) { var q = P[papel]; if (q) poner(q, add(p, mul(n, q.geo.alto * 0.8)), mul(n, -1), [1, 0, 0]); };
-    for (var k1 = 0; k1 < 5; k1++) {
-      var tt = k1 < 2 ? 0.5 : 0, vv = k1 < 2 ? 2 - k1 * 1 : 1 + (k1 - 2) * Math.max(1, (Z.vHf - 1) / 3);
-      var p1 = sobre(vv, tt, 0), p0 = sobre(vv, tt, -0.5); pet('dino-petalo-g', p1, nor(add(sub(p1, p0), [0, 1.2, 0])));
+    // cresta: cada lóbulo es un círculo doblado y un poco relleno -> en el dibujo, una bolita tejida un poco aplanada de lado,
+    // hundida en el cuerpo, en una sola fila: grandes de la frente a la nuca, medianas por el cuello y la espalda, chicas por la cola
+    var bolitaGeo = {};
+    function bolita(papel) {
+      if (bolitaGeo[papel] !== undefined) return bolitaGeo[papel];
+      var q = P[papel]; if (!q) return (bolitaGeo[papel] = null);
+      var nM = 0; q.geo.q.forEach(function (c) { if (c.i + 1 > nM) nM = c.i + 1; });
+      var w = 4 * q.geo.radio / Math.max(6, nM), col = q.geo.q[0].c, cu = [6, 12];
+      while (cu[cu.length - 1] < nM * 0.75) cu.push(cu[cu.length - 1] + 6);
+      var top = cu[cu.length - 1]; cu = cu.concat([top, top]); for (var x = top - 6; x >= 6; x -= 6) cu.push(x);
+      var res = { anchoPunto: w, altoVuelta: w, pieza: { forma: null, cerrada: true }, resumen: { plana: false, cerrada: true },
+        vueltas: cu.map(function (n, k) { var c = []; for (var t = 0; t < n; t++) c.push('C'); return { v: k + 1, n: n, col: c }; }) };
+      var g = cuadritos(res, function () { return col; });
+      return (bolitaGeo[papel] = { g: g, r: top * w / (2 * Math.PI) });
     }
-    for (var k2 = 0; k2 < 6; k2++) { var v2 = Z.vHf + 1 + k2 * (Z.vBf - Z.vHf - 1) / 6, p2 = sobre(v2, 0, 0), q2 = sobre(v2, 0, -0.5); pet('dino-petalo-m', p2, nor(sub(p2, q2))); }
+    function ponerBolita(papel, centro, n) {
+      var b = bolita(papel); if (!b) return 0;
+      var Y = nor(n), Zr = nor(sub([1, 0, 0], mul(Y, dot([1, 0, 0], Y)))), X = crz(Y, Zr), alto = b.g.alto, o = add(centro, mul(Y, -alto * 0.5));
+      var T = function (p) { return add(o, add(add(mul(X, p[0]), mul(Y, p[1])), mul(Zr, p[2] * 0.72))); };
+      var R = function (v) { return add(add(mul(X, v[0]), mul(Y, v[1])), mul(Zr, v[2])); };
+      b.g.q.forEach(function (c) { salida.push({ p: c.p.map(T), c: c.c, n: c.n ? R(c.n) : null, key: 'cresta', v: c.v, i: c.i }); });
+      return b.r;
+    }
+    // camino por el centro: de la frente (mitad de la vuelta) por la coronilla y la nuca, bajando por la espalda
+    var caminoC = [];
+    for (var vf = Math.max(1, Z.vOjo - 1.5); vf > 0.4; vf -= 0.2) caminoC.push({ p: sobre(vf, 0.5, 0), q: sobre(vf, 0.5, -0.4) });
+    for (var vb = 0.4; vb <= Z.vBf - 1; vb += 0.2) caminoC.push({ p: sobre(vb, 0, 0), q: sobre(vb, 0, -0.4) });
+    var lc = [0]; for (var ic = 1; ic < caminoC.length; ic++) lc.push(lc[ic - 1] + Math.hypot.apply(null, sub(caminoC[ic].p, caminoC[ic - 1].p)));
+    var enCamino = function (s) { var k = 1; while (k < lc.length - 1 && lc[k] < s) k++; var u = (s - lc[k - 1]) / Math.max(1e-6, lc[k] - lc[k - 1]); return { p: add(mul(caminoC[k - 1].p, 1 - u), mul(caminoC[k].p, u)), n: nor(sub(caminoC[k].p, caminoC[k].q)) }; };
+    var sC = 0;
+    [['dino-petalo-g', 5], ['dino-petalo-m', 6]].forEach(function (t) {
+      var b = bolita(t[0]); if (!b) return;
+      for (var kk = 0; kk < t[1] && sC < lc[lc.length - 1]; kk++) {
+        sC += kk === 0 && t[0] === 'dino-petalo-g' ? b.r * 0.4 : b.r * 0.72; var e = enCamino(sC);
+        ponerBolita(t[0], add(e.p, mul(e.n, b.r * 0.35)), e.n); sC += b.r * 0.72;
+      }
+    });
     if (cola) {
-      for (var k3 = 0; k3 < 5; k3++) { var uu = 0.12 + k3 * 0.17, rr3 = rEn(cola.geo.anillos, Lco * (1 - uu)), uS3 = upS(Lco * uu); pet('dino-petalo-c', add(enCola(Lco * uu), mul(uS3, rr3 * 0.85)), uS3); }
+      for (var k3 = 0; k3 < 5; k3++) { var uu = 0.12 + k3 * 0.13, rr3 = rEn(cola.geo.anillos, Lco * (1 - uu)), uS3 = upS(Lco * uu), bc = bolita('dino-petalo-c'); if (bc) ponerBolita('dino-petalo-c', add(enCola(Lco * uu), mul(uS3, rr3 * 0.8 + bc.r * 0.35)), uS3); }
       [20, 45, 70].forEach(function (a) { var r = a * Math.PI / 180, d = nor(add(mul(dirC, Math.cos(r)), mul(up, Math.sin(r)))), h = P['dino-hoja']; if (h) poner(h, add(tip, mul(d, h.geo.alto * (a === 45 ? 1.6 : 1.3))), mul(d, -1), [1, 0, 0]); });
     }
     return salida;
