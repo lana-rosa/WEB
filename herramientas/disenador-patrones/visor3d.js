@@ -495,7 +495,26 @@
     });
     if (cola) {
       for (var k3 = 0; k3 < 5; k3++) { var uu = 0.12 + k3 * 0.13, rr3 = rEn(cola.geo.anillos, Lco * (1 - uu)), uS3 = upS(Lco * uu), bc = bolita('dino-petalo-c'); if (bc) ponerBolita('dino-petalo-c', add(enCola(Lco * uu), mul(uS3, rr3 * 0.8 + bc.r * 0.35)), uS3); }
-      [20, 45, 70].forEach(function (a) { var r = a * Math.PI / 180, d = nor(add(mul(dirC, Math.cos(r)), mul(up, Math.sin(r)))), h = P['dino-hoja']; if (h) poner(h, add(tip, mul(d, h.geo.alto * (a === 45 ? 1.6 : 1.3))), mul(d, -1), [1, 0, 0]); });
+      // espiga (21-dic): 7 hojitas tejidas, planas; la larga en la punta y 3 pares bajando, inclinadas hacia la punta, como en el diseño
+      var hq = P['dino-hoja'];
+      if (hq) {
+        var hcol = hq.geo.q[0].c, wH = 0.5, sd = nor(crz(dirC, up));
+        var hojaDe = function (cu) { return cuadritos({ anchoPunto: wH, altoVuelta: wH, pieza: { forma: null, cerrada: true }, resumen: { plana: false, cerrada: true },
+          vueltas: cu.map(function (n, k) { var c = []; for (var t = 0; t < n; t++) c.push('C'); return { v: k + 1, n: n, col: c }; }) }, function () { return hcol; }); };
+        var hL = hojaDe([6, 10, 14, 16, 16, 16, 16, 14, 12, 10, 8, 6]), hC = hojaDe([6, 10, 14, 16, 16, 16, 16, 16, 14, 12, 10, 8, 6]);
+        var ponerHoja = function (g, base, eje) {
+          var Y = nor(eje), Zr = nor(sub(sd, mul(Y, dot(sd, Y)))), X = crz(Y, Zr);
+          var T = function (p) { return add(base, add(add(mul(X, p[0]), mul(Y, p[1])), mul(Zr, p[2] * 0.38))); };
+          var R = function (v) { return add(add(mul(X, v[0]), mul(Y, v[1])), mul(Zr, v[2])); };
+          g.q.forEach(function (c) { salida.push({ p: c.p.map(T), c: c.c, n: c.n ? R(c.n) : null, key: 'hoja', v: c.v, i: c.i }); });
+        };
+        // la espiga sube derecha desde la punta de la cola (en el diseño queda casi vertical)
+        var E = nor(add(mul(dirC, 0.35), [0, 1, 0])), Sv = nor(crz(sd, E)), b0 = add(tip, mul(dirC, -0.4));
+        [0.2, 1.3, 2.4].forEach(function (sp, kp) {
+          [1, -1].forEach(function (lado) { ponerHoja(hL, add(add(b0, mul(E, sp)), mul(Sv, lado * 0.35)), add(mul(E, 0.8), mul(Sv, lado * (0.62 - kp * 0.06)))); });
+        });
+        ponerHoja(hC, add(b0, mul(E, 3.0)), E);
+      }
     }
     return salida;
   }
