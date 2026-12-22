@@ -8,7 +8,11 @@ DOMINIO = ejemplo.com
 WHATSAPP = 570000000000
 CORREO = hola@ejemplo.com
 HORARIO = Lunes a viernes, 9:00 a. m. a 5:00 p. m.
-INSTAGRAM =
+INSTAGRAM = https://www.instagram.com/ejemplo
+FACEBOOK = https://www.facebook.com/ejemplo
+TIKTOK = https://www.tiktok.com/@ejemplo
+YOUTUBE = https://www.youtube.com/@ejemplo
+MAPA = https://maps.google.com/?q=ejemplo
 # --- Estilo (elígelo en el probador y pega aquí las líneas que te da) ---
 # El principal es el de los botones: oscuro, para que la letra blanca se lea
 COLOR_PRINCIPAL = #2F6B57
@@ -53,6 +57,9 @@ DIRECCION = Dirección de ejemplo
 TIEMPO_PREPARACION = 2 días hábiles
 TIEMPO_ENTREGA = de 2 a 5 días hábiles, según la ciudad
 COSTO_ENVIO = te confirmamos el valor por WhatsApp antes de pagar
+ENVIOS = Ciudad de ejemplo: 8000 | Resto de Colombia: 18000
+RECOGER = En el centro, con cita
+MEDIOS_PAGO = Tarjeta | PSE | Nequi
 SUPABASE_URL = https://ejemplo.supabase.co
 SUPABASE_CLAVE_PUBLICA = sb_publishable_EJEMPLO
 GTM_ID =

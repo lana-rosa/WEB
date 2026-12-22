@@ -1,7 +1,29 @@
 <!--PAGINA {"titulo":"Tu carrito | {{NOMBRE_TIENDA}}","descripcion":"Revisa tu pedido y envíalo por WhatsApp.","ruta":"/carrito/","indexar":false}-->
 <section class="bloque">
-  <div class="caja">
-    <h1>Tu carrito</h1>
+  <h1>Tu carrito</h1>
+  <div class="compra">
     <div id="carrito"><p>Cargando…</p></div>
+    <!--SI:ABIERTA--><form id="entrega" class="formulario" hidden>
+      <h2>Datos de entrega</h2>
+      <label>Nombre de quien recibe<input type="text" name="Nombre" autocomplete="name" maxlength="80" required></label>
+      <!--SI:ENTREGA--><label>¿Cómo lo quieres recibir?<select name="Entrega" required></select></label><!--FIN:ENTREGA-->
+      <div id="direccion">
+        <label>Ciudad y departamento<input type="text" name="Ciudad" autocomplete="address-level2" maxlength="80" required></label>
+        <label>Dirección y barrio<input type="text" name="Dirección" autocomplete="street-address" maxlength="160" required></label>
+        <label>Indicaciones para la entrega (opcional)<input type="text" name="Indicaciones" maxlength="160" placeholder="Apartamento, portería, punto de referencia"></label>
+      </div>
+      <label class="casilla"><input type="checkbox" id="es-regalo"><span>Es para regalo</span></label>
+      <label id="tarjeta-regalo" hidden>Mensaje para la tarjeta (opcional)<textarea name="Regalo" rows="2" maxlength="240"></textarea></label>
+      <div id="resumen" class="resumen"></div>
+      <label class="casilla"><input type="checkbox" id="acepto" required><span>Leí las <a href="/politicas/" target="_blank">políticas</a> y autorizo que usen estos datos para atender mi pedido.</span></label>
+      <button type="submit" class="boton ancho">Enviar pedido por WhatsApp</button>
+      <p>Se abre WhatsApp con tu pedido escrito. Ahí confirmamos el envío y la forma de pago. El pedido queda en firme cuando te lo confirmamos.</p>
+      <!--SI:MEDIOS_PAGO--><p><strong>Recibimos:</strong> {{MEDIOS_PAGO_TEXTO}}.</p><!--FIN:MEDIOS_PAGO-->
+      <p>Esta página no guarda lo que escribes aquí. Solo lo pone en tu mensaje.</p>
+      <div id="enviado" class="enviado" role="status" hidden>
+        <p><strong>Falta un paso:</strong> toca enviar en WhatsApp para que tu pedido nos llegue.</p>
+        <p class="fila"><button type="button" class="boton" id="ya-envie">Ya lo envié</button><a class="flecha" id="otra-vez" target="_blank" rel="noopener">Abrir WhatsApp otra vez</a></p>
+      </div>
+    </form><!--FIN:ABIERTA-->
   </div>
 </section>

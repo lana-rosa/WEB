@@ -20,13 +20,15 @@ dibujo = lambda t: re.sub(r'\[\[DIBUJO:(\w+)\]\]', lambda d: leer(f'partes/dibuj
 css = re.sub(r'@font-face\{.*?\}\n', '', leer('sitio/css/tienda.css'))
 css = css.replace(':root{', ':host{').replace('\nhtml{scroll-behavior:smooth}', '').replace('\nbody{', '\n.cuerpo{').replace('min-height:100vh;', '')
 css = css.replace('@media(max-width:', '@container (max-width:')  # así responde al ancho de la vista y no al de la pantalla
+base = P.leer_config(R / 'pruebas/configuracion-ejemplo.txt')
+P.derivar(base)
 jabon = re.search(r"var JABON = '(.*?)';", leer('sitio/js/tienda.js'))[1]
 fuentes = '@font-face{font-family:"Hanken Grotesk";font-weight:400 800;src:url(data:font/woff2;base64,%s) format("woff2")}' % b64('hanken-grotesk-latin.woff2')
 fuentes += ''.join('@font-face{font-family:"T-%s";font-weight:100 900;src:url(data:font/woff2;base64,%s) format("woff2")}' % (k, b64(v[1] + '-latin.woff2')) for k, v in P.LETRAS.items())
 paginas = {'inicio': contenido('index.html'), **{x: contenido(f'{x}/index.html') for x in ('tienda', *P.PAGINAS)}, 'articulo': P.pagina_articulo(articulos[0])}
 datos = {'cuerpo': dibujo(cuerpo), 'paginas': {k: dibujo(v) for k, v in paginas.items()},
          'secciones': {s: dibujo(leer(f'partes/inicio/{s}.html').replace('[[ULTIMOS]]', ultimos)) for s in P.SECCIONES}, 'css': css, 'jabon': jabon,
-         'letras': {k: v[2] for k, v in P.LETRAS.items()}, 'formas': P.FORMAS, 'base': P.leer_config(R / 'pruebas/configuracion-ejemplo.txt')}
+         'letras': {k: v[2] for k, v in P.LETRAS.items()}, 'formas': P.FORMAS, 'base': base}
 salida = leer('partes/probador.html').replace('/*FUENTES*/', fuentes).replace('/*DATOS*/', json.dumps(datos, ensure_ascii=False).replace('<', '\\u003c'))
 cabeza = '<!DOCTYPE html>\n<html lang="es-CO"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n'
 (R / 'probador.html').write_text(cabeza + salida, encoding='utf-8')

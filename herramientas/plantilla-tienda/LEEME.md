@@ -18,6 +18,6 @@ Página para una tienda que recibe pedidos por WhatsApp. Se llena un solo archiv
 
 ## Para quien ayude con cambios
 - Todo enlace interno empieza con `/`. Las fuentes van en `sitio/fonts` (licencia OFL); no se piden a Google.
-- Nada secreto en los archivos. La base solo abre `obtener_tienda()` al público; toda función o tabla nueva nace cerrada.
+- Nada secreto en los archivos. Los datos de entrega del carrito solo van en el mensaje de WhatsApp: no se guardan ni se envían a la base. La base solo abre `obtener_tienda()` al público; toda función o tabla nueva nace cerrada.
 - Los datos de la base se muestran como texto, nunca como código (`el()` en `sitio/js/tienda.js`).
-- **Falta a propósito:** pago dentro de la página, cuentas de clientes, página de gracias (va con el pago) y descuento automático de existencias. El pago necesita una función en Supabase que calcule el total con los precios de la base, no con los del navegador.
+- **Falta a propósito:** pago dentro de la página, cuentas de clientes (los favoritos quedan solo en el aparato), aplicación instalable, bono de bienvenida y descuento automático de existencias. El pago necesita una función en Supabase que calcule el total con los precios de la base, no con los del navegador.

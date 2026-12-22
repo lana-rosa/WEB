@@ -204,6 +204,22 @@ Cuando vendas, baja tú misma el número de `existencias`: el pedido por WhatsAp
 
 **Listo cuando:** la franja «Abrimos pronto» desaparece y te llega un pedido de prueba por WhatsApp.
 
+## El carrito, el pie de página y las opiniones
+
+Todo esto se llena en `configuracion.txt`. Lo que dejes vacío no sale en la página.
+
+| Dato | Qué hace |
+|---|---|
+| `ENVIOS` | El valor por zona. El carrito lo suma solo. Vacío: dice «Por confirmar» y lo cuadras por WhatsApp. |
+| `RECOGER` | Si se puede recoger el pedido, dónde y cuándo. |
+| `MEDIOS_PAGO` | Cómo recibes el dinero. Escribe solo los que de verdad tengas. |
+| `INSTAGRAM`, `FACEBOOK`, `TIKTOK`, `YOUTUBE` | Los botones de redes del pie de página y de Contacto. |
+| `MAPA` | El enlace «Ver en Google». Si trabajas en casa, piénsalo antes de ponerlo. |
+
+**Cómo llega un pedido.** La persona llena sus productos, el nombre, la dirección y si es regalo. La página abre WhatsApp con todo escrito y el total. La persona debe tocar enviar. Nada de eso queda guardado en la página.
+
+**Opiniones de un producto.** En Supabase, abre la tabla `opiniones` y agrega una fila: el producto, el primer nombre, las estrellas de 1 a 5 y el texto. Sale cuando pones `publicada` en `true`. Solo opiniones reales y con permiso de quien compró.
+
 ## Tus páginas
 
 Además de la tienda, tu página trae estas. Las que no quieras se quitan en el probador o en `PAGINAS`:

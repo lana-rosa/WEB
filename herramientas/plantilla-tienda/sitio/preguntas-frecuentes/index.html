@@ -1,11 +1,21 @@
 <!--PAGINA {"titulo":"Preguntas frecuentes | {{NOMBRE_TIENDA}}","descripcion":"Pedidos, envíos, pagos y cuidado de los productos de {{NOMBRE_TIENDA}}.","ruta":"/preguntas-frecuentes/"}-->
-<section class="bloque lectura">
+<section class="bloque"><div class="caja">
   <h1>Preguntas frecuentes</h1>
-  <details open><summary>¿Cómo hago un pedido?</summary><p>Agrega los productos al carrito y toca «Enviar pedido por WhatsApp». Ahí confirmamos lo que pediste, el envío y la forma de pago.</p></details>
+  <h2>Pedidos y pagos</h2>
+  <details open><summary>¿Cómo hago un pedido?</summary><p>Agrega los productos al carrito, llena los datos de entrega y toca «Enviar pedido por WhatsApp». Ahí confirmamos lo que pediste y la forma de pago.</p></details>
+  <details><summary>¿Necesito crear una cuenta?</summary><p>No. El carrito y tus favoritos se guardan solo en tu aparato.</p></details>
+  <!--SI:MEDIOS_PAGO--><details><summary>¿Cómo puedo pagar?</summary><p>Recibimos: {{MEDIOS_PAGO_TEXTO}}. Te damos los datos por WhatsApp al confirmar tu pedido.</p></details><!--FIN:MEDIOS_PAGO-->
+  <!--SI:PAG_PERSONALIZA--><details><summary>¿Hacen jabones para eventos?</summary><p>Sí, según la fecha y la cantidad. Cuéntanos tu idea en <a href="/personaliza/">Personaliza</a>.</p></details><!--FIN:PAG_PERSONALIZA-->
+  <h2>Envíos</h2>
   <details><summary>¿Cuánto se demora?</summary><p>Lo preparamos en {{TIEMPO_PREPARACION}}. La entrega toma {{TIEMPO_ENTREGA}}.</p></details>
-  <details><summary>¿Cuánto cuesta el envío?</summary><p>Sobre el costo del envío: {{COSTO_ENVIO}}.</p></details>
+  <details><summary>¿Cuánto cuesta el envío?</summary><p>Sobre el costo del envío: {{COSTO_ENVIO}}.</p><!--SI:ENVIOS--><ul><!--CADA:ENVIOS_TEXTO--><li>{{ITEM}}</li><!--FINCADA:ENVIOS_TEXTO--></ul><!--FIN:ENVIOS--></details>
+  <!--SI:RECOGER--><details><summary>¿Puedo recogerlo?</summary><p>Sí, y es gratis. {{RECOGER}}.</p></details><!--FIN:RECOGER-->
+  <details><summary>¿Dónde están?</summary><p>En {{CIUDAD}}, Colombia.</p></details>
+  <h2>Los productos</h2>
   <details><summary>¿Qué ingredientes tiene cada jabón?</summary><p>Están en la página de cada producto. Si tienes alergias o la piel sensible, revísalos antes de comprar y consulta a tu médico si tienes dudas.</p></details>
   <details><summary>¿Los jabones curan o tratan problemas de la piel?</summary><p>No. Son productos de aseo, no medicamentos.</p></details>
   <details><summary>¿Cómo cuido mi jabón?</summary><p>Déjalo en una jabonera que escurra y lejos del chorro de agua. Así dura más.</p></details>
   <details><summary>¿Puedo cambiar o devolver un producto?</summary><p>Mira las condiciones en <a href="/politicas/#cambios">Cambios y garantía</a>.</p></details>
-</section>
+  <h2>¿Tu pregunta no está aquí?</h2>
+  <p><a class="boton" href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener">Escribir por WhatsApp</a></p>
+</div></section>

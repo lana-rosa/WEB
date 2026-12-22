@@ -79,21 +79,22 @@ const foto='<div class="foto">'+D.jabon+'</div>';
 function pintar(){
   const c={...D.base,...e},si=new Set(['ABIERTA']);
   for(const f of FO){c[f]='';si.add(fotos[f]?f:'SIN_'+f)}
-  if(c.FRASE_RESALTADA.trim())si.add('FRASE_RESALTADA');si.add('ANUNCIOS');
+  if(c.FRASE_RESALTADA.trim())si.add('FRASE_RESALTADA');for(const x of ['ANUNCIOS','INSTAGRAM','FACEBOOK','TIKTOK','YOUTUBE','MAPA','MEDIOS_PAGO','ENVIOS','RECOGER'])if(c[x])si.add(x);si.add('REDES');
   const hay=x=>e.pag.includes(x)&&(x!=='sobre'||e.SOBRE_TEXTO.trim());for(const x in NP)si.add((hay(x)?'':'SIN_')+'PAG_'+x.toUpperCase());
   const lib=x=>!NP[x]&&x!=='articulo'||hay(x==='articulo'?'blog':x);if(!lib(ver))ver='inicio';
   $('ver').replaceChildren(...Object.keys(NV).filter(lib).map(x=>new Option(NV[x],x,false,x===ver)));
   const sec=e.sec.filter(s=>s[1]&&(s[0]!=='sobre'||e.SOBRE_TEXTO.trim())&&(s[0]!=='blog'||hay('blog'))).map(s=>s[0]);
+  if(sec.includes('opiniones'))si.add('VER_OPINIONES');
   let h=D.cuerpo.replace('[[CONTENIDO]]',()=>D.paginas[ver]).replace('[[SECCIONES]]',()=>sec.map(s=>D.secciones[s]).join(''));
   h=h.replace(/<!--CADA:(\w+)-->([^]*?)<!--FINCADA:\1-->/g,(m,k,t)=>c[k].split('|').map(x=>x.trim()).filter(Boolean).map(x=>t.replace('{{ITEM}}',()=>esc(x))).join(''));
-  h=h.replace(/<!--SI:(\w+)-->([^]*?)<!--FIN:\1-->/g,(m,k,t)=>si.has(k)?t:'');
+  for(let a='';a!==h;){a=h;h=h.replace(/<!--SI:(\w+)-->([^]*?)<!--FIN:\1-->/g,(m,k,t)=>si.has(k)?t:'')}
   for(const f of FO)h=h.replaceAll('/img/{{'+f+'}}',()=>fotos[f]||'');
   h=h.replace(/\{\{([A-Z_0-9]+)\}\}/g,(m,k)=>esc(c[k]||''));
   const [rb,rc]=D.formas[e.FORMA],v={...c,TITULOS:'"T-'+e.LETRA_TITULOS+'",serif',TITULOS_PESO:D.letras[e.LETRA_TITULOS],RADIO_BOTON:rb,RADIO_CAJA:rc};
   const css=D.css.replace('Titulos,{{TITULOS}}','{{TITULOS}}').replace(/\{\{([A-Z_0-9]+)\}\}/g,(m,k)=>v[k]);
   raiz.innerHTML='<style>'+css+'.encabezado{position:relative}.flotante{display:none}</style><div class="cuerpo">'+h+'</div>';
   const q=s=>raiz.querySelector(s);
-  const lista=PR.map(p=>'<article class="tarjeta"><a href="#">'+foto+'<h3>'+p[0]+'</h3></a><p class="precio">'+p[2]+'</p><p class="estado si">Disponible</p><button type="button" class="boton">Agregar</button></article>').join('');
+  const lista=PR.map(p=>'<article class="tarjeta"><a href="#">'+foto+'<h3>'+p[0]+'</h3></a><button type="button" class="redondo favorito" aria-label="Favorito"><svg aria-hidden="true"><use href="#i-corazon"/></svg></button><p class="precio">'+p[2]+'</p><p class="estado si">Disponible</p><button type="button" class="boton">Agregar</button></article>').join('');
   if(q('#categorias'))q('#categorias').innerHTML=['Jabones','Kits','Regalos'].map(x=>'<a class="categoria" href="#">'+foto+x+'</a>').join('');
   if(q('#destacados'))q('#destacados').innerHTML=lista;
   if(q('#productos')){q('#productos').innerHTML=lista;q('#cuantos').textContent=PR.length+' productos';q('#filtros').innerHTML=['Todos','Jabones','Kits','Regalos'].map((x,n)=>'<button type="button" class="categoria" aria-pressed="'+!n+'">'+foto+x+'</button>').join('')}

@@ -48,7 +48,7 @@
   function opciones() {
     var c = leer();
     mostrar('Tus opciones de cookies',
-      '<label><input type="checkbox" checked disabled><span><strong>Necesarias.</strong> Guardan tu carrito y esta decisión en tu aparato.</span></label>' +
+      '<label><input type="checkbox" checked disabled><span><strong>Necesarias.</strong> Guardan tu carrito, tus favoritos y esta decisión en tu aparato.</span></label>' +
       (gtm ? '<label><input type="checkbox" id="ck-a"' + (c && c.a ? ' checked' : '') + '><span><strong>Medición.</strong> Google nos cuenta qué páginas se visitan.</span></label>' +
         '<div class="fila"><button type="button" class="boton" data-ck="guardar">Guardar</button><button type="button" class="boton claro" data-ck="cerrar">Cancelar</button></div>'
         : '<p>Por ahora esta página no usa ninguna otra.</p><button type="button" class="boton" data-ck="cerrar">Cerrar</button>'));

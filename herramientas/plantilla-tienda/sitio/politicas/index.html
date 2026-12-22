@@ -7,6 +7,8 @@
 <h2>Envíos</h2>
 <p>Preparamos los pedidos en {{TIEMPO_PREPARACION}}, contados desde que se confirma el pago. La entrega toma {{TIEMPO_ENTREGA}}.</p>
 <p>Sobre el costo del envío: {{COSTO_ENVIO}}.</p>
+<!--SI:ENVIOS--><ul><!--CADA:ENVIOS_TEXTO--><li>{{ITEM}}</li><!--FINCADA:ENVIOS_TEXTO--></ul><!--FIN:ENVIOS-->
+<!--SI:RECOGER--><p>También puedes recoger tu pedido gratis: {{RECOGER}}.</p><!--FIN:RECOGER-->
 <p>Revisa tu paquete al recibirlo. Si llega golpeado o falta algo, escríbenos con fotos por WhatsApp.</p>
 <!--SI:BORRADOR--><p class="borrador"><strong>Para la abogada:</strong> qué pasa si la transportadora pierde el pedido, si la dirección está mal o si nadie lo recibe.</p><!--FIN:BORRADOR-->
 </section>
@@ -20,11 +22,11 @@
 <section class="politica" id="datos">
 <h2>Tratamiento de datos personales</h2>
 <p><strong>Responsable:</strong> {{RAZON_SOCIAL}}, NIT {{NIT}}. Dirección: {{DIRECCION}}. Correo: {{CORREO}}.</p>
-<p><strong>Qué datos usamos:</strong> los que tú nos das por WhatsApp o por correo para atender tu pedido, como nombre, teléfono, dirección de entrega y lo que compraste. Esta página no tiene cuentas de clientes ni guarda tus datos en su base de datos.</p>
+<p><strong>Qué datos usamos:</strong> los que tú nos das por WhatsApp o por correo para atender tu pedido, como nombre, teléfono, dirección de entrega y lo que compraste. El formulario del carrito y el de encargos solo ponen lo que escribes en tu mensaje de WhatsApp: esta página no tiene cuentas de clientes ni guarda esos datos.</p>
 <p><strong>Para qué:</strong> confirmar y entregar tu pedido, atender garantías y reclamos, y cumplir las obligaciones de ley. No te enviaremos publicidad sin tu permiso.</p>
 <p><strong>Con quién se comparten:</strong> solo con quien se necesita para cumplir el pedido, como la transportadora y el servicio de pago.</p>
 <p><strong>Tus derechos:</strong> puedes conocer, actualizar, corregir y pedir que borremos tus datos, y retirar tu autorización. Escríbenos a {{CORREO}}. También puedes presentar una queja ante la Superintendencia de Industria y Comercio.</p>
-<!--SI:BORRADOR--><p class="borrador"><strong>Para la abogada (Ley 1581 de 2012):</strong> cómo se pide y se guarda la autorización cuando el pedido llega por WhatsApp; los plazos para responder; cuánto tiempo se conservan los datos; los proveedores que están fuera de Colombia; y la fecha desde la que rige la política.</p><!--FIN:BORRADOR-->
+<!--SI:BORRADOR--><p class="borrador"><strong>Para la abogada (Ley 1581 de 2012):</strong> cómo se pide y se guarda la autorización cuando el pedido llega por WhatsApp (el carrito tiene una casilla obligatoria, pero la página no guarda que se marcó); los plazos para responder; cuánto tiempo se conservan los datos; los proveedores que están fuera de Colombia; y la fecha desde la que rige la política.</p><!--FIN:BORRADOR-->
 </section>
 
 <section class="politica" id="terminos">
@@ -37,7 +39,7 @@
 
 <section class="politica" id="cookies">
 <h2>Cookies</h2>
-<p><strong>Necesarias:</strong> guardan en tu aparato los productos del carrito y tu decisión sobre las cookies. No se pueden apagar porque el carrito dejaría de funcionar.</p>
+<p><strong>Necesarias:</strong> guardan en tu aparato los productos del carrito, tus favoritos y tu decisión sobre las cookies. No se pueden apagar porque el carrito dejaría de funcionar.</p>
 <!--SI:GTM--><p><strong>Medición:</strong> si las aceptas, Google nos cuenta qué páginas se visitan. No se cargan hasta que aceptas.</p><!--FIN:GTM-->
 <p>Puedes cambiar tu decisión aquí: <button type="button" class="como-enlace" data-abrir-cookies>Configurar cookies</button>.</p>
 <!--SI:BORRADOR--><p class="borrador"><strong>Para la abogada:</strong> revisar este texto cada vez que se agregue una herramienta nueva, por ejemplo publicidad.</p><!--FIN:BORRADOR-->

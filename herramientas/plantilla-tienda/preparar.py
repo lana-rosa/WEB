@@ -10,9 +10,10 @@ import argparse, base64, datetime, html, json, re, shutil, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
+ENLACES = ('INSTAGRAM', 'FACEBOOK', 'TIKTOK', 'YOUTUBE', 'MAPA')
 FOTOS = ('LOGO', 'FOTO_PORTADA', 'FOTO_PROCESO', 'FOTO_SOBRE')
-LISTAS = ('ANUNCIOS', 'CONFIANZA', 'OPINIONES')  # varios textos separados por |
-OPCIONALES = {'INSTAGRAM', 'GTM_ID', 'GOOGLE_VERIFICACION', 'FRASE_RESALTADA', 'SOBRE_TEXTO', 'PAGINAS', *FOTOS, *LISTAS}
+LISTAS = ('ANUNCIOS', 'CONFIANZA', 'OPINIONES', 'MEDIOS_PAGO', 'ENVIOS')  # varios textos separados por |
+OPCIONALES = {*ENLACES, 'RECOGER', 'GTM_ID', 'GOOGLE_VERIFICACION', 'FRASE_RESALTADA', 'SOBRE_TEXTO', 'PAGINAS', *FOTOS, *LISTAS}
 SECCIONES = ('confianza', 'categorias', 'destacados', 'proceso', 'encargos', 'sobre', 'blog', 'opiniones', 'preguntas', 'cierre')
 PAGINAS = ('blog', 'sobre', 'personaliza', 'aprende', 'precios')  # se pueden quitar; cada una es una carpeta de sitio/
 MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
@@ -25,7 +26,7 @@ FORMATOS = {
     'DOMINIO': (r'(?!www\.)[a-z0-9-]+(\.[a-z0-9-]+)+', 'solo el dominio, sin https:// ni www. Ejemplo: mitienda.com'),
     'WHATSAPP': (r'\d{10,15}', 'solo números, con el 57 adelante'),
     'CORREO': (r'[^@\s]+@[^@\s]+\.[^@\s]+', 'un correo completo'),
-    'INSTAGRAM': (r'https://\S+', 'la dirección completa, con https://'),
+    **{k: (r'https://\S+', 'la dirección completa, con https://') for k in ENLACES},
     'COLOR_PRINCIPAL': (r'#[0-9A-Fa-f]{6}', 'un color como #2F6B57'),
     'COLOR_SUAVE': (r'#[0-9A-Fa-f]{6}', 'un color como #EEF5F0'),
     'COLOR_TEXTO': (r'#[0-9A-Fa-f]{6}', 'un color como #2B3330'),
@@ -107,6 +108,9 @@ def revisar(c):
         for x in c[k]:
             if x not in hay:
                 errores.append(f'{k}: no existe «{x}». Hay: ' + ', '.join(hay))
+    for x in c.get('ENVIOS', '').split('|'):
+        if x.strip() and not re.fullmatch(r'[^:]+:\s*\d+', x.strip()):
+            errores.append(f'ENVIOS: «{x.strip()}» debe ser zona, dos puntos y el valor sin puntos ni signos. Ejemplo: Resto de Colombia: 18000')
     if es_clave_secreta(c.get('SUPABASE_CLAVE_PUBLICA', '')):
         errores.append('SUPABASE_CLAVE_PUBLICA: esa es una clave SECRETA. Bórrala, cámbiala en Supabase y usa la pública (sb_publishable_)')
     if errores:
@@ -118,6 +122,21 @@ def revisar(c):
         print('Aviso: COLOR_TEXTO debe ser más oscuro para que se lea bien.')
     if c['TIENDA_ABIERTA'] == 'si' and c['POLITICAS_REVISADAS'] == 'no':
         print('Aviso: la tienda está abierta y las políticas siguen en BORRADOR.')
+
+
+def partir(t):
+    return [x.strip() for x in t.split('|') if x.strip()]
+
+
+def derivar(c):
+    """Datos que salen de otros. El probador también la usa."""
+    w = c['WHATSAPP']
+    c['WHATSAPP_VISIBLE'] = f'{w[2:5]} {w[5:8]} {w[8:]}' if re.fullmatch(r'57\d{10}', w) else '+' + w
+    c['ANIO'] = str(datetime.date.today().year)
+    c['MEDIOS_PAGO_TEXTO'] = ', '.join(partir(c['MEDIOS_PAGO']))
+    envios = [(z.strip(), int(v)) for z, v in (x.split(':') for x in partir(c['ENVIOS']))]
+    c['ENVIOS_TEXTO'] = ' | '.join(f'{z}: ' + (f'${v:,}'.replace(',', '.') if v else 'gratis') for z, v in envios)
+    return envios
 
 
 def texto_a_html(t):
@@ -201,8 +220,11 @@ def pagina_articulo(a):
 
 
 def condiciones(texto, activas):
-    """<!--SI:X--> … <!--FIN:X--> se queda solo si X está activa."""
-    return re.sub(r'<!--SI:(\w+)-->(.*?)<!--FIN:\1-->', lambda m: m[2] if m[1] in activas else '', texto, flags=re.S)
+    """<!--SI:X--> … <!--FIN:X--> se queda solo si X está activa. Puede haber una dentro de otra."""
+    n = 1
+    while n:
+        texto, n = re.subn(r'<!--SI:(\w+)-->(.*?)<!--FIN:\1-->', lambda m: m[2] if m[1] in activas else '', texto, flags=re.S)
+    return texto
 
 
 def repetir(texto, c):
@@ -230,10 +252,12 @@ def main():
     articulos = leer_articulos(a.borradores) if 'blog' in c['PAGINAS'] else []
     paginas = [x for x in c['PAGINAS'] if (x != 'blog' or articulos) and (x != 'sobre' or c['SOBRE_TEXTO'])]
 
+    envios = derivar(c)
     abierta = c['TIENDA_ABIERTA'] == 'si'
     activas = {n for n, si in {
         'ABIERTA': abierta, 'CERRADA': not abierta, 'BORRADOR': c['POLITICAS_REVISADAS'] == 'no',
-        'GTM': c['GTM_ID'], 'INSTAGRAM': c['INSTAGRAM'], 'VERIFICACION': c['GOOGLE_VERIFICACION'],
+        'GTM': c['GTM_ID'], **{k: c[k] for k in (*ENLACES, 'MEDIOS_PAGO', 'ENVIOS', 'RECOGER')}, 'REDES': any(c[k] for k in ENLACES[:4]),
+        'ENTREGA': c['ENVIOS'] or c['RECOGER'], 'VER_OPINIONES': c['OPINIONES'] and 'opiniones' in c['SECCIONES'], 'VERIFICACION': c['GOOGLE_VERIFICACION'],
         **{('' if x in paginas else 'SIN_') + 'PAG_' + x.upper(): True for x in PAGINAS}, 'ANUNCIOS': c['ANUNCIOS'], 'FRASE_RESALTADA': c['FRASE_RESALTADA'],
         **{f: c[f] for f in FOTOS}, **{'SIN_' + f: not c[f] for f in FOTOS}}.items() if si}
     letra, archivo, peso, respaldo = LETRAS[c['LETRA_TITULOS']]
@@ -259,8 +283,8 @@ def main():
     js = lambda d: json.dumps(d, ensure_ascii=False).replace('<', '\\u003c')
     negocio = {'@context': 'https://schema.org', '@type': 'OnlineStore', 'name': c['NOMBRE_TIENDA'], 'url': url + '/',
                'description': c['DESCRIPCION_TIENDA'], 'email': c['CORREO'], 'telephone': '+' + c['WHATSAPP']}
-    if c['INSTAGRAM']:
-        negocio['sameAs'] = [c['INSTAGRAM']]
+    if any(c[k] for k in ENLACES[:4]):
+        negocio['sameAs'] = [c[k] for k in ENLACES[:4] if c[k]]
     plantilla = (RAIZ / 'partes/plantilla.html').read_text(encoding='utf-8')
     for x in articulos:
         pub = {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': x['TITULO'], 'description': x['RESUMEN'], 'datePublished': x['dia'],
@@ -299,7 +323,8 @@ def main():
         if f.name in ('tienda.css', 'robots.txt', 'llms.txt', 'icono.svg') and 'fonts' not in f.parts:
             f.write_text(cambiar(condiciones(f.read_text(encoding='utf-8'), activas), textos), encoding='utf-8')
     publico = {'nombre': c['NOMBRE_TIENDA'], 'url': url, 'whatsapp': c['WHATSAPP'], 'supabaseUrl': c['SUPABASE_URL'],
-               'supabaseClave': c['SUPABASE_CLAVE_PUBLICA'], 'gtm': c['GTM_ID'], 'abierta': abierta}
+               'supabaseClave': c['SUPABASE_CLAVE_PUBLICA'], 'gtm': c['GTM_ID'], 'abierta': abierta,
+               'envios': [{'zona': z, 'precio': v} for z, v in envios], 'recoger': c['RECOGER']}
     (a.salida / 'js/configuracion.js').write_text('window.TIENDA = ' + js(publico) + ';\n', encoding='utf-8')
     (a.salida / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

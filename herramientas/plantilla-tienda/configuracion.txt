@@ -20,8 +20,13 @@ DOMINIO = {{DOMINIO}}
 WHATSAPP = {{WHATSAPP}}
 CORREO = {{CORREO}}
 HORARIO = {{HORARIO}}
-# Opcional: la dirección completa del perfil, con https:// (o déjalo vacío)
+# Opcional: la dirección completa de cada perfil, con https:// (o déjalo vacío)
 INSTAGRAM =
+FACEBOOK =
+TIKTOK =
+YOUTUBE =
+# Opcional: el enlace de tu negocio en Google Maps, con https://. Si trabajas en casa, piénsalo antes de ponerlo.
+MAPA =
 
 # --- Estilo (elígelo en el probador y pega aquí las líneas que te da) ---
 # El principal es el de los botones: oscuro, para que la letra blanca se lea
@@ -75,6 +80,15 @@ TIEMPO_PREPARACION = {{TIEMPO_PREPARACION}}
 TIEMPO_ENTREGA = {{TIEMPO_ENTREGA}}
 # Ejemplo: te confirmamos el valor por WhatsApp antes de pagar
 COSTO_ENVIO = {{COSTO_ENVIO}}
+# Opcional: valor del envío por zona, para que el carrito lo sume solo. Zona, dos puntos y el valor sin puntos.
+# Ejemplo: Mi ciudad: 8000 | Resto de Colombia: 18000      Vacío = lo confirmas por WhatsApp
+ENVIOS =
+# Opcional: si se puede recoger, dónde y cuándo. Ejemplo: En el centro, con cita
+RECOGER =
+
+# --- Pagos (opcional) ---
+# Solo los que de verdad recibes. Ejemplo: Tarjeta | PSE | Nequi | Bre-B
+MEDIOS_PAGO =
 
 # --- Base de datos (Supabase) ---
 # Ejemplo: https://abcdefgh.supabase.co

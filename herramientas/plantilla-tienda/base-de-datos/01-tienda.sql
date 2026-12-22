@@ -1,6 +1,6 @@
 -- BASE DE DATOS DE LA TIENDA
 -- Se corre UNA vez, en un proyecto NUEVO y vacío de Supabase: SQL Editor → New query → pegar todo → Run.
--- No guarda datos de clientes: los pedidos llegan por WhatsApp.
+-- No guarda datos de quienes compran, salvo las opiniones que tú escribas con su permiso: los pedidos llegan por WhatsApp.
 -- Los productos se escriben a mano en Table Editor → productos. Las fotos van en Storage → fotos-productos.
 
 begin;
@@ -42,16 +42,33 @@ comment on column public.productos.orden is 'El número más bajo sale primero.'
 alter table public.productos enable row level security;
 revoke all on public.productos from public, anon, authenticated;
 
+-- Opiniones de quienes compraron. Se escriben a mano, solo reales y con permiso de la persona. Salen con publicada = true.
+create table public.opiniones (
+  id uuid primary key default gen_random_uuid(),
+  producto_id uuid not null references public.productos (id) on delete cascade,
+  nombre text not null check (btrim(nombre) <> ''),
+  estrellas integer not null check (estrellas between 1 and 5),
+  texto text not null check (btrim(texto) <> ''),
+  publicada boolean not null default false,
+  creada timestamptz not null default now()
+);
+create index on public.opiniones (producto_id);
+comment on table public.opiniones is 'Solo opiniones reales y con permiso. En nombre basta el primer nombre.';
+alter table public.opiniones enable row level security;
+revoke all on public.opiniones from public, anon, authenticated;
+
 -- 3) La única puerta pública: devuelve lo publicado, sin decir cuántas existencias exactas hay (máximo 10 por pedido).
 create function public.obtener_tienda()
 returns table (slug text, nombre text, categoria text, descripcion text, precio integer, maximo integer,
                foto text, foto_2 text, foto_3 text, peso_g integer, ingredientes text, modo_uso text,
-               precauciones text, notificacion_sanitaria text)
+               precauciones text, notificacion_sanitaria text, opiniones jsonb)
 language sql stable security definer
 set search_path = ''
 as $$
   select p.slug, p.nombre, p.categoria, p.descripcion, p.precio, least(p.existencias, 10),
-         p.foto, p.foto_2, p.foto_3, p.peso_g, p.ingredientes, p.modo_uso, p.precauciones, p.notificacion_sanitaria
+         p.foto, p.foto_2, p.foto_3, p.peso_g, p.ingredientes, p.modo_uso, p.precauciones, p.notificacion_sanitaria,
+         coalesce((select jsonb_agg(jsonb_build_object('nombre', o.nombre, 'estrellas', o.estrellas, 'texto', o.texto) order by o.creada desc)
+                   from public.opiniones o where o.producto_id = p.id and o.publicada), '[]'::jsonb)
   from public.productos p
   where p.publicado
   order by p.orden, p.nombre
