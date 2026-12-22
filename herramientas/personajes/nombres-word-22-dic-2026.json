@@ -1,0 +1,362 @@
+[
+ {
+  "n": 1,
+  "id": "8df13783-1311-4f86-9761-93d88195f51f",
+  "nombre_actual": "Amigurumi inspirado en Hermione Granger",
+  "nombre_nuevo": "Amigurumi de Hermione Granger tejido a crochet"
+ },
+ {
+  "n": 2,
+  "id": "efc61b6c-66fc-4307-8e33-c0728aff61ef",
+  "nombre_actual": "Amigurumi inspirado en Michael Jackson",
+  "nombre_nuevo": "Amigurumi de Michael Jackson tejido a crochet"
+ },
+ {
+  "n": 3,
+  "id": "2dcec930-018f-489d-9278-6a280f63b9e0",
+  "nombre_actual": "Amigurumi inspirado en Pato el cerdito",
+  "nombre_nuevo": "Amigurumi de Pato el cerdito"
+ },
+ {
+  "n": 4,
+  "id": "6e2eeed9-27f3-4dd3-a3fe-318ef454b02e",
+  "nombre_actual": "Amigurumi inspirado en Sanji",
+  "nombre_nuevo": "Amigurumi de Sanji de One Piece"
+ },
+ {
+  "n": 5,
+  "id": "63b85679-f066-4393-954d-da22ecb4b9aa",
+  "nombre_actual": "Amigurumi inspirado en Bulbasaur",
+  "nombre_nuevo": "Amigurumi de Bulbasaur tejido a crochet"
+ },
+ {
+  "n": 6,
+  "id": "437e3985-f31b-4303-8890-f0d0a3139adc",
+  "nombre_actual": "Amigurumi inspirado en Zoro",
+  "nombre_nuevo": "Amigurumi de Zoro de One Piece"
+ },
+ {
+  "n": 7,
+  "id": "f4e20b3c-666a-4ec2-a4c8-656f46ee7604",
+  "nombre_actual": "Amigurumi inspirado en Lionel Messi con la Copa del Mundo",
+  "nombre_nuevo": "Amigurumi de Lionel Messi con la Copa del Mundo"
+ },
+ {
+  "n": 8,
+  "id": "68a1bad2-77b6-49a8-ba14-d82929513473",
+  "nombre_actual": "Amigurumi inspirado en Hello Kitty con moño",
+  "nombre_nuevo": "Amigurumi de Hello Kitty con moño"
+ },
+ {
+  "n": 9,
+  "id": "45d5f297-aa3e-4c87-af34-3df85eea539f",
+  "nombre_actual": "Amigurumi inspirado en Goku con traje naranja",
+  "nombre_nuevo": "Amigurumi de Goku con traje naranja"
+ },
+ {
+  "n": 10,
+  "id": "7d5fad73-c806-4f11-b2dc-2b2c4a84f5d6",
+  "nombre_actual": "Amigurumi inspirado en Vegeta con traje azul",
+  "nombre_nuevo": "Amigurumi de Vegeta con traje azul"
+ },
+ {
+  "n": 11,
+  "id": "ed101774-85ff-45d1-b0b2-c7dea8c0096d",
+  "nombre_actual": "Llavero inspirado en Frailejón Ernesto Pérez",
+  "nombre_nuevo": "Llavero de Frailejón Ernesto Pérez"
+ },
+ {
+  "n": 12,
+  "id": "3a480ba4-e9db-414a-a571-5d396c91183b",
+  "nombre_actual": "Llavero azul inspirado en Labubu",
+  "nombre_nuevo": "Llavero de Labubu azul tejido a crochet"
+ },
+ {
+  "n": 13,
+  "id": "425d1b67-4080-4da4-b38b-ddafb3fde407",
+  "nombre_actual": "Llavero inspirado en Luffy con sombrero de paja",
+  "nombre_nuevo": "Llavero de Luffy con sombrero de paja"
+ },
+ {
+  "n": 14,
+  "id": "7f636595-2041-4d38-8384-22b272bce026",
+  "nombre_actual": "Amigurumi inspirado en Harry Potter con gafas redondas",
+  "nombre_nuevo": "Amigurumi de Harry Potter con gafas redondas"
+ },
+ {
+  "n": 15,
+  "id": "5c5284e6-7b53-47a5-91f5-716e5ec9857e",
+  "nombre_actual": "Amigurumi inspirado en Ron Weasley",
+  "nombre_nuevo": "Amigurumi de Ron Weasley"
+ },
+ {
+  "n": 16,
+  "id": "bdf81e51-420e-4f44-8dd4-d1f7a88fccc5",
+  "nombre_actual": "Muñeca inspirada en Rosita Fresita",
+  "nombre_nuevo": "Muñeca amigurumi de Rosita Fresita"
+ },
+ {
+  "n": 17,
+  "id": "3c86ea1f-cffa-418d-89ff-0313e8fc4130",
+  "nombre_actual": "Muñeca inspirada en Barbie con vestido rosado",
+  "nombre_nuevo": "Muñeca amigurumi estilo Barbie con vestido rosado"
+ },
+ {
+  "n": 18,
+  "id": "58489366-8d4f-4f08-a544-d8494304d226",
+  "nombre_actual": "Amigurumi inspirado en Nami",
+  "nombre_nuevo": "Amigurumi de Nami de One Piece"
+ },
+ {
+  "n": 19,
+  "id": "c9542020-15b9-4f1a-860a-d7a25e25a6ba",
+  "nombre_actual": "Amigurumi inspirado en Coraline con botas amarillas",
+  "nombre_nuevo": "Amigurumi de Coraline con botas amarillas"
+ },
+ {
+  "n": 20,
+  "id": "6da3387b-b892-4f7d-8050-c6e59d872073",
+  "nombre_actual": "Amigurumi inspirado en Dipper Pines",
+  "nombre_nuevo": "Amigurumi de Dipper Pines"
+ },
+ {
+  "n": 21,
+  "id": "b6149090-06e0-45d7-8aa5-a7c48411fc8b",
+  "nombre_actual": "Amigurumi inspirado en Winnie the Pooh con accesorios",
+  "nombre_nuevo": "Amigurumi de Winnie the Pooh con accesorios"
+ },
+ {
+  "n": 22,
+  "id": "44198bce-f724-4a93-b67e-f5be276e3793",
+  "nombre_actual": "Ovejita inspirada en Lambie",
+  "nombre_nuevo": "Ovejita amigurumi inspirada en Lambie"
+ },
+ {
+  "n": 23,
+  "id": "b419d1e8-042d-4d32-ab11-1cdae3af0913",
+  "nombre_actual": "Amigurumi inspirado en Pato Donald marinero",
+  "nombre_nuevo": "Amigurumi de Pato Donald marinero"
+ },
+ {
+  "n": 24,
+  "id": "ba112d06-630d-4572-a300-ff073e146448",
+  "nombre_actual": "Peluche inspirado en Sin Rostro",
+  "nombre_nuevo": "Peluche tejido de Sin Rostro"
+ },
+ {
+  "n": 25,
+  "id": "77582151-81ad-45e8-bc8e-0d6d437ee6f7",
+  "nombre_actual": "Peluche inspirado en Snoopy",
+  "nombre_nuevo": "Peluche de Snoopy tejido a mano"
+ },
+ {
+  "n": 26,
+  "id": "cadfe671-3ec9-438e-a53a-0c38fe79bb25",
+  "nombre_actual": "Peluche inspirado en Spider-Man",
+  "nombre_nuevo": "Peluche de Spider-Man en lana chenille"
+ },
+ {
+  "n": 27,
+  "id": "012e4391-ba2e-475d-a893-080ed2d8124d",
+  "nombre_actual": "Amigurumi inspirado en Ace",
+  "nombre_nuevo": "Amigurumi de Ace de One Piece"
+ },
+ {
+  "n": 28,
+  "id": "eb719145-5966-44d5-bf96-dcb64d6b5c03",
+  "nombre_actual": "Amigurumi inspirado en Rapunzel con cabello largo",
+  "nombre_nuevo": "Amigurumi de Rapunzel con cabello largo"
+ },
+ {
+  "n": 29,
+  "id": "5ee1816a-2a98-446e-b268-92497111c0ba",
+  "nombre_actual": "Amigurumi inspirado en Minnie Mouse con vestido rojo",
+  "nombre_nuevo": "Amigurumi de Minnie Mouse con vestido rojo"
+ },
+ {
+  "n": 30,
+  "id": "00c29dd2-f48d-4c0d-8df8-a1a018146fdd",
+  "nombre_actual": "Amigurumi inspirado en Mickey Mouse con pantalón rojo",
+  "nombre_nuevo": "Amigurumi de Mickey Mouse con pantalón rojo"
+ },
+ {
+  "n": 31,
+  "id": "3dba0691-48ff-412c-8ec5-75d40c34954c",
+  "nombre_actual": "Amigurumi inspirado en Usopp",
+  "nombre_nuevo": "Amigurumi de Usopp de One Piece"
+ },
+ {
+  "n": 32,
+  "id": "f13dce3b-56ae-4ed6-b5c7-bcdd0368dac6",
+  "nombre_actual": "Amigurumi Ingeniero Civil",
+  "nombre_nuevo": "Amigurumi de ingeniero civil con casco"
+ },
+ {
+  "n": 33,
+  "id": "3a790bdb-7c48-4382-9b64-2f1670ea8ac9",
+  "nombre_actual": "Muñeca Hazel con accesorios removibles",
+  "nombre_nuevo": "Muñeca Hazel tejida a crochet"
+ },
+ {
+  "n": 34,
+  "id": "354fcc8b-0a65-40a5-9329-f097ece2b33e",
+  "nombre_actual": "Muñeca Lydia con vestuario removible",
+  "nombre_nuevo": "Muñeca Lydia tejida a crochet"
+ },
+ {
+  "n": 35,
+  "id": "f6b1a41e-f824-42f1-a28d-8fd818388028",
+  "nombre_actual": "Ovejita con vestido y moños",
+  "nombre_nuevo": "Oveja amigurumi con vestido y moños"
+ },
+ {
+  "n": 36,
+  "id": "f6aec0f3-5fd3-4f96-91cc-732aaabb2eb6",
+  "nombre_actual": "Ratón Pérez con morral y bufanda",
+  "nombre_nuevo": "Ratón Pérez amigurumi"
+ },
+ {
+  "n": 37,
+  "id": "2c0d9f1f-84b9-4267-a71b-17be7217094e",
+  "nombre_actual": "Rosina, la ovejita de Lana Rosa",
+  "nombre_nuevo": "Rosina, ovejita amigurumi de Lana Rosa"
+ },
+ {
+  "n": 38,
+  "id": "9114717c-fcc0-43e7-b2cb-8676a9e12334",
+  "nombre_actual": "Peluche de castor abrazando una fresa",
+  "nombre_nuevo": "Peluche de castor con fresa"
+ },
+ {
+  "n": 39,
+  "id": "0fff4714-7328-4fdd-b35f-03e882fb4d5b",
+  "nombre_actual": "Peluche de cerdito",
+  "nombre_nuevo": "Peluche de cerdito en lana chenille"
+ },
+ {
+  "n": 42,
+  "id": "2317b614-1d5c-40f2-a8d3-c43924afc88e",
+  "nombre_actual": "Peluche de elefante",
+  "nombre_nuevo": "Peluche de elefante en lana chenille"
+ },
+ {
+  "n": 44,
+  "id": "e61e5f0b-c39c-40f3-9abd-4c6878442133",
+  "nombre_actual": "Peluche de gato bicolor",
+  "nombre_nuevo": "Peluche de gato bicolor estilo huevo"
+ },
+ {
+  "n": 45,
+  "id": "8e33a4d5-d05a-4f65-8820-02dc11748816",
+  "nombre_actual": "Peluche de oso",
+  "nombre_nuevo": "Peluche de oso en lana chenille"
+ },
+ {
+  "n": 48,
+  "id": "f5c1c576-e583-4752-a71f-34cd9bf37b90",
+  "nombre_actual": "Llavero de abeja",
+  "nombre_nuevo": "Llavero de abeja tejido a crochet"
+ },
+ {
+  "n": 50,
+  "id": "020c81d7-f24a-40d0-98b2-d30f21b3f501",
+  "nombre_actual": "Llavero de ballena",
+  "nombre_nuevo": "Llavero de ballena tejido a crochet"
+ },
+ {
+  "n": 53,
+  "id": "dbd73591-2d40-40e5-a9f0-200b0c452815",
+  "nombre_actual": "Llavero de corazón",
+  "nombre_nuevo": "Llavero de corazón tejido a crochet"
+ },
+ {
+  "n": 54,
+  "id": "838e1c04-3c1b-462d-a2ed-e79e8f113b66",
+  "nombre_actual": "Llavero de pulpo",
+  "nombre_nuevo": "Llavero de pulpo tejido a crochet"
+ },
+ {
+  "n": 55,
+  "id": "9408b914-fe1c-42b6-8cbc-5e746f8a5f76",
+  "nombre_actual": "Llavero de estrella",
+  "nombre_nuevo": "Llavero de estrella tejido a crochet"
+ },
+ {
+  "n": 56,
+  "id": "37776b5a-c861-4f0e-b5e5-c1d48b82f741",
+  "nombre_actual": "Llavero de fresa",
+  "nombre_nuevo": "Llavero de fresa tejido a crochet"
+ },
+ {
+  "n": 59,
+  "id": "2cd8e29e-614b-4ddb-be29-d7826985ce45",
+  "nombre_actual": "Llavero de medusa",
+  "nombre_nuevo": "Llavero de medusa tejido a crochet"
+ },
+ {
+  "n": 64,
+  "id": "cc1e57ce-9ecd-4a20-a8ec-e922cc260b0a",
+  "nombre_actual": "Llavero de rosa",
+  "nombre_nuevo": "Llavero de rosa tejido a crochet"
+ },
+ {
+  "n": 65,
+  "id": "00cf8be9-0145-4b83-a596-b755311b0168",
+  "nombre_actual": "Llavero de tortuga",
+  "nombre_nuevo": "Llavero de tortuga tejido a crochet"
+ },
+ {
+  "n": 66,
+  "id": "698d3303-8fa5-43b3-8136-32ebf2b527ee",
+  "nombre_actual": "Maceta de zorro",
+  "nombre_nuevo": "Maceta de zorro tejida a crochet"
+ },
+ {
+  "n": 67,
+  "id": "85c65e67-5d80-4ede-8984-dc051410b675",
+  "nombre_actual": "Maceta margarita",
+  "nombre_nuevo": "Maceta margarita tejida a crochet"
+ },
+ {
+  "n": 68,
+  "id": "d5fb176d-6203-4024-813a-de770bd7cf6b",
+  "nombre_actual": "Maceta tulipán",
+  "nombre_nuevo": "Maceta tulipán tejida a crochet"
+ },
+ {
+  "n": 69,
+  "id": "a4939136-22ab-412e-9d2c-8639ee645391",
+  "nombre_actual": "Set de cactus LOVE",
+  "nombre_nuevo": "Set de cuatro cactus LOVE tejidos a crochet"
+ },
+ {
+  "n": 70,
+  "id": "3cb4fb61-bce7-491d-9dfb-880c92fe98c0",
+  "nombre_actual": "Regadera decorativa con corazón",
+  "nombre_nuevo": "Regadera decorativa tejida con corazón"
+ },
+ {
+  "n": 71,
+  "id": "64dad10a-7f4f-4f46-be4b-a2b4c2988e8a",
+  "nombre_actual": "Rosa tejida a crochet",
+  "nombre_nuevo": "Rosa tejida a crochet de tallo largo"
+ },
+ {
+  "n": 72,
+  "id": "dcf0d6e9-5d8e-4a59-89a9-5a19c18a8330",
+  "nombre_actual": "Separador de libros con gatito",
+  "nombre_nuevo": "Separador de libros tejido con forma de gato"
+ },
+ {
+  "n": 73,
+  "id": "2b858d11-bace-4c26-a8c3-266a1f695706",
+  "nombre_actual": "Bolso ZARIA",
+  "nombre_nuevo": "Bolso ZARIA tejido a crochet con flores"
+ },
+ {
+  "n": 74,
+  "id": "9e1d98a7-3ae7-4a3d-83b4-1a65585f977f",
+  "nombre_actual": "Base ajustable para amigurumis",
+  "nombre_nuevo": "Base ajustable para exhibir amigurumis"
+ }
+]
