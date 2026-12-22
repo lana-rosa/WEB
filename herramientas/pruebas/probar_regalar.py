@@ -197,7 +197,7 @@ def main():
             # R2: sin existencia solo en «Por encargo»
             page.click('#regalar-raiz .ur-reiniciar')
             elegir(page, 'tipo', 'otro'); elegir(page, 'presupuesto', 'p5')
-            verificar('R2 el Bolso ZARIA (sin existencia) aparece solo en «Por encargo»', tarjetas(page, 'Por encargo').filter(has_text='Bolso ZARIA').count() == 1 and tarjetas(page, 'Disponibles ya').count() == 0)
+            verificar('R2 el Bolso ZARIA (sin existencia) aparece solo en «Por encargo»', tarjetas(page, 'Por encargo').filter(has_text='Bolso ZARIA tejido a crochet con flores').count() == 1 and tarjetas(page, 'Disponibles ya').count() == 0)
             verificar('R2 la tarjeta dice «Por encargo» con el tiempo real del ERP', 'Por encargo · 10 días hábiles' in tarjetas(page, 'Por encargo').first.inner_text())
             verificar('R2 «lo necesito ya» queda apagada porque el Bolso no tiene existencia', lista(page, 'disponibilidad').locator('option[value=ya]').is_disabled())
             # ideas
@@ -266,7 +266,7 @@ def main():
         solo_productos = [n for n in nombres if not n.startswith('Amigurumi personalizado')]
         verificar('R3 con «Día de la madre» solo salen productos con esa etiqueta revisada', sorted(solo_productos) == sorted(esperados) and len(esperados) > 0, (sorted(solo_productos)[:4], sorted(esperados)[:4]))
         sin_revisar_con_etiqueta = [sm(x['nombre']) for x in cat_rev if not x['etiquetas_revisadas'] and 'dia_madre' in x['ocasiones'] and not x['personalizable_base']]
-        verificar('R3 los productos con etiqueta propuesta pero sin revisar (p. ej. «Ovejita con vestido y moños») no aparecen', len(sin_revisar_con_etiqueta) > 0 and not set(sin_revisar_con_etiqueta) & set(solo_productos), set(sin_revisar_con_etiqueta) & set(solo_productos))
+        verificar('R3 los productos con etiqueta propuesta pero sin revisar (p. ej. «Oveja amigurumi con vestido y moños») no aparecen', len(sin_revisar_con_etiqueta) > 0 and not set(sin_revisar_con_etiqueta) & set(solo_productos), set(sin_revisar_con_etiqueta) & set(solo_productos))
         page.close()
 
         print('\n[Etiquetas revisadas por Sara (15-oct): catálogo real con sus 71 revisiones]')
@@ -294,7 +294,7 @@ def main():
                 if vistos != esperados: malos.append((clave, v, len(vistos), len(esperados)))
                 page.click('#regalar-raiz .ur-reiniciar')
         verificar('cada una de las %d opciones de ocasión y destinatario muestra exactamente los productos que tienen esa etiqueta' % (len(opciones['ocasion']) + len(opciones['destinatario'])), not malos, malos)
-        for clave, v, esperado in (('ocasion', 'mundial', ['Amigurumi inspirado en Lionel Messi con la Copa del Mundo', 'Llavero de balón de Colombia']), ('ocasion', 'diente', ['Ratón Pérez con morral y bufanda']), ('ocasion', 'dia_ingeniero', ['Amigurumi Ingeniero Civil']), ('destinatario', 'fan_futbol', ['Amigurumi inspirado en Lionel Messi con la Copa del Mundo', 'Llavero de balón de Colombia'])):
+        for clave, v, esperado in (('ocasion', 'mundial', ['Amigurumi de Lionel Messi con la Copa del Mundo', 'Llavero de balón de Colombia']), ('ocasion', 'diente', ['Ratón Pérez amigurumi']), ('ocasion', 'dia_ingeniero', ['Amigurumi de ingeniero civil con casco']), ('destinatario', 'fan_futbol', ['Amigurumi de Lionel Messi con la Copa del Mundo', 'Llavero de balón de Colombia'])):
             elegir(page, clave, v)
             vistos = nombres_visibles()
             esperado = [sm(x) for x in esperado]
