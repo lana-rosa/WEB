@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}}</title>
+<meta name="description" content="{{DESCRIPCION}}">
+<!--SI:INDEXAR--><link rel="canonical" href="{{URL}}"><!--FIN:INDEXAR--><!--SI:NO_INDEXAR--><meta name="robots" content="noindex"><!--FIN:NO_INDEXAR-->
+<!--SI:VERIFICACION--><meta name="google-site-verification" content="{{GOOGLE_VERIFICACION}}"><!--FIN:VERIFICACION-->
+<meta property="og:title" content="{{TITULO}}">
+<meta property="og:description" content="{{DESCRIPCION}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{NOMBRE_TIENDA}}">
+<meta name="theme-color" content="{{COLOR_PRINCIPAL}}">
+<link rel="icon" href="/img/icono.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/tienda.css">
+<script type="application/ld+json">[[NEGOCIO]]</script>
+<script src="/js/configuracion.js" defer></script>
+<script src="/js/consentimiento.js" defer></script>
+<script src="/js/tienda.js" defer></script>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>
+<!--SI:CERRADA--><p class="franja">Abrimos pronto. Todavía no recibimos pedidos.</p><!--FIN:CERRADA-->
+<header class="encabezado">
+  <a class="marca" href="/">{{NOMBRE_TIENDA}}</a>
+  <nav aria-label="Principal">
+    <a href="/tienda/">Tienda</a>
+    <a href="/preguntas-frecuentes/">Preguntas</a>
+    <a href="/contacto/">Contacto</a>
+    <a class="ver-carrito" href="/carrito/">Carrito <span id="contador">0</span></a>
+  </nav>
+</header>
+<main id="contenido">
+[[CONTENIDO]]
+</main>
+<footer class="pie">
+  <div>
+    <p class="marca">{{NOMBRE_TIENDA}}</p>
+    <p>{{CIUDAD}}, Colombia</p>
+    <p>{{HORARIO}}</p>
+  </div>
+  <div>
+    <p><a href="https://wa.me/{{WHATSAPP}}" rel="noopener">WhatsApp</a></p>
+    <p><a href="mailto:{{CORREO}}">{{CORREO}}</a></p>
+    <!--SI:INSTAGRAM--><p><a href="{{INSTAGRAM}}" rel="noopener">Instagram</a></p><!--FIN:INSTAGRAM-->
+  </div>
+  <div>
+    <p><a href="/politicas/#envios">Envíos</a> · <a href="/politicas/#cambios">Cambios y garantía</a></p>
+    <p><a href="/politicas/#datos">Datos personales</a> · <a href="/politicas/#terminos">Términos</a></p>
+    <p><a href="/politicas/#cookies">Cookies</a> · <button type="button" class="como-enlace" data-abrir-cookies>Configurar cookies</button></p>
+    <p><a href="https://www.sic.gov.co" rel="noopener">Superintendencia de Industria y Comercio</a></p>
+  </div>
+</footer>
+</body>
+</html>

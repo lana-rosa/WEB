@@ -1,0 +1,85 @@
+/* Prueba completa con datos inventados y sin internet (necesita Node y Playwright):
+     node pruebas/probar.js [carpeta-para-las-fotos]
+   Arma la página 3 veces (abierta, cerrada y con medición) y revisa celular y computador. */
+const { chromium } = require('playwright');
+const { execFileSync } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
+const RAIZ = path.dirname(__dirname), TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'tienda-')), FOTOS = process.argv[2];
+const base = fs.readFileSync(path.join(__dirname, 'configuracion-ejemplo.txt'), 'utf8');
+const prod = (slug, nombre, categoria, precio, maximo, mas) => Object.assign({ slug, nombre, categoria, precio, maximo, descripcion: 'Texto de ejemplo.', foto: null }, mas);
+const LISTA = [prod('ejemplo-1', 'Jabón <b>uno</b>', 'Jabones', 10000, 2, { ingredientes: 'Ejemplo', notificacion_sanitaria: 'NSO-EJEMPLO', peso_g: 100 }),
+  prod('ejemplo-2', 'Jabón dos', 'Jabones', 12000, 0), prod('ejemplo-3', 'Kit de ejemplo', 'Kits', 30000, 10)];
+let mal = 0;
+const ok = (n, v) => { console.log(v ? 'ok   ' : 'FALLA', n); if (!v) mal++; };
+function armar(nombre, cambios) {
+  let t = base; for (const k in cambios) t = t.replace(new RegExp('^' + k + ' =.*$', 'm'), k + ' = ' + cambios[k]);
+  const cfg = path.join(TMP, nombre + '.txt'), dir = path.join(TMP, nombre); fs.writeFileSync(cfg, t);
+  execFileSync('python3', [path.join(RAIZ, 'preparar.py'), '--config', cfg, '--salida', dir]); return dir;
+}
+function servir(dir) {
+  const tipos = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+  return new Promise(r => { const s = http.createServer((q, a) => {
+    let f = path.join(dir, decodeURIComponent(q.url.split(/[?#]/)[0])); if (f.endsWith('/')) f += 'index.html';
+    if (!fs.existsSync(f)) { a.writeHead(404, { 'content-type': 'text/html' }); return a.end(fs.readFileSync(path.join(dir, '404.html'))); }
+    a.writeHead(200, { 'content-type': tipos[path.extname(f)] || 'text/plain' }); a.end(fs.readFileSync(f));
+  }).listen(0, () => r(s)); });
+}
+(async () => {
+  const nav = await chromium.launch();
+  const abrir = async (dir, ancho, falla) => {
+    const s = await servir(dir), ctx = await nav.newContext({ viewport: { width: ancho, height: 850 }, deviceScaleFactor: FOTOS ? 2 : 1 });
+    const pide = [], errores = [];
+    await ctx.route(u => u.hostname !== 'localhost', r => { pide.push(r.request().url());
+      return r.request().url().includes('/rpc/obtener_tienda') ? r.fulfill({ status: falla ? 500 : 200, json: LISTA, headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ status: 200, body: '' }); });
+    const p = await ctx.newPage(); p.on('pageerror', e => errores.push(e.message));
+    return { p, pide, errores, url: 'http://localhost:' + s.address().port, fin: async () => { await ctx.close(); s.close(); } };
+  };
+  const rutas = ['/', '/tienda/', '/producto/?p=ejemplo-1', '/carrito/', '/preguntas-frecuentes/', '/contacto/', '/politicas/', '/no-existe'];
+  const abierta = armar('abierta', {}), cerrada = armar('cerrada', { TIENDA_ABIERTA: 'no', POLITICAS_REVISADAS: 'si' }), medida = armar('medida', { GTM_ID: 'GTM-EJEMPLO' });
+  for (const ancho of [390, 1280]) {
+    const t = await abrir(abierta, ancho);
+    for (const r of rutas) {
+      await t.p.goto(t.url + r); await t.p.waitForLoadState('networkidle');
+      ok(`${ancho} ${r} sin desplazamiento de lado`, await t.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const rotos = await t.p.evaluate(async () => { const m = []; for (const a of document.querySelectorAll('a[href^="/"],link[href^="/"],script[src^="/"]')) { const u = new URL(a.href || a.src); const x = await fetch(u); if (!x.ok) m.push(u.pathname); else if (u.hash && a.tagName === 'A') { const d = new DOMParser().parseFromString(await x.text(), 'text/html'); if (!d.getElementById(u.hash.slice(1))) m.push(u.pathname + u.hash); } } return m; });
+      ok(`${ancho} ${r} sin enlaces rotos ${rotos}`, !rotos.length);
+      ok(`${ancho} ${r} un solo título principal`, await t.p.locator('h1').count() === 1);
+      if (FOTOS) await t.p.screenshot({ path: path.join(FOTOS, ancho + '-' + (r.replace(/\W+/g, '') || 'inicio') + '.png'), fullPage: true });
+    }
+    ok(ancho + ' sin errores ' + t.errores, !t.errores.length);
+    ok(ancho + ' solo pide datos a Supabase', t.pide.every(u => u.startsWith('https://ejemplo.supabase.co/')));
+    await t.fin();
+  }
+  let t = await abrir(abierta, 390), p = t.p;
+  await p.goto(t.url + '/tienda/'); await p.waitForSelector('.tarjeta');
+  ok('el nombre no se interpreta como código', (await p.locator('.tarjeta h3').first().textContent()) === 'Jabón <b>uno</b>');
+  ok('agotado no se puede agregar', await p.getByRole('button', { name: 'Agotado' }).isDisabled());
+  await p.getByRole('button', { name: 'Kits' }).click(); ok('filtro por categoría', await p.locator('.tarjeta').count() === 1);
+  await p.getByRole('button', { name: 'Todos' }).click();
+  const b = p.locator('.tarjeta .boton').first(); await b.click(); await b.click(); await b.click();
+  ok('no deja pasar de lo disponible', (await p.locator('#contador').textContent()) === '2');
+  await p.goto(t.url + '/producto/?p=ejemplo-1'); await p.waitForSelector('.ficha dl');
+  const ld = await p.evaluate(() => [...document.querySelectorAll('script[type="application/ld+json"]')].map(x => JSON.parse(x.textContent)));
+  ok('ficha: datos para Google', ld[1] && ld[1]['@type'] === 'Product' && ld[1].offers.price === 10000);
+  ok('ficha: un solo enlace canónico y propio', await p.evaluate(() => { const c = document.querySelectorAll('link[rel=canonical]'); return c.length === 1 && c[0].href === 'https://ejemplo.com/producto/?p=ejemplo-1'; }));
+  await p.goto(t.url + '/producto/?p=nada'); await p.waitForSelector('text=No encontramos'); ok('ficha inexistente', true);
+  await p.goto(t.url + '/carrito/'); await p.waitForSelector('.linea');
+  const wa = new URL(await p.getByRole('link', { name: 'Enviar pedido' }).getAttribute('href'));
+  ok('mensaje de WhatsApp', wa.pathname === '/570000000000' && wa.searchParams.get('text').includes('2 × Jabón <b>uno</b> ($20.000)') && wa.searchParams.get('text').includes('Total sin envío: $20.000'));
+  if (FOTOS) await p.screenshot({ path: path.join(FOTOS, '390-carrito-lleno.png'), fullPage: true });
+  await p.evaluate(() => localStorage.setItem('carrito', JSON.stringify([{ slug: 'ejemplo-1', cantidad: 9 }, { slug: 'ya-no-existe', cantidad: 1 }]))); await p.reload();
+  await p.waitForSelector('text=Ajustamos'); ok('ajusta el carrito a lo disponible', (await p.locator('#contador').textContent()) === '2');
+  await p.getByRole('button', { name: 'Quitar uno' }).click(); await p.getByRole('button', { name: 'Quitar uno' }).click(); await p.waitForSelector('text=vacío'); ok('vaciar carrito', true);
+  await p.evaluate(() => localStorage.setItem('carrito', '{malo')); await p.reload(); await p.waitForSelector('text=vacío'); ok('carrito dañado no rompe la página', true);
+  ok('sin medición no sale aviso', await p.locator('.cookies').count() === 0); await t.fin();
+  t = await abrir(abierta, 390, true); await t.p.goto(t.url + '/tienda/'); await t.p.waitForSelector('text=No pudimos cargar'); ok('si la base no responde, lo dice', true); await t.fin();
+  t = await abrir(cerrada, 390); p = t.p; await p.goto(t.url + '/tienda/'); await p.waitForSelector('.tarjeta');
+  ok('cerrada: noindex, franja y sin comprar', await p.locator('meta[content=noindex]').count() === 1 && await p.locator('.franja').count() === 1 && await p.getByRole('button', { name: 'Pronto' }).count() === 3);
+  await p.goto(t.url + '/politicas/'); ok('políticas revisadas: sin notas de borrador', await p.locator('.borrador').count() === 0); await t.fin();
+  t = await abrir(medida, 390); p = t.p; const google = () => t.pide.some(u => u.includes('googletagmanager'));
+  await p.goto(t.url + '/'); await p.waitForSelector('.cookies'); ok('antes de aceptar no se llama a Google', !google());
+  if (FOTOS) await p.screenshot({ path: path.join(FOTOS, '390-cookies.png') });
+  await p.getByRole('button', { name: 'Rechazar' }).click(); await p.reload(); await p.waitForLoadState('networkidle'); ok('rechazar: no se llama a Google ni se vuelve a preguntar', !google() && await p.locator('.cookies').count() === 0);
+  await p.getByRole('button', { name: 'Configurar cookies' }).click(); await p.locator('#ck-a').check(); await p.getByRole('button', { name: 'Guardar' }).click(); await p.waitForTimeout(300); ok('al aceptar sí', google()); await t.fin();
+  await nav.close(); fs.rmSync(TMP, { recursive: true }); console.log(mal ? `HAY ${mal} FALLAS` : 'TODO BIEN'); process.exit(mal ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

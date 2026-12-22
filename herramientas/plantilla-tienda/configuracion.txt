@@ -1,0 +1,62 @@
+# CONFIGURACIÓN DE LA TIENDA (el único archivo que hay que llenar)
+# Cómo se llena: cambia lo que va después del signo = . No borres los nombres en mayúscula.
+# Las líneas que empiezan con # son explicaciones y no salen en la página.
+# Nunca pongas aquí contraseñas ni claves secretas: todo lo de este archivo se puede ver en la página.
+
+# --- La tienda ---
+NOMBRE_TIENDA = {{NOMBRE_TIENDA}}
+# Frase corta que sale grande en el inicio
+FRASE_TIENDA = {{FRASE_TIENDA}}
+# Una o dos frases que explican qué vendes (también las lee Google)
+DESCRIPCION_TIENDA = {{DESCRIPCION_TIENDA}}
+CIUDAD = {{CIUDAD}}
+# Sin https:// ni www. Ejemplo: mitienda.com
+DOMINIO = {{DOMINIO}}
+
+# --- Contacto ---
+# Solo números, con el 57 adelante. Ejemplo: 573001234567
+WHATSAPP = {{WHATSAPP}}
+CORREO = {{CORREO}}
+HORARIO = {{HORARIO}}
+# Opcional: la dirección completa del perfil, con https:// (o déjalo vacío)
+INSTAGRAM =
+
+# --- Colores (seis letras o números después de #) ---
+# El principal es el de los botones: debe ser oscuro para que la letra blanca se lea
+COLOR_PRINCIPAL = {{COLOR_PRINCIPAL}}
+# Muy claro, para los fondos
+COLOR_SUAVE = {{COLOR_SUAVE}}
+COLOR_TEXTO = {{COLOR_TEXTO}}
+
+# --- Datos del negocio (salen en las políticas) ---
+# Como aparecen en el RUT
+RAZON_SOCIAL = {{RAZON_SOCIAL}}
+NIT = {{NIT}}
+# Queda a la vista de todos: pregunta a la abogada cuál dirección poner si trabajas en casa
+DIRECCION = {{DIRECCION}}
+
+# --- Envíos ---
+# Ejemplo: 2 días hábiles
+TIEMPO_PREPARACION = {{TIEMPO_PREPARACION}}
+# Ejemplo: de 2 a 5 días hábiles, según la ciudad
+TIEMPO_ENTREGA = {{TIEMPO_ENTREGA}}
+# Ejemplo: te confirmamos el valor por WhatsApp antes de pagar
+COSTO_ENVIO = {{COSTO_ENVIO}}
+
+# --- Base de datos (Supabase) ---
+# Ejemplo: https://abcdefgh.supabase.co
+SUPABASE_URL = {{SUPABASE_URL}}
+# La clave PÚBLICA (empieza con sb_publishable_). Nunca la que dice «secret» o «service_role».
+SUPABASE_CLAVE_PUBLICA = {{SUPABASE_CLAVE_PUBLICA}}
+
+# --- Google (opcional, se llena al final) ---
+# Etiqueta para medir visitas. Empieza con GTM-
+GTM_ID =
+# Código de Search Console, solo si verificas con «etiqueta HTML»
+GOOGLE_VERIFICACION =
+
+# --- Interruptores: si o no ---
+# Con «no» se ve «Abrimos pronto», no se puede pedir y se le pide a Google que no la muestre
+TIENDA_ABIERTA = no
+# Con «no» las políticas muestran el aviso de BORRADOR
+POLITICAS_REVISADAS = no

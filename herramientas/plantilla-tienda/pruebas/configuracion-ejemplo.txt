@@ -1,0 +1,25 @@
+# Datos inventados, solo para probar la plantilla.
+NOMBRE_TIENDA = Jabones de Ejemplo
+FRASE_TIENDA = Jabones hechos a mano, en tandas pequeñas
+DESCRIPCION_TIENDA = Jabones artesanales hechos a mano. Este es un texto de ejemplo.
+CIUDAD = Ciudad de ejemplo
+DOMINIO = ejemplo.com
+WHATSAPP = 570000000000
+CORREO = hola@ejemplo.com
+HORARIO = Lunes a viernes, 9:00 a. m. a 5:00 p. m.
+INSTAGRAM =
+COLOR_PRINCIPAL = #2F6B57
+COLOR_SUAVE = #EEF5F0
+COLOR_TEXTO = #2B3330
+RAZON_SOCIAL = Nombre Legal de Ejemplo
+NIT = 000000000-0
+DIRECCION = Dirección de ejemplo
+TIEMPO_PREPARACION = 2 días hábiles
+TIEMPO_ENTREGA = de 2 a 5 días hábiles, según la ciudad
+COSTO_ENVIO = te confirmamos el valor por WhatsApp antes de pagar
+SUPABASE_URL = https://ejemplo.supabase.co
+SUPABASE_CLAVE_PUBLICA = sb_publishable_EJEMPLO
+GTM_ID =
+GOOGLE_VERIFICACION =
+TIENDA_ABIERTA = si
+POLITICAS_REVISADAS = no

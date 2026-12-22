@@ -1,0 +1,16 @@
+# {{NOMBRE_TIENDA}}
+
+> {{DESCRIPCION_TIENDA}}
+
+- Ciudad: {{CIUDAD}}, Colombia
+- Preparación: {{TIEMPO_PREPARACION}}
+- Entrega: {{TIEMPO_ENTREGA}}
+- Costo del envío: {{COSTO_ENVIO}}
+- Pedidos: se arma el carrito en la página y se envía por WhatsApp (+{{WHATSAPP}})
+- Correo: {{CORREO}}
+
+## Páginas
+- [Tienda](https://{{DOMINIO}}/tienda/): productos y precios en pesos colombianos
+- [Preguntas frecuentes](https://{{DOMINIO}}/preguntas-frecuentes/)
+- [Políticas](https://{{DOMINIO}}/politicas/): envíos, cambios, garantía y datos personales
+- [Contacto](https://{{DOMINIO}}/contacto/)
