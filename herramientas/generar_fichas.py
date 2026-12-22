@@ -27,6 +27,9 @@ ANCLA = {'Amigurumis': 'amigurumis', 'Peluches': 'peluches', 'Llaveros': 'llaver
 ENTREGA_DISPONIBLE = 'Se despacha el siguiente día hábil'
 ENTREGA_PEDIDO = '8 días hábiles de elaboración; se despacha el siguiente día hábil'
 
+# Título y resumen para Google escritos a mano (Jennifer, 22-dic-2026), por id. El que no esté aquí usa el automático.
+GOOGLE = json.load(open(os.path.join(RAIZ, 'herramientas', 'fichas-google.json'), encoding='utf-8'))
+
 V_CSS, V_JS = 1, 1   # subir al cambiar css/pagina-producto.css o js/pagina-producto.js
 
 
@@ -90,6 +93,15 @@ def pagina(p, cascaron, personaje=False, pj_nombre='', url_base=''):
     titulo = f'{nombre} · Hecho a mano | Lana Rosa'   # sin «tejido/tejida»: muchos nombres son femeninos
     if len(titulo) > 60:
         titulo = f'{nombre} | Lana Rosa'
+    manual = GOOGLE.get(p['id'])
+    if manual:
+        # si una medida del resumen ya no está en el inventario, se vuelve al texto automático para no publicar un dato viejo
+        numeros = set(re.findall(r'\d+', ' '.join(str(x) for x in (p.get('especificaciones_web') or [])) + ' ' + desc_larga))
+        viejas = [n for n in re.findall(r'\d+', manual['titulo'] + ' ' + manual['descripcion']) if n not in numeros]
+        if viejas:
+            print('OJO: medida distinta al inventario, se usa el texto automático:', p['nombre'], viejas)
+        else:
+            titulo, desc = manual['titulo'], manual['descripcion']
     disponible = bool(p.get('disponible_web'))
     entrega = ENTREGA_DISPONIBLE if disponible else ENTREGA_PEDIDO
     specs = [x for x in (p.get('especificaciones_web') or []) if isinstance(x, str)]
@@ -236,7 +248,7 @@ def main():
     if not productos:
         raise SystemExit('La tienda no devolvió productos: no se toca nada.')
     hechas, cambiadas, sin_foto = [], set(), []
-    base = next((p for p in productos if p.get('categoria_web') == 'Complementos' and re.match(r'base para amigurumi', p['nombre'] or '', re.I)), None)
+    base = next((p for p in productos if p.get('categoria_web') == 'Complementos' and re.match(r'base (para amigurumi|ajustable para amigurumis)', p['nombre'] or '', re.I)), None)
     url_base = f"/productos/{slug(base['nombre'])}/" if base else ''
     urls_pj = set()
     indice = {}   # id del producto → su página (lo usa tienda.html para enlazar la tarjeta y los datos estructurados)
