@@ -1495,7 +1495,7 @@ var RESENAS_POR_PRODUCTO = {};
     if (persFicha) document.getElementById('modal-boton-personalizar').href = persFicha.url;
     var bloquePers = document.querySelector('.personalizalo-modal'); if (bloquePers) bloquePers.hidden = !!persFicha;
 
-    var idBase = Object.keys(DATOS_PRODUCTOS).find(function(k) { return DATOS_PRODUCTOS[k].categoria === 'Complementos' && /^Base (para amigurumi|ajustable para amigurumis)/i.test(DATOS_PRODUCTOS[k].nombre); });
+    var idBase = Object.keys(DATOS_PRODUCTOS).find(function(k) { return DATOS_PRODUCTOS[k].categoria === 'Complementos' && /^Base (ajustable )?para (exhibir )?amigurumi/i.test(DATOS_PRODUCTOS[k].nombre); });
     var especificacionesHtml = producto.especificaciones.map(function(e) {
       var enlaceBase = (idBase && id !== idBase && /^Base de exhibici/i.test(e)) ? ' <a href="#" class="enlace-base" data-base="' + idBase + '">Ver y agregar la base</a>' : '';
       return '<li>' + escHtml(e) + enlaceBase + '</li>';

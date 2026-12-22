@@ -248,7 +248,7 @@ def main():
     if not productos:
         raise SystemExit('La tienda no devolvió productos: no se toca nada.')
     hechas, cambiadas, sin_foto = [], set(), []
-    base = next((p for p in productos if p.get('categoria_web') == 'Complementos' and re.match(r'base (para amigurumi|ajustable para amigurumis)', p['nombre'] or '', re.I)), None)
+    base = next((p for p in productos if p.get('categoria_web') == 'Complementos' and re.match(r'base (ajustable )?para (exhibir )?amigurumi', p['nombre'] or '', re.I)), None)
     url_base = f"/productos/{slug(base['nombre'])}/" if base else ''
     urls_pj = set()
     indice = {}   # id del producto → su página (lo usa tienda.html para enlazar la tarjeta y los datos estructurados)
