@@ -33,7 +33,7 @@ button:hover{background:var(--f)}button[aria-pressed=true]{background:var(--t);c
 <div class="app">
 <div class="lado">
 <h1>Dale tu estilo a la tienda</h1>
-<p>Cambia lo que quieras y mira cómo queda. Al final copia el resultado.</p>
+<p>Cambia lo que quieras y mira cómo queda. Al final copia el resultado y pégalo tú misma en tu página.</p>
 <h2>Colores</h2>
 <div class="pal" id="pal"></div><div class="col" id="col"></div>
 <p id="aviso" role="status" hidden></p>
@@ -54,7 +54,8 @@ button:hover{background:var(--f)}button[aria-pressed=true]{background:var(--t);c
 <h2>Páginas</h2><ul class="sec" id="pag"></ul>
 <h2>Partes del inicio</h2><ul class="sec" id="sec"></ul>
 <h2>Tu resultado</h2>
-<p>Copia este texto y mándalo a quien te ayuda. O reemplaza tú las líneas que tienen el mismo nombre en <b>configuracion.txt</b>.</p>
+<p>Toca «Copiar resultado» y guárdalo en una nota. En el paso 2 de la guía abres <b>configuracion.txt</b>, bajas hasta el final, lo pegas y guardas. No hay que borrar nada de arriba: vale lo último que pegues.</p>
+<p>Los textos de ejemplo que no cambies no salen aquí.</p>
 <textarea id="txt" readonly aria-label="Resultado para copiar"></textarea>
 <p class="op" style="margin-top:10px"><button type="button" id="copiar">Copiar resultado</button><button type="button" id="nuevo">Empezar de nuevo</button></p>
 </div>
@@ -104,7 +105,7 @@ function pintar(){
   const act=q('nav a[href="'+(ver==='inicio'?'/':'/'+(ver==='articulo'?'blog':ver)+'/')+'"]');if(act)act.setAttribute('aria-current','page');
   aviso();
   const una=t=>t.replace(/\s+/g,' ').trim();
-  $('txt').value=[...TX,...CK,'LETRA_TITULOS','FORMA'].map(k=>k+' = '+una(e[k])).concat('PAGINAS = '+e.pag.join(', '),'SECCIONES = '+e.sec.filter(s=>s[1]).map(s=>s[0]).join(', ')).join('\n');
+  $('txt').value=[...TX.filter(k=>e[k]!==(D.base[k]||'')),...CK,'LETRA_TITULOS','FORMA'].map(k=>k+' = '+una(e[k])).concat('PAGINAS = '+e.pag.join(', '),'SECCIONES = '+e.sec.filter(s=>s[1]).map(s=>s[0]).join(', ')).join('\n');
   try{localStorage.setItem(CL,JSON.stringify(e))}catch(x){}
 }
 raiz.addEventListener('click',x=>{const a=x.target.closest('a');if(a){x.preventDefault();const r=a.getAttribute('href').split(/[?#]/)[0],n=r==='/'?'inicio':/^\/blog\/./.test(r)?'articulo':r.replace(/\//g,'');if(D.paginas[n]){ir(n);return}}if(x.target.closest('.abrir-menu'))raiz.querySelector('nav').classList.toggle('abierto')});

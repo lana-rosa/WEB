@@ -42,7 +42,7 @@ La página se arma rápido. Lo que más demora es juntar esto, así que empieza 
 
 - El nombre, revisado: que no lo use otro negocio parecido.
 - El logo, en un archivo grande y con fondo transparente.
-- Los colores y el estilo. Abre `probador.html` con doble clic (viene en la plantilla): elige colores, letra, forma de los botones, textos y partes del inicio, y mira cómo queda en celular y computador. Al final copia el resultado y guárdalo.
+- Los colores y el estilo. Abre `probador.html` con doble clic (viene en la plantilla): elige colores, letra, forma de los botones, textos y partes del inicio, y mira cómo queda en celular y computador. Al final toca «Copiar resultado» y guárdalo en una nota: lo pegas tú misma en el paso 2.
 
 **Las fotos**
 
@@ -120,8 +120,9 @@ El dominio es la dirección de tu página, como `{{DOMINIO}}`. No se compra para
 2. Crea un repositorio (así llaman a la carpeta): botón **New**, nombre `tienda`, opción **Private**.
 3. Descomprime en tu computador el archivo `plantilla-tienda.zip`.
 4. En el repositorio elige **uploading an existing file** y arrastra todo lo que hay **dentro** de la carpeta. Al final toca **Commit changes**.
-5. Abre `configuracion.txt`, toca el lápiz y llena los datos. En `CORREO` pon por ahora el Gmail, y deja para el paso 4 los datos de Supabase. No cambies los nombres en mayúscula. Los datos de estilo son los que te dio el probador.
-6. Si ya tienes logo y fotos, súbelos a la carpeta `sitio/img` y escribe sus nombres en `LOGO`, `FOTO_PORTADA`, `FOTO_PROCESO` y `FOTO_SOBRE`. Mientras tanto se ven tu nombre y unos dibujos con tus colores.
+5. Abre `configuracion.txt`, toca el lápiz y llena los datos. En `CORREO` pon por ahora el Gmail, y deja para el paso 4 los datos de Supabase. No cambies los nombres en mayúscula.
+6. Pega ahí mismo tu resultado del probador: baja hasta el **final** de `configuracion.txt`, pégalo y toca **Commit changes**. No tienes que borrar las líneas de arriba, porque vale lo último que pegues. Si después quieres otro estilo, haces lo mismo con el resultado nuevo.
+7. Si ya tienes logo y fotos, súbelos a la carpeta `sitio/img` y escribe sus nombres en `LOGO`, `FOTO_PORTADA`, `FOTO_PROCESO` y `FOTO_SOBRE`. Mientras tanto se ven tu nombre y unos dibujos con tus colores.
 
 La carpeta `.github` a veces no se ve en el computador porque empieza con punto. Si no sube, no pasa nada: con Cloudflare no se necesita.
 

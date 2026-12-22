@@ -32,7 +32,8 @@ const ok = (n, v) => { console.log(v ? 'ok   ' : 'FALLA', n); if (!v) mal++; };
   if (FOTOS) await p.screenshot({ path: path.join(FOTOS, 'probador-celular.png') });
   const txt = await p.locator('#txt').inputValue(); await p.reload(); ok('recuerda lo elegido', (await p.locator('#txt').inputValue()) === txt);
   let cfg = fs.readFileSync(path.join(__dirname, 'configuracion-ejemplo.txt'), 'utf8');
-  for (const l of txt.split('\n')) { const k = l.split(' = ')[0]; cfg = cfg.replace(new RegExp('^' + k + ' =.*$', 'm'), () => l); }
+  cfg += '\n' + txt + '\n'; // se pega al final, como dice la guía
+  ok('los textos de ejemplo no salen en el resultado', !/texto de ejemplo|Este texto es de ejemplo/.test(txt));
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'prob-')); fs.writeFileSync(path.join(d, 'c.txt'), cfg);
   execFileSync('python3', [path.join(RAIZ, 'preparar.py'), '--config', path.join(d, 'c.txt'), '--salida', path.join(d, 's')]);
   ok('el resultado sirve en la tienda', fs.readFileSync(path.join(d, 's/index.html'), 'utf8').includes('Casa &amp; Espuma') && fs.readFileSync(path.join(d, 's/css/tienda.css'), 'utf8').includes('--principal:#12637F'));
