@@ -1,0 +1,6 @@
+<svg class="dibujo" viewBox="0 0 600 440" role="img" aria-label="Dibujo de un jabón envuelto con una cinta">
+<path d="M0 0h600v440H0z" fill="var(--suave-2)"/><circle cx="150" cy="110" r="150" fill="var(--suave)"/><ellipse cx="300" cy="352" rx="200" ry="16" fill="var(--texto)" opacity=".14"/>
+<rect x="120" y="170" width="360" height="176" rx="34" fill="#fff"/><path d="M120 288h360v24a34 34 0 0 1-34 34H154a34 34 0 0 1-34-34z" fill="var(--texto)" opacity=".07"/><path d="M250 170h100v176H250z" fill="var(--principal)"/><path d="M250 288h100v58H250z" fill="var(--texto)" opacity=".18"/>
+<path d="M300 172c-20-62-96-76-100-36-3 34 60 38 100 36zM300 172c20-62 96-76 100-36 3 34-60 38-100 36z" fill="var(--acento)"/><path d="M300 172c-30 10-52 34-58 62l26-8 12 22c4-30 12-54 20-76zM300 172c30 10 52 34 58 62l-26-8-12 22c-4-30-12-54-20-76z" fill="var(--acento)"/><circle cx="300" cy="172" r="15" fill="var(--texto)" opacity=".25"/>
+<path d="M146 200h64M390 200h50" stroke="var(--suave)" stroke-width="8" stroke-linecap="round"/>
+</svg>

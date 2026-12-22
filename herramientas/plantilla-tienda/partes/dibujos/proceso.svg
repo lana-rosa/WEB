@@ -1,0 +1,6 @@
+<svg class="dibujo" viewBox="0 0 600 440" role="img" aria-label="Dibujo de un molde con jabones">
+<path d="M0 0h600v440H0z" fill="var(--suave)"/><path d="M0 300h600v140H0z" fill="var(--suave-2)"/><ellipse cx="300" cy="356" rx="230" ry="16" fill="var(--texto)" opacity=".13"/>
+<path d="M90 210h420v110a30 30 0 0 1-30 30H120a30 30 0 0 1-30-30z" fill="var(--acento)"/><path d="M90 300h420v20a30 30 0 0 1-30 30H120a30 30 0 0 1-30-30z" fill="var(--texto)" opacity=".16"/><rect x="74" y="190" width="452" height="34" rx="12" fill="var(--principal)"/>
+<g fill="#fff"><path d="M112 190v-28a16 16 0 0 1 16-16h88a16 16 0 0 1 16 16v28z"/><path d="M368 190v-28a16 16 0 0 1 16-16h88a16 16 0 0 1 16 16v28z"/></g><path d="M240 190v-44a16 16 0 0 1 16-16h88a16 16 0 0 1 16 16v44z" fill="var(--suave-2)" stroke="var(--principal)" stroke-width="3"/>
+<g fill="none" stroke="var(--principal)" stroke-width="5" stroke-linecap="round"><path d="M250 98c-14-16 14-24 0-42M300 92c-14-16 14-24 0-42M350 98c-14-16 14-24 0-42"/></g>
+</svg>

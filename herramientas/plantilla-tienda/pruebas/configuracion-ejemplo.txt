@@ -1,6 +1,7 @@
 # Datos inventados, solo para probar la plantilla.
 NOMBRE_TIENDA = Jabones de Ejemplo
-FRASE_TIENDA = Jabones hechos a mano, en tandas pequeñas
+FRASE_TIENDA = Jabones hechos a mano
+FRASE_RESALTADA = en tandas pequeñas
 DESCRIPCION_TIENDA = Jabones artesanales hechos a mano. Este es un texto de ejemplo.
 CIUDAD = Ciudad de ejemplo
 DOMINIO = ejemplo.com
@@ -8,9 +9,40 @@ WHATSAPP = 570000000000
 CORREO = hola@ejemplo.com
 HORARIO = Lunes a viernes, 9:00 a. m. a 5:00 p. m.
 INSTAGRAM =
+# --- Estilo (elígelo en el probador y pega aquí las líneas que te da) ---
+# El principal es el de los botones: oscuro, para que la letra blanca se lea
 COLOR_PRINCIPAL = #2F6B57
+# Para detalles pequeños
+COLOR_ACENTO = #D9825B
+# Dos tonos muy claros para los fondos, que se van turnando
 COLOR_SUAVE = #EEF5F0
+COLOR_SUAVE_2 = #FBEFE6
+# Letra y pie de página: casi negro
 COLOR_TEXTO = #2B3330
+# Letra de los títulos: elegante, clasica, moderna, redonda o manuscrita
+LETRA_TITULOS = elegante
+# Botones y fotos: redonda, suave o recta
+FORMA = redonda
+# Partes del inicio, en el orden en que salen. Borra las que no quieras.
+# Hay: confianza, categorias, destacados, proceso, encargos, sobre, opiniones, preguntas, cierre
+SECCIONES = confianza, categorias, destacados, proceso, encargos, sobre, opiniones, preguntas, cierre
+
+# --- Fotos (opcional) ---
+# Súbelas a la carpeta sitio/img y escribe solo el nombre, por ejemplo: logo.webp
+# Mientras estén vacías se ve tu nombre escrito y dibujos con tus colores
+LOGO =
+FOTO_PORTADA =
+FOTO_PROCESO =
+FOTO_SOBRE =
+
+# --- Textos del inicio (opcional). Separa varios con una raya | ---
+ANUNCIOS = Hecho a mano | Pedidos por WhatsApp
+CONFIANZA = Hecho a mano | Tandas pequeñas | Ingredientes a la vista | Pedidos por WhatsApp
+# Si queda vacío, esa parte no sale
+SOBRE_TEXTO = Aquí va la historia de quien hace los jabones. Este texto es de ejemplo.
+# Solo frases reales y con permiso de quien las escribió. Si queda vacío, esa parte no sale.
+OPINIONES = Opinión de ejemplo uno | Opinión de ejemplo dos | Opinión de ejemplo tres
+
 RAZON_SOCIAL = Nombre Legal de Ejemplo
 NIT = 000000000-0
 DIRECCION = Dirección de ejemplo

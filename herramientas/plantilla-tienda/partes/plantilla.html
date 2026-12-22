@@ -21,37 +21,47 @@
 <script src="/js/tienda.js" defer></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-buscar" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+<symbol id="i-carrito" viewBox="0 0 24 24"><path d="M3 4h2.5l2.3 11h10.4l2-8H6.5"/><circle cx="9.5" cy="19.5" r="1.5"/><circle cx="16.5" cy="19.5" r="1.5"/></symbol>
+<symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="m3.5 20.5 1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path fill="currentColor" stroke="none" d="M9.2 7.6c.3-.5.7-.5 1-.3l.9 1.7c.1.3 0 .5-.2.7l-.5.6c.7 1.3 1.7 2.2 3 2.8l.6-.7c.2-.2.5-.3.8-.1l1.7.9c.3.2.3.6.1 1-.5 1.1-1.9 1.6-3.1 1.1-2.3-.9-4.2-2.9-5-5.2-.2-.9.1-1.9.7-2.5z"/></symbol>
+<symbol id="i-instagram" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.7" cy="7.3" r=".6"/></symbol>
+<symbol id="i-correo" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+</svg>
 <a class="saltar" href="#contenido">Ir al contenido</a>
 <!--SI:CERRADA--><p class="franja">Abrimos pronto. Todavía no recibimos pedidos.</p><!--FIN:CERRADA-->
+<!--SI:ANUNCIOS--><ul class="anuncios" aria-label="Anuncios"><!--CADA:ANUNCIOS--><li>{{ITEM}}</li><!--FINCADA:ANUNCIOS--></ul><!--FIN:ANUNCIOS-->
 <header class="encabezado">
-  <a class="marca" href="/">{{NOMBRE_TIENDA}}</a>
-  <nav aria-label="Principal">
+  <a class="marca" href="/"><!--SI:LOGO--><img src="/img/{{LOGO}}" alt="{{NOMBRE_TIENDA}}"><!--FIN:LOGO--><!--SI:SIN_LOGO-->{{NOMBRE_TIENDA}}<!--FIN:SIN_LOGO--></a>
+  <button type="button" class="redondo abrir-menu" aria-expanded="false" aria-controls="menu" aria-label="Menú">☰</button>
+  <nav id="menu" aria-label="Principal">
+    <a href="/">Inicio</a>
     <a href="/tienda/">Tienda</a>
+    <!--SI:SOBRE--><a href="/#sobre">Quiénes somos</a><!--FIN:SOBRE-->
     <a href="/preguntas-frecuentes/">Preguntas</a>
     <a href="/contacto/">Contacto</a>
-    <a class="ver-carrito" href="/carrito/">Carrito <span id="contador">0</span></a>
   </nav>
+  <div class="iconos">
+    <a class="redondo" href="/tienda/#buscar" aria-label="Buscar"><svg aria-hidden="true"><use href="#i-buscar"/></svg></a>
+    <a class="redondo" href="/carrito/" id="abrir-carrito" aria-label="Carrito"><svg aria-hidden="true"><use href="#i-carrito"/></svg><span id="contador">0</span></a>
+  </div>
 </header>
 <main id="contenido">
 [[CONTENIDO]]
 </main>
+<a class="flotante" href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
+<dialog id="panel" aria-labelledby="panel-t"><div class="panel-cabeza"><h2 id="panel-t">Tu carrito</h2><button type="button" class="redondo" id="cerrar-panel" aria-label="Cerrar carrito">✕</button></div><div id="panel-lista"></div></dialog>
 <footer class="pie">
-  <div>
+  <div class="pie-arriba">
     <p class="marca">{{NOMBRE_TIENDA}}</p>
-    <p>{{CIUDAD}}, Colombia</p>
-    <p>{{HORARIO}}</p>
+    <p class="redes"><a class="redondo" href="https://wa.me/{{WHATSAPP}}" rel="noopener" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg></a><a class="redondo" href="mailto:{{CORREO}}" aria-label="Correo"><svg aria-hidden="true"><use href="#i-correo"/></svg></a><!--SI:INSTAGRAM--><a class="redondo" href="{{INSTAGRAM}}" rel="noopener" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-instagram"/></svg></a><!--FIN:INSTAGRAM--></p>
   </div>
-  <div>
-    <p><a href="https://wa.me/{{WHATSAPP}}" rel="noopener">WhatsApp</a></p>
-    <p><a href="mailto:{{CORREO}}">{{CORREO}}</a></p>
-    <!--SI:INSTAGRAM--><p><a href="{{INSTAGRAM}}" rel="noopener">Instagram</a></p><!--FIN:INSTAGRAM-->
+  <div class="pie-columnas">
+    <div><h2>Tienda</h2><p><a href="/tienda/">Ver productos</a></p><p><a href="/preguntas-frecuentes/">Preguntas frecuentes</a></p><p><a href="/contacto/">Contacto</a></p></div>
+    <div><h2>Políticas</h2><p><a href="/politicas/#envios">Envíos</a></p><p><a href="/politicas/#cambios">Cambios y garantía</a></p><p><a href="/politicas/#terminos">Términos</a></p></div>
+    <div><h2>Contáctanos</h2><p>{{CIUDAD}}, Colombia</p><p>{{HORARIO}}</p><p><a href="mailto:{{CORREO}}">{{CORREO}}</a></p></div>
   </div>
-  <div>
-    <p><a href="/politicas/#envios">Envíos</a> · <a href="/politicas/#cambios">Cambios y garantía</a></p>
-    <p><a href="/politicas/#datos">Datos personales</a> · <a href="/politicas/#terminos">Términos</a></p>
-    <p><a href="/politicas/#cookies">Cookies</a> · <button type="button" class="como-enlace" data-abrir-cookies>Configurar cookies</button></p>
-    <p><a href="https://www.sic.gov.co" rel="noopener">Superintendencia de Industria y Comercio</a></p>
-  </div>
+  <p class="pie-abajo"><a href="/politicas/#datos">Datos personales</a><a href="/politicas/#cookies">Cookies</a><button type="button" class="como-enlace" data-abrir-cookies>Configurar cookies</button><a href="https://www.sic.gov.co" rel="noopener">Superintendencia de Industria y Comercio</a></p>
 </footer>
 </body>
 </html>

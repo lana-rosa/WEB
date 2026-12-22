@@ -7,6 +7,8 @@
 NOMBRE_TIENDA = {{NOMBRE_TIENDA}}
 # Frase corta que sale grande en el inicio
 FRASE_TIENDA = {{FRASE_TIENDA}}
+# Opcional: el final de la frase, que sale en color
+FRASE_RESALTADA =
 # Una o dos frases que explican qué vendes (también las lee Google)
 DESCRIPCION_TIENDA = {{DESCRIPCION_TIENDA}}
 CIUDAD = {{CIUDAD}}
@@ -21,12 +23,39 @@ HORARIO = {{HORARIO}}
 # Opcional: la dirección completa del perfil, con https:// (o déjalo vacío)
 INSTAGRAM =
 
-# --- Colores (seis letras o números después de #) ---
-# El principal es el de los botones: debe ser oscuro para que la letra blanca se lea
+# --- Estilo (elígelo en el probador y pega aquí las líneas que te da) ---
+# El principal es el de los botones: oscuro, para que la letra blanca se lea
 COLOR_PRINCIPAL = {{COLOR_PRINCIPAL}}
-# Muy claro, para los fondos
+# Para detalles pequeños
+COLOR_ACENTO = {{COLOR_ACENTO}}
+# Dos tonos muy claros para los fondos, que se van turnando
 COLOR_SUAVE = {{COLOR_SUAVE}}
+COLOR_SUAVE_2 = {{COLOR_SUAVE_2}}
+# Letra y pie de página: casi negro
 COLOR_TEXTO = {{COLOR_TEXTO}}
+# Letra de los títulos: elegante, clasica, moderna, redonda o manuscrita
+LETRA_TITULOS = elegante
+# Botones y fotos: redonda, suave o recta
+FORMA = redonda
+# Partes del inicio, en el orden en que salen. Borra las que no quieras.
+# Hay: confianza, categorias, destacados, proceso, encargos, sobre, opiniones, preguntas, cierre
+SECCIONES = confianza, categorias, destacados, proceso, encargos, sobre, opiniones, preguntas, cierre
+
+# --- Fotos (opcional) ---
+# Súbelas a la carpeta sitio/img y escribe solo el nombre, por ejemplo: logo.webp
+# Mientras estén vacías se ve tu nombre escrito y dibujos con tus colores
+LOGO =
+FOTO_PORTADA =
+FOTO_PROCESO =
+FOTO_SOBRE =
+
+# --- Textos del inicio (opcional). Separa varios con una raya | ---
+ANUNCIOS = Hecho a mano | Pedidos por WhatsApp
+CONFIANZA = Hecho a mano | Tandas pequeñas | Ingredientes a la vista | Pedidos por WhatsApp
+# Si queda vacío, esa parte no sale
+SOBRE_TEXTO =
+# Solo frases reales y con permiso de quien las escribió. Si queda vacío, esa parte no sale.
+OPINIONES =
 
 # --- Datos del negocio (salen en las políticas) ---
 # Como aparecen en el RUT
