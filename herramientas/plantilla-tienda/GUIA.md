@@ -4,6 +4,17 @@ Esta guía te lleva desde cero hasta tener tu página con tus productos. Todas l
 
 Donde veas `{{NOMBRE_TIENDA}}` o algo parecido, va un dato tuyo.
 
+## Todo el camino
+
+Una página como la de tu hermana no se hizo de una vez. Creció por etapas, y así conviene hacer la tuya:
+
+1. **Preparar.** INVIMA, nombre, logo, fotos, textos y papeles del negocio.
+2. **Abrir.** Los pasos 1 a 7: dominio, cuentas, productos, correo, cobro por enlace y políticas.
+3. **Que te encuentren.** Google, redes y reseñas (paso 8 y «Hacerla crecer»).
+4. **Crecer.** Pago dentro de la página, Google Shopping, cuentas de clientas y lo demás.
+
+Con las etapas 1 y 2 ya puedes vender. Las otras se hacen cuando el negocio las pida.
+
 ## Antes de vender: INVIMA
 
 **Confirma esto primero.** Un jabón para la piel es un cosmético, aunque lo hagas a mano en tu casa. En Colombia los cosméticos normalmente necesitan una **notificación sanitaria obligatoria (NSO)** del INVIMA y una etiqueta con datos obligatorios. Puedes armar la página mientras tanto, pero no la abras hasta tener la respuesta.
@@ -23,13 +34,42 @@ Dos cuidados más:
 
 Para leer: [cosméticos en el INVIMA](https://www.invima.gov.co/cosmeticos-aseo-plaguicidas/cosmeticos), [reglamento de la Decisión 833](https://www.invima.gov.co/biblioteca/resolucion-2108-reglamento-decision-833-productos-cosmeticos) y [notificación con resultado automático](https://www.invima.gov.co/blog/sala-de-prensa-13/por-primera-vez-el-sector-cosmetico-tendra-notificacion-sanitaria-obligatoria-nso-con-resultados-automaticos-hasta-en-un-solo-dia-535).
 
+## Lo que debes tener preparado
+
+La página se arma rápido. Lo que más demora es juntar esto, así que empieza ya.
+
+**La marca**
+
+- El nombre, revisado: que no lo use otro negocio parecido.
+- El logo, en un archivo grande y con fondo transparente.
+- Dos o tres colores. Uno oscuro para los botones y uno muy claro para los fondos.
+
+**Las fotos**
+
+- De cada jabón: una de frente con fondo claro, una de cerca y una con la mano o en el baño, para que se vea el tamaño.
+- Todas cuadradas, con luz de ventana y el mismo fondo.
+- Una foto linda para la portada.
+
+**Los datos de cada producto**
+
+- Nombre, precio, peso y cuántos tienes.
+- Ingredientes completos, modo de uso y precauciones.
+- Número de la notificación sanitaria.
+- Dos o tres frases tuyas: a qué huele, cómo se siente y para quién es.
+
+**El precio.** Suma materiales, tu tiempo, empaque, comisión del pago e impuestos. Así sabes si de verdad ganas.
+
+**Los envíos.** Compara dos o tres transportadoras: cuánto cobran desde tu ciudad, si recogen y qué pasa si se pierde un paquete. Haz un envío de prueba para ver si el jabón llega bien.
+
+**Los papeles.** Habla con una contadora sobre RUT, registro mercantil, IVA y facturas. Si más adelante quieres proteger el nombre, la marca se registra en la SIC.
+
 ## Qué se paga y qué es gratis
 
 Revisado en diciembre de 2026. Donde no pude confirmar el valor, lo digo. Mira siempre el precio en la página oficial antes de pagar.
 
 | Qué | ¿Se paga? | Lo que debes saber |
 |---|---|---|
-| Dominio | Sí, cada año | El valor cambia según el nombre y la empresa. Mira cuánto cuesta **renovar**, no solo el primer año. |
+| Dominio | Sí, cada año | Un `.com` ronda los 10 u 11 dólares al año en Cloudflare. Un `.co` cuesta más: vi unos 30 dólares al renovar. Son datos de otras páginas; mira el valor final antes de pagar. |
 | GitHub | Gratis | Guarda los archivos de tu página. |
 | Cloudflare | Gratis para empezar | Publica la página. El plan gratis permite 500 publicaciones al mes. |
 | Supabase | Gratis para empezar | El plan gratis no trae copias de seguridad y puede pausar el proyecto si nadie lo usa. El plan pago arranca en unos 25 dólares al mes. |
@@ -38,19 +78,41 @@ Revisado en diciembre de 2026. Donde no pude confirmar el valor, lo digo. Mira s
 | Search Console | Gratis | |
 | Merchant Center | Gratis | Los anuncios sí se pagan, pero son opcionales. |
 | INVIMA | Tiene tarifa | Pregunta el valor y si aplica la de microempresa. |
+| Registro de marca (opcional) | Sí | Encontré cifras distintas, de más de un millón de pesos. El valor vigente está en las [tasas de la SIC](https://sedeelectronica.sic.gov.co/temas/propiedad-industrial/tasas-marcas). |
+| Empaques y envíos | Sí | Depende de la transportadora, el peso y la ciudad. |
 | Abogada y contadora | Según cada una | Para las políticas, el RUT, el registro mercantil y las facturas. |
 
 ## 1. El dominio y un correo para abrir cuentas
 
-El dominio es la dirección de tu página, como `{{DOMINIO}}`.
+El dominio es la dirección de tu página, como `{{DOMINIO}}`. No se compra para siempre: se paga cada año.
 
-1. Crea un correo nuevo de Gmail solo para el negocio. Con él abrirás todas las cuentas.
+**Primero, el correo**
+
+1. Crea un Gmail solo para el negocio. Con él abrirás todas las cuentas.
 2. Actívale la verificación en dos pasos y guarda los códigos de respaldo en papel.
-3. Busca si el nombre está libre como dominio, en Instagram y en la [consulta de marcas de la SIC](https://www.sic.gov.co).
-4. Compra el dominio a **tu** nombre. Puedes hacerlo en Cloudflare (paso 3) o en otra empresa.
-5. Activa la renovación automática. Si se vence, la página y el correo dejan de funcionar.
 
-**Listo cuando:** el dominio aparece en tu cuenta, a tu nombre.
+**Elegir el nombre**
+
+- Corto, fácil de decir por teléfono y de escribir. Sin tildes, ñ, números ni guiones.
+- Prefiere `.com`: es el más conocido y suele costar menos al renovar. Si está ocupado, sirven `.co` o `.com.co`.
+- Mira que el mismo nombre esté libre en Instagram.
+- Busca en la [SIC](https://www.sic.gov.co) que no sea una marca registrada de jabones o cosméticos.
+
+**Comprarlo**
+
+1. Crea tu cuenta en [cloudflare.com](https://www.cloudflare.com) con el Gmail del negocio y activa la verificación en dos pasos. Te la recomiendo porque [vende los dominios sin recargo](https://www.cloudflare.com/products/registrar/) y ahí mismo se publica la página.
+2. Busca la opción de registrar dominios (**Domain Registration**) y escribe el nombre.
+3. Mira dos valores: el del primer año y el de **renovación**. En otras empresas el primer año puede ser muy barato y el segundo mucho más caro.
+4. Pon **tus** datos reales: nombre, dirección, teléfono y el Gmail. Quien aparece ahí es la dueña.
+5. Paga un año con tarjeta. No compres correo, hosting, «constructor de páginas» ni certificados de seguridad: aquí no se necesitan.
+6. Abre el Gmail. Si llega un correo para confirmar tus datos, confírmalo, porque pueden suspender el dominio si no lo haces.
+7. Deja activa la **renovación automática** y anota en tu calendario la fecha, un mes antes.
+
+**Si ya lo compraste en otra empresa,** no lo compres otra vez. En el paso 3 se conecta con Cloudflare.
+
+**Cuidado con los engaños:** a veces llegan correos o cartas que cobran una «renovación urgente». Paga solo entrando tú misma a tu cuenta.
+
+**Listo cuando:** el dominio aparece en tu cuenta, a tu nombre y con la renovación automática activa.
 
 ## 2. GitHub: donde viven los archivos
 
@@ -68,8 +130,8 @@ La carpeta `.github` a veces no se ve en el computador porque empieza con punto.
 
 GitHub también publica páginas gratis, pero [sus reglas no permiten usar ese servicio para una tienda](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Por eso tu página se publica con Cloudflare.
 
-1. Crea la cuenta en [cloudflare.com](https://www.cloudflare.com) y activa la verificación en dos pasos.
-2. Agrega tu dominio. Si lo compraste en otra empresa, Cloudflare te da dos direcciones («nameservers») para pegar allá. Puede tardar unas horas.
+1. Entra a la cuenta de Cloudflare que abriste en el paso 1.
+2. Si compraste el dominio ahí, ya está conectado. Si lo compraste en otra empresa, agrégalo: Cloudflare te da dos direcciones («nameservers») para pegar allá. Puede tardar unas horas.
 3. **Pausa aquí:** haz el paso 4 y vuelve. Sin los datos de Supabase la página no se arma.
 4. Busca **Workers & Pages**, crea un proyecto de **Pages** y conéctalo con tu repositorio de GitHub.
 5. Llena así:
@@ -170,6 +232,33 @@ Cuando lo tengas:
 4. Revisa cada semana si Google rechazó alguno y por qué.
 
 **Listo cuando:** tus productos aparecen como aprobados.
+
+## Hacerla crecer
+
+Esto es lo que le falta a la plantilla para parecerse a la página de tu hermana. Está en el orden que te recomiendo.
+
+| Qué | Para qué sirve | Qué se necesita |
+|---|---|---|
+| WhatsApp Business | Catálogo, respuestas rápidas y mensaje de ausencia | Tu celular. Hazlo desde el comienzo. |
+| Instagram y Facebook | Que te conozcan y lleguen a la página | Cuentas del negocio, con el enlace a la tienda |
+| Perfil de Google | Salir en Google y en Maps, y recibir reseñas | Un local o una zona donde atiendas en persona. Si solo vendes por internet, revisa antes si aplica. |
+| Reseñas | Dar confianza | Pedirlas después de cada entrega, con permiso para publicarlas |
+| «Sobre mí» | Contar quién hace los jabones | Tu historia y una foto. Es una página nueva, sencilla. |
+| Pago en la página | Cobrar sin escribir por WhatsApp y descontar existencias | Wompi activo y una persona, o Claude, que lo construya y lo pruebe |
+| Google Shopping | Mostrar los productos en Google | El pago en la página y el paso 9 |
+| Blog | Atraer personas que buscan sobre jabones | Un artículo útil de vez en cuando |
+| Cuentas de clientas | Ver sus pedidos y guardar favoritos | El pago en la página. También cambia la política de datos. |
+| Correos a clientas | Avisar novedades | Permiso de cada una y una herramienta de envíos |
+| Control del negocio | Inventario, compras, costos y ventas en un solo lugar | Empieza con una hoja de cálculo. Un sistema propio solo cuando esa hoja no alcance. |
+
+No hagas todo a la vez. Abre, vende, escucha qué te preguntan y agrega lo que más falta haga.
+
+## Cada cuánto revisar
+
+- **Cada día:** pedidos y mensajes.
+- **Cada semana:** existencias, y que la página abra bien en el celular.
+- **Cada mes:** copia de los productos en CSV, precios, y qué buscan las personas en Search Console.
+- **Cada año:** renovación del dominio, políticas y vigencia de los permisos.
 
 ## Si algo no sale
 
