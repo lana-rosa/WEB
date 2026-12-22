@@ -41,6 +41,7 @@ CSS = '''<style>
 .ficha-acciones .boton-primario:hover { background: var(--rosa-boton-hover); }
 .ficha-acciones .ed-enlace { color: var(--rosa-texto); font-weight: 600; }
 .ficha-grid h2 { margin-top: 28px; }
+.ficha-grid .enlace-cuidados { color: var(--rosa-texto); font-weight: 600; }
 .inspirado-en { margin: 2px 0 8px; font-size: 1rem; font-weight: 600; color: var(--rosa-texto); }
 .aviso-personaje { font-size: 0.88rem; color: var(--tinta-suave); background: var(--blanco-hueso); border-left: 3px solid var(--rosa-medio); border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; }
 </style>'''
@@ -135,7 +136,7 @@ def pagina(p, cascaron, personaje=False, pj_nombre=''):
         <a class="boton-primario" id="ficha-comprar" href="/tienda.html?producto={esc(p['id'])}">Comprar</a>
         <a class="ed-enlace" href="{url_cat}">Ver más {esc(cat.lower())} →</a>
       </div>
-      {('<h2>Cuidados</h2>' + lista(cuidados)) if cuidados else ''}
+      {('<h2>Cuidados</h2>' + lista(cuidados) + '<p><a class="ed-enlace enlace-cuidados" href="/revista/cuidar-lavar-tejidos/">Cómo cuidar y lavar tu tejido →</a></p>') if cuidados else ''}
       <p style="margin-top:18px">¿Lo quieres con otros colores o de una persona o mascota? <a href="/personaliza.html">Personaliza el tuyo</a>.</p>
     </div>
   </div>
