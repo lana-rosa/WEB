@@ -1,0 +1,51 @@
+/* Páginas propias de producto (/productos/<nombre>/). Mismos estilos que la ficha de tienda.html. Ver herramientas/generar_fichas.py. */
+.migas { font-size: 0.9rem; margin: 18px 0 10px; color: var(--tinta-suave); }
+.migas a { color: var(--rosa-texto); }
+.ficha-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin: 8px 0 40px; }
+@media (min-width: 860px) { .ficha-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; } .ficha-foto { position: sticky; top: 110px; } }
+.ficha-foto { margin: 0; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: var(--sombra-suave); aspect-ratio: 4 / 5; }
+.ficha-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ficha-grid h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); line-height: 1.2; margin: 0 0 6px; }
+.ficha-grid .eslogan { margin: 0 0 6px; }
+.inspirado-en { margin: 2px 0 8px; font-size: 1rem; font-weight: 600; color: var(--rosa-texto); }
+.boton-favorito-ficha { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; font-size: 0.95rem; color: #1F1F23; border: 2px solid #1F1F23; background: var(--blanco); cursor: pointer; margin: 4px 0 10px; }
+.boton-favorito-ficha svg { display: block; }
+.boton-favorito-ficha[aria-pressed="true"] { color: #E0182D; border-color: #E0182D; background: #FDE8EA; }
+.boton-favorito-ficha[aria-pressed="true"] .mas { display: none; }
+.aviso-favorito { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 2000; background: #45454A; color: #fff; padding: 12px 18px; border-radius: 16px; max-width: calc(100vw - 32px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); font-size: 0.92rem; }
+.aviso-favorito a { color: #F8C3DC; font-weight: 700; margin-left: 6px; }
+.calificacion-ficha { color: var(--rosa-texto); font-weight: 600; margin: 0 0 6px; }
+.calificacion-ficha span { color: var(--tinta-suave); font-weight: 400; }
+.ficha-precio { font-size: 1.6rem; font-weight: 700; color: var(--rosa-texto); margin: 6px 0 14px; }
+.ficha-precio small { font-size: 0.9rem; font-weight: 600; color: var(--tinta-suave); }
+.aviso-personaje { font-size: 0.88rem; color: var(--tinta-suave); background: var(--blanco-hueso); border-left: 3px solid var(--rosa-medio); border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; }
+.ficha-retirado { background: var(--rosa-suave); border-radius: 12px; padding: 10px 14px; margin: 0 0 18px; }
+.fila-compra { display: flex; gap: 12px; align-items: stretch; margin: 18px 0 12px; }
+.cantidad-producto { display: flex; border: 1.5px solid rgba(69,69,74,0.2); border-radius: 12px; overflow: hidden; flex: 0 0 auto; }
+.cantidad-producto button { width: 42px; min-height: 46px; background: var(--blanco); border: none; font-size: 1.3rem; cursor: pointer; color: var(--tinta); }
+.cantidad-producto input { width: 46px; text-align: center; border: none; border-left: 1.5px solid rgba(69,69,74,0.2); border-right: 1.5px solid rgba(69,69,74,0.2); border-radius: 0; font: inherit; font-weight: 600; background: var(--blanco); color: var(--tinta); -moz-appearance: textfield; appearance: textfield; }
+.cantidad-producto input::-webkit-outer-spin-button, .cantidad-producto input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.boton-anadir { flex: 1; background: var(--blanco); color: var(--tinta); border: 1.5px solid var(--tinta); border-radius: 999px; padding: 12px 10px; font: inherit; font-weight: 700; cursor: pointer; }
+.boton-comprar-ahora { display: block; box-sizing: border-box; width: 100%; margin: 0 0 12px; padding: 13px 20px; border-radius: 999px; background: var(--rosa-boton); color: var(--sobre-principal); text-align: center; text-decoration: none; font-weight: 700; }
+.boton-comprar-ahora:hover { background: var(--rosa-boton-hover); color: var(--sobre-principal); }
+.enlace-whatsapp-ficha { display: block; text-align: center; color: var(--tinta-suave); text-decoration: underline; font-size: 0.95rem; padding: 6px 0; }
+.enlace-whatsapp-ficha:hover { color: var(--rosa-texto); }
+.caja-confianza-producto { list-style: none; margin: 18px 0 22px; padding: 16px 18px; background: var(--rosa-suave); border-radius: 14px; display: grid; gap: 12px; }
+.caja-confianza-producto li { display: flex; gap: 12px; align-items: center; font-size: 0.88rem; color: var(--tinta-suave); }
+.caja-confianza-producto .ico { width: 38px; height: 38px; border-radius: 50%; background: var(--blanco); display: grid; place-items: center; font-size: 1.1rem; flex: 0 0 auto; }
+.caja-confianza-producto .ico img { width: 22px; height: 22px; display: block; }
+.caja-confianza-producto strong { display: block; color: var(--tinta); font-size: 0.95rem; }
+.ficha-grid h2 { font-size: 1.3rem; margin: 24px 0 8px; }
+.ficha-lineas { list-style: none; padding: 0; margin: 0 0 12px; }
+.ficha-lineas li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px solid rgba(69,69,74,0.12); }
+.ficha-lineas li span:first-child { font-weight: 600; color: var(--tinta-suave); flex: 0 0 auto; }
+.ficha-lineas li span:last-child { text-align: right; }
+.ficha-datos { padding-left: 1.1em; margin: 0 0 14px; }
+.ficha-datos a, .enlace-cuidados, .ficha-volver { color: var(--rosa-texto); font-weight: 600; }
+.personalizalo-ficha { margin: 22px 0 14px; padding: 12px 14px; border: 2px dashed var(--rosa-medio); border-radius: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.personalizalo-ficha p { margin: 0; font-size: 0.95rem; color: var(--tinta-suave); }
+.personalizalo-ficha a { color: var(--rosa-texto); font-weight: 700; white-space: nowrap; }
+.resena-ficha { background: var(--blanco); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; font-size: 0.95rem; box-shadow: var(--sombra-suave); }
+.resena-ficha p { margin: 4px 0; color: var(--tinta-suave); }
+.resena-ficha .estrellas { color: var(--rosa-texto); }
+.ficha-grid [hidden] { display: none !important; }

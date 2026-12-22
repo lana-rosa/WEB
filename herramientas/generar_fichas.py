@@ -4,7 +4,8 @@
 - Lee los productos con la llave pública de la web (la misma de js/cuenta.js): funciones obtener_tienda_web y obtener_productos_personaje.
 - Las piezas de personajes y figuras públicas SÍ tienen página (decisión de Jennifer, 21-dic-2026), sin la franquicia entre
   paréntesis y con el aviso aprobado. No se crean páginas para los amigurumis personalizados por tamaño (se piden en Personaliza).
-- El botón «Comprar» lleva a la ficha de siempre (/tienda.html?producto=ID): carrito y pago no cambian.
+- Compra en la misma página: js/pagina-producto.js usa el carrito de siempre y js/pago.js; css/pagina-producto.css los estilos.
+  Lo que cambie en la ficha de tienda.html (modal) hay que llevarlo también aquí.
 - Solo escribe dentro de productos/<nombre>/ (no «tienda/», para no chocar con tienda.html). Después correr sincronizar_encabezado.py (menú y pie) y actualizar_lastmod.py.
 
 Uso:
@@ -14,6 +15,7 @@ Uso:
   python3 herramientas/generar_fichas.py --verificar                # todas y revisa antes de publicar (lo usa el flujo diario)
 """
 import json, os, re, sys, unicodedata, urllib.request, html
+from urllib.parse import quote
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITIO = 'https://lanarosacrochet.com'
@@ -25,26 +27,7 @@ ANCLA = {'Amigurumis': 'amigurumis', 'Peluches': 'peluches', 'Llaveros': 'llaver
 ENTREGA_DISPONIBLE = 'Se despacha el siguiente día hábil'
 ENTREGA_PEDIDO = '8 días hábiles de elaboración; se despacha el siguiente día hábil'
 
-CSS = '''<style>
-.migas { font-size: 0.9rem; margin: 18px 0 10px; color: var(--tinta-suave); }
-.migas a { color: var(--rosa-texto); }
-.ficha-grid { display: grid; grid-template-columns: 1fr; gap: 24px; margin: 8px 0 40px; }
-@media (min-width: 860px) { .ficha-grid { grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; } }
-.ficha-foto { margin: 0; border-radius: 22px; overflow: hidden; background: #fff; box-shadow: var(--sombra-suave); aspect-ratio: 4 / 5; }
-.ficha-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.ficha-precio { font-size: 1.6rem; font-weight: 700; color: var(--rosa-texto); margin: 6px 0 14px; }
-.ficha-precio small { font-size: 0.9rem; font-weight: 600; color: var(--tinta-suave); }
-.ficha-datos { padding-left: 1.1em; margin: 0 0 14px; }
-.ficha-entrega { background: var(--rosa-suave); border-radius: 12px; padding: 10px 14px; margin: 0 0 18px; }
-.ficha-acciones { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
-.ficha-acciones .boton-primario { display: inline-block; background: var(--rosa-boton); color: var(--sobre-principal); padding: 12px 28px; border-radius: 999px; font-weight: 700; text-decoration: none; }
-.ficha-acciones .boton-primario:hover { background: var(--rosa-boton-hover); }
-.ficha-acciones .ed-enlace { color: var(--rosa-texto); font-weight: 600; }
-.ficha-grid h2 { margin-top: 28px; }
-.ficha-grid .enlace-cuidados { color: var(--rosa-texto); font-weight: 600; }
-.inspirado-en { margin: 2px 0 8px; font-size: 1rem; font-weight: 600; color: var(--rosa-texto); }
-.aviso-personaje { font-size: 0.88rem; color: var(--tinta-suave); background: var(--blanco-hueso); border-left: 3px solid var(--rosa-medio); border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; }
-</style>'''
+V_CSS, V_JS = 1, 1   # subir al cambiar css/pagina-producto.css o js/pagina-producto.js
 
 
 def slug(t):
@@ -77,7 +60,14 @@ def sin_franquicia(t):
     return re.sub(r'\s*\([^)]*\)\s*$', '', t).strip()
 
 
-def pagina(p, cascaron, personaje=False, pj_nombre=''):
+def sin_medida(n):
+    """El nombre visible no lleva la medida en cm (igual que nombreSinMedida de tienda.html): la medida va en Especificaciones."""
+    n = re.sub(r'\s*\(\s*\d+(?:[.,]\d+)?\s*cm\s*\)', '', n, flags=re.I)
+    n = re.sub(r'\s*\d+(?:[.,]\d+)?\s*cm(?:\s*[*x×]\s*\d+(?:[.,]\d+)?\s*cm)?', '', n, flags=re.I)
+    return re.sub(r'\s{2,}', ' ', n).strip()
+
+
+def pagina(p, cascaron, personaje=False, pj_nombre='', url_base=''):
     nombre = p['nombre'].strip()
     aviso = ''
     if personaje:
@@ -88,8 +78,9 @@ def pagina(p, cascaron, personaje=False, pj_nombre=''):
         aviso = AVISO_FIGURA if p['id'] in IDS_FIGURA_PUBLICA else AVISO_PERSONAJE.format(pj=(pj_nombre or 'un personaje de ficción'))
         if m:
             pj_nombre = ''   # el nombre ya dice «inspirado en»: sin subtítulo repetido
-    s = slug(nombre)
+    s = slug(nombre)   # la dirección conserva la medida, para no cambiar las ya publicadas
     url = f'{SITIO}/productos/{s}/'
+    nombre = sin_medida(nombre)
     cat = p.get('categoria_web') or 'Tienda'
     ancla = ANCLA.get(cat, '')
     url_cat = '/tienda.html' + ('#' + ancla if ancla else '')
@@ -117,54 +108,53 @@ def pagina(p, cascaron, personaje=False, pj_nombre=''):
             {'@type': 'ListItem', 'position': 4, 'name': nombre, 'item': url}]}]
     ld_html = ''.join('<script type="application/ld+json">\n' + json.dumps(x, ensure_ascii=False, indent=2) + '\n</script>\n' for x in ld)
 
-    lista = lambda xs: '<ul class="ficha-datos">' + ''.join(f'<li>{esc(x)}</li>' for x in xs) + '</ul>' if xs else ''
+    lista = lambda xs: '<ul class="ficha-datos">' + ''.join(f'<li>{x}</li>' for x in xs) + '</ul>' if xs else ''
+    con_base = lambda x: esc(x) + (f' <a href="{url_base}">Ver y agregar la base</a>' if url_base and re.match(r'base de exhibici', x, re.I) else '')
+    tipo = {'Amigurumis': 'Amigurumi', 'Peluches': 'Peluche', 'Llaveros': 'Llavero'}.get(cat, 'Otro')
+    personalizar = '/personaliza.html?tipo=' + quote(tipo) + '&amp;inspiracion=' + quote(nombre) + '#form-personalizado'
     main = f'''<main id="contenido-principal" tabindex="-1" class="contenedor">
   <nav class="migas" aria-label="Estás en"><a href="/">Inicio</a> › <a href="/tienda.html">Tienda</a> › <a href="{url_cat}">{esc(cat)}</a> › <span>{esc(nombre)}</span></nav>
-  <div class="ficha-grid">
-    <figure class="ficha-foto"><img id="ficha-foto" src="{esc(foto.replace(SITIO, ''))}" alt="{esc(nombre)}, tejido a mano por Lana Rosa Crochet" decoding="async"></figure>
+  <div class="ficha-grid" id="ficha-producto" data-id="{esc(p['id'])}" data-nombre="{esc(nombre)}" data-precio="{int(round(float(p['precio'])))}" data-entrega-disponible="{ENTREGA_DISPONIBLE}" data-entrega-pedido="{ENTREGA_PEDIDO}">
+    <figure class="ficha-foto"><img id="modal-foto-principal" src="{esc(foto.replace(SITIO, ''))}" alt="{esc(nombre)}, tejido a mano por Lana Rosa Crochet" decoding="async"></figure>
     <div>
       <p class="eslogan">{esc(cat)} · Lana Rosa Crochet</p>
-      <h1>{esc(nombre)}</h1>
+      <h1 id="modal-nombre">{esc(nombre)}</h1>
       {('<p class="inspirado-en">Inspirado en ' + esc(pj_nombre) + '</p>') if pj_nombre else ''}
+      <button type="button" class="boton-favorito-ficha" id="ficha-favorito" aria-pressed="false" hidden></button>
+      <p class="calificacion-ficha" id="ficha-calificacion" hidden></p>
       <p class="ficha-precio"><span id="ficha-precio">{precio(p['precio'])}</span> <small>COP</small></p>
       <p id="ficha-descripcion">{esc(desc_larga)}</p>
-      <p class="ficha-entrega" id="ficha-retirado" hidden>Este producto ya no está disponible en la tienda. <a href="{url_cat}">Mira otros {esc(cat.lower())}</a> o <a href="/personaliza.html">pide uno personalizado</a>.</p>
-      {lista(specs)}
       {('<p class="aviso-personaje">' + esc(aviso) + '</p>') if aviso else ''}
-      <p class="ficha-entrega"><strong>⏱ Tiempo de entrega:</strong> <span id="ficha-entrega">{entrega}</span>. Envíos a toda Colombia.</p>
-      <div class="ficha-acciones">
-        <a class="boton-primario" id="ficha-comprar" href="/tienda.html?producto={esc(p['id'])}">Comprar</a>
-        <a class="ed-enlace" href="{url_cat}">Ver más {esc(cat.lower())} →</a>
+      <p class="ficha-retirado" id="ficha-retirado" hidden>Este producto ya no está disponible en la tienda. <a href="{url_cat}">Mira otros {esc(cat.lower())}</a> o <a href="/personaliza.html">pide uno personalizado</a>.</p>
+      <div id="ficha-compra">
+        <div class="fila-compra">
+          <div class="cantidad-producto">
+            <button type="button" id="ficha-menos" aria-label="Menos">−</button>
+            <input type="number" id="ficha-cantidad" value="1" min="1" max="99" inputmode="numeric" aria-label="Cantidad">
+            <button type="button" id="ficha-mas" aria-label="Más">+</button>
+          </div>
+          <button type="button" class="boton-anadir" id="modal-boton-carrito">Añadir al carrito</button>
+        </div>
+        <a class="boton-comprar-ahora" id="ficha-comprar" href="/tienda.html?producto={esc(p['id'])}">Comprar ahora</a>
       </div>
-      {('<h2>Cuidados</h2>' + lista(cuidados) + '<p><a class="ed-enlace enlace-cuidados" href="/revista/cuidar-lavar-tejidos/">Cómo cuidar y lavar tu tejido →</a></p>') if cuidados else ''}
-      <p style="margin-top:18px">¿Lo quieres con otros colores o de una persona o mascota? <a href="/personaliza.html">Personaliza el tuyo</a>.</p>
+      <a class="enlace-whatsapp-ficha" id="ficha-whatsapp" href="https://wa.me/573205072801" target="_blank" rel="noopener">¿Dudas? Escríbenos por WhatsApp</a>
+      <ul class="caja-confianza-producto">
+        <li><span class="ico" aria-hidden="true">🤍</span><span><strong>Hecho a mano en Colombia</strong>Cada pieza, tejida con amor</span></li>
+        <li><span class="ico" aria-hidden="true">🚚</span><span><strong>Envíos a toda Colombia</strong>Entregas a nivel nacional</span></li>
+        <li><span class="ico" aria-hidden="true"><img src="/img/wompi-icono.webp" alt="" width="22" height="22" loading="lazy"></span><span><strong>Pago fácil y seguro</strong>Tarjeta, PSE, Nequi, Bre-B y más con Wompi</span></li>
+      </ul>
+      <h2>Detalles del producto</h2>
+      <ul class="ficha-lineas">
+        <li><span>⏱ Tiempo de entrega</span><span id="ficha-entrega">{entrega}</span></li>
+        <li><span>Disponibilidad</span><span id="ficha-disponibilidad">{'Disponible' if disponible else 'Bajo pedido'}</span></li>
+      </ul>
+      {('<h2>Especificaciones</h2>' + lista([con_base(x) for x in specs])) if specs else ''}
+      {('<h2>Cuidados</h2>' + lista([esc(x) for x in cuidados]) + '<p><a class="enlace-cuidados" href="/revista/cuidar-lavar-tejidos/">Cómo cuidar y lavar tu tejido →</a></p>') if cuidados else ''}
+      <div class="personalizalo-ficha"><p>¿Te gusta este diseño pero quieres cambiarlo?</p><a href="{personalizar}">✨ Personalízalo</a></div>
+      <div id="ficha-resenas" hidden></div>
+      <p><a class="ficha-volver" href="{url_cat}">Ver más {esc(cat.lower())} →</a></p>
     </div>
   </div>
-  <script>
-  // Datos en vivo: precio, disponibilidad, descripción y foto se leen del inventario al abrir la página (generar_fichas.py, 21-dic-2026).
-  (function () {{
-    var ID = '{esc(p['id'])}', K = '{LLAVE}';
-    fetch('{SUPABASE}/rest/v1/rpc/obtener_tienda_web', {{ method: 'POST', headers: {{ apikey: K, Authorization: 'Bearer ' + K, 'Content-Type': 'application/json' }}, body: '{{}}' }})
-      .then(function (r) {{ return r.ok ? r.json() : null; }})
-      .then(function (lista) {{
-        if (!lista || !lista.length) return;
-        var p = null;
-        for (var i = 0; i < lista.length; i++) if (lista[i].id === ID) {{ p = lista[i]; break; }}
-        if (!p) {{
-          document.getElementById('ficha-retirado').hidden = false;
-          document.getElementById('ficha-comprar').hidden = true;
-          return;
-        }}
-        var v = Math.round(Number(p.precio));
-        if (v > 0) document.getElementById('ficha-precio').textContent = '$' + v.toString().replace(/\\B(?=(\\d{{3}})+(?!\\d))/g, '.');
-        if (p.descripcion_web) document.getElementById('ficha-descripcion').textContent = String(p.descripcion_web).replace(/\\s+/g, ' ').trim();
-        document.getElementById('ficha-entrega').textContent = p.disponible_web ? '{ENTREGA_DISPONIBLE}' : '{ENTREGA_PEDIDO}';
-        var img = document.getElementById('ficha-foto');
-        if (p.foto_url && img.getAttribute('src') !== '/img/productos/' + p.foto_url) img.src = '/img/productos/' + encodeURIComponent(p.foto_url);
-      }})
-      .catch(function () {{}});
-  }})();
-  </script>
 </main>'''
 
     t = cascaron
@@ -179,9 +169,12 @@ def pagina(p, cascaron, personaje=False, pj_nombre=''):
     t = re.sub(r'<meta property="og:image" content="[^"]*">', f'<meta property="og:image" content="{foto}">', t, count=1)
     t = re.sub(r'<script type="application/ld\+json">.*?</script>\s*', '', t, flags=re.S)
     t = t.replace('<link rel="stylesheet" href="/css/comun.css', ld_html + '<link rel="stylesheet" href="/css/comun.css', 1)
-    # el <style> del modelo trae las variables y la letra base de la página: se conserva y se le suman los estilos de la ficha
-    t = t.replace('</style>', CSS.replace('<style>', '').replace('</style>', '') + '</style>', 1)
+    # el <style> del modelo trae las variables y la letra base de la página: se conserva; los estilos de la ficha van en su archivo
+    t = t.replace('</style>', f'</style>\n<link rel="stylesheet" href="/css/pagina-producto.css?v={V_CSS}">', 1)
     t = re.sub(r'<main\b.*?</main>', lambda m: main, t, count=1, flags=re.S)
+    guiones = f'<script src="/js/carrito-agregado.js?v=3" defer></script>\n<script src="/js/pagina-producto.js?v={V_JS}" defer></script>\n'
+    k = t.rindex('</body>')
+    t = t[:k] + guiones + t[k:]
     return s, t
 
 
@@ -208,15 +201,18 @@ def verificar(paginas, paginas_pj=()):
                 json.loads(m)
             except ValueError as e:
                 errores.append(f'{ruta}: JSON-LD inválido ({e})')
-        img = re.search(r'<img id="ficha-foto" src="([^"]+)"', t)
+        img = re.search(r'<img id="modal-foto-principal" src="([^"]+)"', t)
         if not img or not os.path.exists(os.path.join(RAIZ, img.group(1).lstrip('/'))):
             errores.append(f'{ruta}: falta la foto')
         carpeta = os.path.basename(os.path.dirname(ruta))
         if f'<link rel="canonical" href="{SITIO}/productos/{carpeta}/">' not in t:
             errores.append(f'{ruta}: canonical incorrecto')
-        h1 = re.search(r'<h1>(.*?)</h1>', t, re.S).group(1)
+        h1 = re.search(r'<h1[^>]*>(.*?)</h1>', t, re.S).group(1)
         if re.search(r'inspirad[oa] en', h1, re.I) and ('(' in h1 or 'class="aviso-personaje"' not in t):
             errores.append(f'{ruta}: pieza de personaje sin aviso o con la franquicia en el título')
+        for falta in ('id="modal-boton-carrito"', 'id="ficha-comprar"', 'data-precio="', '/js/pagina-producto.js', 'id="boton-carrito"', '/js/pago.js'):
+            if falta not in t:
+                errores.append(f'{ruta}: no se puede comprar (falta {falta})')
         if ruta in paginas_pj and 'class="aviso-personaje"' not in t:
             errores.append(f'{ruta}: pieza de personaje sin aviso')
     return errores
@@ -240,6 +236,8 @@ def main():
     if not productos:
         raise SystemExit('La tienda no devolvió productos: no se toca nada.')
     hechas, cambiadas, sin_foto = [], set(), []
+    base = next((p for p in productos if p.get('categoria_web') == 'Complementos' and re.match(r'base para amigurumi', p['nombre'] or '', re.I)), None)
+    url_base = f"/productos/{slug(base['nombre'])}/" if base else ''
     urls_pj = set()
     indice = {}   # id del producto → su página (lo usa tienda.html para enlazar la tarjeta y los datos estructurados)
     for p in productos:
@@ -252,7 +250,7 @@ def main():
         if not p.get('foto_url') or not os.path.exists(os.path.join(RAIZ, 'img', 'productos', p['foto_url'])):
             sin_foto.append(n)   # sin foto en la web: no se crea página (se avisa)
             continue
-        s, t = pagina(p, cascaron, es_pj, personajes.get(p['id'], ''))
+        s, t = pagina(p, cascaron, es_pj, personajes.get(p['id'], ''), '' if base and p['id'] == base['id'] else url_base)
         destino = os.path.join(carpeta, s, 'index.html')
         if not os.path.realpath(destino).startswith(carpeta + os.sep):
             raise SystemExit('ruta fuera de productos/: ' + destino)
