@@ -980,6 +980,7 @@ document.addEventListener('DOMContentLoaded', function () {
       window.PERSONAJE_DE = {};   // id → nombre del personaje (dato aparte del nombre del producto, 21-dic-2026)
       filas.forEach(function (x) { if (x.personaje) window.PERSONAJE_DE[x.id] = x.personaje; });
       window.PRODUCTOS_PERSONAJE = new Set(filas.map(function (x) { return x.id; }));
+      if (window.pintarPersonajeModal) window.pintarPersonajeModal();   // la ficha se abrió antes de llegar esta lista
     });
     const { data, error } = await rpcTienda('obtener_tienda_web');
     if (error) throw error;
@@ -1479,6 +1480,8 @@ var RESENAS_POR_PRODUCTO = {};
     var esFiguraPublica = IDS_FIGURA_PUBLICA.indexOf(id) !== -1;
     if (!avisoPj.dataset.textoPersonaje) avisoPj.dataset.textoPersonaje = avisoPj.textContent;
     // Aviso de personaje con el nombre del personaje tomado del nombre del producto («… inspirado en X»), sin la franquicia entre paréntesis; texto de Jennifer, 21-dic-2026.
+    // Función aparte: si la lista de personajes llega con la ficha ya abierta (internet lento), se vuelve a pintar.
+    window.pintarPersonajeModal = function () {
     var mPj = /inspirad[oa] en (.+)$/i.exec(producto.nombre || '');
     var pjNombre = (window.PERSONAJE_DE || {})[id] || (mPj ? mPj[1].replace(/\s*\([^)]*\)\s*$/, '').trim() : '');
     var inspEl = document.getElementById('modal-inspirado');
@@ -1487,6 +1490,8 @@ var RESENAS_POR_PRODUCTO = {};
     var textoPj = pjNombre ? 'Esta pieza artesanal está inspirada en ' + pjNombre + ' y ha sido elaborada completamente a mano mediante la técnica de crochet. Cada pieza es única y puede presentar pequeñas variaciones propias de su proceso de elaboración artesanal. Es una interpretación artística independiente, no es un producto oficial.' : avisoPj.dataset.textoPersonaje;
     avisoPj.textContent = esFiguraPublica ? 'Pieza artesanal tejida a mano, inspirada en una figura pública. Es una creación artesanal independiente y no corresponde a un producto oficial.' : textoPj;
     avisoPj.hidden = !(esFiguraPublica || (window.PRODUCTOS_PERSONAJE && window.PRODUCTOS_PERSONAJE.has(id)));
+    };
+    window.pintarPersonajeModal();
     var persFicha = window.datosPersonalizado({ id: id, nombre: producto.nombre });
     document.getElementById('modal-fila-compra').hidden = !!persFicha;
     document.getElementById('modal-boton-comprar').hidden = !!persFicha;
