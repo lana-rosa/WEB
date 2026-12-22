@@ -204,6 +204,28 @@ Cuando vendas, baja tú misma el número de `existencias`: el pedido por WhatsAp
 
 **Listo cuando:** la franja «Abrimos pronto» desaparece y te llega un pedido de prueba por WhatsApp.
 
+## Tus páginas
+
+Además de la tienda, tu página trae estas. Las que no quieras se quitan en el probador o en `PAGINAS`:
+
+| Página | Qué debes hacer |
+|---|---|
+| Quiénes somos | Escribe tu historia en `SOBRE_TEXTO`. Mientras esté vacía, la página no sale. |
+| Personaliza | Nada: el formulario arma un mensaje de WhatsApp con el encargo. No guarda datos. |
+| Aprende | Lee los cuidados y el glosario en `sitio/aprende/index.html`. Cambia lo que no aplique a tus jabones. |
+| Precios | Nada: se llena sola con tus productos. |
+| Blog | Publica al menos un artículo. Mientras no haya, no sale en el menú. |
+
+**Cómo se escribe en el blog**
+
+1. En la carpeta `articulos` hay tres borradores. Ábrelos, revísalos y ponles tu voz.
+2. Cuando uno esté listo, cambia `PUBLICAR = no` por `PUBLICAR = si`.
+3. Para uno nuevo, crea un archivo con la fecha y el nombre del enlace: `2026-02-15-mi-articulo.txt`, sin tildes ni espacios. Copia la forma de los otros.
+4. Dentro del texto: `##` al comienzo hace un subtítulo, `-` hace una lista y `**así**` pone negrita.
+5. Si tiene foto, súbela a `sitio/img` y escribe el nombre en `FOTO`.
+
+No copies textos de otras páginas ni prometas que un jabón cura algo.
+
 ## 8. Search Console: que Google te encuentre
 
 1. Entra a [Search Console](https://search.google.com/search-console) con el Gmail del negocio.
@@ -246,7 +268,7 @@ Esto es lo que le falta a la plantilla para parecerse a la página de tu hermana
 | Reseñas | Dar confianza | Pedirlas después de cada entrega. Con permiso, se escriben en `OPINIONES` y salen en el inicio. |
 | Pago en la página | Cobrar sin escribir por WhatsApp y descontar existencias | Wompi activo y una persona, o Claude, que lo construya y lo pruebe |
 | Google Shopping | Mostrar los productos en Google | El pago en la página y el paso 9 |
-| Blog | Atraer personas que buscan sobre jabones | Un artículo útil de vez en cuando |
+| Escribir en el blog | Atraer personas que buscan sobre jabones | Un artículo útil de vez en cuando (mira «Tus páginas») |
 | Cuentas de clientas | Ver sus pedidos y guardar favoritos | El pago en la página. También cambia la política de datos. |
 | Correos a clientas | Avisar novedades | Permiso de cada una y una herramienta de envíos |
 | Control del negocio | Inventario, compras, costos y ventas en un solo lugar | Empieza con una hoja de cálculo. Un sistema propio solo cuando esa hoja no alcance. |

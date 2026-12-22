@@ -14,7 +14,7 @@ const ok = (n, v) => { console.log(v ? 'ok   ' : 'FALLA', n); if (!v) mal++; };
 function armar(nombre, cambios) {
   let t = base; for (const k in cambios) t = t.replace(new RegExp('^' + k + ' =.*$', 'm'), k + ' = ' + cambios[k]);
   const cfg = path.join(TMP, nombre + '.txt'), dir = path.join(TMP, nombre); fs.writeFileSync(cfg, t);
-  execFileSync('python3', [path.join(RAIZ, 'preparar.py'), '--config', cfg, '--salida', dir]); return dir;
+  execFileSync('python3', [path.join(RAIZ, 'preparar.py'), '--config', cfg, '--salida', dir].concat(nombre === 'abierta' ? '--borradores' : [])); return dir;
 }
 function servir(dir) {
   const tipos = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
@@ -34,10 +34,10 @@ function servir(dir) {
     const p = await ctx.newPage(); p.on('pageerror', e => errores.push(e.message));
     return { p, pide, errores, url: 'http://localhost:' + s.address().port, fin: async () => { await ctx.close(); s.close(); } };
   };
-  const rutas = ['/', '/tienda/', '/producto/?p=ejemplo-1', '/carrito/', '/preguntas-frecuentes/', '/contacto/', '/politicas/', '/no-existe'];
+  const rutas = ['/', '/tienda/', '/producto/?p=ejemplo-1', '/carrito/', '/preguntas-frecuentes/', '/contacto/', '/politicas/', '/blog/', '/blog/como-leer-los-ingredientes-de-un-jabon/', '/sobre/', '/personaliza/', '/aprende/', '/precios/', '/no-existe'];
   const abierta = armar('abierta', {}), cerrada = armar('cerrada', { TIENDA_ABIERTA: 'no', POLITICAS_REVISADAS: 'si' }), medida = armar('medida', { GTM_ID: 'GTM-EJEMPLO' });
-  const corta = armar('corta', { SECCIONES: 'cierre, destacados', LETRA_TITULOS: 'clásica', FORMA: 'recta', OPINIONES: '', ANUNCIOS: '', FRASE_TIENDA: '<i>Hola</i> & más' });
-  for (const ancho of [390, 1280]) {
+  const corta = armar('corta', { PAGINAS: '', SECCIONES: 'cierre, destacados', LETRA_TITULOS: 'clásica', FORMA: 'recta', OPINIONES: '', ANUNCIOS: '', FRASE_TIENDA: '<i>Hola</i> & más' });
+  const vistas = [390, 1280].map(async ancho => {
     const t = await abrir(abierta, ancho);
     for (const r of rutas) {
       await t.p.goto(t.url + r); await t.p.waitForLoadState('networkidle');
@@ -50,7 +50,7 @@ function servir(dir) {
     ok(ancho + ' sin errores ' + t.errores, !t.errores.length);
     ok(ancho + ' solo pide datos a Supabase', t.pide.every(u => u.startsWith('https://ejemplo.supabase.co/')));
     await t.fin();
-  }
+  });
   let t = await abrir(abierta, 390), p = t.p;
   await p.goto(t.url + '/tienda/'); await p.waitForSelector('.tarjeta');
   ok('el nombre no se interpreta como código', (await p.locator('.tarjeta h3').first().textContent()) === 'Jabón <b>uno</b>');
@@ -72,6 +72,12 @@ function servir(dir) {
   await p.goto(t.url + '/tienda/?c=Kits'); await p.waitForSelector('.tarjeta'); ok('entrar por categoría', await p.locator('.tarjeta').count() === 1);
   await p.getByRole('button', { name: 'Todos' }).click(); await p.locator('#buscar').fill('jabon DOS'); ok('buscar sin tildes', await p.locator('.tarjeta').count() === 1);
   await p.locator('#buscar').fill(''); await p.locator('#ordenar').selectOption('mayor'); ok('ordenar por precio', (await p.locator('.tarjeta .precio').first().textContent()) === '$30.000');
+  await p.goto(t.url + '/precios/'); await p.waitForSelector('.lista-precios'); ok('precios por categoría', await p.locator('.lista-precios').count() === 2 && (await p.locator('.lista-precios td').last().textContent()) === '$30.000');
+  await p.goto(t.url + '/personaliza/'); await p.locator('[name=Cantidad]').fill('40'); await p.locator('[name=Fecha]').fill('2099-05-10'); await p.locator('[name=Idea]').fill('Lavanda & miel');
+  const [sale] = await Promise.all([p.context().waitForEvent('page'), p.getByRole('button', { name: 'Enviar por WhatsApp' }).click()]); await sale.waitForLoadState();
+  const enc = new URL(sale.url()).searchParams.get('text'); ok('el encargo llega escrito a WhatsApp', enc.includes('Cantidad: 40') && enc.includes('Fecha: 10/05/2099') && enc.includes('Idea: Lavanda & miel') && !enc.includes('Detalles')); await sale.close();
+  await p.goto(t.url + '/blog/ideas-para-regalar-jabones/'); ok('artículo: listas, enlace y datos para Google', await p.locator('.articulo ol li').count() === 4 && await p.locator('.articulo a[href="/personaliza/"]').count() === 1 && await p.evaluate(() => JSON.parse(document.querySelectorAll('script[type="application/ld+json"]')[1].textContent)['@type'] === 'BlogPosting'));
+  const mapa = fs.readFileSync(path.join(abierta, 'sitemap.xml'), 'utf8'); ok('mapa del sitio con artículos y páginas', ['/blog/ideas-para-regalar-jabones/', '/sobre/', '/precios/'].every(x => mapa.includes(x)));
   await p.goto(t.url + '/producto/?p=nada'); await p.waitForSelector('text=No encontramos'); ok('ficha inexistente', true);
   await p.goto(t.url + '/carrito/'); await p.waitForSelector('.linea');
   const wa = new URL(await p.getByRole('link', { name: 'Enviar pedido' }).getAttribute('href'));
@@ -85,10 +91,12 @@ function servir(dir) {
   t = await abrir(abierta, 390, true); await t.p.goto(t.url + '/tienda/'); await t.p.waitForSelector('text=No pudimos cargar'); ok('si la base no responde, lo dice', true); await t.fin();
   t = await abrir(cerrada, 390); p = t.p; await p.goto(t.url + '/tienda/'); await p.waitForSelector('.tarjeta');
   ok('cerrada: noindex, franja y sin comprar', await p.locator('meta[content=noindex]').count() === 1 && await p.locator('.franja').count() === 1 && await p.getByRole('button', { name: 'Pronto' }).count() === 3);
+  ok('sin artículos publicados no hay blog', !fs.existsSync(path.join(cerrada, 'blog')) && await p.locator('a[href="/blog/"]').count() === 0);
+  await p.goto(t.url + '/personaliza/'); ok('cerrada: sin formulario de encargos', await p.locator('form').count() === 0);
   await p.goto(t.url + '/politicas/'); ok('políticas revisadas: sin notas de borrador', await p.locator('.borrador').count() === 0); await t.fin();
   t = await abrir(corta, 1280); p = t.p; await p.goto(t.url + '/'); await p.waitForSelector('.tarjeta');
   ok('las secciones salen en el orden pedido', (await p.locator('.secciones>section').evaluateAll(x => x.map(y => y.id).join())) === 'cierre,s-destacados');
-  ok('sin anuncios ni «Quiénes somos» si no se usan', await p.locator('.anuncios,nav a[href="/#sobre"]').count() === 0);
+  ok('sin anuncios ni «Quiénes somos» si no se usan', await p.locator('.anuncios,a[href="/sobre/"],a[href="/blog/"]').count() === 0 && !fs.existsSync(path.join(corta, 'precios')));
   ok('los textos no se vuelven código', (await p.locator('h1').textContent()).startsWith('<i>Hola</i> & más'));
   ok('cambia letra y forma', await p.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some(f => f.family === 'Titulos' && f.status === 'loaded') && getComputedStyle(document.querySelector('.boton')).borderRadius === '0px'; })); await t.fin();
   t = await abrir(medida, 390); p = t.p; const google = () => t.pide.some(u => u.includes('googletagmanager'));
@@ -96,5 +104,5 @@ function servir(dir) {
   if (FOTOS) await p.screenshot({ path: path.join(FOTOS, '390-cookies.png') });
   await p.getByRole('button', { name: 'Rechazar' }).click(); await p.reload(); await p.waitForLoadState('networkidle'); ok('rechazar: no se llama a Google ni se vuelve a preguntar', !google() && await p.locator('.cookies').count() === 0);
   await p.getByRole('button', { name: 'Configurar cookies' }).click(); await p.locator('#ck-a').check(); await p.getByRole('button', { name: 'Guardar' }).click(); await p.waitForTimeout(300); ok('al aceptar sí', google()); await t.fin();
-  await nav.close(); fs.rmSync(TMP, { recursive: true }); console.log(mal ? `HAY ${mal} FALLAS` : 'TODO BIEN'); process.exit(mal ? 1 : 0);
+  await Promise.all(vistas); await nav.close(); fs.rmSync(TMP, { recursive: true }); console.log(mal ? `HAY ${mal} FALLAS` : 'TODO BIEN'); process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

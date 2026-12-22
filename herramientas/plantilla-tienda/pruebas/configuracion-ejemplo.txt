@@ -24,8 +24,12 @@ LETRA_TITULOS = elegante
 # Botones y fotos: redonda, suave o recta
 FORMA = redonda
 # Partes del inicio, en el orden en que salen. Borra las que no quieras.
-# Hay: confianza, categorias, destacados, proceso, encargos, sobre, opiniones, preguntas, cierre
-SECCIONES = confianza, categorias, destacados, proceso, encargos, sobre, opiniones, preguntas, cierre
+# Hay: confianza, categorias, destacados, proceso, encargos, sobre, blog, opiniones, preguntas, cierre
+SECCIONES = confianza, categorias, destacados, proceso, encargos, sobre, blog, opiniones, preguntas, cierre
+
+# Páginas además de la tienda. Borra las que no quieras.
+# Hay: blog, sobre, personaliza, aprende, precios
+PAGINAS = blog, sobre, personaliza, aprende, precios
 
 # --- Fotos (opcional) ---
 # Súbelas a la carpeta sitio/img y escribe solo el nombre, por ejemplo: logo.webp

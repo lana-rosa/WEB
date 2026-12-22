@@ -6,14 +6,16 @@ Uso:   python3 preparar.py
 Prueba: python3 preparar.py --config pruebas/configuracion-ejemplo.txt
 No necesita instalar nada. Si falta un dato, lo dice y no arma nada.
 """
-import argparse, base64, html, json, re, shutil, sys
+import argparse, base64, datetime, html, json, re, shutil, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 FOTOS = ('LOGO', 'FOTO_PORTADA', 'FOTO_PROCESO', 'FOTO_SOBRE')
 LISTAS = ('ANUNCIOS', 'CONFIANZA', 'OPINIONES')  # varios textos separados por |
-OPCIONALES = {'INSTAGRAM', 'GTM_ID', 'GOOGLE_VERIFICACION', 'FRASE_RESALTADA', 'SOBRE_TEXTO', *FOTOS, *LISTAS}
-SECCIONES = ('confianza', 'categorias', 'destacados', 'proceso', 'encargos', 'sobre', 'opiniones', 'preguntas', 'cierre')
+OPCIONALES = {'INSTAGRAM', 'GTM_ID', 'GOOGLE_VERIFICACION', 'FRASE_RESALTADA', 'SOBRE_TEXTO', 'PAGINAS', *FOTOS, *LISTAS}
+SECCIONES = ('confianza', 'categorias', 'destacados', 'proceso', 'encargos', 'sobre', 'blog', 'opiniones', 'preguntas', 'cierre')
+PAGINAS = ('blog', 'sobre', 'personaliza', 'aprende', 'precios')  # se pueden quitar; cada una es una carpeta de sitio/
+MESES = 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split()
 # El probador usa estas mismas tablas (las copia hacer_probador.py)
 LETRAS = {'elegante': ('Fraunces', 'fraunces', '600', 'Georgia,serif'), 'clasica': ('Lora', 'lora', '700', 'Georgia,serif'),
           'moderna': ('Hanken Grotesk', 'hanken-grotesk', '800', 'system-ui,sans-serif'), 'redonda': ('Baloo 2', 'baloo', '700', 'system-ui,sans-serif'),
@@ -86,7 +88,7 @@ def revisar(c):
     # los nombres que deben existir son los de la configuración vacía original
     esperados = set(re.findall(r'^([A-Z_0-9]+) *=', (RAIZ / 'pruebas/configuracion-ejemplo.txt').read_text(encoding='utf-8'), re.M))
     errores = []
-    for k in ('TIENDA_ABIERTA', 'POLITICAS_REVISADAS', 'LETRA_TITULOS', 'FORMA', 'SECCIONES'):
+    for k in ('TIENDA_ABIERTA', 'POLITICAS_REVISADAS', 'LETRA_TITULOS', 'FORMA', 'SECCIONES', 'PAGINAS'):
         c[k] = c.get(k, '').lower().replace('í', 'i').replace('á', 'a')
     for k in sorted(esperados):
         v = c.get(k, '')
@@ -100,10 +102,11 @@ def revisar(c):
     for f in FOTOS:
         if c.get(f) and not (RAIZ / 'sitio/img' / c[f]).exists():
             errores.append(f'{f}: no encuentro el archivo {c[f]} en la carpeta sitio/img')
-    c['SECCIONES'] = [x.strip() for x in c['SECCIONES'].split(',') if x.strip()]
-    for x in c['SECCIONES']:
-        if x not in SECCIONES:
-            errores.append(f'SECCIONES: no existe «{x}». Hay: ' + ', '.join(SECCIONES))
+    for k, hay in (('SECCIONES', SECCIONES), ('PAGINAS', PAGINAS)):
+        c[k] = [x.strip() for x in c[k].split(',') if x.strip() and '{{' not in x]
+        for x in c[k]:
+            if x not in hay:
+                errores.append(f'{k}: no existe «{x}». Hay: ' + ', '.join(hay))
     if es_clave_secreta(c.get('SUPABASE_CLAVE_PUBLICA', '')):
         errores.append('SUPABASE_CLAVE_PUBLICA: esa es una clave SECRETA. Bórrala, cámbiala en Supabase y usa la pública (sb_publishable_)')
     if errores:
@@ -115,6 +118,86 @@ def revisar(c):
         print('Aviso: COLOR_TEXTO debe ser más oscuro para que se lea bien.')
     if c['TIENDA_ABIERTA'] == 'si' and c['POLITICAS_REVISADAS'] == 'no':
         print('Aviso: la tienda está abierta y las políticas siguen en BORRADOR.')
+
+
+def texto_a_html(t):
+    """Formato sencillo: ## subtítulo, - lista, 1. lista, **negrita** y [texto](enlace). Lo demás es texto tal cual."""
+    def linea(x):
+        x = seguro(x)
+        x = re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', x)
+        return re.sub(r'\[([^\]]+)\]\((https://[^\s)]+|/(?!/)[^\s)]*)\)', r'<a href="\2">\1</a>', x)
+    sale, parrafo, lista = [], [], None
+
+    def cerrar(nueva=None):
+        nonlocal lista
+        if parrafo:
+            sale.append('<p>' + ' '.join(parrafo) + '</p>')
+            parrafo.clear()
+        if lista != nueva:
+            sale.extend(([f'</{lista}>'] if lista else []) + ([f'<{nueva}>'] if nueva else []))
+            lista = nueva
+    for x in t.strip().splitlines():
+        x = x.strip()
+        punto = re.match(r'(-|\d+\.)\s+(.*)', x)
+        if punto:
+            cerrar('ul' if punto[1] == '-' else 'ol')
+            sale.append(f'<li>{linea(punto[2])}</li>')
+        elif x.startswith('## '):
+            cerrar()
+            sale.append(f'<h2>{linea(x[3:])}</h2>')
+        elif not x:
+            cerrar()
+        else:
+            if lista:
+                cerrar()
+            parrafo.append(linea(x))
+    cerrar()
+    return '\n'.join(sale)
+
+
+def seguro(x):
+    return html.escape(x).replace('{', '&#123;').replace('[[', '&#91;[')
+
+
+def leer_articulos(borradores=False):
+    """Un artículo = un archivo articulos/AAAA-MM-DD-nombre-del-enlace.txt. Los más nuevos van primero."""
+    lista, errores = [], []
+    for f in sorted((RAIZ / 'articulos').glob('*.txt'), reverse=True):
+        m = re.fullmatch(r'(\d{4}-\d\d-\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)', f.stem)
+        cabeza, raya, texto = f.read_text(encoding='utf-8-sig').replace('\r\n', '\n').partition('\n---\n')
+        a = dict([y.strip() for y in x.split('=', 1)] for x in cabeza.splitlines() if '=' in x)
+        if a.get('PUBLICAR', 'no').lower() not in ('si', 'sí') and not borradores:
+            continue
+        try:
+            dia = datetime.date.fromisoformat(m[1])
+        except (TypeError, ValueError):
+            errores.append(f'{f.name}: el nombre debe ser como 2026-01-31-mi-articulo.txt, sin tildes ni espacios')
+            continue
+        if not raya or not a.get('TITULO') or not a.get('RESUMEN') or not texto.strip():
+            errores.append(f'{f.name}: necesita TITULO, RESUMEN, una línea con --- y el texto debajo')
+        if a.get('FOTO') and (not re.fullmatch(FORMATOS['LOGO'][0], a['FOTO']) or not (RAIZ / 'sitio/img' / a['FOTO']).exists()):
+            errores.append(f"{f.name}: no encuentro la foto {a['FOTO']} en sitio/img")
+        lista.append({**a, 'dia': m[1], 'fecha': f'{dia.day} de {MESES[dia.month - 1]} de {dia.year}', 'slug': m[2], 'texto': texto})
+    if len({a['slug'] for a in lista}) < len(lista):
+        errores.append('Hay dos artículos con el mismo nombre de enlace')
+    if errores:
+        salir(errores)
+    return lista
+
+
+def tarjeta_articulo(a, nivel):
+    foto = f'<img src="/img/{a["FOTO"]}" alt="" loading="lazy">' if a.get('FOTO') else '[[DIBUJO:articulo]]'
+    return (f'<a class="nota" href="/blog/{a["slug"]}/"><div class="marco">{foto}</div><p class="antetitulo">{seguro(a.get("CATEGORIA") or "Blog")}</p>'
+            f'<{nivel}>{seguro(a["TITULO"])}</{nivel}><p>{seguro(a["RESUMEN"])}</p></a>')
+
+
+def pagina_articulo(a):
+    p = (RAIZ / 'partes/articulo.html').read_text(encoding='utf-8')
+    foto = f'<div class="marco"><img src="/img/{a["FOTO"]}" alt="{seguro(a["TITULO"])}"></div>' if a.get('FOTO') else ''
+    for k, v in (('CATEGORIA', seguro(a.get('CATEGORIA') or 'Artículo')), ('TITULO', seguro(a['TITULO'])),
+                 ('FECHA', f'<time datetime="{a["dia"]}">{a["fecha"]}</time>'), ('FOTO', foto), ('TEXTO', texto_a_html(a['texto']))):
+        p = p.replace(f'[[{k}]]', v)
+    return p
 
 
 def condiciones(texto, activas):
@@ -140,20 +223,23 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', default=RAIZ / 'configuracion.txt', type=Path)
     ap.add_argument('--salida', default=RAIZ / '_site', type=Path)
+    ap.add_argument('--borradores', action='store_true', help='muestra también los artículos con PUBLICAR = no')
     a = ap.parse_args()
     c = leer_config(a.config)
     revisar(c)
+    articulos = leer_articulos(a.borradores) if 'blog' in c['PAGINAS'] else []
+    paginas = [x for x in c['PAGINAS'] if (x != 'blog' or articulos) and (x != 'sobre' or c['SOBRE_TEXTO'])]
 
     abierta = c['TIENDA_ABIERTA'] == 'si'
     activas = {n for n, si in {
         'ABIERTA': abierta, 'CERRADA': not abierta, 'BORRADOR': c['POLITICAS_REVISADAS'] == 'no',
         'GTM': c['GTM_ID'], 'INSTAGRAM': c['INSTAGRAM'], 'VERIFICACION': c['GOOGLE_VERIFICACION'],
-        'SOBRE': c['SOBRE_TEXTO'] and 'sobre' in c['SECCIONES'], 'ANUNCIOS': c['ANUNCIOS'], 'FRASE_RESALTADA': c['FRASE_RESALTADA'],
+        **{('' if x in paginas else 'SIN_') + 'PAG_' + x.upper(): True for x in PAGINAS}, 'ANUNCIOS': c['ANUNCIOS'], 'FRASE_RESALTADA': c['FRASE_RESALTADA'],
         **{f: c[f] for f in FOTOS}, **{'SIN_' + f: not c[f] for f in FOTOS}}.items() if si}
     letra, archivo, peso, respaldo = LETRAS[c['LETRA_TITULOS']]
     c.update(TITULOS=f'"{letra}",{respaldo}', TITULOS_ARCHIVO=archivo, TITULOS_PESO=peso)
     c['RADIO_BOTON'], c['RADIO_CAJA'] = FORMAS[c['FORMA']]
-    vacias = {'sobre': not c['SOBRE_TEXTO'], 'opiniones': not c['OPINIONES'], 'confianza': not c['CONFIANZA']}
+    vacias = {'sobre': not c['SOBRE_TEXTO'], 'opiniones': not c['OPINIONES'], 'confianza': not c['CONFIANZA'], 'blog': 'blog' not in paginas}
     inicio = '\n'.join((RAIZ / f'partes/inicio/{x}.html').read_text(encoding='utf-8') for x in c['SECCIONES'] if not vacias.get(x))
     textos = {k: v for k, v in c.items() if isinstance(v, str)}
     url = 'https://' + c['DOMINIO']
@@ -165,6 +251,9 @@ def main():
     shutil.copytree(RAIZ / 'sitio', a.salida)
     (a.salida / '.armado-por-preparar').touch()
     (a.salida / '.nojekyll').touch()
+    for x in PAGINAS:
+        if x not in paginas:
+            shutil.rmtree(a.salida / x)
 
     # JSON seguro dentro de <script>
     js = lambda d: json.dumps(d, ensure_ascii=False).replace('<', '\\u003c')
@@ -173,6 +262,19 @@ def main():
     if c['INSTAGRAM']:
         negocio['sameAs'] = [c['INSTAGRAM']]
     plantilla = (RAIZ / 'partes/plantilla.html').read_text(encoding='utf-8')
+    for x in articulos:
+        pub = {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': x['TITULO'], 'description': x['RESUMEN'], 'datePublished': x['dia'],
+               'mainEntityOfPage': f"{url}/blog/{x['slug']}/", 'author': {'@type': 'Organization', 'name': c['NOMBRE_TIENDA']}}
+        if x.get('FOTO'):
+            pub['image'] = f"{url}/img/{x['FOTO']}"
+        limpio = lambda t: t.replace('{', '').replace('}', '')
+        cabeza = {'titulo': limpio(x['TITULO']) + ' | {{NOMBRE_TIENDA}}', 'descripcion': limpio(x['RESUMEN']), 'ruta': f"/blog/{x['slug']}/"}
+        destino = a.salida / 'blog' / x['slug']
+        destino.mkdir()
+        (destino / 'index.html').write_text('<!--PAGINA ' + js(cabeza).replace('>', '\\u003e') + '-->\n' + pagina_articulo(x)
+            + '<script type="application/ld+json">' + js(pub).replace('{{', '{ {') + '</script>\n', encoding='utf-8')
+    ultimos = ''.join(tarjeta_articulo(x, 'h3') for x in articulos[:3])
+    todos = ''.join(tarjeta_articulo(x, 'h2') for x in articulos)
     mapa = []
     for f in sorted(a.salida.rglob('*.html')):
         crudo = f.read_text(encoding='utf-8')
@@ -185,6 +287,7 @@ def main():
         if indexar and not ficha:
             mapa.append(url + datos['ruta'])
         pagina = plantilla.replace('[[CONTENIDO]]', crudo[m.end():]).replace('[[SECCIONES]]', inicio)
+        pagina = pagina.replace('[[ULTIMOS]]', ultimos).replace('[[ARTICULOS]]', todos)
         pagina = re.sub(r'\[\[DIBUJO:(\w+)\]\]', lambda d: (RAIZ / f'partes/dibujos/{d[1]}.svg').read_text(encoding='utf-8'), pagina)
         pagina = condiciones(repetir(pagina, c), activas | ({'NO_INDEXAR'} if not indexar else set() if ficha else {'INDEXAR'}))
         titulo = cambiar(datos['titulo'], textos)

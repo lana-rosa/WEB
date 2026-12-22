@@ -1,0 +1,22 @@
+<!--PAGINA {"titulo":"Personaliza tus jabones | {{NOMBRE_TIENDA}}","descripcion":"Jabones para recordatorios, regalos y eventos. Cuéntale tu idea a {{NOMBRE_TIENDA}} por WhatsApp.","ruta":"/personaliza/"}-->
+<section class="bloque"><div class="dos arriba">
+  <div>
+    <p class="antetitulo">Encargos</p><h1>Cuéntanos tu idea</h1>
+    <p class="entrada">Recordatorios, regalos y detalles para tu evento.</p>
+    <ol class="lista">
+      <li>Llenas estos datos y se abre WhatsApp con todo escrito.</li>
+      <li>Te decimos si se puede para esa fecha y cuánto cuesta.</li>
+      <li>Si te gusta, confirmamos el pago y empezamos.</li>
+    </ol>
+    <p>Pide con tiempo: un jabón artesanal necesita días o semanas de preparación, según cómo se haga.</p>
+  </div>
+  <!--SI:ABIERTA--><form id="encargo" class="formulario">
+    <label>¿Para qué son?<select name="Para"><option>Recordatorios de un evento</option><option>Regalo para una persona</option><option>Regalos de empresa</option><option>Para revender</option><option>Otra cosa</option></select></label>
+    <label>¿Cuántos necesitas?<input type="number" name="Cantidad" min="1" max="100000" inputmode="numeric" required></label>
+    <label>¿Para qué fecha?<input type="date" name="Fecha"></label>
+    <label>Aromas, colores o tema<input type="text" name="Idea" maxlength="200"></label>
+    <label>Algo más que debamos saber<textarea name="Detalles" rows="4" maxlength="600"></textarea></label>
+    <button class="boton" type="submit">Enviar por WhatsApp</button>
+    <p>Esta página no guarda lo que escribes. Solo lo pone en tu mensaje.</p>
+  </form><!--FIN:ABIERTA--><!--SI:CERRADA--><p class="formulario">Abrimos pronto. Todavía no recibimos encargos.</p><!--FIN:CERRADA-->
+</div></section>

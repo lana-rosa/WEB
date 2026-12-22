@@ -108,6 +108,28 @@
     if (location.hash === '#buscar') $('buscar').focus();
   }
 
+  /* ---- Lista de precios ---- */
+  function pintarPrecios(lista, caja) {
+    if (!lista.length) return caja.replaceChildren(el('p', { textContent: 'Pronto verás aquí los precios.' }));
+    caja.replaceChildren.apply(caja, categorias(lista).map(function (cat) {
+      return el('table', { className: 'lista-precios' }, [el('caption', { textContent: cat }), el('tbody', {}, lista.filter(function (p) { return p.categoria === cat; }).map(function (p) {
+        return el('tr', {}, [el('td', {}, [el('a', { href: enlace(p), textContent: p.nombre }), p.peso_g ? ' · ' + p.peso_g + ' g' : '', p.maximo ? '' : ' · Agotado']), el('td', { textContent: pesos(p.precio) })]);
+      }))]);
+    }));
+  }
+
+  /* ---- Encargos: el formulario solo arma el mensaje de WhatsApp ---- */
+  function prepararEncargo(f) {
+    f.elements.Fecha.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var lineas = Array.from(new FormData(f)).filter(function (x) { return x[1].trim(); }).map(function (x) {
+        return x[0] + ': ' + (x[0] === 'Fecha' ? x[1].split('-').reverse().join('/') : x[1].trim());
+      });
+      window.open('https://wa.me/' + T.whatsapp + '?text=' + encodeURIComponent('Hola, quiero preguntar por un encargo.\n' + lineas.join('\n')), '_blank', 'noopener');
+    });
+  }
+
   /* ---- Ficha ---- */
   function galeria(p, fotos) {
     var grande = el('div', {}, [cuadroFoto(p, fotos[0])]);
@@ -210,7 +232,7 @@
   }
 
   /* ---- Arranque ---- */
-  document.querySelectorAll('nav a').forEach(function (a) { if (a.getAttribute('href') === location.pathname) a.setAttribute('aria-current', 'page'); });
+  document.querySelectorAll('nav a').forEach(function (a) { var h = a.getAttribute('href'); if (h === location.pathname || (h !== '/' && location.pathname.indexOf(h) === 0)) a.setAttribute('aria-current', 'page'); });
   var menu = $('menu'), abre = document.querySelector('.abrir-menu');
   function alternarMenu(si) { menu.classList.toggle('abierto', si); abre.setAttribute('aria-expanded', String(si)); abre.textContent = si ? '✕' : '☰'; }
   abre.addEventListener('click', function () { alternarMenu(!menu.classList.contains('abierto')); });
@@ -218,10 +240,11 @@
   $('abrir-carrito').addEventListener('click', function (e) { if (!$('carrito')) { e.preventDefault(); abrirPanel(); } });
   $('cerrar-panel').addEventListener('click', function () { $('panel').close(); });
   $('panel').addEventListener('click', function (e) { if (e.target === this) this.close(); });
+  if ($('encargo')) prepararEncargo($('encargo'));
   contar();
   window.addEventListener('storage', contar);
   [['categorias', function (l, c) { pintarCategorias(c, l); }], ['destacados', function (l, c) { pintarLista(c, l.slice(0, 4)); }],
-    ['productos', pintarTienda], ['ficha', pintarFicha], ['carrito', pintarCarrito]].forEach(function (x) {
+    ['productos', pintarTienda], ['ficha', pintarFicha], ['precios', pintarPrecios], ['carrito', pintarCarrito]].forEach(function (x) {
     var caja = $(x[0]); if (caja) productos().then(function (l) { x[1](l, caja); }).catch(sinConexion(caja));
   });
 })();

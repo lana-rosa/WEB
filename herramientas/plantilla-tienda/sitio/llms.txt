@@ -13,4 +13,9 @@
 - [Tienda](https://{{DOMINIO}}/tienda/): productos y precios en pesos colombianos
 - [Preguntas frecuentes](https://{{DOMINIO}}/preguntas-frecuentes/)
 - [Políticas](https://{{DOMINIO}}/politicas/): envíos, cambios, garantía y datos personales
-- [Contacto](https://{{DOMINIO}}/contacto/)
+<!--SI:PAG_PRECIOS-->- [Precios](https://{{DOMINIO}}/precios/)
+<!--FIN:PAG_PRECIOS--><!--SI:PAG_PERSONALIZA-->- [Personaliza](https://{{DOMINIO}}/personaliza/): encargos para eventos y regalos
+<!--FIN:PAG_PERSONALIZA--><!--SI:PAG_SOBRE-->- [Quiénes somos](https://{{DOMINIO}}/sobre/)
+<!--FIN:PAG_SOBRE--><!--SI:PAG_APRENDE-->- [Aprende](https://{{DOMINIO}}/aprende/): uso, cuidados y glosario
+<!--FIN:PAG_APRENDE--><!--SI:PAG_BLOG-->- [Blog](https://{{DOMINIO}}/blog/)
+<!--FIN:PAG_BLOG-->- [Contacto](https://{{DOMINIO}}/contacto/)

@@ -17,7 +17,14 @@ const ok = (n, v) => { console.log(v ? 'ok   ' : 'FALLA', n); if (!v) mal++; };
   await p.locator('#NOMBRE_TIENDA').fill('Casa <img src=x> $& {{NIT}}'); ok('el nombre se ve como texto', (await p.locator('#tienda .marca').first().textContent()).trim() === 'Casa <img src=x> $& {{NIT}}');
   await p.locator('#NOMBRE_TIENDA').fill('Casa & Espuma');
   await p.getByRole('button', { name: 'Subir Categorías' }).click(); await p.locator('#s-encargos').uncheck();
-  ok('ordena y quita secciones', (await p.locator('#txt').inputValue()).includes('SECCIONES = categorias, confianza, destacados, proceso, sobre,'));
+  ok('ordena y quita secciones', (await p.locator('#txt').inputValue()).includes('SECCIONES = categorias, confianza, destacados, proceso, sobre, blog,'));
+  await p.getByRole('button', { name: 'Computador' }).click();
+  const h1 = () => p.locator('#tienda h1').textContent();
+  await p.locator('#tienda nav').getByText('Blog').click(); ok('el menú lleva al blog', (await h1()).includes('calma') && await p.locator('#tienda .nota').count() === 3);
+  await p.locator('#tienda .nota').first().click(); ok('se abre un artículo', await p.locator('#tienda .articulo h2').count() > 2);
+  if (FOTOS) await p.screenshot({ path: path.join(FOTOS, 'probador-articulo.png') });
+  for (const x of ['tienda', 'sobre', 'personaliza', 'aprende', 'precios']) { await p.locator('#ver').selectOption(x); ok('página ' + x, (await h1()).length > 5 && await p.evaluate(() => { const t = document.getElementById('tienda'); return !/\[\[|\{\{|Cargando/.test(t.shadowRoot.querySelector('.cuerpo').textContent) && t.scrollWidth <= t.clientWidth; })); }
+  await p.locator('#p-precios').uncheck(); ok('al quitar una página sale del menú y vuelve al inicio', await p.locator('#ver').inputValue() === 'inicio' && await p.locator('#tienda a[href="/precios/"]').count() === 0 && (await p.locator('#txt').inputValue()).includes('PAGINAS = blog, sobre, personaliza, aprende\n'));
   await p.locator('#FOTO_PORTADA').setInputFiles(path.join(RAIZ, 'sitio/img/icono.svg')); await p.waitForTimeout(200); ok('muestra la foto de prueba', (await p.locator('#tienda .heroe img').getAttribute('src')).startsWith('data:'));
   await p.locator('#COLOR_PRINCIPAL').evaluate(x => { x.value = '#ffdd88'; x.oninput(); }); ok('avisa si el color se lee mal', await p.locator('#aviso').isVisible());
   await p.getByRole('button', { name: 'Mar', exact: true }).click(); ok('quita el aviso', !(await p.locator('#aviso').isVisible()));

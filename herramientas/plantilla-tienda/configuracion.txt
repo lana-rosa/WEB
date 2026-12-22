@@ -38,8 +38,12 @@ LETRA_TITULOS = elegante
 # Botones y fotos: redonda, suave o recta
 FORMA = redonda
 # Partes del inicio, en el orden en que salen. Borra las que no quieras.
-# Hay: confianza, categorias, destacados, proceso, encargos, sobre, opiniones, preguntas, cierre
-SECCIONES = confianza, categorias, destacados, proceso, encargos, sobre, opiniones, preguntas, cierre
+# Hay: confianza, categorias, destacados, proceso, encargos, sobre, blog, opiniones, preguntas, cierre
+SECCIONES = confianza, categorias, destacados, proceso, encargos, sobre, blog, opiniones, preguntas, cierre
+
+# Páginas además de la tienda. Borra las que no quieras.
+# Hay: blog, sobre, personaliza, aprende, precios
+PAGINAS = blog, sobre, personaliza, aprende, precios
 
 # --- Fotos (opcional) ---
 # Súbelas a la carpeta sitio/img y escribe solo el nombre, por ejemplo: logo.webp
@@ -52,7 +56,7 @@ FOTO_SOBRE =
 # --- Textos del inicio (opcional). Separa varios con una raya | ---
 ANUNCIOS = Hecho a mano | Pedidos por WhatsApp
 CONFIANZA = Hecho a mano | Tandas pequeñas | Ingredientes a la vista | Pedidos por WhatsApp
-# Si queda vacío, esa parte no sale
+# Tu historia. Si queda vacío, no sale en el inicio ni la página «Quiénes somos»
 SOBRE_TEXTO =
 # Solo frases reales y con permiso de quien las escribió. Si queda vacío, esa parte no sale.
 OPINIONES =

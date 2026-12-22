@@ -21,9 +21,9 @@ button:hover{background:var(--f)}button[aria-pressed=true]{background:var(--t);c
 .sec{list-style:none;margin:0;padding:0}.sec li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--b)}.sec label{flex:1;margin:0;font-weight:400;display:flex;gap:10px;align-items:center;min-height:46px}.sec input{width:20px;height:20px}.sec button{width:44px;padding:0;border:0}
 #aviso{background:#ffe7a8;border-radius:8px;padding:12px}
 #txt{font:14px/1.45 ui-monospace,monospace;height:190px}
-.vista{display:flex;flex-direction:column;min-width:0;min-height:0}.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px}.barra span{margin-left:auto;font-size:14px}
+.vista{display:flex;flex-direction:column;min-width:0;min-height:0}.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px}.barra select{min-height:44px;padding:0 10px;border:1px solid #9a9aa6;border-radius:8px;background:#fff;color:var(--t);font:700 16px "Hanken Grotesk",sans-serif}.barra span{margin-left:auto;font-size:14px}
 .marco{flex:1;min-height:0;overflow:auto;padding:0 16px 16px}
-#tienda{display:block;container-type:inline-size;background:#fff;margin:auto;overflow:clip;box-shadow:0 4px 22px rgba(0,0,0,.18)}#tienda.cel{max-width:390px}
+#tienda{display:block;container-type:inline-size;background:#fff;margin:auto;overflow:clip;box-shadow:0 4px 22px rgba(0,0,0,.18)}#tienda.cel{width:390px;max-width:100%}
 #cambia{display:none}
 [hidden]{display:none!important}
 @media(max-width:900px){#cambia{display:block;position:fixed;z-index:5;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));min-height:52px;background:var(--t);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}.app{padding-bottom:84px}.app:not(.ver) .vista,.app.ver .lado{display:none}html,body{height:auto}.app{display:block}.lado{border:0;padding-inline:max(16px,env(safe-area-inset-left,0px))}.marco{overflow:visible;padding-inline:max(8px,env(safe-area-inset-left,0px))}.barra span{margin:0}}
@@ -49,13 +49,14 @@ button:hover{background:var(--f)}button[aria-pressed=true]{background:var(--t);c
 <label>Portada<input type="file" accept="image/*" id="FOTO_PORTADA"></label>
 <label>Cómo los haces<input type="file" accept="image/*" id="FOTO_PROCESO"></label>
 <label>Tu foto<input type="file" accept="image/*" id="FOTO_SOBRE"></label>
+<h2>Páginas</h2><ul class="sec" id="pag"></ul>
 <h2>Partes del inicio</h2><ul class="sec" id="sec"></ul>
 <h2>Tu resultado</h2>
 <p>Copia este texto y mándalo a quien te ayuda. O reemplaza tú las líneas que tienen el mismo nombre en <b>configuracion.txt</b>.</p>
 <textarea id="txt" readonly aria-label="Resultado para copiar"></textarea>
 <p class="op" style="margin-top:10px"><button type="button" id="copiar">Copiar resultado</button><button type="button" id="nuevo">Empezar de nuevo</button></p>
 </div>
-<div class="vista"><div class="barra op" role="group" aria-label="Tamaño"><button type="button" data-v="pc" aria-pressed="true">Computador</button><button type="button" data-v="cel" aria-pressed="false">Celular</button><span>Productos, precios y opiniones son de ejemplo.</span></div>
+<div class="vista"><div class="barra op" role="group" aria-label="Tamaño"><button type="button" data-v="pc" aria-pressed="true">Computador</button><button type="button" data-v="cel" aria-pressed="false">Celular</button><select id="ver" aria-label="Página que estás viendo"></select><span>Productos, precios y opiniones son de ejemplo.</span></div>
 <div class="marco"><div id="tienda"></div></div></div>
 </div>
 <button type="button" id="cambia">Ver cómo queda</button>
@@ -66,10 +67,11 @@ const D=JSON.parse(document.getElementById('datos').textContent),$=i=>document.g
 const COL={COLOR_PRINCIPAL:'Botones',COLOR_ACENTO:'Detalles',COLOR_SUAVE:'Fondo 1',COLOR_SUAVE_2:'Fondo 2',COLOR_TEXTO:'Letra y pie'},CK=Object.keys(COL);
 const PAL={'Hierbas':['#2F6B57','#D9825B','#EEF5F0','#FBEFE6','#2B3330'],'Lavanda':['#65489B','#E0A33E','#F3EFFA','#FDF5E3','#322B3D'],'Avena y miel':['#8A4B16','#E3A93B','#FBF3E4','#F3EBDD','#3A2C20'],'Mar':['#12637F','#F08A6B','#E8F4F7','#FFF0EA','#1F3440'],'Frutos rojos':['#A3264A','#7FA36B','#FCEEF1','#F0F5EC','#3B2830'],'Carbón':['#33383D','#C98B5E','#F1F2F3','#F7EFE8','#1E2124']};
 const TX=['NOMBRE_TIENDA','FRASE_TIENDA','FRASE_RESALTADA','DESCRIPCION_TIENDA','SOBRE_TEXTO'],FO=['LOGO','FOTO_PORTADA','FOTO_PROCESO','FOTO_SOBRE'];
-const NS={confianza:'Franja de ventajas',categorias:'Categorías',destacados:'Productos destacados',proceso:'Paso a paso',encargos:'Encargos y eventos',sobre:'Tu historia',opiniones:'Opiniones',preguntas:'Preguntas frecuentes',cierre:'Cierre con WhatsApp'};
-const inicial=()=>{const e={LETRA_TITULOS:D.base.LETRA_TITULOS,FORMA:D.base.FORMA,sec:Object.keys(NS).map(s=>[s,true])};for(const k of [...CK,...TX])e[k]=D.base[k]||'';return e};
+const NS={confianza:'Franja de ventajas',categorias:'Categorías',destacados:'Productos destacados',proceso:'Paso a paso',encargos:'Encargos y eventos',sobre:'Tu historia',blog:'Lo nuevo del blog',opiniones:'Opiniones',preguntas:'Preguntas frecuentes',cierre:'Cierre con WhatsApp'};
+const NP={blog:'Blog',sobre:'Quiénes somos',personaliza:'Personaliza',aprende:'Aprende y glosario',precios:'Precios'},NV={inicio:'Inicio',tienda:'Tienda',...NP,articulo:'Un artículo'};let ver='inicio';
+const inicial=()=>{const e={pag:Object.keys(NP),LETRA_TITULOS:D.base.LETRA_TITULOS,FORMA:D.base.FORMA,sec:Object.keys(NS).map(s=>[s,true])};for(const k of [...CK,...TX])e[k]=D.base[k]||'';return e};
 let e=inicial(),fotos={};
-try{const g=JSON.parse(localStorage.getItem(CL));if(g&&Array.isArray(g.sec)){for(const k of [...TX])if(typeof g[k]==='string')e[k]=g[k];for(const k of CK)if(/^#[0-9A-F]{6}$/i.test(g[k]))e[k]=g[k];if(D.letras[g.LETRA_TITULOS])e.LETRA_TITULOS=g.LETRA_TITULOS;if(D.formas[g.FORMA])e.FORMA=g.FORMA;const v=g.sec.filter(x=>Array.isArray(x)&&NS[x[0]]);if(new Set(v.map(x=>x[0])).size===Object.keys(NS).length)e.sec=v}}catch(x){}
+try{const g=JSON.parse(localStorage.getItem(CL));if(g&&Array.isArray(g.sec)){for(const k of [...TX])if(typeof g[k]==='string')e[k]=g[k];for(const k of CK)if(/^#[0-9A-F]{6}$/i.test(g[k]))e[k]=g[k];if(Array.isArray(g.pag))e.pag=Object.keys(NP).filter(x=>g.pag.includes(x));if(D.letras[g.LETRA_TITULOS])e.LETRA_TITULOS=g.LETRA_TITULOS;if(D.formas[g.FORMA])e.FORMA=g.FORMA;const v=g.sec.filter(x=>Array.isArray(x)&&NS[x[0]]);if(new Set(v.map(x=>x[0])).size===Object.keys(NS).length)e.sec=v}}catch(x){}
 const esc=t=>String(t).replace(/[&<>"'{]/g,c=>'&#'+c.charCodeAt(0)+';');
 const raiz=$('tienda').attachShadow({mode:'open'});
 const PR=[['Jabón de ejemplo','Jabones','$10.000'],['Otro jabón','Jabones','$12.000'],['Kit de ejemplo','Kits','$30.000'],['Regalo de ejemplo','Regalos','$25.000']];
@@ -78,8 +80,11 @@ function pintar(){
   const c={...D.base,...e},si=new Set(['ABIERTA']);
   for(const f of FO){c[f]='';si.add(fotos[f]?f:'SIN_'+f)}
   if(c.FRASE_RESALTADA.trim())si.add('FRASE_RESALTADA');si.add('ANUNCIOS');
-  const sec=e.sec.filter(s=>s[1]&&(s[0]!=='sobre'||e.SOBRE_TEXTO.trim())).map(s=>s[0]);if(sec.includes('sobre'))si.add('SOBRE');
-  let h=D.cuerpo.replace('[[SECCIONES]]',()=>sec.map(s=>D.secciones[s]).join(''));
+  const hay=x=>e.pag.includes(x)&&(x!=='sobre'||e.SOBRE_TEXTO.trim());for(const x in NP)si.add((hay(x)?'':'SIN_')+'PAG_'+x.toUpperCase());
+  const lib=x=>!NP[x]&&x!=='articulo'||hay(x==='articulo'?'blog':x);if(!lib(ver))ver='inicio';
+  $('ver').replaceChildren(...Object.keys(NV).filter(lib).map(x=>new Option(NV[x],x,false,x===ver)));
+  const sec=e.sec.filter(s=>s[1]&&(s[0]!=='sobre'||e.SOBRE_TEXTO.trim())&&(s[0]!=='blog'||hay('blog'))).map(s=>s[0]);
+  let h=D.cuerpo.replace('[[CONTENIDO]]',()=>D.paginas[ver]).replace('[[SECCIONES]]',()=>sec.map(s=>D.secciones[s]).join(''));
   h=h.replace(/<!--CADA:(\w+)-->([^]*?)<!--FINCADA:\1-->/g,(m,k,t)=>c[k].split('|').map(x=>x.trim()).filter(Boolean).map(x=>t.replace('{{ITEM}}',()=>esc(x))).join(''));
   h=h.replace(/<!--SI:(\w+)-->([^]*?)<!--FIN:\1-->/g,(m,k,t)=>si.has(k)?t:'');
   for(const f of FO)h=h.replaceAll('/img/{{'+f+'}}',()=>fotos[f]||'');
@@ -88,15 +93,20 @@ function pintar(){
   const css=D.css.replace('Titulos,{{TITULOS}}','{{TITULOS}}').replace(/\{\{([A-Z_0-9]+)\}\}/g,(m,k)=>v[k]);
   raiz.innerHTML='<style>'+css+'.encabezado{position:relative}.flotante{display:none}</style><div class="cuerpo">'+h+'</div>';
   const q=s=>raiz.querySelector(s);
+  const lista=PR.map(p=>'<article class="tarjeta"><a href="#">'+foto+'<h3>'+p[0]+'</h3></a><p class="precio">'+p[2]+'</p><p class="estado si">Disponible</p><button type="button" class="boton">Agregar</button></article>').join('');
   if(q('#categorias'))q('#categorias').innerHTML=['Jabones','Kits','Regalos'].map(x=>'<a class="categoria" href="#">'+foto+x+'</a>').join('');
-  if(q('#destacados'))q('#destacados').innerHTML=PR.map(p=>'<article class="tarjeta"><a href="#">'+foto+'<h3>'+p[0]+'</h3></a><p class="precio">'+p[2]+'</p><p class="estado si">Disponible</p><button type="button" class="boton">Agregar</button></article>').join('');
-  q('nav a').setAttribute('aria-current','page');
+  if(q('#destacados'))q('#destacados').innerHTML=lista;
+  if(q('#productos')){q('#productos').innerHTML=lista;q('#cuantos').textContent=PR.length+' productos';q('#filtros').innerHTML=['Todos','Jabones','Kits','Regalos'].map((x,n)=>'<button type="button" class="categoria" aria-pressed="'+!n+'">'+foto+x+'</button>').join('')}
+  if(q('#precios'))q('#precios').innerHTML=['Jabones','Kits','Regalos'].map(c=>'<table class="lista-precios"><caption>'+c+'</caption><tbody>'+PR.filter(p=>p[1]===c).map(p=>'<tr><td><a href="#">'+p[0]+'</a></td><td>'+p[2]+'</td></tr>').join('')+'</tbody></table>').join('');
+  const act=q('nav a[href="'+(ver==='inicio'?'/':'/'+(ver==='articulo'?'blog':ver)+'/')+'"]');if(act)act.setAttribute('aria-current','page');
   aviso();
   const una=t=>t.replace(/\s+/g,' ').trim();
-  $('txt').value=[...TX,...CK,'LETRA_TITULOS','FORMA'].map(k=>k+' = '+una(e[k])).concat('SECCIONES = '+sec.join(', ')).join('\n');
+  $('txt').value=[...TX,...CK,'LETRA_TITULOS','FORMA'].map(k=>k+' = '+una(e[k])).concat('PAGINAS = '+e.pag.join(', '),'SECCIONES = '+e.sec.filter(s=>s[1]).map(s=>s[0]).join(', ')).join('\n');
   try{localStorage.setItem(CL,JSON.stringify(e))}catch(x){}
 }
-raiz.addEventListener('click',x=>{const a=x.target.closest('a');if(a)x.preventDefault();if(x.target.closest('.abrir-menu'))raiz.querySelector('nav').classList.toggle('abierto')});
+raiz.addEventListener('click',x=>{const a=x.target.closest('a');if(a){x.preventDefault();const r=a.getAttribute('href').split(/[?#]/)[0],n=r==='/'?'inicio':/^\/blog\/./.test(r)?'articulo':r.replace(/\//g,'');if(D.paginas[n]){ir(n);return}}if(x.target.closest('.abrir-menu'))raiz.querySelector('nav').classList.toggle('abierto')});
+raiz.addEventListener('submit',x=>x.preventDefault());
+const ir=n=>{ver=n;pintar();const m=document.querySelector('.marco');m.scrollTop=0;if(m.scrollHeight<=m.clientHeight)scrollTo(0,0)};$('ver').onchange=()=>ir($('ver').value);
 const luz=h=>{const [r,g,b]=[1,3,5].map(i=>{const x=parseInt(h.substr(i,2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
 const con=(a,b)=>{const [x,y]=[luz(a),luz(b)].sort((m,n)=>m-n);return (y+.05)/(x+.05)};
 function aviso(){const f=['#FFFFFF',e.COLOR_SUAVE,e.COLOR_SUAVE_2],m=k=>Math.min(...f.map(x=>con(e[k],x))),t=[];
@@ -109,12 +119,16 @@ function controles(){
   opciones('letra','LETRA_TITULOS',Object.keys(D.letras),(b,x)=>{b.style.fontFamily='"T-'+x+'"';b.style.fontWeight=D.letras[x]});
   opciones('forma','FORMA',Object.keys(D.formas),(b,x)=>{b.style.borderRadius=D.formas[x][0]});
   for(const k of TX)$(k).value=e[k];
+  $('pag').replaceChildren(...Object.keys(NP).map(k=>{const li=document.createElement('li'),l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id='p-'+k;i.checked=e.pag.includes(k);i.onchange=()=>{e.pag=Object.keys(NP).filter(x=>x===k?i.checked:e.pag.includes(x));pintar()};l.append(i,NP[k]);li.append(l);return li}));
   $('sec').replaceChildren(...e.sec.map((s,n)=>{const li=document.createElement('li'),l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id='s-'+s[0];i.checked=s[1];i.onchange=()=>{s[1]=i.checked;pintar()};l.append(i,NS[s[0]]);li.append(l);
     for(const [d,t,a] of [[-1,'↑','Subir '],[1,'↓','Bajar ']]){const b=document.createElement('button');b.type='button';b.textContent=t;b.id=s[0]+d;b.setAttribute('aria-label',a+NS[s[0]]);b.disabled=!e.sec[n+d];b.onclick=()=>{[e.sec[n],e.sec[n+d]]=[e.sec[n+d],e.sec[n]];controles();pintar();$(s[0]+d).focus()};li.append(b)}return li}));
 }
 for(const k of TX)$(k).oninput=()=>{e[k]=$(k).value;pintar()};
 for(const k of FO)$(k).onchange=()=>{const f=$(k).files[0];if(!f){delete fotos[k];return pintar()}const r=new FileReader();r.onload=()=>{fotos[k]=r.result;pintar()};r.readAsDataURL(f)};
-for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{$('tienda').className=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>tamano(b.dataset.v);
+// «Computador» siempre se arma a 1200 px y se encoge para caber, así se ve el diseño real de computador
+let vista='';function tamano(v){vista=v;const t=$('tienda'),caja=document.querySelector('.marco'),s=getComputedStyle(caja),w=caja.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);t.className=v;t.style.width=v==='pc'&&w<1200?'1200px':'';t.style.zoom=v==='pc'&&w>0&&w<1200?w/1200:'';document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
+const mide=new ResizeObserver(()=>tamano(vista||(innerWidth<=900?'cel':'pc')));mide.observe(document.querySelector('.marco'));
 $('copiar').onclick=async()=>{const b=$('copiar');try{await navigator.clipboard.writeText($('txt').value);b.textContent='Copiado ✓'}catch(x){$('txt').focus();$('txt').select();b.textContent='Selecciónalo y cópialo'}setTimeout(()=>b.textContent='Copiar resultado',2200)};
 $('cambia').onclick=()=>{const v=document.querySelector('.app').classList.toggle('ver');$('cambia').textContent=v?'Seguir eligiendo':'Ver cómo queda';scrollTo(0,0)};
 let seguro;$('nuevo').onclick=()=>{const b=$('nuevo');if(!seguro){b.textContent='¿Borrar tus cambios?';seguro=setTimeout(()=>{seguro=0;b.textContent='Empezar de nuevo'},3500);return}clearTimeout(seguro);seguro=0;b.textContent='Empezar de nuevo';e=inicial();fotos={};for(const k of FO)$(k).value='';controles();pintar()};
