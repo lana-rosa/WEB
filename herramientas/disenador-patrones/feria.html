@@ -35,11 +35,17 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .conColor{display:flex;gap:8px;align-items:center}
 #lienzo-foto{display:block;width:100%;border-radius:16px;margin-top:10px;cursor:crosshair;touch-action:none}
 .escena{background:radial-gradient(circle at 50% 38%,#fff,var(--rosa2) 75%);border-radius:24px;padding:10px;position:relative}
-#lienzo{width:100%;height:min(70vh,560px);display:block;touch-action:none;cursor:grab}
+#lienzo,.lienzo-hilo{width:100%;height:min(70vh,560px);display:block;touch-action:none;cursor:grab}
 .sello{position:absolute;left:16px;top:14px;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;color:var(--rosa);box-shadow:0 2px 10px #e74e9622}
 .fila{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
 .nota{font-size:14px;color:var(--sub);margin:8px 0 0}
+.real{background:#fff;border:1.5px solid var(--linea);border-radius:24px;padding:12px;margin-bottom:14px;text-align:center}
+.real img{display:block;width:100%;max-width:560px;margin:0 auto;border-radius:18px;aspect-ratio:1;object-fit:cover;background:var(--rosa2)}
+.cargando{display:grid;place-items:center;aspect-ratio:1;max-width:560px;margin:0 auto;border-radius:18px;background:radial-gradient(circle at 50% 38%,#fff,var(--rosa2) 75%);color:var(--sub);font-weight:600;padding:20px}
 .rosina{background:#fff;border-radius:16px;padding:12px 14px;margin-top:10px;border:1.5px solid var(--linea)}
+.pareja{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:6px}
+.pareja .fila{justify-content:flex-start;align-items:center;margin-top:6px;gap:8px}
+.pareja button{min-height:42px;padding:8px 16px}
 .colores{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .colores span{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1.5px solid var(--linea);border-radius:999px;padding:6px 6px 6px 10px}
 details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
@@ -52,6 +58,11 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
   <div class="fila" style="justify-content:flex-start" role="group" aria-label="Qué tejemos">
     <button type="button" class="sec" id="tipo-persona" aria-pressed="false">Una persona</button>
     <button type="button" id="tipo-perro" aria-pressed="true">Un animal o mascota</button>
+    <button type="button" class="sec" id="tipo-pareja" aria-pressed="false">Una pareja</button>
+  </div>
+  <div id="fila-pareja" hidden class="pareja" role="group" aria-label="Pareja">
+    <div class="fila"><b>Editando:</b><button type="button" class="sec" id="sel-0" aria-pressed="true">La 1.ª</button><button type="button" class="sec" id="sel-1" aria-pressed="false">La 2.ª</button></div>
+    <div class="fila"><b>Es:</b><button type="button" class="sec" id="es-persona" aria-pressed="false">Persona</button><button type="button" class="sec" id="es-animal" aria-pressed="false">Animal</button></div>
   </div>
 </div></header>
 
@@ -102,6 +113,12 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
   <section>
     <p class="paso"><span class="num">3</span><b>Así quedaría tejido</b></p>
+    <div class="real" id="real" hidden>
+      <div id="real-zona"></div>
+      <p class="nota" id="real-nota">Foto de ejemplo hecha con inteligencia artificial: muestra la idea, no es una foto del muñeco real.</p>
+      <div class="fila" id="real-botones"></div>
+    </div>
+    <div class="fila" style="margin:0 0 12px"><button type="button" id="foto-real">✨ Verlo como foto real</button></div>
     <div class="escena">
       <span class="sello" id="sello">Unos 20 cm</span>
       <canvas id="lienzo" role="img" aria-label="Amigurumi de la mascota en 3D; arrastra para girarlo"></canvas>
@@ -111,6 +128,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       <button type="button" class="sec" id="acercar">Acercar</button>
       <button type="button" class="sec" id="alejar">Alejar</button>
       <button type="button" class="sec" id="frente">De frente</button>
+      <button type="button" class="sec" id="modo3d" hidden>Ver liviano</button>
     </div>
     <p class="nota" style="text-align:center">Imagen de referencia: el amigurumi se teje a mano y puede variar un poco. Antes de despachar te enviamos una foto del muñeco terminado para tu aprobación.</p>
     <div class="fila"><a class="boton wa" id="pedir" href="https://wa.me/573205072801">Lo quiero: pedir por WhatsApp</a></div>
@@ -120,7 +138,10 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <script src="catalogo.js"></script>
 <script src="motor.js"></script>
+<script src="vendor/three.min.js"></script>
 <script src="visor3d.js"></script>
+<script src="hilo3d.js"></script>
+<script src="vista3d.js"></script>
 <script src="plantilla.js"></script>
 <script>
 {
@@ -141,15 +162,33 @@ const P = {alto: 20, peinado: 'corto', ropa: 'pantalon', manga: 'corta', piel: h
 const COL_P = ['piel', 'pelo', 'camisa', 'abajo', 'zapatos'];
 let tipo = 'perro';
 const muestra = {pb4: 10, v4: 10};
-const visor = window.LRVisor3D.crear($('lienzo'));
+const visor = window.LRVista3D.crear($('lienzo'));
+if (visor.hayHilo) { $('modo3d').hidden = false; $('modo3d').textContent = visor.modo() === 'hilo' ? 'Ver liviano' : 'Ver hilo real'; }
+if ($('liso')) $('liso').hidden = visor.modo() === 'hilo';
 const opciones = sel => deLinea().map(h => `<option value="${esc(h.id)}"${h.id === sel ? ' selected' : ''}>${esc(nombre(h.id))}</option>`).join('');
 
-function dibujar() {
-  const persona = tipo === 'persona', et = {}; COL_P.forEach(c => et[c] = etiqueta(P[c]));
-  const r = persona ? PL.personaDePie(Object.assign({}, P, et), muestra) : PL.perritoSentado(Object.assign({}, O, {base: etiqueta(O.base), dos: etiqueta(O.dos)}), muestra);
-  const mapa = {}; (persona ? COL_P.map(c => P[c]) : [O.base, O.dos]).forEach(id => mapa[etiqueta(id)] = (porId[id] || {}).hex || '#cccccc');
+// Pareja: dos figuras; la que se edita vive en tipo/O/P y la otra queda guardada en figs.
+let pareja = false, sel = 0, figs = [null, null];
+const clon = x => JSON.parse(JSON.stringify(x));
+const copia = () => ({tipo, O: clon(O), P: clon(P)});
+function cargar(f) { tipo = f.tipo; Object.keys(O).forEach(k => delete O[k]); Object.assign(O, clon(f.O)); Object.keys(P).forEach(k => delete P[k]); Object.assign(P, clon(f.P)); }
+function geomDe(t, o, p) {
+  const persona = t === 'persona', et = {}; COL_P.forEach(c => et[c] = etiqueta(p[c]));
+  const r = persona ? PL.personaDePie(Object.assign({}, p, et), muestra) : PL.perritoSentado(Object.assign({}, o, {base: etiqueta(o.base), dos: etiqueta(o.dos)}), muestra);
+  const mapa = {}; (persona ? COL_P.map(c => p[c]) : [o.base, o.dos]).forEach(id => mapa[etiqueta(id)] = (porId[id] || {}).hex || '#cccccc');
   const hexDe = c => mapa[c] || '#cccccc';
-  visor.mostrar(r.piezas.map(p => ({key: p.parte, papel: p.papel, geo: window.LRVisor3D.cuadritos(p.res, hexDe, p.detalles)})));
+  return r.piezas.map(pz => ({key: pz.parte, papel: pz.papel, geo: window.LRVisor3D.cuadritos(pz.res, hexDe, pz.detalles)}));
+}
+const ANIMAL = {perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'};
+function textoDe(t, o, p) {
+  if (t === 'persona') { const ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[p.ropa]; return `una persona de unos ${p.alto} cm, pelo ${p.peinado} ${nombre(p.pelo).toLowerCase()}, camisa ${nombre(p.camisa).toLowerCase()} y ${ropa} ${nombre(p.abajo).toLowerCase()}`; }
+  return `${ANIMAL[o.especie] || 'animalito'} sentado de unos ${o.alto} cm, ${nombre(o.base).toLowerCase()} con manchas ${nombre(o.dos).toLowerCase()}`;
+}
+function dibujar() {
+  const persona = tipo === 'persona';
+  const yo = geomDe(tipo, O, P);
+  if (pareja) { const otra = figs[1 - sel], g2 = geomDe(otra.tipo, otra.O, otra.P); visor.mostrarVarios(sel === 0 ? [yo, g2] : [g2, yo]); }
+  else visor.mostrar(yo);
   // formulario
   O.especie = O.especie || 'perro'; O.cola = O.cola || PL.ESPECIES[O.especie].cola;
   ['alto', 'hocico', 'orejas', 'orejasColor', 'colaColor', 'especie', 'cola'].forEach(k => $('t-' + k).value = String(O[k]));
@@ -159,20 +198,26 @@ function dibujar() {
   ['alto', 'peinado', 'ropa', 'manga'].forEach(k => $('p-' + k).value = String(P[k]));
   COL_P.forEach(c => { $('p-' + c).innerHTML = opciones(P[c]); $('sw-p-' + c).style.background = porId[P[c]].hex; });
   $('campos-persona').hidden = !persona; $('campos-perro').hidden = persona;
-  $('tipo-persona').setAttribute('aria-pressed', persona); $('tipo-perro').setAttribute('aria-pressed', !persona);
-  $('tipo-persona').className = persona ? '' : 'sec'; $('tipo-perro').className = persona ? 'sec' : '';
-  $('sello').textContent = 'Unos ' + (persona ? P.alto : O.alto) + ' cm';
+  const modo = pareja ? 'pareja' : (persona ? 'persona' : 'perro');
+  ['persona', 'perro', 'pareja'].forEach(m => { $('tipo-' + m).setAttribute('aria-pressed', modo === m); $('tipo-' + m).className = modo === m ? '' : 'sec'; });
+  $('fila-pareja').hidden = !pareja;
+  [0, 1].forEach(i => { $('sel-' + i).setAttribute('aria-pressed', sel === i); $('sel-' + i).className = sel === i ? '' : 'sec'; });
+  $('es-persona').className = persona ? '' : 'sec'; $('es-animal').className = persona ? 'sec' : '';
+  $('es-persona').setAttribute('aria-pressed', persona); $('es-animal').setAttribute('aria-pressed', !persona);
+  const altoYo = persona ? P.alto : O.alto, otraF = pareja ? figs[1 - sel] : null, altoOtra = otraF ? (otraF.tipo === 'persona' ? otraF.P.alto : otraF.O.alto) : null;
+  $('sello').textContent = pareja ? (altoYo === altoOtra ? 'Unos ' + altoYo + ' cm cada uno' : 'Unos ' + (sel === 0 ? altoYo + ' y ' + altoOtra : altoOtra + ' y ' + altoYo) + ' cm') : 'Unos ' + altoYo + ' cm';
   const ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];
-  const msg = persona
+  const dos = pareja ? [sel === 0 ? textoDe(tipo, O, P) : textoDe(otraF.tipo, otraF.O, otraF.P), sel === 1 ? textoDe(tipo, O, P) : textoDe(otraF.tipo, otraF.O, otraF.P)] : null;
+  const msg = pareja ? `Hola, Lana Rosa. Vi en la feria cómo quedaría nuestra pareja en amigurumi y la quiero: 1) ${dos[0]}; 2) ${dos[1]}.` : persona
     ? `Hola, Lana Rosa. Vi en la feria cómo quedaría en amigurumi y lo quiero: muñeco de una persona de unos ${P.alto} cm, pelo ${P.peinado} ${nombre(P.pelo).toLowerCase()}, camisa ${nombre(P.camisa).toLowerCase()} y ${ropa} ${nombre(P.abajo).toLowerCase()}.`
     : `Hola, Lana Rosa. Vi en la feria cómo quedaría mi mascota en amigurumi y lo quiero: ${{perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'}[O.especie] || 'animalito'} sentado de unos ${O.alto} cm, ${nombre(O.base).toLowerCase()} con manchas ${nombre(O.dos).toLowerCase()}.`;
   $('pedir').href = 'https://wa.me/573205072801?text=' + encodeURIComponent(msg);
 }
 
-// foto: queda solo en esta pantalla
-let foto = null;
+// foto: queda solo en esta pantalla (a Canva solo va una descripción escrita, nunca la foto)
+let foto = null, detalles = '';
 $('foto').addEventListener('change', e => {
-  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const f = e.target.files && e.target.files[0]; if (!f) return; detalles = '';
   const img = new Image(), url = URL.createObjectURL(f);
   img.onload = () => {
     const c = $('lienzo-foto'), k = Math.min(1, 900 / Math.max(img.width, img.height));
@@ -200,14 +245,15 @@ async function crear(btn) {
   if (!sample || !foto) return;
   btn.disabled = true; $('rosina').hidden = false; $('rosina').textContent = 'Rosina está mirando la foto…';
   const hilos = deLinea().map(h => h.nombre + ' ' + h.hex).join('; ');
-  const pedido = 'Eres Rosina, de Lana Rosa Crochet. Mira la foto y propone cómo tejerla como amigurumi. Primero decide el tipo: "persona" (una o varias personas: usa la principal) o "animal" (una mascota o animal de cuatro patas). '
-    + 'Responde SOLO un JSON con: tipo ("persona" o "perro"), nota (una frase alegre y corta en español de Colombia, sin precios ni promesas). '
+  const pedido = 'Eres Rosina, de Lana Rosa Crochet. Mira la foto y propone cómo tejerla como amigurumi. Primero decide el tipo: "persona" (una persona) o "animal" (una mascota o animal de cuatro patas). Si en la foto hay DOS protagonistas (una pareja, una persona con su mascota o dos mascotas), responde {"pareja": true, "figuras": [figura de la izquierda, figura de la derecha], "nota", "detalles"}, con cada figura en el formato de abajo. '
+    + 'Responde SOLO un JSON con: tipo ("persona" o "perro"), nota (una frase alegre y corta en español de Colombia, sin precios ni promesas), detalles (máximo 40 palabras en español que describan lo que hace especial a esta persona o mascota para tejerlo: peinado, accesorios, gafas, collar, forma de las manchas, expresión; sin nombres ni datos personales). '
     + 'Si es persona agrega: piel, pelo, camisa, abajo, zapatos (colores en hex #rrggbb), peinado ("corto" o "largo"), ropa ("pantalon", "falda" o "vestido"), manga ("corta" o "larga"). '
     + 'Si es animal agrega: especie ("perro", "gato", "oso" o "conejo"; elige el más parecido), hocico ("muycorto", "corto", "medio" o "largo"), orejas ("caidas", "paradas", "gato", "redondas" o "largas"), cola ("normal", "larga" o "bolita"), base y dos (colores del pelo y de las manchas, hex), cara (antifaz con línea clara en la frente, true/false), lomo (espalda del color de manchas, true/false), pintas (true/false), orejasColor y colaColor ("dos" o "base"). '
     + 'Hilos disponibles: ' + hilos;
   try {
     const r = await sample.json(pedido, {images: [foto], modelTier: 'default'});
     const hilo = hx => /^#[0-9a-f]{6}$/i.test(hx || '') ? parecido(hx)[0].id : null;
+    const aplicar = r => {
     if (r.tipo === 'persona') {
       tipo = 'persona';
       COL_P.forEach(c => { const id = hilo(r[c]); if (id) P[c] = id; });
@@ -224,6 +270,13 @@ async function crear(btn) {
       ['cara', 'lomo', 'pintas'].forEach(k => { if (typeof r[k] === 'boolean') O[k] = r[k]; });
       ['orejasColor', 'colaColor'].forEach(k => { if (['dos', 'base'].includes(r[k])) O[k] = r[k]; });
     }
+    };
+    if (r.pareja && Array.isArray(r.figuras) && r.figuras.length >= 2 && r.figuras[0] && r.figuras[1]) {
+      if (!pareja) { figs = [copia(), copia()]; pareja = true; }
+      sel = 0; cargar(figs[0]); aplicar(r.figuras[0]); figs[0] = copia();
+      cargar(figs[1]); aplicar(r.figuras[1]); figs[1] = copia(); sel = 1;
+    } else { if (pareja) { figs[sel] = copia(); pareja = false; } aplicar(r); }
+    detalles = typeof r.detalles === 'string' ? r.detalles.replace(/[\r\n]+/g, ' ').slice(0, 300) : '';
     $('rosina').textContent = typeof r.nota === 'string' ? r.nota.slice(0, 280) : '¡Listo! Así quedaría tejido.';
     dibujar(); visor.vista(-0.3, 0.15);
   } catch (e) {
@@ -231,15 +284,100 @@ async function crear(btn) {
   } finally { btn.disabled = false; }
 }
 
+// Foto realista con Canva (capacidad mcp): se arma una descripción con lo elegido y lo que vio Rosina
+const CANVA = 'Canva';
+let mcp = null, haciendo = false;
+const mcpListo = (async () => { try { mcp = await window.claude?.use?.('mcp'); } catch (e) { mcp = null; } return mcp; })();
+const col = id => nombre(id).toLowerCase();
+function descripcion() {
+  const base = 'Fotografía realista de producto de un amigurumi tejido a mano a crochet, en punto bajo con hilo de algodón mate, con los puntos bien visibles, relleno y suave, ojos de seguridad negros brillantes, estilo de muñeco tierno con cabeza grande. ';
+  const fondo = ' Está sobre una mesa de madera clara, con fondo rosado suave desenfocado y luz natural suave. Sin textos, sin letras ni logos.';
+  const sujetoDe = (tipo, O, P) => {
+  let sujeto;
+  if (tipo === 'persona') {
+    const ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];
+    sujeto = `Muñeco de una persona de pie, de unos ${P.alto} cm: piel color ${col(P.piel)}, pelo ${P.peinado} color ${col(P.pelo)}, camisa ${col(P.camisa)} de manga ${P.manga}` + (P.ropa === 'vestido' ? `, vestido largo ${col(P.camisa)}` : `, ${ropa} ${col(P.abajo)}`) + `, zapatos ${col(P.zapatos)}.`;
+  } else {
+    const an = {perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'}[O.especie] || 'perrito';
+    const orejas = {caidas: 'orejas caídas', paradas: 'orejas paradas', gato: 'orejas de gato en punta', redondas: 'orejas redondas', largas: 'orejas largas de conejo'}[O.orejas];
+    const hoc = {muycorto: 'hocico muy corto', corto: 'hocico corto', medio: 'hocico mediano', largo: 'hocico largo'}[O.hocico];
+    const marcas = [O.cara && `antifaz de color ${col(O.dos)} alrededor de los ojos con una línea de color ${col(O.base)} en la frente`, O.lomo && `la espalda de color ${col(O.dos)}`, O.pintas && `pintitas de color ${col(O.dos)}`].filter(Boolean);
+    sujeto = `Un ${an} sentado, de unos ${O.alto} cm, color ${col(O.base)}` + (marcas.length ? ` con ${marcas.join(', ')}` : '') + `, ${orejas} color ${col(O.orejasColor === 'dos' ? O.dos : O.base)}, ${hoc}, nariz bordada.`;
+  }
+  return sujeto; };
+  if (pareja) {
+    const f = [sel === 0 ? copia() : figs[0], sel === 1 ? copia() : figs[1]];
+    return base.replace('de un amigurumi', 'de dos amigurumis juntos, uno al lado del otro,') + 'A la izquierda: ' + sujetoDe(f[0].tipo, f[0].O, f[0].P) + ' A la derecha: ' + sujetoDe(f[1].tipo, f[1].O, f[1].P) + (detalles ? ' Detalles: ' + detalles : '') + fondo.replace('Está', 'Están');
+  }
+  return base + sujetoDe(tipo, O, P) + (detalles ? ' Detalles: ' + detalles : '') + fondo;
+}
+function zonaReal(html) { $('real').hidden = false; $('real-zona').innerHTML = html; }
+function botonesReal(lista) { $('real-botones').innerHTML = lista.map(([id, t]) => `<button type="button" class="sec" id="${id}">${t}</button>`).join(''); }
+function errorCanva(e) {
+  const c = e && e.code;
+  if (c === 'sin_mcp') return 'Desde aquí la página no puede usar Canva. Prueba abriéndola en el navegador Chrome del celular o en el computador, entrando con tu cuenta de Claude.';
+  if (c === 'server_not_connected' || c === 'needs_reauth') return 'Canva no está conectado. Conéctalo en claude.ai, en Ajustes → Conectores, y vuelve a intentar.';
+  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted') return 'Falta dar permiso a esta página para usar Canva. Toca «Verlo como foto real» otra vez y acepta.';
+  if (c === 'blocked_by_policy') return 'Canva no deja hacer imágenes desde esta página ahora.';
+  if (c === 'tool_error') return 'Canva no pudo hacer la imagen esta vez' + (e.message ? ': ' + String(e.message).slice(0, 160) : '.');
+  return 'Canva no respondió ahora. Espera un momento y vuelve a intentar. (' + esc(c || 'sin código') + ')';
+}
+const espera = ms => new Promise(r => setTimeout(r, ms));
+async function fotoReal() {
+  if (haciendo) return;
+  haciendo = true; $('foto-real').disabled = true; botonesReal([]);
+  zonaReal('<div class="cargando">Preparando… 🧶</div>');
+  try {
+    if (!mcp) await Promise.race([mcpListo, espera(20000)]);
+    if (!mcp) throw {code: 'sin_mcp'};
+    zonaReal('<div class="cargando">Tejiendo la foto… tarda cerca de un minuto 🧶</div>');
+    const r = await mcp.callTool(CANVA, 'generate-image', {prompt: descripcion(), aspectRatio: 'SQUARE_1_1', user_intent: 'Mostrar a un cliente en una feria cómo quedaría su amigurumi personalizado'});
+    const job = (r.payload && r.payload.jobId) || (() => { try { return JSON.parse(r.content.find(b => b.type === 'text').text).jobId; } catch (x) { return null; } })();
+    if (!job) throw {code: 'tool_error', message: 'sin número de trabajo'};
+    let img = null, enlace = null;
+    for (let i = 0; i < 30 && !img; i++) {
+      await espera(i ? 5000 : 15000);
+      let j;
+      try { j = await mcp.callTool(CANVA, 'get-generate-image-job', {jobId: job, user_intent: 'Ver la foto del amigurumi'}, {cache: false}); }
+      catch (e) { if (e && e.retryable && i < 29) continue; throw e; }
+      const bloques = j.content || [];
+      const b = bloques.find(x => x.type === 'image' && typeof x.data === 'string' && /^image\/(png|jpeg|webp)$/.test(x.mimeType || ''));
+      if (b) img = 'data:' + b.mimeType + ';base64,' + b.data;
+      const ln = bloques.find(x => x.type === 'resource_link' && typeof x.uri === 'string' && x.uri.startsWith('https://'));
+      if (ln) enlace = ln.uri;
+      const st = j.payload && j.payload.status;
+      if (st === 'FAILURE') throw {code: 'tool_error', message: j.payload.failureMessage || ''};
+      if (!img && enlace && st === 'SUCCESS') break;
+    }
+    if (img) { zonaReal(`<img alt="Foto de ejemplo del amigurumi tejido" src="${img}">`); botonesReal([['real-otra', 'Hacer otra'], ['real-cerrar', 'Quitar foto']]); }
+    else if (enlace) { zonaReal(`<p>La foto quedó lista en Canva.</p><a class="boton" target="_blank" rel="noopener" href="${esc(enlace)}">Abrir la foto</a>`); botonesReal([['real-cerrar', 'Quitar']]); }
+    else { zonaReal('<p>La foto está tardando más de lo normal. Vuelve a intentar en un momento.</p>'); botonesReal([['real-otra', 'Intentar otra vez']]); }
+  } catch (e) {
+    zonaReal('<p>' + esc(errorCanva(e)) + '</p>'); botonesReal([['real-cerrar', 'Cerrar']]);
+  } finally { haciendo = false; $('foto-real').disabled = false; }
+}
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'crear') crear(t);
+  else if (t.id === 'foto-real' || t.id === 'real-otra') fotoReal();
+  else if (t.id === 'real-cerrar') { $('real').hidden = true; $('real-zona').innerHTML = ''; }
   else if (t.dataset.usar) { (tipo === 'persona' ? P : O)[t.dataset.usar] = t.dataset.id; dibujar(); }
-  else if (t.id === 'tipo-persona' || t.id === 'tipo-perro') { tipo = t.id === 'tipo-persona' ? 'persona' : 'perro'; $('color-foto').innerHTML = ''; dibujar(); }
+  else if (t.id === 'tipo-persona' || t.id === 'tipo-perro') { pareja = false; tipo = t.id === 'tipo-persona' ? 'persona' : 'perro'; $('color-foto').innerHTML = ''; dibujar(); }
+  else if (t.id === 'tipo-pareja') {
+    if (!pareja) { // la 2.ª empieza como persona con otros colores, para que se distingan
+      const yo = copia(), otra = copia(); otra.tipo = 'persona';
+      Object.assign(otra.P, {peinado: yo.tipo === 'persona' && yo.P.peinado === 'largo' ? 'corto' : 'largo', ropa: yo.tipo === 'persona' && yo.P.ropa === 'falda' ? 'pantalon' : 'falda', pelo: hiloDe('negro'), camisa: hiloDe('rosa'), abajo: hiloDe('azul índigo')});
+      figs = [yo, otra]; sel = 0; pareja = true;
+    }
+    $('color-foto').innerHTML = ''; dibujar();
+  }
+  else if (t.id === 'sel-0' || t.id === 'sel-1') { const i = +t.id.slice(4); if (pareja && i !== sel) { figs[sel] = copia(); sel = i; cargar(figs[i]); dibujar(); } }
+  else if (t.id === 'es-persona' || t.id === 'es-animal') { tipo = t.id === 'es-persona' ? 'persona' : 'perro'; dibujar(); }
   else if (t.id === 'girar') { const g = visor.girar(!visor.estaGirando()); t.textContent = g ? 'Parar' : 'Girar solo'; }
   else if (t.id === 'acercar') visor.zoom(1.2);
   else if (t.id === 'alejar') visor.zoom(1 / 1.2);
   else if (t.id === 'frente') visor.vista(0, 0.1);
+  else if (t.id === 'modo3d') { const m = visor.modo(visor.modo() === 'hilo' ? 'liviano' : 'hilo'); t.textContent = m === 'hilo' ? 'Ver liviano' : 'Ver hilo real'; if ($('liso')) $('liso').hidden = m === 'hilo'; }
 });
 document.addEventListener('change', e => {
   const t = e.target;

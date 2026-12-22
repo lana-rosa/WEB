@@ -11,6 +11,27 @@ const v3 = P.perritoSentado({alto: 20, hocico: 'medio', orejas: 'caidas', base: 
 const cab = v3.piezas[0].res.vueltas.map(v => v.n);
 ok(cab.slice(0, 12).join() === '6,12,18,24,30,36,36,36,36,36,36,36' && Math.max(...cab) === 72, 'cabeza igual a la v3: ' + cab.join());
 ok(v3.armado[0].includes('V15 y V16'), 'ojos entre V15 y V16');
+// vuelta por vuelta: cuerpo, patas, muslos, orejas y cola iguales al archivo de la versión 3 (referencia_v3.json)
+{
+  const ref = require('./referencia_v3.json').piezas;
+  const r3 = P.perritoSentado({alto: 20, especie: 'perro', hocico: 'medio', orejas: 'caidas', cola: 'normal', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'}, {pb4: 10, v4: 10});
+  Object.entries(ref).forEach(([parte, filas]) => {
+    const pz = r3.piezas.find(p => p.parte === parte), color = parte === 'cola' ? 'NEGRO' : null;
+    const mias = pz.res.vueltas.map(v => v.tramos.map(b => (b.color ? b.color + ' ' : '') + b.texto).join(' · '));
+    ok(mias.length === filas.length, parte + ': ' + mias.length + ' vueltas, la v3 tiene ' + filas.length);
+    filas.forEach((f, i) => { const m = i === 0 ? mias[0].replace(/6 pb$/, '6 pb en am') : mias[i]; ok(m === f || (i === 1 && m.replace(' en am', '') === f), parte + ' V' + (i + 1) + ': «' + m + '» en vez de «' + f + '»'); });
+  });
+}
+// dinosaurio de pie: a 30 cm con 6 × 4,5 da el patrón entregado; a otros tamaños y muestras, las cuentas cuadran
+{
+  const ref = require('./referencia_dino.json').piezas, col = {alto: 30, principal: 'VERDE', panza: 'AMARILLO CLARO', borde: 'VERDE LIMÓN', cresta: 'AMARILLO', blanco: 'BLANCO'};
+  const d = P.dinosaurioDePie(col, {pb4: 6, v4: 4.5});
+  Object.entries(ref).forEach(([parte, cuentas]) => { const pz = d.piezas.find(p => p.parte === parte); ok(pz && pz.res.vueltas.map(v => v.n).join() === cuentas.join(), 'dinosaurio ' + parte + ': ' + (pz ? pz.res.vueltas.map(v => v.n).join() : 'falta')); });
+  for (const alto of [15, 20, 30, 40]) for (const pb4 of [6, 8, 10]) {
+    let r; try { r = P.dinosaurioDePie(Object.assign({}, col, {alto}), {pb4, v4: pb4 * 0.75}); } catch (e) { ok(false, 'dinosaurio ' + alto + ' cm, ' + pb4 + ' pb: ' + e.message); continue; }
+    r.piezas.forEach(p => { if (p.res.resumen.cerrada) ok(p.res.vueltas.at(-1).n === 6, 'dinosaurio ' + p.parte + ' cierra en 6'); });
+  }
+}
 // persona de pie
 {
   let f2 = 0;
@@ -20,6 +41,18 @@ ok(v3.armado[0].includes('V15 y V16'), 'ojos entre V15 y V16');
     r.piezas.forEach(p => { if (p.res.resumen.cerrada && p.res.vueltas.at(-1).n !== 6) f2++; });
   }
   console.log(f2 ? f2 + ' fallas (persona)' : 'Todo bien (persona)'); if (f2) process.exit(1);
+}
+
+// mapa de colores: los tramos del texto de cada vuelta caen exactamente sobre los colores punto por punto (v.col)
+{
+  const sale = t => { let x = t; for (;;) { const m = x.match(/\(([^()]*)\)\s*×(\d+)/); if (!m) break; x = x.replace(m[0], Array(+m[2]).fill(m[1]).join(', ')); }
+    let n = 0; x.split(',').forEach(q => { q = q.trim(); let m; if ((m = q.match(/^(\d+) pb/))) n += +m[1]; else if ((m = q.match(/^(\d+) aum/))) n += 2 * m[1]; else if ((m = q.match(/^(\d+) dism/))) n += +m[1]; }); return n; };
+  const r = P.perritoSentado({alto: 20, especie: 'perro', hocico: 'medio', orejas: 'caidas', cola: 'normal', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'}, {pb4: 10, v4: 10});
+  r.piezas.forEach(p => p.res.vueltas.forEach(v => {
+    if (v.tramos.length < 2) return; let k = 0, bien = true;
+    v.tramos.forEach(tr => { const mix = /aum \(/.test(tr.texto), n = mix ? 2 : sale(tr.texto); if (!mix && tr.color && v.col.slice(k, k + n).some(c => c !== tr.color)) bien = false; k += n; });
+    ok(bien && k === v.n, 'mapa de colores ' + p.nombre + ' V' + v.v);
+  }));
 }
 
 console.log(fallas ? fallas + ' fallas' : 'Todo bien (plantilla)'); process.exit(fallas ? 1 : 0);
