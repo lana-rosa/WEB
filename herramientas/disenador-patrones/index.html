@@ -127,9 +127,9 @@ input[type=color]{padding:2px;width:64px}
     </div>
     <div class="panel" id="panel-dino" hidden>
       <h2>Dinosaurio de pie</h2>
-      <p class="nota" style="margin-top:0">El dinosaurio verde del pedido del cliente: cabeza con hocico, barriga con panza aplicada, piernas con pie para pararse, brazos, cola, cresta de pétalos y hojitas en la cola. Está calculado para 30 cm en chenille (muestra de 6 pb y 4,5 vueltas en 4 cm): con esa muestra arriba da exactamente el patrón que se te entregó. Cambia el alto, la muestra o los colores y todas las piezas se recalculan.</p>
+      <p class="nota" style="margin-top:0">El dinosaurio verde del pedido del cliente: cabeza con hocico, barriga con panza aplicada, piernas con pie para pararse, brazos, cola, cresta en una sola tira y hojitas en la cola. Está calculado para 30 cm en chenille (muestra de 6 pb y 4,5 vueltas en 4 cm): con esa muestra arriba da exactamente el patrón que se te entregó. Cambia el alto, la muestra o los colores y todas las piezas se recalculan.</p>
       <div class="campos">
-        <label for="d-alto">Alto de pie (cm)<input id="d-alto" type="number" inputmode="decimal" min="12" max="50" step="1"></label>
+        <label for="d-alto">Alto con la cresta (cm)<input id="d-alto" type="number" inputmode="decimal" min="12" max="50" step="1"></label>
         <span></span>
         <label class="full" for="d-principal">Color principal<span class="conColor"><span class="sw" id="sw-d-principal"></span><select id="d-principal"></select></span></label>
         <label class="full" for="d-panza">Panza<span class="conColor"><span class="sw" id="sw-d-panza"></span><select id="d-panza"></select></span></label>
@@ -617,7 +617,7 @@ function descripcionReal() {
   const fondo = ' Está sobre una mesa de madera clara, con fondo rosado suave desenfocado y luz natural suave. Sin textos, sin letras ni logos.';
   if (enDino()) {
     const D = E.dino;
-    return base + `Un dinosaurio de pie, de unos ${D.alto} cm, tejido en hilo chenille suave y afelpado, color ${colN(D.principal)}, con una panza ovalada color ${colN(D.panza)} con borde ${colN(D.borde)}, una cresta de pétalos redondeados color ${colN(D.cresta)} desde la cabeza hasta la cola, hojitas ${colN(D.cresta)} en la punta de la cola, ojos grandes blancos con pupila café, sonrisa bordada, un brazo en la cintura y el otro levantado saludando, piernas cortas con deditos.` + fondo;
+    return base + `Un dinosaurio de pie, de unos ${D.alto} cm, tejido en hilo chenille suave y afelpado, color ${colN(D.principal)}, con una panza ovalada color ${colN(D.panza)} con borde ${colN(D.borde)}, una cresta en una sola tira redondeados color ${colN(D.cresta)} desde la cabeza hasta la cola, hojitas ${colN(D.cresta)} en la punta de la cola, ojos grandes blancos con pupila café, sonrisa bordada, un brazo en la cintura y el otro levantado saludando, piernas cortas con deditos.` + fondo;
   }
   if (enPersona()) {
     const P = E.persona, ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];

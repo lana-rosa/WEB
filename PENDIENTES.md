@@ -406,8 +406,8 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] **Ideas para después:** galería «De tu foto a tu amigurumi» con 3 o 4 casos reales con permiso (la pregunta frecuente de Manizales ya está publicada, #941). Logos de terceros solo si Jennifer los manda.
 
 ## 🧶 Diseño de patrones (chat abierto el 19-dic-2026; «Diseño de patrones 2» el 20-dic; renovado el 22-dic como «Diseño de patrones 3»; detalle en `herramientas/memoria/diseno-patrones.md`, sección «Estado al 22-dic-2026»)
-- [ ] Dinosaurio verde de 30 cm en chenille (pedido de cliente): versión 14 (cabeza probada con la simulación, cola gruesa con espiga de 7 hojitas) en `herramientas/disenador-patrones/pedidos/dinosaurio/`. Falta: piernas un poco más largas con 3 deditos, brazo en la cintura visible y pecas; que Jennifer lo teje y confirme la forma.
-- [ ] **Dinosaurio: la v14 no llega a 30 cm** (22-dic, visto en 3D Builds: unos 21 cm sin cresta, máximo cerca de 26). Hacer la v15 con el sí de Jennifer: alto real 30 cm, panza que quepa en su sitio, pies que lo sostengan, 3 deditos. No tejer la v14 antes.
+- [ ] Dinosaurio verde de 30 cm en chenille (pedido de cliente): versión 15 (30 cm con la cresta, 3 deditos, cresta en una tira, pecas) en `herramientas/disenador-patrones/pedidos/dinosaurio/`. Falta: que Jennifer la vea en 3D, la teja y confirme el alto y que se pare.
+- [ ] Subir el dinosaurio v15 (`plantilla.js`, `visor3d.js`, `index.html`) a las páginas privadas del diseñador y del modo feria, cuando Jennifer apruebe la forma.
 - [ ] 3D Builds (`exportar_3d.js`): si a Jennifer le gusta la prueba, llevar también el perrito y las demás plantillas.
 - [ ] Perrito «vaquita» de 20 cm (pedido de cliente): versión 3.10 en `herramientas/disenador-patrones/pedidos/perrito-vaquita/`. Falta: que Jennifer confirme las orejas ovaladas y lo termine.
 - [ ] Simulación del tejido (`simular.js`, estilo Knotly): ya prueba cabezas y arma un muñeco completo desde un patrón escrito. Propuesto a Jennifer (22-dic, sin respuesta): que el relleno doble la cabeza que empieza en óvalo (hoy sale parada). Después: simular todas las piezas de las plantillas y cambiar el 3D por la simulación.
@@ -417,7 +417,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] Método de Jennifer: falta el grosor del macramé y del chenille (en mm) y un informe de medidas por patrón.
 - [ ] Buscador de patrones por foto (catálogo de SUS patrones; Cowork o Drive): espera a Jennifer. Generador de cuadrícula de tapestry: idea.
 - [ ] Modo feria en LAROVA: después de la feria (Rosina o API, y la abogada por fotos de personas). No conectar nada antes.
-- [ ] Aprender el estilo de Jennifer solo con sus patrones propios y lo que ella cuente; **nunca** con patrones comprados o de Telegram.
+- [ ] Aprender el estilo de Jennifer con sus patrones propios, los que compra y lo que ella cuente (regla cambiada por Jennifer el 22-dic; sin subir textos ajenos al repositorio).
 - [ ] Conectar con «Diseña tu patrón» de la agenda: es de los chats de agenda (avisar al Orquestador cuando Jennifer lo pida).
 - [x] Motor, visor 3D, de foto a diseño, 3D con cara, parejas, plantillas animal, persona y dinosaurio, 3D de hilo real, pedidos a Drive (19 al 22-dic): hechos; Jennifer confirmó las cuentas y aprobó el 3D suave. Detalle en `diseno-patrones.md`.
 

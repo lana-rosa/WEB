@@ -24,7 +24,7 @@ const mm = p => [p[0] * 10, -p[2] * 10, p[1] * 10]; // el diseñador usa cm con 
 const cuP = piezas.find(p => p.papel === 'dino-pierna').res.vueltas.map(v => v.n), vTalon = cuP.lastIndexOf(Math.max(...cuP)) + 1;
 const sueltas = []; let act = null;
 caras.filter(c => !c.tipo).forEach(c => {
-  const papelC = (piezas.find(p => p.key === c.key) || {}).papel, sigue = act && act.key === c.key && c.i === 0 && papelC === 'dino-pierna' && c.v === vTalon && act.v < vTalon; // el pie y la pierna van en dos mallas que se juntan en el talón
+  const papelC = (piezas.find(p => p.key === c.key) || {}).papel, sigue = act && act.key === c.key && c.i === 0 && papelC === 'dino-pierna' && !piezas.some(p => p.papel === 'dino-dedo') && c.v === vTalon && act.v < vTalon; // el pie y la pierna van en dos mallas que se juntan en el talón
   if (!act || act.key !== c.key || (c.i === 0 && c.v < act.v) || sigue) sueltas.push(act = { key: c.key, bandas: [], v: 0, sigue });
   if (c.i === 0) act.bandas.push({ v: c.v, q: [] });
   act.v = c.v; act.bandas[act.bandas.length - 1].q.push(c.p);
@@ -80,9 +80,9 @@ const nombreDe = { [cc.key]: 'cuerpo', [piezas.find(p => p.papel === 'dino-cola'
 sueltas.forEach(s => {
   const papel = (piezas.find(p => p.key === s.key) || {}).papel || s.key, c = cuenta[papel] = (cuenta[papel] || 0) + (s.sigue ? 0 : 1); let cap;
   if (nombreDe[s.key]) cap = nombreDe[s.key]; else if (papel === 'dino-pierna') cap = c === 1 ? 'pierna_derecha' : 'pierna_izquierda';
-  else if (papel === 'dino-brazo') cap = c === 1 ? 'brazo_cintura' : 'brazo_arriba'; else if (papel === 'cresta') cap = c <= 5 ? 'lobulos_cabeza' : c <= 11 ? 'lobulos_espalda' : 'lobulos_cola'; else cap = 'hojitas';
+  else if (papel === 'dino-dedo') cap = c <= 3 ? 'deditos_derechos' : 'deditos_izquierdos'; else if (papel === 'dino-brazo') cap = c === 1 ? 'brazo_cintura' : 'brazo_arriba'; else if (papel === 'dino-cresta' || s.key === 'cresta') cap = 'cresta'; else cap = 'hojitas';
   (lista[cap] = lista[cap] || []).push(s);
-  const chica = cap.startsWith('lob') || cap === 'hojitas'; tejido(cap, s, chica ? 3 : 4, chica ? 3 : 4, chica ? 0.12 : 0.16, cap === 'cola' ? 2.2 : papel === 'dino-pierna' && !s.sigue ? 1.3 : 0);
+  const chica = cap === 'cresta' || cap === 'hojitas'; tejido(cap, s, chica ? 3 : 4, chica ? 3 : 4, cap === 'cresta' ? 0.07 : chica ? 0.12 : 0.16, cap === 'cola' ? 2.2 : papel === 'dino-pierna' && !s.sigue && !lista.deditos_derechos && !piezas.some(p => p.papel === 'dino-dedo') ? 1.3 : 0);
 });
 
 // --- panza: pieza aparte, ovalada, con sus 6 vueltas (4 amarillo claro + 2 de borde), apoyada en la barriga
@@ -92,7 +92,7 @@ const nP = pz.res.vueltas.map(v => v.n), R = nP.length;
 const camino = [0], PASO = 0.05, k0P = Z.vCf + 0.2; for (let k = k0P; k + PASO < B.an.length - 1.01; k += PASO) camino.push(camino[camino.length - 1] + Math.hypot(...sub(B.pos(k + PASO, 0.5), B.pos(k, 0.5))));
 const kEn = s => { let i = 1; while (i < camino.length - 1 && camino[i] < s) i++; return k0P + PASO * (i - 1 + Math.min(1, Math.max(0, (s - camino[i - 1]) / (camino[i] - camino[i - 1])))); };
 const largoP = Math.min(dimP.largo, camino[camino.length - 1] - 0.3);
-console.log('panza: mide', dimP.largo, 'x', dimP.ancho, 'cm; del mentón al centro de la base hay', camino[camino.length - 1].toFixed(1), 'cm; hasta la V25', camino[Math.round((Z.vBf - k0P) / PASO)].toFixed(1), 'cm; cosida desde la V17 termina en la vuelta', kEn(largoP).toFixed(1));
+console.log('panza: mide', dimP.largo, 'x', dimP.ancho, 'cm; del mentón al centro de la base hay', camino[camino.length - 1].toFixed(1), 'cm; hasta la V' + Z.vBf, camino[Math.round((Z.vBf - k0P) / PASO)].toFixed(1), 'cm; cosida desde la V' + (Z.vCf + 1) + ' termina en la vuelta', kEn(largoP).toFixed(1));
 const perim = k => { const i = Math.floor(k), u = k - i; return B.per[i] * (1 - u) + B.per[Math.min(B.per.length - 1, i + 1)] * u; };
 function parche(cap, v0, v1) {
   const m = 176, arr = [], ab = [], pt = (ro, a, h) => { const k = kEn(largoP / 2 * (1 + ro * Math.sin(a))), t = 0.5 + dimP.ancho / 2 * ro * Math.cos(a) / perim(k); return add(B.pos(k, t), mul(B.nor(k, t), B.signo * h)); };
@@ -113,17 +113,18 @@ caras.filter(c => c.tipo === 'curva').forEach(c => hebra(c.c === '#0d3d16' ? 'de
 const INFO = {
   cuerpo: ['Cabeza, cuello y cuerpo', HEX.VERDE], panza: ['Panza', HEX['AMARILLO CLARO']], panza_borde: ['Borde de la panza', HEX['VERDE LIMÓN']],
   pierna_derecha: ['Pierna derecha', HEX.VERDE], pierna_izquierda: ['Pierna izquierda', HEX.VERDE], brazo_cintura: ['Brazo en la cintura', HEX.VERDE], brazo_arriba: ['Brazo levantado', HEX.VERDE],
-  cola: ['Cola', HEX.VERDE], lobulos_cabeza: ['Lóbulos grandes (5)', HEX.AMARILLO], lobulos_espalda: ['Lóbulos medianos (6)', HEX.AMARILLO], lobulos_cola: ['Lóbulos chicos (5)', HEX.AMARILLO], hojitas: ['Hojitas de la cola (7)', HEX.AMARILLO],
-  ojos_blanco: ['Círculos de los ojos (2)', HEX.BLANCO], ojos_cafe: ['Ojos de seguridad (2)', '#6b4226'], ojos_brillo: ['Brillo de los ojos', '#ffffff'], cara_bordada: ['Sonrisa y medialunas', HEX.AMARILLO], eses_bordadas: ['Eses bordadas', '#2f6f45'], deditos_bordados: ['Deditos bordados', '#1c5a28'] };
+  cola: ['Cola', HEX.VERDE], cresta: ['Cresta (una tira)', HEX.AMARILLO], deditos_derechos: ['Deditos del pie derecho (3)', HEX.VERDE], deditos_izquierdos: ['Deditos del pie izquierdo (3)', HEX.VERDE], hojitas: ['Hojitas de la cola (7)', HEX.AMARILLO],
+  ojos_blanco: ['Círculos de los ojos (2)', HEX.BLANCO], ojos_cafe: ['Ojos de seguridad (2)', '#6b4226'], ojos_brillo: ['Brillo de los ojos', '#ffffff'], cara_bordada: ['Sonrisa, medialunas y pecas', HEX.AMARILLO], eses_bordadas: ['Eses bordadas', '#2f6f45'], deditos_bordados: ['Deditos bordados', '#1c5a28'] };
 // planta plana: el patrón lleva un óvalo de cartón o plástico en cada pie
 ['pierna_derecha', 'pierna_izquierda'].forEach(k => { let m = Infinity; TRI[k].forEach(t => t.forEach(p => { m = Math.min(m, p[1]); })); m += 0.5; TRI[k] = TRI[k].map(t => t.map(p => [p[0], Math.max(p[1], m), p[2]])); });
 let piso = Infinity; Object.values(TRI).forEach(T => T.forEach(t => t.forEach(p => { if (p[1] < piso) piso = p[1]; })));
-const caja = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]], partes = Object.keys(INFO).filter(k => TRI[k]); let masa = 0, cdm = [0, 0, 0];
+const altoDe = {}; const caja = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]], partes = Object.keys(INFO).filter(k => TRI[k]); let masa = 0, cdm = [0, 0, 0];
 partes.forEach(cap => {
   const T = TRI[cap].map(t => t.map(p => mm([p[0], p[1] - piso, p[2]]))); let vol = 0, c = [0, 0, 0];
   T.forEach(([a, b, d]) => { const w = crz(b, d), x = (a[0] * w[0] + a[1] * w[1] + a[2] * w[2]) / 6; vol += x; c = add(c, mul(add(add(a, b), d), x / 4)); });
   if (vol < 0) T.forEach(t => t.reverse()); masa += Math.abs(vol); cdm = add(cdm, mul(c, Math.sign(vol)));
   T.forEach(t => t.forEach(p => p.forEach((x, i) => { caja[0][i] = Math.min(caja[0][i], x); caja[1][i] = Math.max(caja[1][i], x); })));
+  altoDe[cap] = Math.max(...T.map(t => Math.max(t[0][2], t[1][2], t[2][2])));
   const buf = Buffer.alloc(84 + 50 * T.length); buf.writeUInt32LE(T.length, 80);
   T.forEach((t, i) => { let o = 84 + 50 * i; nor(crz(sub(t[1], t[0]), sub(t[2], t[0]))).concat(...t).forEach(x => { buf.writeFloatLE(Math.fround(Math.round(x * 1000) / 1000), o); o += 4; }); });
   fs.writeFileSync(path.join(destino, 'malla_' + cap + '.stl.txt'), buf.toString('base64'));
@@ -132,4 +133,5 @@ partes.forEach(cap => {
   console.log(cap.padEnd(18), String(T.length).padStart(7), 'triángulos', (Math.abs(vol) / 1000).toFixed(1).padStart(8), 'cm3');
 });
 fs.writeFileSync(path.join(destino, 'main.asm.txt'), `partdown 2\nassembly "Dinosaurio de 30 cm" {\n${partes.map(c => `  use ${c} = part("${c}.part")`).join('\n')}\n\n  // Cada pieza ya viene en su lugar; las uniones solo la dejan cosida ahí.\n${partes.map(c => `  joint cose_${c} = fixed(world, ${c}.base, same_way: true)`).join('\n')}\n}\n`);
-console.log('tamaño (mm): ancho', (caja[1][0] - caja[0][0]).toFixed(0), 'fondo', (caja[1][1] - caja[0][1]).toFixed(0), 'alto', caja[1][2].toFixed(0), '| centro de masa', mul(cdm, 1 / masa).map(x => x.toFixed(0)).join(', '));
+console.log('cresta: recorrido', (caras.largoCresta || 0).toFixed(1), 'cm; la tira del patrón mide', ((piezas.find(p => p.papel === 'dino-cresta').detalles[0].puntos) * 4 / muestra.pb4).toFixed(1));
+console.log('tamaño (mm): ancho', (caja[1][0] - caja[0][0]).toFixed(0), 'fondo', (caja[1][1] - caja[0][1]).toFixed(0), 'alto', caja[1][2].toFixed(0), '| sin cresta', altoDe.cuerpo.toFixed(0), '| centro de masa', mul(cdm, 1 / masa).map(x => x.toFixed(0)).join(', '));
