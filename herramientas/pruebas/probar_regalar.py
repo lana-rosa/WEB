@@ -266,7 +266,7 @@ def main():
         solo_productos = [n for n in nombres if not n.startswith('Amigurumi personalizado')]
         verificar('R3 con «Día de la madre» solo salen productos con esa etiqueta revisada', sorted(solo_productos) == sorted(esperados) and len(esperados) > 0, (sorted(solo_productos)[:4], sorted(esperados)[:4]))
         sin_revisar_con_etiqueta = [sm(x['nombre']) for x in cat_rev if not x['etiquetas_revisadas'] and 'dia_madre' in x['ocasiones'] and not x['personalizable_base']]
-        verificar('R3 los productos con etiqueta propuesta pero sin revisar (p. ej. «Oveja con Vestido 23cm») no aparecen', len(sin_revisar_con_etiqueta) > 0 and not set(sin_revisar_con_etiqueta) & set(solo_productos), set(sin_revisar_con_etiqueta) & set(solo_productos))
+        verificar('R3 los productos con etiqueta propuesta pero sin revisar (p. ej. «Ovejita con vestido y moños») no aparecen', len(sin_revisar_con_etiqueta) > 0 and not set(sin_revisar_con_etiqueta) & set(solo_productos), set(sin_revisar_con_etiqueta) & set(solo_productos))
         page.close()
 
         print('\n[Etiquetas revisadas por Sara (15-oct): catálogo real con sus 71 revisiones]')
@@ -294,7 +294,7 @@ def main():
                 if vistos != esperados: malos.append((clave, v, len(vistos), len(esperados)))
                 page.click('#regalar-raiz .ur-reiniciar')
         verificar('cada una de las %d opciones de ocasión y destinatario muestra exactamente los productos que tienen esa etiqueta' % (len(opciones['ocasion']) + len(opciones['destinatario'])), not malos, malos)
-        for clave, v, esperado in (('ocasion', 'mundial', ['Lionel Messi Copa Mundial 20cm', 'Llavero Balón Colombia']), ('ocasion', 'diente', ['Ratón Peréz 28cm']), ('ocasion', 'dia_ingeniero', ['Ingeniero Civil 22cm']), ('destinatario', 'fan_futbol', ['Lionel Messi Copa Mundial 20cm', 'Llavero Balón Colombia'])):
+        for clave, v, esperado in (('ocasion', 'mundial', ['Amigurumi inspirado en Lionel Messi con la Copa del Mundo', 'Llavero de balón de Colombia']), ('ocasion', 'diente', ['Ratón Pérez con morral y bufanda']), ('ocasion', 'dia_ingeniero', ['Amigurumi Ingeniero Civil']), ('destinatario', 'fan_futbol', ['Amigurumi inspirado en Lionel Messi con la Copa del Mundo', 'Llavero de balón de Colombia'])):
             elegir(page, clave, v)
             vistos = nombres_visibles()
             esperado = [sm(x) for x in esperado]
