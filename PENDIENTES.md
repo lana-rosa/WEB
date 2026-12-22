@@ -407,6 +407,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 
 ## 🧶 Diseño de patrones (chat abierto el 19-dic-2026; «Diseño de patrones 2» el 20-dic; renovado el 22-dic como «Diseño de patrones 3»; detalle en `herramientas/memoria/diseno-patrones.md`, sección «Estado al 22-dic-2026»)
 - [ ] Dinosaurio verde de 30 cm en chenille (pedido de cliente): versión 15 (30 cm con la cresta, 3 deditos, cresta en una tira, pecas) en `herramientas/disenador-patrones/pedidos/dinosaurio/`. Falta: que Jennifer la vea en 3D, la teja y confirme el alto y que se pare.
+- [ ] **Dinosaurio desde el patrón que pasó Jennifer (22-dic):** pidió usar ESE modelo y adaptarlo a 30 cm con la cresta. Primero lo ve en 3D tal como está escrito: https://claude.ai/artifact/7aHHBA7uJpoy96jLzZTbrJ (con su chenille da unos 34 cm con picos; en el modelo se cae hacia adelante). Con su sí: adaptarlo a 30 cm con las patas de 3 deditos y la cresta en tira seguida. El patrón está solo en el chat.
 - [ ] Subir el dinosaurio v15 (`plantilla.js`, `visor3d.js`, `index.html`) a las páginas privadas del diseñador y del modo feria, cuando Jennifer apruebe la forma.
 - [ ] 3D Builds (`exportar_3d.js`): si a Jennifer le gusta la prueba, llevar también el perrito y las demás plantillas.
 - [ ] Perrito «vaquita» de 20 cm (pedido de cliente): versión 3.10 en `herramientas/disenador-patrones/pedidos/perrito-vaquita/`. Falta: que Jennifer confirme las orejas ovaladas y lo termine.
