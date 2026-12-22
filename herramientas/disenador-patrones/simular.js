@@ -16,7 +16,7 @@
       if (k === 0) {
         for (var i = 0; i < v.n; i++) fila.push({ pad: [], col: v.col[i] });
       } else {
-        var ant = filas[k - 1], j = 0;
+        var ant = filas[k - 1], j = v.desde || 0; // desde: la vuelta empieza corrida (cuando el patrón mueve el inicio)
         v.ops.forEach(function (o) {
           if (o === 'aum') { fila.push({ pad: [j % ant.length], col: null }); fila.push({ pad: [j % ant.length], col: null }); j++; }
           else if (o === 'dism') { fila.push({ pad: [j % ant.length, (j + 1) % ant.length], col: null }); j += 2; }
