@@ -1,8 +1,13 @@
-/* Productos, carrito y pedido por WhatsApp.
+/* Productos, carrito, pedido por WhatsApp y pago en línea.
    En el aparato solo se guarda qué producto y cuántos; el nombre y el precio se leen siempre de la base de datos. */
 (function () {
   'use strict';
   var T = window.TIENDA, CLAVE = 'carrito', $ = function (id) { return document.getElementById(id); };
+
+  // Con ?probar-pago en la dirección, la dueña prueba el pago aunque la tienda siga cerrada (solo con las llaves de prueba de Wompi)
+  var PROBAR = false;
+  try { if (T.pago && /[?&]probar-pago/.test(location.search)) sessionStorage.setItem('probarPago', '1'); PROBAR = !!T.pago && sessionStorage.getItem('probarPago') === '1'; } catch (e) { /* sin almacenamiento */ }
+  var ABIERTA = T.abierta || PROBAR;
 
   // Crea elementos sin interpretar texto como código
   function el(tag, props, hijos) {
@@ -46,7 +51,7 @@
     else if (i) i.cantidad = cantidad; else c.push({ slug: slug, cantidad: cantidad });
     guardar(c);
   }
-  function noSePuede(p) { return !T.abierta ? 'Pronto' : !p.maximo ? 'Agotado' : ''; }
+  function noSePuede(p) { return !ABIERTA ? 'Pronto' : !p.maximo ? 'Agotado' : ''; }
   // Suma al carrito sin pasar de lo disponible. Devuelve false si ya no caben más.
   function sumar(p, n) {
     var i = leer().find(function (x) { return x.slug === p.slug; }), hay = i ? i.cantidad : 0;
@@ -246,7 +251,7 @@
     if (otros.length) { $('parecidos').hidden = false; pintarLista($('parecidos').querySelector('.rejilla'), otros); }
     document.title = p.nombre + ' | ' + T.nombre;
     var d = document.querySelector('meta[name=description]'); if (d && p.descripcion) d.content = p.descripcion.slice(0, 160);
-    if (!T.abierta) return;
+    if (!ABIERTA) return;
     document.head.append(el('link', { rel: 'canonical', href: url }));
     var nota = promedio(p);
     document.head.append(el('script', { type: 'application/ld+json', textContent: JSON.stringify({
@@ -267,7 +272,7 @@
     });
     contar();
     var aviso = cambio ? el('p', { className: 'borrador', role: 'status', textContent: 'Ajustamos tu carrito a lo que hay disponible hoy.' }) : null;
-    if (pagina && f) f.hidden = !lineas.length;
+    if (pagina && f) f.hidden = !lineas.length || !ABIERTA;
     if (!lineas.length) {
       caja.replaceChildren(el('div', {}, [aviso, el('p', { textContent: 'Tu carrito está vacío.' }), el('a', { className: 'boton', href: '/tienda/', textContent: 'Ver la tienda' })]));
       return;
@@ -291,8 +296,8 @@
         el('div', {}, [el('a', { href: enlace(l.p), textContent: l.p.nombre }), el('p', { className: 'cada', textContent: pesos(l.p.precio) + ' cada uno' }), el('p', { className: 'precio', textContent: pesos(l.p.precio * l.n) })]),
         el('div', { className: 'cantidad' }, [mas(l, -1, 'Quitar uno de'), el('span', { textContent: l.n }), mas(l, 1, 'Agregar uno de'), quita])]);
     }), [el('p', { className: 'total' }, [el('span', { textContent: 'Subtotal' }), el('span', { textContent: pesos(total) })]),
-      !T.abierta ? el('p', { textContent: 'Abrimos pronto. Todavía no recibimos pedidos.' }) : pagina ? null : el('p', { textContent: 'El envío se ve en el siguiente paso.' }),
-      T.abierta && !pagina ? el('a', { className: 'boton ancho', href: '/carrito/', textContent: 'Continuar con el pedido' }) : null, sigue])));
+      !ABIERTA ? el('p', { textContent: 'Abrimos pronto. Todavía no recibimos pedidos.' }) : pagina ? null : el('p', { textContent: 'El envío se ve en el siguiente paso.' }),
+      ABIERTA && !pagina ? el('a', { className: 'boton ancho', href: '/carrito/', textContent: 'Continuar con el pedido' }) : null, sigue])));
     if (pagina && f) prepararEntrega(f, lineas, total);
   }
 
@@ -314,10 +319,15 @@
       $('resumen').replaceChildren(fila('Subtotal', pesos(subtotal)),
         fila('Envío', !o ? 'Elige cómo recibirlo' : !sabe ? 'Por confirmar' : o.precio ? pesos(o.precio) : 'Gratis'),
         fila(sabe ? 'Total' : 'Total sin envío', pesos(subtotal + (sabe ? o.precio : 0)), 'total'));
+      if ($('pagar') && !$('pagar').dataset.abriendo) {
+        $('pagar').disabled = !!o && !sabe; $('pagar').textContent = o && !sabe ? 'El envío se confirma por WhatsApp' : 'Pagar ' + (sabe ? pesos(subtotal + o.precio) : 'en línea');
+      }
     }
     f.oninput = pintar;
+    if (T.pago) prepararPago(f, lineas, subtotal, elegida);
     f.onsubmit = function (e) {
       e.preventDefault();
+      if (e.submitter && e.submitter.id === 'pagar') return pagar(f, lineas, subtotal, elegida());
       var o = elegida(), sabe = o.precio !== null, dato = function (n) { var c = f.elements[n]; return c && !c.disabled && c.value.trim() ? n + ': ' + c.value.trim() : ''; };
       var mensaje = ['Hola, quiero hacer este pedido en ' + T.nombre + ':'].concat(
         lineas.map(function (l) { return '• ' + l.n + ' × ' + l.p.nombre + ' (' + pesos(l.p.precio * l.n) + ')'; }),
@@ -332,6 +342,69 @@
     $('ya-envie').onclick = function () { guardar([]); location.href = '/gracias/'; };
     $('enviado').hidden = true; // si el carrito cambia, el mensaje anterior ya no sirve
     pintar();
+  }
+
+  /* ---- Pago en línea (Wompi) ---- El total que vale lo calcula la función «pagos» en Supabase; aquí solo se muestra. */
+  function pagos(datos) {
+    return fetch(T.supabaseUrl + '/functions/v1/pagos', { method: 'POST', headers: { apikey: T.supabaseClave, 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+      .then(function (r) { return r.json(); });
+  }
+  var modoPago;
+  function prepararPago(f) {
+    modoPago = modoPago || pagos({ accion: 'estado' }).then(function (r) { return r.modo; }).catch(function () { return 'apagado'; });
+    var c = [f.elements.Celular, f.elements.Correo], exige = function (si) { c.forEach(function (x) { x.required = si; }); };
+    $('pagar').onclick = function () { exige(true); };
+    $('por-whatsapp').onclick = function () { exige(false); };
+    $('pagar').type = 'button';
+    modoPago.then(function (m) {
+      var si = (m === 'produccion' && T.abierta) || (m === 'pruebas' && PROBAR);
+      $('en-linea').hidden = !si; $('pagar').type = si ? 'submit' : 'button'; $('por-whatsapp').classList.toggle('claro', si);
+      if (si && m === 'pruebas') { $('en-linea').querySelector('h2').textContent = 'Pagar en línea (prueba, sin plata de verdad)'; }
+    });
+  }
+  function pagar(f, lineas, subtotal, o) {
+    var b = $('pagar'), aviso = $('aviso-pago'), v = function (n) { var c = f.elements[n]; return c.disabled ? '' : c.value.trim(); };
+    if (b.dataset.abriendo) return;
+    var listo = function (error) { delete b.dataset.abriendo; b.disabled = false; f.oninput(); aviso.textContent = error || ''; aviso.hidden = !error; };
+    aviso.hidden = true; b.dataset.abriendo = '1'; b.disabled = true; b.textContent = 'Abriendo el pago…';
+    pagos({ accion: 'crear', productos: lineas.map(function (l) { return { slug: l.p.slug, cantidad: l.n }; }), total: subtotal + o.precio, recoge: !!o.recoger, zona: o.corto || '',
+      nombre: v('Nombre'), celular: v('Celular'), correo: v('Correo'), ciudad: v('Ciudad'), direccion: v('Dirección'), indicaciones: v('Indicaciones'),
+      es_regalo: $('es-regalo').checked, mensaje_regalo: v('Regalo'), acepta: $('acepto').checked
+    }).then(function (r) {
+      if (!r.url || r.url.indexOf('https://checkout.wompi.co/') !== 0) return listo(r.error || 'No pudimos abrir el pago. Intenta otra vez o envía tu pedido por WhatsApp.');
+      try { localStorage.setItem('porPagar', r.referencia); } catch (e) { /* sin almacenamiento */ }
+      window.addEventListener('pageshow', function (e) { if (e.persisted) listo(); }, { once: true }); // si vuelve con «atrás»
+      location.href = r.url;
+    }).catch(function () { listo('No pudimos abrir el pago. Revisa tu conexión e intenta otra vez, o envía tu pedido por WhatsApp.'); });
+  }
+  // Página de gracias: el estado lo confirma Wompi a la base; la dirección de la página no prueba que se pagó
+  function mostrarPago(caja, ref) {
+    var vez = 0, chat = function (t) { return 'https://wa.me/' + T.whatsapp + '?text=' + encodeURIComponent(t); };
+    var pintar = function (titulo, texto, botones, r) {
+      caja.querySelector('h1').textContent = titulo; caja.querySelector('.entrada').textContent = texto;
+      $('pago-detalle').replaceChildren.apply($('pago-detalle'), r && r.numero ? [el('p', {}, [el('strong', { textContent: 'Pedido n.º ' + r.numero }), ' · ' + pesos(r.total) + (r.prueba ? ' · Es una prueba: no se cobró nada' : '')])] : []);
+      $('pago-sigue').hidden = !(r && r.pago === 'pagado'); if (r && r.recoge) $('paso-entrega').textContent = 'Te escribimos por WhatsApp cuando puedas recogerlo.';
+      $('pago-botones').replaceChildren.apply($('pago-botones'), botones.map(function (b, i) { return el('a', { className: i ? 'flecha' : 'boton', href: b[1], textContent: b[0] }); }));
+    };
+    caja.hidden = false; $('por-mensaje').hidden = true;
+    pintar('Revisando tu pago', 'Un momento, estamos preguntando si ya quedó.', []);
+    (function mirar() {
+      pagos({ accion: 'consultar', referencia: ref }).catch(function () { return { pago: 'pendiente' }; }).then(function (r) {
+        var ayuda = ['Preguntar por WhatsApp', chat('Hola, tengo una pregunta sobre mi pago' + (r.numero ? ' del pedido n.º ' + r.numero : '') + '.')];
+        if (r.pago === 'pagado') {
+          try { if (localStorage.getItem('porPagar') === ref) { localStorage.removeItem('porPagar'); guardar([]); } } catch (e) { /* sin almacenamiento */ }
+          pintar('¡Gracias! Recibimos tu pago', 'Ya recibimos tu pedido. Guarda el número por si necesitas preguntarnos algo.', [['Avisar por WhatsApp', chat('Hola, ya pagué el pedido n.º ' + r.numero + ' en ' + T.nombre + '.')], ['Volver a la tienda', '/tienda/']], r);
+        } else if (r.pago === 'rechazado') {
+          pintar('El pago no pasó', 'No quedó ningún pedido. Tu carrito sigue igual: puedes intentar otra vez o con otro medio de pago.', [['Volver al carrito', '/carrito/'], ayuda], r);
+          if (++vez < 20) setTimeout(mirar, 5000); // pudo intentar otra vez en Wompi
+        } else if (r.pago === 'anulado') pintar('Este pago fue anulado', 'Si no lo esperabas, escríbenos.', [ayuda], r);
+        else if (r.error) pintar('No encontramos ese pedido', 'Si pagaste, escríbenos y lo revisamos.', [ayuda]);
+        else {
+          pintar('Tu pago está en revisión', 'Todavía no llega la confirmación. Con algunos bancos tarda unos minutos. Si ya pagaste, no pagues otra vez: esta página se actualiza sola.', [ayuda, ['Volver al carrito', '/carrito/']], r);
+          if (++vez < 40) setTimeout(mirar, vez < 10 ? 3000 : 10000);
+        }
+      });
+    })();
   }
 
   function sinConexion(caja) {
@@ -365,6 +438,8 @@
   window.addEventListener('scroll', function () { $('arriba').hidden = window.scrollY < 900; }, { passive: true });
   if ($('foto-grande')) $('foto-grande').addEventListener('click', function () { this.close(); });
   if ($('encargo')) prepararEncargo($('encargo'));
+  var ref = new URLSearchParams(location.search).get('pedido');
+  if ($('pago') && ref) mostrarPago($('pago'), ref);
   contar();
   window.addEventListener('storage', contar);
   [['categorias', function (l, c) { pintarCategorias(c, l); }], ['destacados', function (l, c) { pintarLista(c, l.slice(0, 4)); }],

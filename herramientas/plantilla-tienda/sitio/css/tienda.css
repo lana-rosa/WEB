@@ -94,6 +94,7 @@ textarea{height:auto!important;padding:12px 18px!important;border-radius:min(var
 .casilla{display:flex!important;gap:12px;align-items:center;min-height:48px;font-weight:400!important}.casilla input{width:22px;height:22px;flex:none;accent-color:var(--principal)}
 .compra{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}.compra>:only-child,.compra>#carrito:has(+[hidden]){grid-column:1/-1}.compra h2{font-size:1.5rem}
 .resumen{border-top:1px solid var(--borde);padding-top:16px;margin-bottom:12px}.resumen p{display:flex;justify-content:space-between;gap:16px;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.en-linea{margin-top:18px;border-top:1px solid var(--borde);padding-top:18px}.en-linea h2{margin-top:0}.o-tambien{margin:20px 0 0}
 .enviado{margin-top:18px;padding:18px;border:2px solid var(--principal);border-radius:min(var(--radio),16px);background:#fff}
 .cada{font-size:.92rem}.cantidad .quitar{width:auto;min-height:44px;padding:0 6px;border:0;font-size:.95rem}#cuantos{margin-bottom:12px}body:has(#entrega) .flotante{display:none}
 .fichas{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}.fichas>div{border:1px solid var(--borde);border-radius:var(--radio);padding:24px}.fichas h2{font-size:1.3rem}.fichas p{margin:0 0 8px;overflow-wrap:anywhere}

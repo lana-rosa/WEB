@@ -1,6 +1,6 @@
 # Plantilla de tienda pequeña
 
-Página para una tienda que recibe pedidos por WhatsApp. Se llena un solo archivo, `configuracion.txt`. Los pasos para abrir las cuentas están en `GUIA.md`.
+Página para una tienda que recibe pedidos por WhatsApp y, si se prende, pagos en línea con Wompi. Se llena un solo archivo, `configuracion.txt`. Los pasos para abrir las cuentas están en `GUIA.md`.
 
 | Archivo | Para qué |
 |---|---|
@@ -13,11 +13,13 @@ Página para una tienda que recibe pedidos por WhatsApp. Se llena un solo archiv
 | `hacer_probador.py` | Vuelve a armar el probador. Se corre si cambian `partes/` o `tienda.css` |
 | `preparar.py` | Une todo y deja la página lista en `_site` (también crea el sitemap) |
 | `base-de-datos/` | Lo que se corre una vez en un proyecto nuevo de Supabase |
-| `pruebas/` | Configuración inventada y prueba automática: `node pruebas/probar.js` y `node pruebas/probar_probador.js` |
+| `funciones/pagos.ts` | La función de Supabase que crea el pedido, arma el pago de Wompi y recibe sus avisos |
+| `pruebas/` | Configuración inventada y prueba automática: `node pruebas/probar.js` y `node pruebas/probar_probador.js`. Del pago: `pruebas/probar_pagos.sh` (necesita PostgreSQL) y `node --experimental-strip-types pruebas/probar_funcion.mjs` |
 | `.github/workflows/` | Revisa cada cambio. Publica en GitHub Pages solo si se activa allá (no permitido para tiendas) |
 
 ## Para quien ayude con cambios
 - Todo enlace interno empieza con `/`. Las fuentes van en `sitio/fonts` (licencia OFL); no se piden a Google.
-- Nada secreto en los archivos. Los datos de entrega del carrito solo van en el mensaje de WhatsApp: no se guardan ni se envían a la base. La base solo abre `obtener_tienda()` al público; toda función o tabla nueva nace cerrada.
+- Nada secreto en los archivos. En el pedido por WhatsApp, los datos de entrega solo van en el mensaje. Se guardan únicamente si la persona paga en línea. La base solo abre `obtener_tienda()` al público; toda función o tabla nueva nace cerrada.
 - Los datos de la base se muestran como texto, nunca como código (`el()` en `sitio/js/tienda.js`).
-- **Falta a propósito:** pago dentro de la página, cuentas de clientes (los favoritos quedan solo en el aparato), aplicación instalable, bono de bienvenida y descuento automático de existencias. El pago necesita una función en Supabase que calcule el total con los precios de la base, no con los del navegador.
+- **Pago (`PAGO_EN_LINEA`):** el navegador manda productos, cantidades y datos de entrega. El precio sale de la base (`crear_pedido`), el envío de `tarifas.json` (lo arma `preparar.py`) y el estado solo lo cambia el aviso firmado de Wompi (`registrar_pago`, que se puede repetir). Las funciones de pedidos solo las puede llamar la función del servidor.
+- **Falta a propósito:** aviso por correo de cada venta, cuentas de clientes (los favoritos quedan solo en el aparato), aplicación instalable y bono de bienvenida. El pago nunca se ha probado con una cuenta real de Wompi.

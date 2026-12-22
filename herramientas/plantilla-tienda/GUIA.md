@@ -168,7 +168,7 @@ Para agregar un producto:
    - `ingredientes`, `peso_g`, `precauciones` y `notificacion_sanitaria`
 3. Cuando esté completo, pon `publicado` en `true`. Aparece de una vez, sin volver a publicar la página.
 
-Cuando vendas, baja tú misma el número de `existencias`: el pedido por WhatsApp no lo cambia solo. Una vez al mes descarga la tabla en CSV y guárdala, porque el plan gratis no trae copias.
+Cuando vendas por WhatsApp, baja en la tabla el número de `existencias`: ese pedido no lo cambia solo. El pago en línea sí lo descuenta. Una vez al mes descarga la tabla en CSV y guárdala, porque el plan gratis no trae copias.
 
 **Listo cuando:** tienes los dos datos en `configuracion.txt`. Vuelve al paso 3 para publicar, y revisa que tu producto salga con su foto y su precio.
 
@@ -188,9 +188,12 @@ Cuando vendas, baja tú misma el número de `existencias`: el pedido por WhatsAp
 2. Abre la cuenta en [Wompi](https://wompi.com) con el correo del negocio. Ese correo no se puede cambiar después. Si vendes con tu cédula o RUT, la opción es «Independiente».
 3. Según lo que encontré, piden documento, RUT y una cuenta Bancolombia o Nequi. Confírmalo al registrarte.
 4. Antes de aceptar, mira la comisión por venta y en cuántos días te llega la plata.
-5. También puedes comparar con otra empresa de pagos. La página funciona igual.
+5. Puedes comparar con otra empresa de pagos. Para enlaces de pago sirve cualquiera, pero el pago dentro de la página está hecho para Wompi.
 
-**Cómo se cobra por ahora:** la clienta envía el pedido por WhatsApp. Tú confirmas el envío y le mandas un enlace de pago de Wompi o tus datos para transferir. La página **no cobra sola**. Para eso hay que construir el pago en línea, que es un trabajo aparte y se necesita para el paso 9.
+Hay dos formas de cobrar:
+
+- **Por WhatsApp.** La clienta envía el pedido, tú confirmas y le mandas un enlace de pago o tus datos para transferir. Así viene la tienda, y basta para abrir.
+- **Dentro de la página.** El carrito cobra con Wompi. Viene apagado. Se prende con los pasos de «El pago dentro de la página», más abajo.
 
 **Listo cuando:** te haces una compra pequeña de prueba y la plata llega a tu cuenta.
 
@@ -204,6 +207,48 @@ Cuando vendas, baja tú misma el número de `existencias`: el pedido por WhatsAp
 
 **Listo cuando:** la franja «Abrimos pronto» desaparece y te llega un pedido de prueba por WhatsApp.
 
+## El pago dentro de la página
+
+Con esto la clienta paga en el carrito y el pedido queda anotado en Supabase. Pedir por WhatsApp sigue disponible. Necesitas la cuenta de Wompi activa. Si algo de esto se te hace difícil, pide ayuda: son pasos de una sola vez.
+
+**Primero se prueba sin plata de verdad**
+
+1. En `configuracion.txt` llena `ENVIOS` con el valor por zona y pon `PAGO_EN_LINEA = si`. Hazlo con la tienda todavía cerrada (`TIENDA_ABIERTA = no`) y publica.
+2. En Supabase abre **SQL Editor**, pega todo el archivo `base-de-datos/03-pagos.sql` y toca **Run**. Una sola vez.
+3. En Supabase abre **Edge Functions** y crea una función con el nombre exacto `pagos`. Borra lo que trae, pega todo el archivo `funciones/pagos.ts` y publícala.
+4. En los ajustes de esa función, **apaga** la opción de verificar JWT («Verify JWT»). Si queda prendida, ni la página ni Wompi pueden entrar. La función revisa por su cuenta la firma de Wompi.
+5. En Wompi, en la parte para desarrolladores, busca los datos de **pruebas** (Sandbox): la llave pública, el secreto de integridad y el secreto de eventos.
+6. En Supabase, en **Edge Functions → Secrets**, guarda estos cuatro datos:
+
+| Nombre | Valor |
+|---|---|
+| `SITIO` | `https://{{DOMINIO}}`, sin nada después |
+| `WOMPI_PUBLIC_KEY` | empieza con `pub_test_` |
+| `WOMPI_INTEGRITY_SECRET` | empieza con `test_integrity_` |
+| `WOMPI_EVENTS_SECRET` | empieza con `test_events_` |
+
+7. En Wompi, en modo de pruebas, pega como **URL de eventos** la dirección de tu función: la de tu proyecto de Supabase seguida de `/functions/v1/pagos`. Por ahí Wompi avisa que pagaron.
+8. Abre `https://{{DOMINIO}}/tienda/?probar-pago`, agrega un producto y paga con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y cualquier código. Con `4111 1111 1111 1111` el pago se rechaza.
+9. Debe salir «Recibimos tu pago» y, en la tabla `pedidos`, una fila con `pago` en `pagado` y `es_prueba` en `true`. Las pruebas no descuentan existencias.
+
+**Después, de verdad**
+
+1. La abogada revisa las políticas otra vez: ahora la página **sí guarda** datos de quien compra. Mientras `POLITICAS_REVISADAS` esté en `no`, la tienda abierta no se deja publicar con el pago prendido.
+2. Cambia los tres datos de Wompi en Supabase por los de **producción** (`pub_prod_`, `prod_integrity_` y `prod_events_`). Cámbialos los tres: si quedan mezclados, el pago se apaga solo.
+3. En Wompi, en modo de producción, pega otra vez la misma URL de eventos. Es una casilla distinta a la de pruebas.
+4. Abre la tienda y haz una compra pequeña con tu propia plata. Mira que el pedido quede en `pagado` y que bajen las existencias.
+
+Los secretos van solo en Supabase. Nunca en `configuracion.txt`, ni en GitHub, ni por WhatsApp.
+
+**Todos los días**
+
+- Abre **Table Editor → por_preparar**: es la lista de lo pagado que falta despachar. La página no te manda un aviso, así que mírala a diario y compárala con las ventas de Wompi.
+- Si `alerta` dice algo, revisa ese pedido antes de despacharlo.
+- Cuando lo envíes, en la tabla `pedidos` cambia `entrega` a `enviado` y escribe la guía. No cambies `pago` a mano: eso lo hace Wompi.
+- Las devoluciones de dinero se hacen en Wompi. Después suma de nuevo las existencias si el producto no salió.
+
+**Listo cuando:** tu compra pequeña aparece en Wompi y en `por_preparar`.
+
 ## El carrito, el pie de página y las opiniones
 
 Todo esto se llena en `configuracion.txt`. Lo que dejes vacío no sale en la página.
@@ -216,7 +261,7 @@ Todo esto se llena en `configuracion.txt`. Lo que dejes vacío no sale en la pá
 | `INSTAGRAM`, `FACEBOOK`, `TIKTOK`, `YOUTUBE` | Los botones de redes del pie de página y de Contacto. |
 | `MAPA` | El enlace «Ver en Google». Si trabajas en casa, piénsalo antes de ponerlo. |
 
-**Cómo llega un pedido.** La persona llena sus productos, el nombre, la dirección y si es regalo. La página abre WhatsApp con todo escrito y el total. La persona debe tocar enviar. Nada de eso queda guardado en la página.
+**Cómo llega un pedido por WhatsApp.** La persona llena sus productos, el nombre, la dirección y si es regalo. La página abre WhatsApp con todo escrito y el total. La persona debe tocar enviar. Nada de eso queda guardado en la página.
 
 **Opiniones de un producto.** En Supabase, abre la tabla `opiniones` y agrega una fila: el producto, el primer nombre, las estrellas de 1 a 5 y el texto. Sale cuando pones `publicada` en `true`. Solo opiniones reales y con permiso de quien compró.
 
@@ -255,10 +300,10 @@ Si quieres contar las visitas, crea una etiqueta en Google Tag Manager y ponla e
 
 ## 9. Merchant Center: salir en Google Shopping
 
-Este paso va de último porque **todavía no se puede hacer solo con WhatsApp**. Google pide que la clienta pueda [terminar la compra en la página](https://support.google.com/merchants/answer/9158778). Antes necesitas:
+Este paso va de último porque **no se puede hacer solo con WhatsApp**. Google pide que la clienta pueda [terminar la compra en la página](https://support.google.com/merchants/answer/9158778). Antes necesitas:
 
 - la respuesta del INVIMA y la etiqueta en regla;
-- el pago en línea funcionando dentro de la página;
+- el pago en línea prendido y probado («El pago dentro de la página»);
 - el costo del envío y la política de cambios a la vista;
 - tus datos de contacto en la página;
 - fotos reales, sin letras encima.
@@ -282,7 +327,7 @@ Esto es lo que le falta a la plantilla para parecerse a la página de tu hermana
 | Instagram y Facebook | Que te conozcan y lleguen a la página | Cuentas del negocio, con el enlace a la tienda |
 | Perfil de Google | Salir en Google y en Maps, y recibir reseñas | Un local o una zona donde atiendas en persona. Si solo vendes por internet, revisa antes si aplica. |
 | Reseñas | Dar confianza | Pedirlas después de cada entrega. Con permiso, se escriben en `OPINIONES` y salen en el inicio. |
-| Pago en la página | Cobrar sin escribir por WhatsApp y descontar existencias | Wompi activo y una persona, o Claude, que lo construya y lo pruebe |
+| Pago en la página | Cobrar sin escribir por WhatsApp y descontar existencias | Ya viene hecho. Wompi activo y los pasos de «El pago dentro de la página» |
 | Google Shopping | Mostrar los productos en Google | El pago en la página y el paso 9 |
 | Escribir en el blog | Atraer personas que buscan sobre jabones | Un artículo útil de vez en cuando (mira «Tus páginas») |
 | Cuentas de clientas | Ver sus pedidos y guardar favoritos | El pago en la página. También cambia la política de datos. |
@@ -293,7 +338,7 @@ No hagas todo a la vez. Abre, vende, escucha qué te preguntan y agrega lo que m
 
 ## Cada cuánto revisar
 
-- **Cada día:** pedidos y mensajes.
+- **Cada día:** pedidos y mensajes. Con el pago en línea, también la lista `por_preparar`.
 - **Cada semana:** existencias, y que la página abra bien en el celular.
 - **Cada mes:** copia de los productos en CSV, precios, y qué buscan las personas en Search Console.
 - **Cada año:** renovación del dominio, políticas y vigencia de los permisos.
@@ -305,8 +350,10 @@ No hagas todo a la vez. Abre, vende, escucha qué te preguntan y agrega lo que m
 | La página no se publica | En Cloudflare abre el último intento: dice qué dato falta. |
 | Dice «No pudimos cargar los productos» | Entra a Supabase. Si el proyecto está en pausa, toca restaurar. Si no, revisa los dos datos de Supabase. |
 | Un producto no aparece | `publicado` debe estar en `true`. |
-| Sale «Foto pronto» | El nombre en `foto` debe ser idéntico al del archivo, con mayúsculas y todo. |
+| Sale un jabón dibujado y no tu foto | El nombre en `foto` debe ser idéntico al del archivo, con mayúsculas y todo. |
 | Sale «Agotado» | `existencias` está en 0. |
+| No sale el botón de pagar | Revisa los cuatro datos en Supabase y que «Verify JWT» esté apagado. Con llaves de prueba solo lo ves tú, con `?probar-pago`. |
+| Pagaron y el pedido sigue en `pendiente` | Mira la URL de eventos en Wompi. Si el aviso falla, Wompi lo repite hasta 3 veces en 24 horas. |
 
 ## Para mantenerla segura
 

@@ -6,7 +6,7 @@
 - Preparación: {{TIEMPO_PREPARACION}}
 - Entrega: {{TIEMPO_ENTREGA}}
 - Costo del envío: {{COSTO_ENVIO}}
-- Pedidos: se arma el carrito en la página y se envía por WhatsApp (+{{WHATSAPP}})
+- Pedidos: se arma el carrito en la página y <!--SI:PAGO-->se paga ahí con Wompi, o <!--FIN:PAGO-->se envía por WhatsApp (+{{WHATSAPP}})
 - Correo: {{CORREO}}
 
 ## Páginas

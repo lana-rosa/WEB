@@ -77,7 +77,7 @@ const raiz=$('tienda').attachShadow({mode:'open'});
 const PR=[['Jabón de ejemplo','Jabones','$10.000'],['Otro jabón','Jabones','$12.000'],['Kit de ejemplo','Kits','$30.000'],['Regalo de ejemplo','Regalos','$25.000']];
 const foto='<div class="foto">'+D.jabon+'</div>';
 function pintar(){
-  const c={...D.base,...e},si=new Set(['ABIERTA']);
+  const c={...D.base,...e},si=new Set(['ABIERTA','PEDIDOS','SIN_PAGO']);
   for(const f of FO){c[f]='';si.add(fotos[f]?f:'SIN_'+f)}
   if(c.FRASE_RESALTADA.trim())si.add('FRASE_RESALTADA');for(const x of ['ANUNCIOS','INSTAGRAM','FACEBOOK','TIKTOK','YOUTUBE','MAPA','MEDIOS_PAGO','ENVIOS','RECOGER'])if(c[x])si.add(x);si.add('REDES');
   const hay=x=>e.pag.includes(x)&&(x!=='sobre'||e.SOBRE_TEXTO.trim());for(const x in NP)si.add((hay(x)?'':'SIN_')+'PAG_'+x.toUpperCase());

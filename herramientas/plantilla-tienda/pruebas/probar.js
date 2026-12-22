@@ -26,15 +26,17 @@ function servir(dir) {
 }
 (async () => {
   const nav = await chromium.launch();
-  const abrir = async (dir, ancho, falla) => {
+  const abrir = async (dir, ancho, falla, pago) => {
     const s = await servir(dir), ctx = await nav.newContext({ viewport: { width: ancho, height: 850 }, deviceScaleFactor: FOTOS ? 2 : 1 });
     const pide = [], errores = [];
     await ctx.route(u => u.hostname !== 'localhost', r => { pide.push(r.request().url());
+      if (r.request().url().endsWith('/functions/v1/pagos')) { const q = r.request(); return r.fulfill({ status: 200, json: q.method() === 'POST' ? pago(JSON.parse(q.postData())) : {}, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } }); }
       return r.request().url().includes('/rpc/obtener_tienda') ? r.fulfill({ status: falla ? 500 : 200, json: LISTA, headers: { 'access-control-allow-origin': '*' } }) : r.fulfill({ status: 200, body: '' }); });
     const p = await ctx.newPage(); p.on('pageerror', e => errores.push(e.message));
     return { p, pide, errores, url: 'http://localhost:' + s.address().port, fin: async () => { await ctx.close(); s.close(); } };
   };
   const rutas = ['/', '/tienda/', '/producto/?p=ejemplo-1', '/carrito/', '/preguntas-frecuentes/', '/contacto/', '/politicas/', '/blog/', '/blog/como-leer-los-ingredientes-de-un-jabon/', '/sobre/', '/personaliza/', '/aprende/', '/precios/', '/gracias/', '/no-existe'];
+  const conpago = armar('conpago', { PAGO_EN_LINEA: 'sí', POLITICAS_REVISADAS: 'si' }), pagocerrada = armar('pagocerrada', { PAGO_EN_LINEA: 'si', TIENDA_ABIERTA: 'no' });
   const abierta = armar('abierta', {}), cerrada = armar('cerrada', { TIENDA_ABIERTA: 'no', POLITICAS_REVISADAS: 'si' }), medida = armar('medida', { GTM_ID: 'GTM-EJEMPLO' });
   const corta = armar('corta', { PAGINAS: '', ENVIOS: '', RECOGER: '', MEDIOS_PAGO: '', INSTAGRAM: '', FACEBOOK: '', TIKTOK: '', YOUTUBE: '', MAPA: '', SECCIONES: 'cierre, destacados', LETRA_TITULOS: 'clásica', FORMA: 'recta', OPINIONES: '', ANUNCIOS: '', FRASE_TIENDA: '<i>Hola</i> & más' });
   const sobras = d => fs.readdirSync(d, { recursive: true }).filter(f => /\.(html|txt|css|js)$/.test(f) && /<!--(SI|FIN|CADA|FINCADA):|\{\{[A-Z_0-9]+\}\}|\[\[[A-Z]/.test(fs.readFileSync(path.join(d, f), 'utf8')));
@@ -134,5 +136,34 @@ function servir(dir) {
   if (FOTOS) await p.screenshot({ path: path.join(FOTOS, '390-cookies.png') });
   await p.getByRole('button', { name: 'Rechazar' }).click(); await p.reload(); await p.waitForLoadState('networkidle'); ok('rechazar: no se llama a Google ni se vuelve a preguntar', !google() && await p.locator('.cookies').count() === 0);
   await p.getByRole('button', { name: 'Configurar cookies' }).click(); await p.locator('#ck-a').check(); await p.getByRole('button', { name: 'Guardar', exact: true }).click(); await p.waitForTimeout(300); ok('al aceptar sí', google()); await t.fin();
+  // Pago en línea, con la función «pagos» simulada
+  let modo = 'produccion', estado = 'pendiente', recibido, respuesta = { url: 'https://checkout.wompi.co/p/?reference=P7-abc', referencia: 'P7-abc' };
+  const simula = b => b.accion === 'estado' ? { modo } : b.accion === 'consultar' ? (b.referencia === 'P7-abc' ? { numero: 7, total: 38000, pago: estado, recoge: false, prueba: false } : { error: 'No' }) : (recibido = b, respuesta);
+  const llenar = async p => { await p.goto(t.url + '/tienda/'); await p.evaluate(() => localStorage.setItem('carrito', '[{"slug":"ejemplo-1","cantidad":2}]')); await p.goto(t.url + '/carrito/'); await p.waitForSelector('.linea'); };
+  t = await abrir(conpago, 390, false, simula); p = t.p; await llenar(p); await p.waitForSelector('#en-linea:not([hidden])');
+  const boton = p.locator('#pagar'); await p.locator('[name=Nombre]').fill('Ana'); await p.locator('[name=Entrega]').selectOption({ index: 2 }); await p.locator('[name=Ciudad]').fill('Cali'); await p.locator('[name="Dirección"]').fill('Calle 1 # 2-3'); await p.locator('#acepto').check();
+  ok('pago: el botón dice el total', (await boton.textContent()) === 'Pagar $38.000');
+  await boton.click(); ok('pago: pide celular y correo', !recibido && await p.locator('[name=Celular]:invalid').count() === 1);
+  const [w2] = await Promise.all([p.context().waitForEvent('page'), p.locator('#por-whatsapp').click()]); await w2.close(); ok('pago: por WhatsApp no los exige', !recibido);
+  await p.locator('[name=Celular]').fill('300 000 0000'); await p.locator('[name=Correo]').fill('ana@ejemplo.com');
+  if (FOTOS) { await p.screenshot({ path: path.join(FOTOS, '390-pago.png'), fullPage: true }); await p.setViewportSize({ width: 1280, height: 850 }); await p.screenshot({ path: path.join(FOTOS, '1280-pago.png'), fullPage: true }); await p.setViewportSize({ width: 390, height: 850 }); }
+  const buena = respuesta; respuesta = { error: 'Ya no hay suficientes: Jabón' }; await boton.click(); await p.waitForSelector('#aviso-pago:not([hidden])'); ok('pago: si falla lo dice y deja intentar', (await p.locator('#aviso-pago').textContent()).includes('Ya no hay') && await boton.isEnabled());
+  respuesta = { url: 'https://otro.ejemplo/', referencia: 'x' }; await boton.click(); await p.waitForSelector('text=No pudimos abrir'); ok('pago: solo abre Wompi', p.url().startsWith(t.url)); respuesta = buena;
+  await p.locator('[name=Correo]').press('Enter'); await p.waitForURL('https://checkout.wompi.co/**');
+  ok('pago: manda productos y total, no precios', recibido.total === 38000 && recibido.zona === 'Resto de Colombia' && recibido.acepta === true && JSON.stringify(recibido.productos) === '[{"slug":"ejemplo-1","cantidad":2}]');
+  await p.goto(t.url + '/gracias/?pedido=P7-abc&id=1'); await p.waitForSelector('text=en revisión'); ok('gracias: mientras no confirma, el carrito sigue', (await p.locator('#contador').textContent()) === '2');
+  estado = 'pagado'; await p.waitForSelector('text=Recibimos tu pago', { timeout: 6000 }); ok('gracias: se actualiza sola y vacía el carrito', (await p.locator('#contador').textContent()) === '0' && (await p.locator('#pago-detalle').textContent()).includes('n.º 7') && await p.locator('#por-mensaje').isHidden());
+  ok('gracias: cabe en el celular', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); if (FOTOS) await p.screenshot({ path: path.join(FOTOS, '390-pagado.png'), fullPage: true });
+  await llenar(p); await p.goto(t.url + '/gracias/?pedido=P7-abc'); await p.waitForSelector('text=Recibimos tu pago'); ok('gracias: volver a abrirla no borra un carrito nuevo', (await p.locator('#contador').textContent()) === '2');
+  estado = 'rechazado'; await p.reload(); await p.waitForSelector('text=El pago no pasó'); ok('gracias: rechazado', await p.locator('#pago-sigue').isHidden());
+  await p.goto(t.url + '/gracias/?pedido=inventado'); await p.waitForSelector('text=No encontramos ese pedido'); ok('gracias: referencia inventada', true);
+  await p.goto(t.url + '/politicas/'); ok('políticas: explican el pago en línea', /Si pagas en línea/.test(await p.locator('#datos').textContent()) && await p.locator('.borrador').count() === 0);
+  ok('pago: sin errores', !t.errores.length); await t.fin();
+  modo = 'pruebas'; t = await abrir(conpago, 390, false, simula); p = t.p; await llenar(p); await p.waitForLoadState('networkidle'); ok('llaves de prueba: el público no ve el botón', await p.locator('#en-linea').isHidden());
+  await p.goto(t.url + '/carrito/?probar-pago'); await p.waitForSelector('#en-linea:not([hidden])'); ok('llaves de prueba: la dueña sí, y dice que es prueba', (await p.locator('#en-linea h2').textContent()).includes('prueba')); await t.fin();
+  t = await abrir(pagocerrada, 390, false, simula); p = t.p; await llenar(p); ok('cerrada con pago: sin formulario', await p.locator('#entrega').isHidden());
+  await p.goto(t.url + '/carrito/?probar-pago'); await p.waitForSelector('#en-linea:not([hidden])'); ok('cerrada con pago: la dueña puede probar', true); await t.fin();
+  const tar = JSON.parse(fs.readFileSync(path.join(conpago, 'tarifas.json'))); ok('tarifas.json', tar.pago && tar.abierta && tar.recoger === true && tar.envios[1].precio === 18000 && /^[0-9a-f]{12}$/.test(tar.politicas));
+  let freno = ''; try { armar('mala', { PAGO_EN_LINEA: 'si' }); } catch (e) { freno = String(e.stdout); } ok('no deja cobrar con políticas en borrador', freno.includes('POLITICAS_REVISADAS'));
   await Promise.all(vistas); await nav.close(); fs.rmSync(TMP, { recursive: true }); console.log(mal ? `HAY ${mal} FALLAS` : 'TODO BIEN'); process.exit(mal ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

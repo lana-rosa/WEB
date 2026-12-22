@@ -1,5 +1,14 @@
-<!--PAGINA {"titulo":"Gracias por tu pedido | {{NOMBRE_TIENDA}}","descripcion":"Qué pasa después de enviar tu pedido.","ruta":"/gracias/","indexar":false}-->
-<section class="bloque"><div class="caja">
+<!--PAGINA {"titulo":"Gracias por tu pedido | {{NOMBRE_TIENDA}}","descripcion":"Qué pasa después de hacer tu pedido.","ruta":"/gracias/","indexar":false}-->
+<section class="bloque"><!--SI:PAGO--><div class="caja" id="pago" hidden aria-live="polite">
+  <h1></h1>
+  <p class="entrada"></p>
+  <div id="pago-detalle"></div>
+  <div id="pago-sigue" hidden>
+    <h2>Qué sigue</h2>
+    <ol class="lista"><li>Preparamos tu pedido en {{TIEMPO_PREPARACION}}.</li><li id="paso-entrega">La entrega toma {{TIEMPO_ENTREGA}}.</li></ol>
+  </div>
+  <p class="fila" id="pago-botones"></p>
+</div><!--FIN:PAGO--><div class="caja" id="por-mensaje">
   <h1>Gracias por tu pedido</h1>
   <p class="entrada">Te respondemos por WhatsApp. Nuestro horario: {{HORARIO}}</p>
   <h2>Qué sigue</h2>

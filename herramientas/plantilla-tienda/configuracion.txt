@@ -89,6 +89,8 @@ RECOGER =
 # --- Pagos (opcional) ---
 # Solo los que de verdad recibes. Ejemplo: Tarjeta | PSE | Nequi | Bre-B
 MEDIOS_PAGO =
+# si = el carrito muestra «Pagar en línea» con Wompi. Antes hay que hacer el paso «El pago dentro de la página» de la guía.
+PAGO_EN_LINEA = no
 
 # --- Base de datos (Supabase) ---
 # Ejemplo: https://abcdefgh.supabase.co

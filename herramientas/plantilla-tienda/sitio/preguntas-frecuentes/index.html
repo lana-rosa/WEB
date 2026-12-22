@@ -2,9 +2,9 @@
 <section class="bloque"><div class="caja">
   <h1>Preguntas frecuentes</h1>
   <h2>Pedidos y pagos</h2>
-  <details open><summary>¿Cómo hago un pedido?</summary><p>Agrega los productos al carrito, llena los datos de entrega y toca «Enviar pedido por WhatsApp». Ahí confirmamos lo que pediste y la forma de pago.</p></details>
+  <details open><summary>¿Cómo hago un pedido?</summary><p>Agrega los productos al carrito, llena los datos de entrega y <!--SI:PAGO-->toca «Pagar». Si prefieres hablar primero, <!--FIN:PAGO-->toca «Enviar pedido por WhatsApp». Ahí confirmamos lo que pediste y la forma de pago.</p></details>
   <details><summary>¿Necesito crear una cuenta?</summary><p>No. El carrito y tus favoritos se guardan solo en tu aparato.</p></details>
-  <!--SI:MEDIOS_PAGO--><details><summary>¿Cómo puedo pagar?</summary><p>Recibimos: {{MEDIOS_PAGO_TEXTO}}. Te damos los datos por WhatsApp al confirmar tu pedido.</p></details><!--FIN:MEDIOS_PAGO-->
+  <!--SI:MEDIOS_PAGO--><details><summary>¿Cómo puedo pagar?</summary><p>Recibimos: {{MEDIOS_PAGO_TEXTO}}. <!--SI:PAGO-->Puedes pagar en la página con Wompi o pedir los datos por WhatsApp.<!--FIN:PAGO--><!--SI:SIN_PAGO-->Te damos los datos por WhatsApp al confirmar tu pedido.<!--FIN:SIN_PAGO--></p></details><!--FIN:MEDIOS_PAGO-->
   <!--SI:PAG_PERSONALIZA--><details><summary>¿Hacen jabones para eventos?</summary><p>Sí, según la fecha y la cantidad. Cuéntanos tu idea en <a href="/personaliza/">Personaliza</a>.</p></details><!--FIN:PAG_PERSONALIZA-->
   <h2>Envíos</h2>
   <details><summary>¿Cuánto se demora?</summary><p>Lo preparamos en {{TIEMPO_PREPARACION}}. La entrega toma {{TIEMPO_ENTREGA}}.</p></details>

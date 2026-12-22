@@ -22,24 +22,26 @@
 <section class="politica" id="datos">
 <h2>Tratamiento de datos personales</h2>
 <p><strong>Responsable:</strong> {{RAZON_SOCIAL}}, NIT {{NIT}}. Dirección: {{DIRECCION}}. Correo: {{CORREO}}.</p>
-<p><strong>Qué datos usamos:</strong> los que tú nos das por WhatsApp o por correo para atender tu pedido, como nombre, teléfono, dirección de entrega y lo que compraste. El formulario del carrito y el de encargos solo ponen lo que escribes en tu mensaje de WhatsApp: esta página no tiene cuentas de clientes ni guarda esos datos.</p>
+<p><strong>Qué datos usamos:</strong> los que tú nos das por WhatsApp o por correo para atender tu pedido, como nombre, teléfono, dirección de entrega y lo que compraste. El formulario de encargos y el pedido por WhatsApp solo ponen lo que escribes en tu mensaje: esta página no guarda esos datos ni tiene cuentas de clientes.</p>
+<!--SI:PAGO--><p><strong>Si pagas en línea,</strong> guardamos en nuestra base de datos: nombre, correo, celular, dirección de entrega, lo que compraste, el mensaje de regalo, el resultado del pago y cuándo aceptaste estas políticas. El pago lo hace Wompi: no vemos ni guardamos los datos de tu tarjeta o de tu banco. Si no terminas de pagar, borramos esos datos después de 30 días. Si pagas, los conservamos el tiempo que exige la ley.</p><!--FIN:PAGO-->
 <p><strong>Para qué:</strong> confirmar y entregar tu pedido, atender garantías y reclamos, y cumplir las obligaciones de ley. No te enviaremos publicidad sin tu permiso.</p>
-<p><strong>Con quién se comparten:</strong> solo con quien se necesita para cumplir el pedido, como la transportadora y el servicio de pago.</p>
+<p><strong>Con quién se comparten:</strong> solo con quien se necesita para cumplir el pedido, como la transportadora y el servicio de pago<!--SI:PAGO--> (Wompi). La base de datos está en Supabase, que puede guardar la información fuera de Colombia<!--FIN:PAGO-->.</p>
 <p><strong>Tus derechos:</strong> puedes conocer, actualizar, corregir y pedir que borremos tus datos, y retirar tu autorización. Escríbenos a {{CORREO}}. También puedes presentar una queja ante la Superintendencia de Industria y Comercio.</p>
-<!--SI:BORRADOR--><p class="borrador"><strong>Para la abogada (Ley 1581 de 2012):</strong> cómo se pide y se guarda la autorización cuando el pedido llega por WhatsApp (el carrito tiene una casilla obligatoria, pero la página no guarda que se marcó); los plazos para responder; cuánto tiempo se conservan los datos; los proveedores que están fuera de Colombia; y la fecha desde la que rige la política.</p><!--FIN:BORRADOR-->
+<!--SI:BORRADOR--><p class="borrador"><strong>Para la abogada (Ley 1581 de 2012):</strong> cómo se pide y se guarda la autorización cuando el pedido llega por WhatsApp (el carrito tiene una casilla obligatoria, pero la página no guarda que se marcó<!--SI:PAGO-->; en el pago en línea sí queda la fecha y la versión de este texto<!--FIN:PAGO-->); los plazos para responder; cuánto tiempo se conservan los datos; los proveedores que están fuera de Colombia; y la fecha desde la que rige la política.</p><!--FIN:BORRADOR-->
 </section>
 
 <section class="politica" id="terminos">
 <h2>Términos de uso y compra</h2>
 <p>Esta tienda es de {{RAZON_SOCIAL}}, NIT {{NIT}}. Los precios están en pesos colombianos y no incluyen el envío.</p>
-<p>El carrito es una solicitud de pedido. La compra queda en firme cuando te confirmamos por WhatsApp que hay existencias, el valor total y el pago.</p>
+<p>El carrito es una solicitud de pedido. <!--SI:PAGO-->Si pagas en línea, la compra queda en firme cuando Wompi aprueba el pago. Si pides por WhatsApp, queda<!--FIN:PAGO--><!--SI:SIN_PAGO-->La compra queda<!--FIN:SIN_PAGO--> en firme cuando te confirmamos por WhatsApp que hay existencias, el valor total y el pago.</p>
+<!--SI:PAGO--><p>Si dos personas pagan a la vez el último producto y no alcanza, te escribimos para ofrecerte otro o devolverte el dinero.</p><!--FIN:PAGO-->
 <p>Los productos se hacen a mano: el color y la forma pueden variar un poco frente a la foto. Son productos de aseo; no curan ni tratan enfermedades. Lee los ingredientes antes de usarlos y suspende el uso si te irritan la piel.</p>
-<!--SI:BORRADOR--><p class="borrador"><strong>Para la abogada:</strong> si los precios deben decir «IVA incluido» según el RUT; los datos que exige la ley para vender por internet; y los textos obligatorios de los cosméticos (INVIMA).</p><!--FIN:BORRADOR-->
+<!--SI:BORRADOR--><p class="borrador"><strong>Para la abogada:</strong> <!--SI:PAGO-->qué debe decir la página al cobrar en línea (reversión del pago, retracto, comprobante y plazo para devolver el dinero); <!--FIN:PAGO-->si los precios deben decir «IVA incluido» según el RUT; los datos que exige la ley para vender por internet; y los textos obligatorios de los cosméticos (INVIMA).</p><!--FIN:BORRADOR-->
 </section>
 
 <section class="politica" id="cookies">
 <h2>Cookies</h2>
-<p><strong>Necesarias:</strong> guardan en tu aparato los productos del carrito, tus favoritos y tu decisión sobre las cookies. No se pueden apagar porque el carrito dejaría de funcionar.</p>
+<p><strong>Necesarias:</strong> guardan en tu aparato los productos del carrito, tus favoritos<!--SI:PAGO-->, el número del pago que estás haciendo<!--FIN:PAGO--> y tu decisión sobre las cookies. No se pueden apagar porque el carrito dejaría de funcionar.</p>
 <!--SI:GTM--><p><strong>Medición:</strong> si las aceptas, Google nos cuenta qué páginas se visitan. No se cargan hasta que aceptas.</p><!--FIN:GTM-->
 <p>Puedes cambiar tu decisión aquí: <button type="button" class="como-enlace" data-abrir-cookies>Configurar cookies</button>.</p>
 <!--SI:BORRADOR--><p class="borrador"><strong>Para la abogada:</strong> revisar este texto cada vez que se agregue una herramienta nueva, por ejemplo publicidad.</p><!--FIN:BORRADOR-->

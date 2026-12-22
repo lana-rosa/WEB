@@ -6,7 +6,7 @@ Uso:   python3 preparar.py
 Prueba: python3 preparar.py --config pruebas/configuracion-ejemplo.txt
 No necesita instalar nada. Si falta un dato, lo dice y no arma nada.
 """
-import argparse, base64, datetime, html, json, re, shutil, sys
+import argparse, base64, datetime, hashlib, html, json, re, shutil, sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
@@ -38,6 +38,7 @@ FORMATOS = {
     'SUPABASE_URL': (r'https://[a-z0-9-]+\.supabase\.co', 'como https://abcdefgh.supabase.co, sin nada después'),
     'GTM_ID': (r'GTM-[A-Z0-9]+', 'empieza con GTM-'),
     'TIENDA_ABIERTA': (r'si|no', 'si o no'),
+    'PAGO_EN_LINEA': (r'si|no', 'si o no'),
     'POLITICAS_REVISADAS': (r'si|no', 'si o no'),
 }
 
@@ -89,7 +90,7 @@ def revisar(c):
     # los nombres que deben existir son los de la configuración vacía original
     esperados = set(re.findall(r'^([A-Z_0-9]+) *=', (RAIZ / 'pruebas/configuracion-ejemplo.txt').read_text(encoding='utf-8'), re.M))
     errores = []
-    for k in ('TIENDA_ABIERTA', 'POLITICAS_REVISADAS', 'LETRA_TITULOS', 'FORMA', 'SECCIONES', 'PAGINAS'):
+    for k in ('TIENDA_ABIERTA', 'PAGO_EN_LINEA', 'POLITICAS_REVISADAS', 'LETRA_TITULOS', 'FORMA', 'SECCIONES', 'PAGINAS'):
         c[k] = c.get(k, '').lower().replace('í', 'i').replace('á', 'a')
     for k in sorted(esperados):
         v = c.get(k, '')
@@ -111,6 +112,14 @@ def revisar(c):
     for x in c.get('ENVIOS', '').split('|'):
         if x.strip() and not re.fullmatch(r'[^:]+:\s*\d+', x.strip()):
             errores.append(f'ENVIOS: «{x.strip()}» debe ser zona, dos puntos y el valor sin puntos ni signos. Ejemplo: Resto de Colombia: 18000')
+    zonas = [x.split(':')[0].strip() for x in partir(c.get('ENVIOS', ''))]
+    if len(set(zonas)) < len(zonas):
+        errores.append('ENVIOS: hay dos zonas con el mismo nombre')
+    if c['PAGO_EN_LINEA'] == 'si':
+        if not zonas and not c.get('RECOGER'):
+            errores.append('PAGO_EN_LINEA: llena ENVIOS (o RECOGER). Para cobrar, la página tiene que saber cuánto vale el envío')
+        if c['TIENDA_ABIERTA'] == 'si' and c['POLITICAS_REVISADAS'] != 'si':
+            errores.append('PAGO_EN_LINEA: al cobrar se guardan datos de quien compra. Primero la abogada revisa las políticas y luego pones POLITICAS_REVISADAS = si')
     if es_clave_secreta(c.get('SUPABASE_CLAVE_PUBLICA', '')):
         errores.append('SUPABASE_CLAVE_PUBLICA: esa es una clave SECRETA. Bórrala, cámbiala en Supabase y usa la pública (sb_publishable_)')
     if errores:
@@ -253,9 +262,9 @@ def main():
     paginas = [x for x in c['PAGINAS'] if (x != 'blog' or articulos) and (x != 'sobre' or c['SOBRE_TEXTO'])]
 
     envios = derivar(c)
-    abierta = c['TIENDA_ABIERTA'] == 'si'
+    abierta, pago = c['TIENDA_ABIERTA'] == 'si', c['PAGO_EN_LINEA'] == 'si'
     activas = {n for n, si in {
-        'ABIERTA': abierta, 'CERRADA': not abierta, 'BORRADOR': c['POLITICAS_REVISADAS'] == 'no',
+        'ABIERTA': abierta, 'CERRADA': not abierta, 'PAGO': pago, 'SIN_PAGO': not pago, 'PEDIDOS': abierta or pago, 'BORRADOR': c['POLITICAS_REVISADAS'] == 'no',
         'GTM': c['GTM_ID'], **{k: c[k] for k in (*ENLACES, 'MEDIOS_PAGO', 'ENVIOS', 'RECOGER')}, 'REDES': any(c[k] for k in ENLACES[:4]),
         'ENTREGA': c['ENVIOS'] or c['RECOGER'], 'VER_OPINIONES': c['OPINIONES'] and 'opiniones' in c['SECCIONES'], 'VERIFICACION': c['GOOGLE_VERIFICACION'],
         **{('' if x in paginas else 'SIN_') + 'PAG_' + x.upper(): True for x in PAGINAS}, 'ANUNCIOS': c['ANUNCIOS'], 'FRASE_RESALTADA': c['FRASE_RESALTADA'],
@@ -318,13 +327,17 @@ def main():
         pagina = cambiar(pagina, {**textos, 'TITULO': titulo, 'DESCRIPCION': cambiar(datos['descripcion'], textos), 'URL': url + datos['ruta']}, True)
         pagina = pagina.replace('[[NEGOCIO]]', js(negocio))
         f.write_text(pagina, encoding='utf-8')
+        if datos['ruta'] == '/politicas/':  # huella del texto: queda en cada pedido para saber qué políticas aceptó la persona
+            version = hashlib.sha256(re.search(r'<h1>.*</section>', pagina, re.S)[0].encode()).hexdigest()[:12]
 
     for f in a.salida.rglob('*'):
         if f.name in ('tienda.css', 'robots.txt', 'llms.txt', 'icono.svg') and 'fonts' not in f.parts:
             f.write_text(cambiar(condiciones(f.read_text(encoding='utf-8'), activas), textos), encoding='utf-8')
     publico = {'nombre': c['NOMBRE_TIENDA'], 'url': url, 'whatsapp': c['WHATSAPP'], 'supabaseUrl': c['SUPABASE_URL'],
                'supabaseClave': c['SUPABASE_CLAVE_PUBLICA'], 'gtm': c['GTM_ID'], 'abierta': abierta,
-               'envios': [{'zona': z, 'precio': v} for z, v in envios], 'recoger': c['RECOGER']}
+               'envios': [{'zona': z, 'precio': v} for z, v in envios], 'recoger': c['RECOGER'], 'pago': pago}
+    # Lo lee la función «pagos» de Supabase para cobrar el envío correcto
+    (a.salida / 'tarifas.json').write_text(json.dumps({'pago': pago, 'abierta': abierta, 'envios': publico['envios'], 'recoger': bool(c['RECOGER']), 'politicas': version}, ensure_ascii=False), encoding='utf-8')
     (a.salida / 'js/configuracion.js').write_text('window.TIENDA = ' + js(publico) + ';\n', encoding='utf-8')
     (a.salida / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
