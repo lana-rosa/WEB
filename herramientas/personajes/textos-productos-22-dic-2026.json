@@ -532,7 +532,11 @@
   "id": "dcf0d6e9-5d8e-4a59-89a9-5a19c18a8330",
   "nombre_actual": "Gato Separador de Libros",
   "nombre_nuevo": "Separador de libros con gatito",
-  "descripcion": "Un separador de libros tejido a mano con forma de gatito, ideal para acompañar tus momentos de lectura. Su diseño práctico y artesanal permite marcar tus páginas favoritas y añadir un detalle especial a tus libros."
+  "descripcion": "Un separador de libros tejido a mano con forma de gatito, ideal para acompañar tus momentos de lectura. Su diseño práctico y artesanal permite marcar tus páginas favoritas y añadir un detalle especial a tus libros.",
+  "especificacion_cambia": {
+   "antes": "Material: Hilo de algodón/acrílico y relleno sintético",
+   "despues": "Material: Hilo de algodón/acrílico"
+  }
  },
  {
   "n": 73,
