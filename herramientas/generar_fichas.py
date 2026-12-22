@@ -52,7 +52,7 @@ def esc(t):
 
 
 IDS_FIGURA_PUBLICA = {'f4e20b3c-666a-4ec2-a4c8-656f46ee7604', 'efc61b6c-66fc-4307-8e33-c0728aff61ef'}   # Messi y Michael Jackson (igual que tienda.html)
-AVISO_PERSONAJE = 'Esta creación está inspirada en {pj}, elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.'
+AVISO_PERSONAJE = 'Esta pieza artesanal está inspirada en {pj} y ha sido elaborada completamente a mano mediante la técnica de crochet. Cada pieza es única y puede presentar pequeñas variaciones propias de su proceso de elaboración artesanal. Es una interpretación artística independiente, no es un producto oficial.'
 AVISO_FIGURA = 'Pieza artesanal tejida a mano, inspirada en una figura pública. Es una creación artesanal independiente y no corresponde a un producto oficial.'
 
 

@@ -1373,7 +1373,7 @@ function inicializarBuscadorTienda() {
         <p class="calificacion-modal" id="modal-calificacion"></p>
         <p class="precio-modal" id="modal-precio"></p>
         <p class="descripcion-modal" id="modal-descripcion"></p>
-        <p class="aviso-personaje" id="modal-aviso-personaje" hidden>Esta creación está inspirada en un personaje de ficción, elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.</p>
+        <p class="aviso-personaje" id="modal-aviso-personaje" hidden>Esta pieza artesanal está inspirada en un personaje de ficción y ha sido elaborada completamente a mano mediante la técnica de crochet. Cada pieza es única y puede presentar pequeñas variaciones propias de su proceso de elaboración artesanal. Es una interpretación artística independiente, no es un producto oficial.</p>
         <div class="fila-compra" id="modal-fila-compra">
           <div class="cantidad-producto">
             <button type="button" id="modal-menos" aria-label="Menos">−</button>
@@ -1484,7 +1484,7 @@ var RESENAS_POR_PRODUCTO = {};
     var inspEl = document.getElementById('modal-inspirado');
     inspEl.textContent = pjNombre && !mPj ? 'Inspirado en ' + pjNombre : '';
     inspEl.hidden = !inspEl.textContent;
-    var textoPj = pjNombre ? 'Esta creación está inspirada en ' + pjNombre + ', elaborada completamente a mano, y presenta una interpretación artística. Cada creación es única y puede presentar variaciones propias de su elaboración manual. No es un producto oficial.' : avisoPj.dataset.textoPersonaje;
+    var textoPj = pjNombre ? 'Esta pieza artesanal está inspirada en ' + pjNombre + ' y ha sido elaborada completamente a mano mediante la técnica de crochet. Cada pieza es única y puede presentar pequeñas variaciones propias de su proceso de elaboración artesanal. Es una interpretación artística independiente, no es un producto oficial.' : avisoPj.dataset.textoPersonaje;
     avisoPj.textContent = esFiguraPublica ? 'Pieza artesanal tejida a mano, inspirada en una figura pública. Es una creación artesanal independiente y no corresponde a un producto oficial.' : textoPj;
     avisoPj.hidden = !(esFiguraPublica || (window.PRODUCTOS_PERSONAJE && window.PRODUCTOS_PERSONAJE.has(id)));
     var persFicha = window.datosPersonalizado({ id: id, nombre: producto.nombre });
