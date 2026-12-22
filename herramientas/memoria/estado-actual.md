@@ -44,4 +44,4 @@
 
 - **Casilla sin retracto (10-dic-2026):** la web ya la muestra a quien paga un personalizado (#914). Migración 43 aplicada y `crear-pago-wompi` v38 desplegado (10-dic): el servidor ya la exige. Falta probar un pedido personalizado real.
 
-- **Diseño de patrones (20-dic-2026; sigue en «Diseño de patrones 2»):** `diseno-patrones.md` (resumen y texto de arranque). Diseñador privado (motor, 3D, plantillas de animal y persona, hilos de la Mercería, avance en la cuenta) y modo feria privado (https://claude.ai/artifact/AuNjrCSaYRnPCUXjiJV7rs). LAROVA después de la feria. Nunca usar patrones comprados ni de Telegram.
+- **Diseño de patrones (22-dic-2026; sigue en «Diseño de patrones 3»):** `diseno-patrones.md` (Estado al 22-dic y texto de arranque). Diseñador privado (v50), modo feria y prueba de «Arma tu muñeco» (código web guardado en la rama `claude/arma-muneco-pendiente`, sin poner en Personaliza hasta el sí de Jennifer). Pedidos: dinosaurio 30 cm chenille v14 y perrito «vaquita» v3.10 en `herramientas/disenador-patrones/pedidos/`. Simulación del tejido (`simular.js`). Nunca usar patrones comprados ni de Telegram; LAROVA después de la feria.

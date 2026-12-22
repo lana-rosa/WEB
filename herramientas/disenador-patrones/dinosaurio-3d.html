@@ -1,0 +1,26 @@
+<title>Dinosaurio en 3D</title>
+<style>body{margin:0;background:#fff;font:16px system-ui}.caja{background:radial-gradient(circle at 50% 40%,#fff,#FBE4EF 80%);margin:10px;border-radius:20px}canvas{width:100%;height:86vh;display:block;touch-action:none}</style>
+<div class="caja"><canvas id="c"></canvas></div>
+<script src="vendor/three.min.js"></script><script src="motor.js"></script><script src="visor3d.js"></script><script src="plantilla.js"></script><script src="hilo3d.js"></script>
+<script>
+// Dinosaurio verde de 30 cm en chenille: las cuentas del patrón (muestra 6 pb × 4,5 vueltas en 4 cm).
+const M = window.LRMotor, VZ = window.LRVisor3D, m = {pb4: 6, v4: 4.5};
+const HEX = {VERDE: '#1f7a2e', PANZA: '#f5d130', LIMON: '#8bc34a', AMARILLO: '#e6b020'}, hexDe = c => HEX[c] || '#cccccc';
+const pieza = (cuentas, extra) => VZ.cuadritos(M.desdeCuentas(Object.assign({nombre: 'p', cuentas, color: () => 'VERDE'}, extra || {}), m), hexDe, (extra || {}).detalles);
+const v3 = (a, b, c) => [a, b, c], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const nor = a => mul(a, 1 / (Math.hypot(...a) || 1)), crz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const caras = [];
+// pone una pieza: origen = punto del anillo mágico; Y = hacia dónde crece; Z = hacia dónde mira la mitad de la vuelta
+function poner(geo, origen, Y, Z) {
+  Y = nor(Y); Z = nor(sub(Z, mul(Y, dot(Z, Y)))); const X = crz(Y, Z);
+  const T = p => add(origen, add(add(mul(X, p[0]), mul(Y, p[1])), mul(Z, p[2]))), R = n => add(add(mul(X, n[0]), mul(Y, n[1])), mul(Z, n[2]));
+  geo.q.forEach(c => caras.push({p: c.p.map(T), c: c.c, n: c.n ? R(c.n) : null, v: c.v, i: c.i}));
+}
+const PL=window.LRPlantillas; const r = PL.dinosaurioDePie({alto: 30, principal: 'VERDE', panza: 'PANZA', borde: 'LIMON', cresta: 'AMARILLO', blanco: 'BLANCO'}, m);
+HEX.BLANCO = '#ffffff';
+const piezas = r.piezas.map(p => ({key: p.parte, papel: p.papel, geo: VZ.cuadritos(p.res, hexDe, p.detalles)}));
+caras.push(...VZ.armar(piezas));
+window.vista = window.LRHilo3D.crear(document.getElementById('c'));
+vista.mostrarCaras(caras); vista.vista(-0.5, 0.12);
+</script>

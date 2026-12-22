@@ -1,0 +1,8 @@
+<style>body{margin:0;background:#fff}canvas{width:100vw;height:100vh;display:block}</style><canvas id="c"></canvas>
+<script src="/home/user/WEB/herramientas/disenador-patrones/vendor/three.min.js"></script><script src="/home/user/WEB/herramientas/disenador-patrones/hilo3d.js"></script><script src="/home/user/WEB/herramientas/disenador-patrones/simular.js"></script><script src="piezas.js"></script>
+<script>
+const nom=location.hash.slice(1),p=PIEZAS[nom];
+const r=resDe(p,v=>(p.blanco&&v<=p.blanco)?'W':'V');
+const out=LRSimular.pieza(r,{hexDe:c=>c==='W'?'#f4f1ea':'#1f7a2e',iteraciones:600});
+window.vista=LRHilo3D.crear(document.getElementById('c'));vista.mostrarCaras(out.caras);vista.vista(-Math.PI/2,0.1);window.listo=1;
+</script>

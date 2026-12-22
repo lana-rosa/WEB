@@ -19,7 +19,7 @@
   function aMitad(n, i) { return Math.abs((i + 0.5) / n - 0.5) * n; }
   function aInicio(n, i) { var t = (i + 0.5) / n; return Math.min(t, 1 - t) * n; }
   function pintaEn(n, i, desplaz) { return desplaz.some(function (d) { return i === ((Math.round(n / 2 + d - 0.5) % n) + n) % n; }); }
-  var PINTAS = [[-9, 2, 11], [-5, 7], [-11, 0, 9], [-6, 5], [-8, 3], [-4, 6], [-2, 5]];
+  var PINTAS = [[-10, 2, 10], [-6, 6], [-12, 0, 8], [-7, 5], [-8, 2], [-5, 5], [-3, 5]]; // pintitas del cuerpo de la versión 3 (20 cm)
   var OJOS = [6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 24];
 
   function perritoSentado(o, m) {
@@ -58,6 +58,12 @@
       { tipo: 'ojo', v: vOjo, t: (nOjo / 2 + sep / 2) / nOjo, mm: ojoMm },
       { tipo: 'nariz', v: Math.round((vNariz + vNariz2) / 2), t: 0.5, mm: narizMm }
     ];
+    // Bordados para el 3D: boquita en «w» debajo de la nariz y cachetes rosados junto a los ojos.
+    var vN = Math.round((vNariz + vNariz2) / 2), sB = o.alto / 20;
+    detCab.push({ tipo: 'boca', w: 0.08 * sB, puntos: [[vN - 0.6, 0.5], [0.9, 0.5], [0.5, 0.25], [0.9, 0]] });
+    detCab.push({ tipo: 'boca', w: 0.08 * sB, puntos: [[0.9, 0], [1.6, -0.1], [2.1, -0.18]] });
+    detCab.push({ tipo: 'boca', w: 0.08 * sB, puntos: [[0.9, 0], [1.6, 0.1], [2.1, 0.18]] });
+    [-1, 1].forEach(function (k) { detCab.push({ tipo: 'rubor', v: vOjo - 1.5, t: 0.5 + k * (sep / 2 / nOjo + 0.07), r: 0.8 * sB }); });
     piezas.push({ parte: 'cabeza', nombre: 'Cabeza con hocico', papel: 'cabeza-hocico', cantidad: 1, res: resCab, detalles: detCab,
       nota: 'Empieza por la punta del hocico (V1 a V' + mFin + ', ' + base.toLowerCase() + '). El inicio de cada vuelta (tu marcador) queda en el centro de abajo, bajo el mentón; la frente queda en la mitad de la vuelta. Rellena antes de cerrar.' });
     armado.push('Ojos de ' + ojoMm + ' mm entre V' + vOjo + ' y V' + (vOjo + 1) + ' de la cabeza, con ' + sep + ' pb de separación: el centro de la frente está entre el punto ' + (nOjo / 2) + ' y el ' + (nOjo / 2 + 1) + ' de la V' + vOjo + '; un ojo entre los puntos ' + (nOjo / 2 - sep / 2) + ' y ' + (nOjo / 2 - sep / 2 + 1) + ', el otro entre los puntos ' + (nOjo / 2 + sep / 2) + ' y ' + (nOjo / 2 + sep / 2 + 1) + '.');
@@ -67,7 +73,7 @@
     var Bm = r6(60 * sW), Nk = Math.min(Bm - 6, r6(36 * sW)), cue = hasta(6, Bm, 6), dFin = cue.length;
     cue = cue.concat(veces(Bm, Math.max(2, Math.round(10 * sH))));
     var T = Math.max(4, Math.round(18 * sH)), D = (Bm - Nk) / 6, n = Bm, decs = {};
-    for (var j = 0; j < D; j++) decs[Math.round((j + 0.5) * T / D)] = true;
+    var pasoD = Math.max(2, Math.floor(T / (D + 0.5))); for (var j = 0; j < D; j++) decs[1 + j * pasoD] = true; // como la versión 3: V22, V26, V30 y V34 a 20 cm
     for (var k = 0; k < T; k++) { if (decs[k]) n -= 6; cue.push(n); }
     var inicioLomo = dFin + 3, cadaPinta = Math.max(2, Math.round(3 * sH)), filasPinta = {};
     if (o.pintas) for (var f = dFin + 5, q = 0; f < cue.length - 3; f += cadaPinta, q++) filasPinta[f] = PINTAS[q % PINTAS.length].map(function (d) { return d * Bm / 60; });
@@ -86,13 +92,15 @@
     // ---------- PATAS DELANTERAS ----------
     var P = r6(24 * sW), L = Math.min(P - 3, r3(18 * sW)), d1 = Math.max(1, Math.round((P - L) * 2 / 3)), d2 = P - L - d1;
     var pat = hasta(6, P, 6).concat(veces(P, Math.max(1, Math.round(3 * sH)))), vd = {};
-    pat.push(P - d1); vd[pat.length] = { centro: 0.5, ancho: (2 * d1 + 2) / P };
-    if (d2 > 0) { pat.push(L); vd[pat.length] = { centro: 0.5, ancho: (2 * d2 + 2) / (P - d1) }; }
+    pat.push(P - d1); vd[pat.length] = { centro: 0.5, ancho: 2 * d1 / P }; // disminuciones juntas al frente: «8 pb, 4 dism, 8 pb»
+    if (d2 > 0) { pat.push(L); vd[pat.length] = { centro: 0.5, ancho: 2 * d2 / (P - d1) }; }
     var largoPata = Math.max(pat.length + 4, Math.round(24 * sH));
     while (pat.length < largoPata) pat.push(L);
-    var filasPata = {}; if (o.pintas) [0.45, 0.6, 0.75, 0.9].forEach(function (fr, x) { filasPata[Math.round(largoPata * fr)] = [[1], [-2], [2], [-1]][x]; });
+    var filasPata = {}, iniP = Math.round(largoPata * 0.46), pasoP = Math.max(2, Math.round(largoPata / 6));
+    if (o.pintas) [[1], [-3], [1], [-1]].forEach(function (d, x) { var f = iniP + x * pasoP; if (f <= largoPata) filasPata[f] = d; }); // como la versión 3: V11, V15, V19 y V23
     var resPat = M.desdeCuentas({ nombre: 'Pata delantera', cuentas: pat, ventanas: vd, color: function (v, n, i) { return pintaEn(n, i, filasPata[v] || []) ? dos : base; } }, m);
     var vU = P / 6, detPat = [-0.07, 0, 0.07].map(function (d) { return { tipo: 'una', v: Math.max(1, vU - 1), v2: vU + 1, t: 0.5 + d }; });
+    detPat.push({ tipo: 'aplanar' }); // arriba se aplana y se une con pb: en el 3D queda cerrada
     piezas.push({ parte: 'patad', nombre: 'Patas delanteras', papel: 'patas-delanteras', cantidad: 2, res: resPat, detalles: detPat,
       nota: 'El frente de la patita es la mitad de la vuelta (donde están las disminuciones). Rellena el pie y casi toda la pata. Al final, aplana con las disminuciones hacia adelante y une los dos lados con ' + Math.floor(L / 2) + ' pb. Uñitas bordadas.' });
 
@@ -118,12 +126,13 @@
       var El = r3(18 * sW); ore = [6]; for (var xl = 9; xl <= El; xl += 3) ore.push(xl);
       ore = ore.concat(veces(El, Math.max(6, Math.round(16 * sH)))).concat([r3(El * 0.84), r3(El * 0.67)]);
     } else {
-      ore = [6, 6]; for (var y = 12; y <= E; y += 6) { ore.push(y); ore.push(y); }
-      ore = ore.concat(veces(E, Math.max(1, Math.round(3 * sH)))).concat(veces(r3(E * 0.875), 2)).concat(veces(r3(E * 0.75), Math.max(2, Math.round(4 * sH))));
+      // ovalada (v3.10, 20-dic): crece rápido (redonda abajo), sigue derecha (más larga que ancha) y cierra rápido (redonda arriba, sin punta)
+      var Eo = r3(21 * sW); ore = hasta(6, Eo - 3, 6).concat([Eo]).concat(veces(Eo, Math.max(4, Math.round(8 * sH)))).concat([r3(Eo * 0.86), r3(Eo * 0.57)]);
     }
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
     piezas.push({ parte: 'oreja', nombre: NOMBRE_O[tipoO] || 'Orejas', papel: PAPEL_O[tipoO] || 'orejas-caidas', cantidad: 2, res: resOre,
+      detalles: tipoO === 'redondas' ? [{ tipo: 'redonda' }] : tipoO === 'caidas' ? [{ tipo: 'ovalada' }] : undefined,
       nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. Deja hebra larga para coser.' });
 
     // ---------- COLA ----------
@@ -179,7 +188,23 @@
     var vOjo = Math.round(rectas - 1), nOjo = cab[vOjo - 1], sep = par(nOjo * 0.2);
     var ojoMm = OJOS.reduce(function (a, b) { var obj = 12 * o.alto / 20; return Math.abs(b - obj) < Math.abs(a - obj) ? b : a; });
     piezas.push({ parte: 'cabeza', nombre: 'Cabeza', papel: 'cabeza-persona', cantidad: 1, res: resCab,
-      detalles: [{ tipo: 'ojo', v: vOjo, t: (nOjo / 2 - sep / 2) / nOjo, mm: ojoMm }, { tipo: 'ojo', v: vOjo, t: (nOjo / 2 + sep / 2) / nOjo, mm: ojoMm }],
+      detalles: (function () {
+        var tO = sep / 2 / nOjo, sB = o.alto / 20, d = [{ tipo: 'ojo', v: vOjo, t: 0.5 - tO, mm: ojoMm }, { tipo: 'ojo', v: vOjo, t: 0.5 + tO, mm: ojoMm }];
+        // Bordados para el 3D: cejas finas, sonrisa y cachetes rosados (en el muñeco se bordan).
+        [-1, 1].forEach(function (k) {
+          var c = 0.5 + k * tO;
+          var cc = c - k * 0.012;
+          d.push({ tipo: 'ceja', w: 0.12 * sB, color: '#4a3328', puntos: [[vOjo - 2.1, cc - 0.034], [vOjo - 2.6, cc - 0.012], [vOjo - 2.6, cc + 0.012], [vOjo - 2.2, cc + 0.034]] });
+          d.push({ tipo: 'rubor', v: vOjo + 1.8, t: c + k * 0.015, r: 0.65 * sB });
+        });
+        // Mechones: líneas suaves de sombra que bajan desde la coronilla (el pelo se ve peinado).
+        [0.06, 0.16, 0.26, 0.34, 0.66, 0.74, 0.84, 0.94].forEach(function (t) {
+          var fin = Math.abs(t - 0.5) < 0.2 ? tope + 0.5 : (largo ? V - 1 : finPeloCorto - 0.5), curva = (t < 0.5 ? -1 : 1) * 0.02;
+          d.push({ tipo: 'ceja', sombra: true, w: 0.11 * sB, puntos: [0, 0.2, 0.4, 0.6, 0.8, 1].map(function (u) { return [1.2 + (fin - 1.2) * u, t - curva + 2 * curva * u * u]; }) });
+        });
+        d.push({ tipo: 'boca', w: 0.085 * sB, color: '#7a3346', puntos: [[vOjo + 2.5, 0.455], [vOjo + 3.2, 0.475], [vOjo + 3.4, 0.5], [vOjo + 3.2, 0.525], [vOjo + 2.5, 0.545]] });
+        return d;
+      })(),
       nota: 'Empieza por la coronilla. El inicio de cada vuelta (tu marcador) queda atrás, en la nuca; la cara queda en la mitad de la vuelta. Pon los ojos antes de rellenar y cierra.' });
     armado.push('Ojos de ' + ojoMm + ' mm entre V' + vOjo + ' y V' + (vOjo + 1) + ' de la cabeza, con ' + sep + ' pb de separación: la cara está entre el punto ' + (nOjo / 2) + ' y el ' + (nOjo / 2 + 1) + '; un ojo entre los puntos ' + (nOjo / 2 - sep / 2) + ' y ' + (nOjo / 2 - sep / 2 + 1) + ', el otro entre los puntos ' + (nOjo / 2 + sep / 2) + ' y ' + (nOjo / 2 + sep / 2 + 1) + '.');
     armado.push('Cejas, boca y nariz bordadas; si quieres, un toque de rubor rosado bajo los ojos.');
@@ -194,7 +219,8 @@
       var Wm = r6(36 * sW), mel = [6, 12, 18, 24]; for (var x = 30; x <= Wm; x += 6) mel.push(x);
       mel = mel.concat(veces(Wm, Math.max(4, Math.round(16 * sH))));
       var resMel = M.desdeCuentas({ nombre: 'Melena', cuentas: mel, color: function () { return pelo; }, plana: true }, m);
-      piezas.push({ parte: 'melena', nombre: 'Melena', papel: 'melena', cantidad: 1, res: resMel, nota: 'Pieza plana, sin rellenar: se cose en la parte de atrás de la cabeza desde la coronilla y cae hasta los hombros. Puedes agregar rizos o mechones encima.' });
+      piezas.push({ parte: 'melena', nombre: 'Melena', papel: 'melena', cantidad: 1, res: resMel,
+        detalles: [0.08, 0.2, 0.32, 0.44, 0.56, 0.68, 0.8, 0.92].map(function (t, k) { var nV = resMel.vueltas.length; return { tipo: 'ceja', sombra: true, w: 0.11 * o.alto / 20, puntos: [0, 0.2, 0.4, 0.6, 0.8, 1].map(function (u) { return [1 + (nV - 1.3) * u, t + (k % 2 ? 0.012 : -0.012) * Math.sin(Math.PI * u)]; }) }; }), nota: 'Pieza plana, sin rellenar: se cose en la parte de atrás de la cabeza desde la coronilla y cae hasta los hombros. Puedes agregar rizos o mechones encima.' });
     }
 
     // ---------- TORSO: empieza en la cadera; el inicio de la vuelta queda atrás ----------
@@ -250,6 +276,110 @@
     oso: { hocico: 'corto', orejas: 'redondas', cola: 'bolita' },
     conejo: { hocico: 'muycorto', orejas: 'largas', cola: 'bolita' }
   };
-  var exp = { perritoSentado: perritoSentado, animalSentado: perritoSentado, personaDePie: personaDePie, ESPECIES: ESPECIES };
+
+  /* «Dinosaurio de pie» (pedido de un cliente, diseño propio del cliente; patrón de Lana Rosa del 20-dic-2026).
+     Base: 30 cm en chenille con muestra de 6 pb × 4,5 vueltas en 4 cm; todo se escala con el alto y la muestra.
+     A 30 cm con esa muestra da exactamente el patrón que se le entregó a Jennifer (dinosaurio-30cm-chenille.html).
+     o: { alto, principal, panza, borde, cresta, blanco } (etiquetas de color) */
+  function dinosaurioDePie(o, m) {
+    var w = 4 / m.pb4, h = 4 / m.v4, sW = (o.alto / 30) * ((4 / 6) / w), sH = (o.alto / 30) * ((4 / 4.5) / h);
+    var V = o.principal, piezas = [], armado = [], uno = function (c) { return function () { return c; }; };
+    var esBase = Math.abs(sW - 1) < 0.02 && Math.abs(sH - 1) < 0.02;
+    function fijar(res, filas) { // reemplaza el texto de vueltas que no salen de un anillo (panza, hojitas)
+      filas.forEach(function (f, k) { var vu = res.vueltas[k]; if (!vu) return; vu.tramos = [{ color: f[0], texto: f[1] }]; vu.texto = 'V' + vu.v + ' (' + vu.n + '): ' + f[0] + ' ' + f[1]; });
+      return res;
+    }
+    // ---------- CABEZA, CUELLO Y CUERPO EN UNA SOLA PIEZA (técnica general: inicio en óvalo, disminuciones del mentón
+    //            juntas al frente para la curva del cuello, aumentos de la barriga al frente) ----------
+    // cabeza (22-dic): coronilla redonda con anillo mágico y TROMPA: los aumentos de 2 vueltas van juntos al frente (sale un bulto
+    // redondo hacia adelante, debajo de los ojos); después el mentón se cierra al frente, hasta el cuello
+    var vb = {}, mk0 = {}, txt = [], c0 = 2;
+    // v13 (21-dic, probada con la simulación del tejido): coronilla que crece de a 8 (queda redonda y no en punta), una vuelta recta
+    var Cr = r6(36 * sW), cc = [6, 12]; while (cc[cc.length - 1] < Cr) cc.push(Math.min(Cr, cc[cc.length - 1] + 8));
+    var nCr = cc.length; cc = cc.concat(veces(Cr, Math.max(1, Math.round(1 * sH)))); var vMi = cc.length + 1;
+    for (var km = 0; km < Math.max(1, Math.round(2 * sH)); km++) { var pm = cc[cc.length - 1]; cc.push(pm + 6); vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 12 / pm) }; }
+    var Hm = cc[cc.length - 1];
+    cc = cc.concat(veces(Hm, Math.max(1, Math.round(1 * sH)))); var vHf = cc.length, vOjo = nCr;
+    var Nk = Math.max(12, 2 * Math.round(13 * sW));
+    for (var q = 1; q <= 3; q++) { var pv = cc[cc.length - 1], nv = Math.round(Hm - (Hm - Nk) * q / 3), dq = pv - nv; if (dq <= 0) continue; cc.push(nv); vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 3 * dq / pv) }; } // mentón, todo al frente
+    cc = cc.concat(veces(Nk, Math.max(3, Math.round(4 * sH)))); var vCf = cc.length; // cuello largo y delgado (22-dic)          // fin del cuello
+    var Bm = r6(Math.max(Nk + 12, 54 * sW)), paso0 = 0;
+    while (cc[cc.length - 1] < Bm) {
+      // forma de pera (21-dic): crece despacio, de a 3 puntos por vuelta; una vuelta al frente (barriga) y otra repartida (costados)
+      var pb0 = cc[cc.length - 1], d0 = Math.max(1, Math.round(4 * sW)); if (pb0 + d0 > Bm) d0 = Bm - pb0;
+      cc.push(pb0 + d0); if (paso0 % 2 === 0) vb[cc.length] = { centro: 0.5, ancho: Math.min(1, 4 * d0 / pb0) }; // barriga al frente
+      paso0++;
+    }
+    var vBi = cc.length + 1; cc = cc.concat(veces(Bm, Math.max(2, Math.round(2 * sH)))); var vBf = cc.length;
+    var corB = {}; hasta(Bm - 6, 6, -6).forEach(function (x) { cc.push(x); corB[cc.length] = 0; });
+    var nB = cc.length, resCC = M.desdeCuentas({ nombre: 'Cabeza y cuerpo', cuentas: cc, ventanas: vb, marcas: mk0, corre: corB, color: uno(V), cerrada: true }, m);
+    txt.forEach(function (t, k) { var vu = resCC.vueltas[k]; vu.tramos = [{ color: t[0], texto: t[1] }]; vu.texto = 'V' + vu.v + ' (' + vu.n + '): ' + t[0] + ' ' + t[1]; });
+    piezas.push({ parte: 'cabezacuerpo', nombre: 'Cabeza, cuello y cuerpo', papel: 'dino-cabezacuerpo', cantidad: 1, res: resCC, detalles: [{ tipo: 'zonas', vHf: vHf, vCf: vCf, vBf: vBf, vOjo: vOjo, c0: c0, vMi: vMi }],
+      nota: 'Una sola pieza, de arriba hacia abajo. Empieza en la coronilla con anillo mágico. El inicio de cada vuelta (tu marcador) queda atrás, en la nuca y luego en la espalda; la trompa y la barriga quedan en la mitad de la vuelta. V1 a V' + (vMi - 1) + ': coronilla redonda. V' + vMi + ' a V' + vHf + ': trompa (los aumentos van juntos al frente y sale un bulto redondo hacia adelante, debajo de los ojos). V' + (vHf + 1) + ' a V' + vCf + ': mentón y cuello (las disminuciones van juntas al frente, bajo el hocico, y así la cabeza queda echada hacia adelante). V' + (vCf + 1) + ' a V' + vBf + ': barriga (los aumentos van al frente). Después se cierra la base. Pon los ojos antes de rellenar la cabeza; rellena a medida que avanzas y, antes de las últimas 3 vueltas, pon en la base un círculo de cartón o plástico de unos ' + Math.round(Bm * (4 / m.pb4) / Math.PI * 0.8) + ' cm.' });
+    // ---------- OJOS ----------
+    piezas.push({ parte: 'ojo', nombre: 'Ojos', papel: 'dino-ojo', cantidad: 2,
+      res: M.desdeCuentas({ nombre: 'Ojo', cuentas: hasta(6, r6(12 * sW), 6), color: uno(o.blanco), plana: true }, m),
+      nota: 'Círculo plano: cierra con pd y deja hebra. Pon un ojo de seguridad café en el centro y engánchalo a la cabeza antes de rellenar.' });
+    // ---------- PANZA: óvalo alrededor de una cadeneta ----------
+    var L = Math.max(3, Math.round(5 * sW)), R = Math.max(3, Math.round(6 * sH)), nBo = R >= 5 ? 2 : 1, cp = [2 * L + 4]; // grande, con borde ancho (22-dic)
+    for (var r = 2; r <= R; r++) cp.push(cp[r - 2] + 6);
+    var filasP = [[o.panza, 'cad ' + (L + 2) + '; desde la 2.ª cad: ' + L + ' pb; 3 pb en la última cad; por el otro lado de la cadeneta: ' + (L - 1) + ' pb y 2 pb en la última']];
+    for (var r2 = 2; r2 <= R; r2++) {
+      var k = r2 - 2, g = k ? '(' + k + ' pb, 1 aum)' : '1 aum', g3 = k ? '(' + k + ' pb, 1 aum) ×3' : '3 aum', g2 = k ? '(' + k + ' pb, 1 aum) ×2' : '2 aum';
+      filasP.push([r2 > R - nBo ? o.borde : o.panza, g + ', ' + (L - 1) + ' pb, ' + g3 + ', ' + (L - 1) + ' pb, ' + g2 + (r2 === R ? '. Cierra con pd' : '')]);
+    }
+    piezas.push({ parte: 'panza', nombre: 'Panza', papel: 'dino-panza', cantidad: 1, detalles: [{ tipo: 'panza', largo: +((L + 1) * w + 2 * R * h).toFixed(2), ancho: +((2 * R + 1) * h).toFixed(2), bordes: nBo }],
+      res: fijar(M.desdeCuentas({ nombre: 'Panza', cuentas: cp, color: function (v) { return v > R - nBo ? o.borde : o.panza; }, plana: true }, m), filasP),
+      nota: 'Pieza ovalada, tejida alrededor de una cadeneta; las últimas ' + nBo + ' vueltas son el borde. Con el chenille queda como una copita suave, que se acomoda sobre la barriga redonda. Va cosida al frente del cuerpo, de debajo del mentón hasta entre las piernas, con el borde hacia afuera. Las «S» se bordan al final con hilo delgado.' });
+    // ---------- PIERNAS: pie hacia adelante y talón con filas cortas (técnica general del crochet) ----------
+    var Pm = r6(24 * sW), Pl = Pm - 3, pie = hasta(6, Pm, 6), vp = {};
+    pie = pie.concat(veces(Pm, Math.max(3, Math.round(5 * sH)))); var vPie = pie.length; // pie largo (v6): con el chenille 3 vueltas daban un pie redondo y corto
+    pie.push(Pm); var vTal = pie.length;                                   // vuelta del talón
+    pie.push(Pl); vp[pie.length] = { centro: 0.5, ancho: 6 / Pm };          // empeine: 3 dism al frente
+    var Pl2 = Pl - 3; pie.push(Pl2); vp[pie.length] = { centro: 0.5, ancho: 6 / Pl }; // y 3 más: la pierna queda más delgada que el pie
+    pie = pie.concat(veces(Pl2, Math.max(2, Math.round(3 * sH))));
+    var mitad = Pm / 2, nf = Math.max(3, Math.round(4 * sH)), filas = [];
+    for (var fi = 0; fi < nf; fi++) filas.push('fila ' + (fi + 1) + ': gira, salta el 1.er punto y teje ' + Math.max(3, mitad - 1 - 2 * fi) + ' pb');
+    var talon = 'TALÓN: teje ' + Pm / 4 + ' pb (llegas al costado del pie); ' + filas.join('; ') + '; gira y teje pb alrededor hasta cerrar la vuelta, tomando también los bordes de las filas cortas: deben quedar ' + Pm + ' pb (si te da otro número, ajusta con 1 aum o 1 dism atrás, en el talón)';
+    var resPie = M.desdeCuentas({ nombre: 'Pierna', cuentas: pie, ventanas: vp, color: uno(V) }, m);
+    resPie.vueltas[vTal - 1].tramos = [{ color: V, texto: talon }]; resPie.vueltas[vTal - 1].texto = 'V' + vTal + ' (' + Pm + '): ' + V + ' ' + talon;
+    piezas.push({ parte: 'pierna', nombre: 'Piernas', papel: 'dino-pierna', cantidad: 2, res: resPie, vPie: vPie,
+      nota: 'Empieza por la punta del pie. El inicio de cada vuelta (tu marcador) queda abajo, en el centro de la planta. De la V1 a la V' + vPie + ' se teje el pie, que apunta hacia adelante; en la V' + vTal + ' se hace el talón con filas cortas de ida y vuelta, que doblan la pieza como una «L»; desde la V' + (vTal + 1) + ' sube la pierna derecha (las disminuciones de la V' + (vTal + 1) + ' y la V' + (vTal + 2) + ' quedan al frente, en el empeine, y la pierna queda más delgada que el pie). Antes de rellenar pon en la planta un óvalo de cartón o plástico de unos ' + Math.round(vPie * h * 0.8) + ' × ' + Math.round(Pm * w / Math.PI * 0.8) + ' cm. Rellena firme. Deditos: 2 líneas bordadas sobre la punta del pie.' });
+    // ---------- BRAZOS ----------
+    var Ah = r3(12 * sW), Ab = Math.min(Ah - 3, r3(9 * sW)), bra = hasta(6, Ah, 6), cb = {}; // más delgados (21-dic): mano 12, brazo 9
+    bra = bra.concat(veces(Ah, Math.max(1, Math.round(2 * sH)))); bra.push(Ab); bra = bra.concat(veces(Ab, Math.max(3, Math.round(8 * sH))));
+    piezas.push({ parte: 'brazo', nombre: 'Brazos', papel: 'dino-brazo', cantidad: 2,
+      res: M.desdeCuentas({ nombre: 'Brazo', cuentas: bra, corre: cb, color: uno(V) }, m),
+      nota: 'Empieza por la mano. Rellena bien la mano y poquito el brazo. Para doblar el codo, a la mitad del brazo da 2 o 3 puntadas por dentro que junten los dos lados de la curva (alambre forrado solo si no es para niños pequeños).' });
+    // ---------- COLA: desde la punta, con los aumentos juntos abajo (técnica general): así se curva hacia arriba ----------
+    // v14 (21-dic): base mucho más gruesa, como en el diseño: crece de a 3 hasta la mitad y después de a 6 (se ensancha al llegar al cuerpo)
+    var Tb = r6(42 * sW), Tm = r3(Tb * 0.57), col = [6, 9, 12], ct = {};
+    while (col[col.length - 1] < Tb) { var pt0 = col[col.length - 1], dt = pt0 < Tm ? 3 : 6; col.push(Math.min(Tb, pt0 + dt)); ct[col.length] = { centro: 0, ancho: Math.min(1, 2 * dt / pt0) }; }
+    col = col.concat(veces(Tb, Math.max(1, Math.round(sH))));
+    piezas.push({ parte: 'cola', nombre: 'Cola', papel: 'dino-cola', cantidad: 1,
+      res: M.desdeCuentas({ nombre: 'Cola', cuentas: col, ventanas: ct, color: uno(V) }, m),
+      nota: 'Empieza por la punta. El inicio de cada vuelta (tu marcador) queda abajo, en la barriga de la cola: desde la V4 los aumentos de cada vuelta van juntos ahí, y así la cola se curva hacia arriba. Las últimas vueltas crecen de a 6 para que la base quede gruesa y se funda con el cuerpo. Rellena firme cerca de la base y poquito en la punta. La base queda abierta y se cose ancha contra la espalda baja.' });
+    // ---------- CRESTA Y HOJITAS ----------
+    var Cg = r6(18 * sW), Cm = r3(15 * sW), Cc = r6(12 * sW), red = [{ tipo: 'redonda' }];
+    piezas.push({ parte: 'petalo-g', nombre: 'Lóbulos grandes', papel: 'dino-petalo-g', cantidad: 5, detalles: red, res: M.desdeCuentas({ nombre: 'Lóbulo grande', cuentas: hasta(6, Cg, 6), color: uno(o.cresta), plana: true }, m), nota: 'Para la cabeza. Es un círculo plano: cierra con pd, dóblalo por la mitad, rellena apenas y cose el borde recto (queda un medio círculo gordito).' });
+    piezas.push({ parte: 'petalo-m', nombre: 'Lóbulos medianos', papel: 'dino-petalo-m', cantidad: 6, detalles: red, res: M.desdeCuentas({ nombre: 'Lóbulo mediano', cuentas: hasta(6, Cm - (Cm % 6 ? 3 : 0), 6).concat(Cm % 6 ? [Cm] : []), color: uno(o.cresta), plana: true }, m), nota: 'Para el cuello y la espalda. Círculo plano: dóblalo por la mitad y cose el borde recto.' });
+    piezas.push({ parte: 'petalo-c', nombre: 'Lóbulos chicos', papel: 'dino-petalo-c', cantidad: 5, detalles: red, res: M.desdeCuentas({ nombre: 'Lóbulo chico', cuentas: hasta(6, Cc, 6), color: uno(o.cresta), plana: true }, m), nota: 'Para la cola. Círculo plano: dóblalo por la mitad y cose el borde recto.' });
+    var hl = Math.max(6, Math.round(9 * sW)), hc = hl + 2, hoja = function (cad) { var pa = cad - 6; return 'cad ' + cad + ' · desde la 2.ª cad: 1 pd, 1 pb, 1 mpa, ' + pa + ' pa, 1 mpa, 1 pb · en la última cad: 3 pb · por el otro lado: 1 pb, 1 mpa, ' + pa + ' pa, 1 mpa, 1 pb, 1 pd'; };
+    piezas.push({ parte: 'hojas', nombre: 'Hojitas de la cola (espiga)', papel: 'dino-hoja', cantidad: 7,
+      res: fijar(M.desdeCuentas({ nombre: 'Hojitas', cuentas: [6, 9], color: uno(o.cresta), plana: true }, m), [[o.cresta, 'lados (6): ' + hoja(hl)], [o.cresta, 'punta (1): ' + hoja(hc)]]),
+      nota: 'Se tejen alrededor de una cadeneta, de ida y de regreso: 6 de los lados y 1 de la punta, más larga. Juntas forman una espiga, como en el diseño.' });
+    // ---------- ARMADO ----------
+    var vt = function (f) { return Math.max(1, Math.round(nB * f)); }, vBase = nB - 3;
+    armado.push('Ojos: círculo blanco con ojo de seguridad café, al frente de la coronilla (en la mitad de la vuelta), entre la V' + vOjo + ' y la V' + (vOjo + 2) + ', justo encima de la trompa, a unos ' + par(5 * sW) + ' puntos a cada lado del centro.');
+    armado.push('Panza al frente, desde la V' + (vCf + 1) + ' (debajo del mentón) hasta la V' + vBf + ', centrada en la mitad de la vuelta.');
+    armado.push('Brazos a los lados, entre la V' + (vCf + 2) + ' y la V' + (vCf + 4) + ': uno doblado con la mano en la cintura y el otro levantado y doblado, como mostrando el músculo.');
+    armado.push('Piernas a los lados del cuerpo, abajo, entre la V' + (vBf - 1) + ' y la V' + (vBase) + ': una a cada lado, más o menos a un cuarto de vuelta del centro de la barriga (unos ' + par(Bm / 4) + ' pb de la mitad de la vuelta), con el pie hacia adelante. Prende con alfileres y prueba que se pare antes de coser.');
+    armado.push('Cola atrás, en la espalda baja (no debajo del cuerpo), centrada en la columna del marcador: cose la base abierta, como un óvalo de unos ' + Math.round(Tb * (4 / m.pb4) / Math.PI) + ' cm de alto, entre la V' + (vBf - 8) + ' y la V' + vBf + ', rellenando mientras coses; la cola sale hacia atrás y se curva hacia arriba.');
+    armado.push('Cresta por el centro de atrás, con los lóbulos un poquito montados como escamas: 5 grandes desde la frente hasta la nuca, 6 medianos por el cuello y la espalda, 5 chicos por la cola. Espiga en la punta de la cola: la hojita larga arriba, en la punta, y las 6 de los lados en 3 pares, una a cada lado, bajando por la punta y un poquito montadas, inclinadas hacia arriba.');
+    armado.push('Cara bordada con hilo delgado: sonrisa larga de lado a lado sobre la trompa, entre la V' + (vHf - 1) + ' y la V' + (vHf + 1) + ' (justo encima de donde empiezan las disminuciones del mentón), medialuna en el cachete y pecas bajo los ojos.');
+    return { piezas: piezas, armado: armado, esBase: esBase };
+  }
+
+  var exp = { perritoSentado: perritoSentado, animalSentado: perritoSentado, personaDePie: personaDePie, dinosaurioDePie: dinosaurioDePie, ESPECIES: ESPECIES };
   if (typeof module !== 'undefined' && module.exports) module.exports = exp; else raiz.LRPlantillas = exp;
 })(this);

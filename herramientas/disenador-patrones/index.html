@@ -46,6 +46,9 @@ svg{width:100%;height:auto;max-height:420px}
 .dato b{display:block;font-family:'DynaPuff',sans-serif;font-size:24px;color:var(--rosa);line-height:1.1}
 .dato span{font-size:13px;color:var(--sub)}
 .nota{font-size:14px;color:var(--sub);margin:10px 0 0}
+.real{width:100%;margin-top:10px;text-align:center}
+.real img{display:block;width:100%;max-width:520px;margin:0 auto;border-radius:14px;aspect-ratio:1;object-fit:cover;background:var(--rosa3)}
+.cargando{display:grid;place-items:center;aspect-ratio:1;max-width:520px;margin:0 auto;border-radius:14px;background:radial-gradient(circle at 50% 40%,var(--rosa3),var(--bg) 70%);color:var(--sub);font-weight:600;padding:20px}
 .avance{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--bg);padding:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-bottom:1.5px solid var(--linea)}
 .barra{flex:1 1 160px;height:12px;border-radius:99px;background:var(--rosa2);overflow:hidden}
 .barra i{display:block;height:100%;background:var(--verde);width:0}
@@ -122,6 +125,20 @@ input[type=color]{padding:2px;width:64px}
       <h2 style="margin-top:16px;font-size:18px">Armado</h2>
       <ul id="armado-p" class="nota" style="padding-left:18px"></ul>
     </div>
+    <div class="panel" id="panel-dino" hidden>
+      <h2>Dinosaurio de pie</h2>
+      <p class="nota" style="margin-top:0">El dinosaurio verde del pedido del cliente: cabeza con hocico, barriga con panza aplicada, piernas con pie para pararse, brazos, cola, cresta de pétalos y hojitas en la cola. Está calculado para 30 cm en chenille (muestra de 6 pb y 4,5 vueltas en 4 cm): con esa muestra arriba da exactamente el patrón que se te entregó. Cambia el alto, la muestra o los colores y todas las piezas se recalculan.</p>
+      <div class="campos">
+        <label for="d-alto">Alto de pie (cm)<input id="d-alto" type="number" inputmode="decimal" min="12" max="50" step="1"></label>
+        <span></span>
+        <label class="full" for="d-principal">Color principal<span class="conColor"><span class="sw" id="sw-d-principal"></span><select id="d-principal"></select></span></label>
+        <label class="full" for="d-panza">Panza<span class="conColor"><span class="sw" id="sw-d-panza"></span><select id="d-panza"></select></span></label>
+        <label class="full" for="d-borde">Borde de la panza<span class="conColor"><span class="sw" id="sw-d-borde"></span><select id="d-borde"></select></span></label>
+        <label class="full" for="d-cresta">Cresta y hojitas<span class="conColor"><span class="sw" id="sw-d-cresta"></span><select id="d-cresta"></select></span></label>
+      </div>
+      <h2 style="margin-top:16px;font-size:18px">Armado</h2>
+      <ul id="armado-d" class="nota" style="padding-left:18px"></ul>
+    </div>
     <div class="panel" id="panel-pieza">
       <h2 id="tit-pieza">Pieza</h2>
       <div class="campos">
@@ -156,6 +173,18 @@ input[type=color]{padding:2px;width:64px}
       <div class="chips"><button type="button" class="sec min" id="borrar">Quitar esta pieza</button></div>
     </div>
     <div class="panel" style="margin-top:16px">
+      <details id="det-pedido">
+        <summary><h2 style="margin:0">Pedido de Personaliza</h2></summary>
+        <p class="nota">Cuando una clienta arma su muñeco en «Arma tu muñeco», la solicitud trae un <b>código de diseño</b> que empieza con <code>[LR3D</code>. Pega aquí el radicado y la descripción de la solicitud (o solo el código): el diseñador arma el mismo muñeco con tu muestra de macramé y te deja guardar el patrón en tu Drive, en la carpeta «Patrones generados en 3D». El patrón solo se genera aquí; la página pública no lo tiene.</p>
+        <label for="r-radicado">Radicado del pedido</label>
+        <input id="r-radicado" type="text" autocomplete="off" placeholder="Ej: 1234">
+        <label for="r-codigo" style="margin-top:10px">Código de diseño</label>
+        <textarea id="r-codigo" rows="3" placeholder="[LR3D 1 · figura=perro · colores=manchas · tam=15 · base=blanco · dos=café]"></textarea>
+        <div class="chips" style="margin-top:10px"><button type="button" id="r-cargar">Cargar el diseño</button><button type="button" class="sec" id="r-drive" hidden>Guardar en Drive</button></div>
+        <p class="nota" id="r-estado" role="status"></p>
+      </details>
+    </div>
+    <div class="panel" style="margin-top:16px">
       <details id="det-foto" open>
         <summary><h2 style="margin:0">Foto del cliente</h2></summary>
         <p class="nota">Sube la foto de la mascota. Toca un color en la foto para encontrar el hilo más parecido, o pide a Rosina que proponga el diseño. La foto queda solo en esta pantalla: no se guarda.</p>
@@ -188,6 +217,7 @@ input[type=color]{padding:2px;width:64px}
         <button type="button" class="sec min" id="alejar" aria-label="Alejar">Alejar</button>
         <button type="button" class="sec min" id="frente">De frente</button>
         <button type="button" class="sec min" id="liso">Ver liso</button>
+      <button type="button" class="sec min" id="modo3d" hidden>Ver liviano</button>
       </div>
       <div class="controles" id="pintura">
         <button type="button" class="sec min" id="pincel" aria-pressed="false">Pintar puntos</button>
@@ -207,6 +237,12 @@ input[type=color]{padding:2px;width:64px}
         <p class="nota" style="flex-basis:100%;text-align:center;margin:0">Es solo para ver cómo queda; las vueltas del armado no cambian. En pares (orejas, patas) «Separar» mueve las dos hacia afuera.</p>
       </div>
       <p class="nota" style="text-align:center">Arrastra con el dedo para girarlo. Cada «V» es un punto bajo con su color; acércate para verlos mejor.</p>
+      <div class="controles"><button type="button" class="min" id="foto-real">✨ Verlo como foto real</button></div>
+      <div class="real" id="real" hidden>
+        <div id="real-zona"></div>
+        <p class="nota" style="text-align:center">Foto de ejemplo hecha con inteligencia artificial (Canva) con las piezas y colores de tu patrón. Funciona en Chrome o en el computador.</p>
+        <div class="controles" id="real-botones"></div>
+      </div>
     </div>
     <div class="datos" id="datos"></div>
     <p class="nota" id="nota-pieza"></p>
@@ -224,7 +260,10 @@ input[type=color]{padding:2px;width:64px}
 
 <script src="catalogo.js"></script>
 <script src="motor.js"></script>
+<script src="vendor/three.min.js"></script>
 <script src="visor3d.js"></script>
+<script src="hilo3d.js"></script>
+<script src="vista3d.js"></script>
 <script src="plantilla.js"></script>
 <script>
 {
@@ -294,11 +333,20 @@ if (E.plantilla) { E.plantilla.base = arreglar(E.plantilla.base); E.plantilla.do
 const persona0 = () => ({alto: 20, peinado: 'corto', ropa: 'pantalon', manga: 'corta', piel: hiloDe('piel claro', E.linea), pelo: hiloDe('café', E.linea), camisa: hiloDe('blanco', E.linea), abajo: hiloDe('azul índigo', E.linea), zapatos: hiloDe('negro', E.linea)});
 const COL_P = ['piel', 'pelo', 'camisa', 'abajo', 'zapatos'];
 if (E.persona) COL_P.forEach(k => E.persona[k] = arreglar(E.persona[k]));
+const COL_D = ['principal', 'panza', 'borde', 'cresta'];
+const dino0 = () => ({alto: 30, principal: (masParecido('#1f7a2e', E.linea)[0] || {}).id, panza: (masParecido('#f5d130', E.linea)[0] || {}).id, borde: (masParecido('#8bc34a', E.linea)[0] || {}).id, cresta: (masParecido('#c99a1e', E.linea)[0] || {}).id});
+if (E.dino) COL_D.forEach(k => E.dino[k] = arreglar(E.dino[k]));
+const enDino = () => E.modo === 'dino' && E.dino;
 const enPersona = () => E.modo === 'persona' && E.persona;
-const enPlantilla = () => (E.modo === 'plantilla' && E.plantilla) || enPersona();
+const enPlantilla = () => (E.modo === 'plantilla' && E.plantilla) || enPersona() || enDino();
 const mapaDe = ids => { const m = {}; ids.forEach(id => m[etiqueta(id)] = id); return m; };
 let cacheP = {k: null, v: null};
 function plantillaRes() {
+  if (enDino()) {
+    const o = E.dino, k = JSON.stringify(['dino', o, E.muestra]);
+    if (cacheP.k !== k) { const et = {}; COL_D.forEach(c => et[c] = etiqueta(o[c])); et.blanco = etiqueta(hiloDe('blanco', E.linea)); cacheP = {k, v: PL.dinosaurioDePie(Object.assign({}, o, et), E.muestra)}; }
+    return cacheP.v;
+  }
   if (enPersona()) {
     const o = E.persona, k = JSON.stringify(['persona', o, E.muestra]);
     if (cacheP.k !== k) { const et = {}; COL_P.forEach(c => et[c] = etiqueta(o[c])); cacheP = {k, v: PL.personaDePie(Object.assign({}, o, et), E.muestra)}; }
@@ -311,7 +359,7 @@ function plantillaRes() {
 // Lista uniforme de piezas (libres o de la plantilla) con su patrón ya calculado
 let items = function () {
   if (enPlantilla()) {
-    const r = plantillaRes(), pre = enPersona() ? 'persona:' : 'perrito:', mapa = enPersona() ? mapaDe(COL_P.map(c => E.persona[c])) : mapaDe([E.plantilla.base, E.plantilla.dos]);
+    const r = plantillaRes(), pre = enDino() ? 'dino:' : enPersona() ? 'persona:' : 'perrito:', mapa = enDino() ? mapaDe(COL_D.map(c => E.dino[c]).concat([hiloDe('blanco', E.linea)])) : enPersona() ? mapaDe(COL_P.map(c => E.persona[c])) : mapaDe([E.plantilla.base, E.plantilla.dos]);
     return r.piezas.map(p => ({key: pre + p.parte, nombre: p.nombre, papel: p.papel, cantidad: p.cantidad, res: p.res, mapa, nota: p.nota, detalles: p.detalles}));
   }
   return E.piezas.map(p => {
@@ -345,11 +393,17 @@ function chips() {
     return;
   }
   $('chips').innerHTML = E.piezas.map((p, i) => `<button type="button" class="chip min" aria-pressed="${i === E.activa}" data-i="${i}">${esc(p.nombre || 'Pieza')}</button>`).join('')
-    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="a-plantilla">Plantilla: animal sentado</button><button type="button" class="min" id="a-persona">Plantilla: persona de pie</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
+    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="a-plantilla">Plantilla: animal sentado</button><button type="button" class="min" id="a-persona">Plantilla: persona de pie</button><button type="button" class="min" id="a-dino">Plantilla: dinosaurio de pie</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
 }
 function formulario() {
-  $('panel-plantilla').hidden = !enPlantilla() || !!enPersona(); $('panel-persona').hidden = !enPersona(); $('panel-pieza').hidden = !!enPlantilla(); $('det-buscar').hidden = !!enPlantilla();
+  $('panel-plantilla').hidden = !enPlantilla() || !!enPersona() || !!enDino(); $('panel-persona').hidden = !enPersona(); $('panel-dino').hidden = !enDino(); $('panel-pieza').hidden = !!enPlantilla(); $('det-buscar').hidden = !!enPlantilla();
   $('linea').value = E.linea;
+  if (enDino()) {
+    const o = E.dino; $('d-alto').value = o.alto;
+    COL_D.forEach(c => { $('d-' + c).innerHTML = opcionesColor(o[c]); $('sw-d-' + c).style.background = hex(o[c]); });
+    $('armado-d').innerHTML = plantillaRes().armado.map(a => `<li>${esc(a)}</li>`).join('');
+    return;
+  }
   if (enPersona()) {
     const o = E.persona;
     ['alto', 'peinado', 'ropa', 'manga'].forEach(k => $('p-' + k).value = o[k]);
@@ -443,7 +497,9 @@ function parecidos() {
     + '<p class="nota" style="flex-basis:100%">Toca uno para usarlo como color de esta pieza.</p>';
 }
 let modo = 'pieza';
-const visor = window.LRVisor3D.crear($('lienzo'));
+const visor = window.LRVista3D.crear($('lienzo'));
+if (visor.hayHilo) { $('modo3d').hidden = false; $('modo3d').textContent = visor.modo() === 'hilo' ? 'Ver liviano' : 'Ver hilo real'; }
+if ($('liso')) $('liso').hidden = visor.modo() === 'hilo';
 const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franjas: p.franjas.map(f => Object.assign({}, f, {color: etiqueta(f.color)})), manchas: p.manchas.map(m => Object.assign({}, m, {color: etiqueta(m.color)}))});
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
 function ver3d() {
@@ -451,7 +507,7 @@ function ver3d() {
     .map(it => ({key: it.key, papel: modo === 'pieza' ? 'cuerpo' : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}));
   visor.mostrar(lista);
   // controles para acomodar piezas (solo con el muñeco armado)
-  $('acomodar').hidden = modo !== 'muneco';
+  $('acomodar').hidden = modo !== 'muneco' || !!enDino(); // el dinosaurio se arma solo
   if (modo === 'muneco') {
     const its = items().filter(it => it.res && it.papel !== 'cuerpo'), sel = $('aj-pieza'), antes = sel.value;
     sel.innerHTML = its.map(it => `<option value="${esc(it.key)}">${esc(it.nombre)}</option>`).join('');
@@ -467,7 +523,7 @@ function pintar() { chips(); formulario(); render(); hilos(); parecidos(); color
 // ---------- pincel ----------
 let colPincel = null, pendiente = false;
 function colorPincel() {
-  const o = E.plantilla, def = enPersona() ? E.persona.pelo : (enPlantilla() ? o.dos : hiloDe('negro', E.linea));
+  const o = E.plantilla, def = enDino() ? E.dino.principal : enPersona() ? E.persona.pelo : (enPlantilla() ? o.dos : hiloDe('negro', E.linea));
   if (!colPincel || !porId[colPincel] || (porId[colPincel].marca + '|' + porId[colPincel].linea) !== E.linea) colPincel = def;
   $('color-pincel').innerHTML = opcionesColor(colPincel); $('sw-pincel').style.background = hex(colPincel);
 }
@@ -486,7 +542,7 @@ function verFoto(file) {
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); c.style.display = 'block';
     c.toBlob(b => { fotoBlob = b; }, 'image/jpeg', 0.85);
     URL.revokeObjectURL(url);
-    $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona();
+    $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona() || !!enDino();
   };
   img.src = url;
 }
@@ -498,12 +554,12 @@ function colorDeFoto(e) {
   const top = masParecido(hx, E.linea).slice(0, 3);
   $('color-foto').innerHTML = `<p class="nota" style="flex-basis:100%">Color tocado <span class="sw" style="background:${hx}"></span> · hilos más parecidos:</p>`
     + top.map(h => `<span class="chip min" style="display:inline-flex;gap:6px;align-items:center;padding:6px 10px;border-radius:999px;border:1.5px solid var(--linea)"><span class="sw" style="background:${h.hex}"></span>${esc(h.nombre)} · ${esc(h.codigo)}`
-      + (enPlantilla() && !enPersona() ? ` <button type="button" class="sec min" data-foto="base" data-hilo="${esc(h.id)}">Principal</button><button type="button" class="sec min" data-foto="dos" data-hilo="${esc(h.id)}">Manchas</button>` : '')
+      + (enPlantilla() && !enPersona() && !enDino() ? ` <button type="button" class="sec min" data-foto="base" data-hilo="${esc(h.id)}">Principal</button><button type="button" class="sec min" data-foto="dos" data-hilo="${esc(h.id)}">Manchas</button>` : '')
       + ` <button type="button" class="sec min" data-foto="pincel" data-hilo="${esc(h.id)}">Pincel</button></span>`).join('');
 }
 // ---------- Rosina propone (lee la foto con Claude) ----------
 let sample = null, sampleOk = false;
-(async () => { try { sample = await window.claude?.use?.('sample'); const lim = sample ? await sample.limits() : null; sampleOk = !!(lim && lim.images); } catch (e) { sampleOk = false; } if (fotoBlob) $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona(); })();
+(async () => { try { sample = await window.claude?.use?.('sample'); const lim = sample ? await sample.limits() : null; sampleOk = !!(lim && lim.images); } catch (e) { sampleOk = false; } if (fotoBlob) $('rosina-propone').hidden = !sampleOk || !enPlantilla() || !!enPersona() || !!enDino(); })();
 async function rosinaPropone(btn) {
   if (!sample || !fotoBlob) return;
   btn.disabled = true; $('rosina-dice').textContent = 'Rosina está mirando la foto…';
@@ -551,10 +607,185 @@ function todo() { pintar(); guardar(); }
   } catch (e) { estadoNube('local'); }
 })();
 
+// Foto realista con Canva (capacidad mcp): descripción armada con la plantilla y los hilos elegidos
+const CANVA = 'Canva';
+let mcp = null, haciendoFoto = false;
+const mcpListo = (async () => { try { mcp = await window.claude?.use?.('mcp'); } catch (e) { mcp = null; } return mcp; })();
+const colN = id => porId[id] ? porId[id].nombre.toLowerCase() : 'blanco';
+function descripcionReal() {
+  const base = 'Fotografía realista de producto de un amigurumi tejido a mano a crochet, en punto bajo con hilo de algodón mate, con los puntos bien visibles, relleno y suave, ojos de seguridad negros brillantes, estilo de muñeco tierno con cabeza grande, cara con boquita y cachetes rosados bordados. ';
+  const fondo = ' Está sobre una mesa de madera clara, con fondo rosado suave desenfocado y luz natural suave. Sin textos, sin letras ni logos.';
+  if (enDino()) {
+    const D = E.dino;
+    return base + `Un dinosaurio de pie, de unos ${D.alto} cm, tejido en hilo chenille suave y afelpado, color ${colN(D.principal)}, con una panza ovalada color ${colN(D.panza)} con borde ${colN(D.borde)}, una cresta de pétalos redondeados color ${colN(D.cresta)} desde la cabeza hasta la cola, hojitas ${colN(D.cresta)} en la punta de la cola, ojos grandes blancos con pupila café, sonrisa bordada, un brazo en la cintura y el otro levantado saludando, piernas cortas con deditos.` + fondo;
+  }
+  if (enPersona()) {
+    const P = E.persona, ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];
+    return base + `Muñeco de una persona de pie, de unos ${P.alto} cm: piel color ${colN(P.piel)}, pelo ${P.peinado} color ${colN(P.pelo)}, camisa ${colN(P.camisa)} de manga ${P.manga}` + (P.ropa === 'vestido' ? `, vestido largo ${colN(P.camisa)}` : `, ${ropa} ${colN(P.abajo)}`) + `, zapatos ${colN(P.zapatos)}.` + fondo;
+  }
+  if (enPlantilla()) {
+    const O = E.plantilla, esp = O.especie || 'perro', an = {perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'}[esp] || 'perrito';
+    const orejas = {caidas: 'orejas caídas', paradas: 'orejas paradas', gato: 'orejas de gato en punta', redondas: 'orejas redondas', largas: 'orejas largas de conejo'}[O.orejas || PL.ESPECIES[esp].orejas];
+    const hoc = {muycorto: 'hocico muy corto', corto: 'hocico corto', medio: 'hocico mediano', largo: 'hocico largo'}[O.hocico] || 'hocico mediano';
+    const marcas = [O.cara && `antifaz de color ${colN(O.dos)} alrededor de los ojos con una línea de color ${colN(O.base)} en la frente`, O.lomo && `la espalda de color ${colN(O.dos)}`, O.pintas && `pintitas de color ${colN(O.dos)}`].filter(Boolean);
+    return base + `Un ${an} sentado, de unos ${O.alto} cm, color ${colN(O.base)}` + (marcas.length ? ` con ${marcas.join(', ')}` : '') + `, ${orejas} color ${colN(O.orejasColor === 'base' ? O.base : O.dos)}, ${hoc}, nariz negra de seguridad.` + fondo;
+  }
+  return null;
+}
+function zonaReal(html) { $('real').hidden = false; $('real-zona').innerHTML = html; }
+function botonesReal(lista) { $('real-botones').innerHTML = lista.map(([id, t]) => `<button type="button" class="sec min" id="${id}">${t}</button>`).join(''); }
+function errorCanva(e) {
+  const c = e && e.code;
+  if (c === 'sin_plantilla') return 'La foto realista sale con las plantillas «Animal sentado», «Persona de pie» o «Dinosaurio de pie». Elige una y vuelve a intentar.';
+  if (c === 'sin_mcp') return 'Desde aquí la página no puede usar Canva. Ábrela en el navegador Chrome o en el computador, entrando con tu cuenta de Claude.';
+  if (c === 'server_not_connected' || c === 'needs_reauth') return 'Canva no está conectado. Conéctalo en claude.ai, en Ajustes → Conectores, y vuelve a intentar.';
+  if (c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted') return 'Falta dar permiso a esta página para usar Canva. Toca «Verlo como foto real» otra vez y acepta.';
+  if (c === 'blocked_by_policy') return 'Canva no deja hacer imágenes desde esta página ahora.';
+  if (c === 'tool_error') return 'Canva no pudo hacer la imagen esta vez' + (e.message ? ': ' + String(e.message).slice(0, 160) : '.');
+  return 'Canva no respondió ahora. Espera un momento y vuelve a intentar. (' + (c || 'sin código') + ')';
+}
+const esperaMs = ms => new Promise(r => setTimeout(r, ms));
+// ---------- Pedido de Personaliza: código de «Arma tu muñeco» -> plantilla -> patrón en Drive ----------
+const DRIVE = 'Google Drive', CARPETA = 'Patrones generados en 3D', MACRAME = 'Miratex|Hilo Macramé';
+function leerCodigo(txt) {
+  const m = String(txt || '').match(/\[LR3D[^\]]*\]/); if (!m) return null;
+  const o = {}; m[0].slice(1, -1).split('·').slice(1).forEach(x => { const i = x.indexOf('='); if (i > 0) o[x.slice(0, i).trim()] = x.slice(i + 1).trim(); });
+  return o.figura ? o : null;
+}
+const hiloExacto = n => (deLinea(MACRAME).find(h => h.nombre.toLowerCase() === String(n || '').toLowerCase()) || {}).id;
+function nombrePedido(o) {
+  const t = (o.tam || '') + ' cm';
+  if (o.figura === 'persona') return `Persona cabello ${o.cabello} con ${{pantalon: 'pantalón', falda: 'falda', vestido: 'vestido'}[o.ropa] || o.ropa} ${t}`;
+  if (o.figura === 'dino') return `Dinosaurio ${t}`;
+  const an = {perro: 'Perrito', gato: 'Gatito', oso: 'Osito', conejo: 'Conejito'}[o.figura] || 'Animal';
+  return `${an} ${{uno: 'de un color', dos: 'con orejas y cola de otro color', manchas: 'con manchas'}[o.colores] || ''} ${t}`.replace(/\s+/g, ' ');
+}
+function cargarPedido() {
+  const est = $('r-estado'), o = leerCodigo($('r-codigo').value), rad = $('r-radicado').value.trim();
+  $('r-drive').hidden = true;
+  if (!o) { est.textContent = 'No encontré el código. Debe empezar con [LR3D y terminar con ].'; return; }
+  const tam = parseFloat(o.tam); if (!(tam >= 8 && tam <= 50)) { est.textContent = 'El tamaño del código no es válido.'; return; }
+  const faltan = [], h = k => { const id = hiloExacto(o[k]); if (!id && o[k]) faltan.push(o[k]); return id; };
+  E.linea = MACRAME; E.muestra = {pb4: 10, v4: 10}; $('pb4').value = 10; $('v4').value = 10; cacheP = {k: null, v: null};
+  if (o.figura === 'persona') {
+    E.persona = Object.assign(persona0(), {alto: tam, peinado: o.cabello === 'largo' ? 'largo' : 'corto', ropa: ['pantalon', 'falda', 'vestido'].includes(o.ropa) ? o.ropa : 'pantalon', manga: 'corta'});
+    COL_P.forEach(k => { const id = h(k); if (id) E.persona[k] = id; }); if (o.ropa === 'vestido') E.persona.abajo = E.persona.camisa;
+    E.modo = 'persona';
+  } else if (o.figura === 'dino') {
+    E.dino = Object.assign(dino0(), {alto: tam}); COL_D.forEach(k => { const id = h(k); if (id) E.dino[k] = id; }); E.modo = 'dino';
+  } else if (PL.ESPECIES[o.figura]) {
+    const c = o.colores || 'manchas', base = h('base') || hiloDe('blanco', MACRAME), dos = c === 'uno' ? base : (h('dos') || base);
+    E.plantilla = Object.assign(plantilla0(), PL.ESPECIES[o.figura], {especie: o.figura, alto: tam, base, dos, cara: c === 'manchas', lomo: c === 'manchas', pintas: c === 'manchas', orejasColor: c === 'uno' ? 'base' : 'dos', colaColor: c === 'uno' ? 'base' : 'dos'});
+    E.modo = 'plantilla';
+  } else { est.textContent = 'No conozco la figura «' + o.figura + '».'; return; }
+  E.pedido = {radicado: rad, codigo: o, nombre: nombrePedido(o)};
+  E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo();
+  est.textContent = `Listo: ${E.pedido.nombre}${rad ? ', radicado ' + rad : ''}, con tu muestra de macramé (10 × 10 en 4 cm; si tejes distinto, cámbiala arriba).` + (faltan.length ? ' Ojo: no encontré estos hilos y dejé otro: ' + faltan.join(', ') + '.' : '') + (rad ? '' : ' Escribe el radicado para poder guardar en Drive.');
+  $('r-drive').hidden = !rad;
+}
+// Documento del patrón (HTML que Drive convierte en documento de Google)
+function docPedido() {
+  const P = E.pedido, r = plantillaRes(), lista = items(), ids = new Set();
+  lista.forEach(it => Object.values(it.mapa).forEach(id => ids.add(id)));
+  const e = esc, mapaT = Object.assign({}, ...lista.map(it => it.mapa)), col = c => { const hh = porId[mapaT[c]]; return hh ? hh.nombre.toUpperCase() : c; };
+  let h = `<h1>${e(P.nombre)} · Radicado ${e(P.radicado)}</h1>`;
+  h += `<p><b>Pedido de Personaliza</b> (diseño armado por la clienta en «Arma tu muñeco»). Código: ${e('[LR3D · ' + Object.entries(P.codigo).map(([k, v]) => k + '=' + v).join(' · ') + ']')}</p>`;
+  h += `<p><b>Materiales:</b> hilo de macramé Miratex en ${[...ids].map(id => porId[id]).filter(Boolean).map(x => e(x.nombre) + ' (' + e(x.codigo) + ')').join(', ')}; aguja de 2,5 mm; ojos de seguridad; relleno; aguja lanera.</p>`;
+  h += `<p><b>Muestra:</b> ${E.muestra.pb4} pb y ${E.muestra.v4} vueltas en 4 cm. <b>Tamaño:</b> unos ${e(P.codigo.tam)} cm. <b>Medidas aproximadas:</b> cambian si se teje más apretado o más flojo; revisa con la regla en la vuelta que indica cada pieza.</p>`;
+  h += `<p><b>Cambio de color:</b> el último lazo del punto anterior se hace con el color nuevo.</p>`;
+  lista.forEach(it => {
+    const s2 = it.res.resumen;
+    h += `<h2>${e(it.nombre)}${it.cantidad > 1 ? ' (' + it.cantidad + ')' : ''}</h2>` + (it.nota ? `<p>${e(it.nota)}</p>` : '');
+    h += `<p><i>Revisa con la regla en la V${s2.vueltaMax}: unos ${s2.anchoReal.toFixed(1).replace('.', ',')} cm de ancho ${s2.plana ? '(plana)' : '(rellena)'}.</i></p><table border="1" cellpadding="4" style="border-collapse:collapse">`;
+    it.res.vueltas.forEach(v => {
+      const t = v.tramos.map(b => (b.color ? `<b>${e(col(b.color))}</b> ` : '') + e(b.texto)).join(' · ');
+      h += `<tr><td><b>V${v.v}</b></td><td>(${v.n})</td><td>${v.v === 1 ? t.replace('6 pb', '6 pb en anillo mágico') : t}</td></tr>`;
+    });
+    h += '</table>';
+  });
+  if (r.armado && r.armado.length) h += '<h2>Armado</h2><ul>' + r.armado.map(a => `<li>${e(a)}</li>`).join('') + '</ul>';
+  h += `<p><small>Generado en el diseñador de patrones de Lana Rosa el ${new Date().toLocaleDateString('es-CO')}. Solo para el taller de Lana Rosa.</small></p>`;
+  return '<!doctype html><html><head><meta charset="utf-8"></head><body>' + h + '</body></html>';
+}
+const pago = x => (x && (x.payload !== undefined ? x.payload : x)) || {};
+async function guardarDrive(b) {
+  const est = $('r-estado'), P = E.pedido;
+  if (!P || !P.radicado) { est.textContent = 'Primero carga el diseño con su radicado.'; return; }
+  b.disabled = true; est.textContent = 'Guardando en tu Drive…';
+  try {
+    if (!mcp) await Promise.race([mcpListo, esperaMs(20000)]);
+    if (!mcp) throw {code: 'sin_mcp'};
+    const q = s2 => s2.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    let f = pago(await mcp.callTool(DRIVE, 'search_files', {query: `title = '${CARPETA}' and mimeType = 'application/vnd.google-apps.folder' and owner = 'me' and trashed = false`, excludeContentSnippets: true, pageSize: 1}, {cache: false}));
+    let carpeta = (f.files || [])[0];
+    if (!carpeta) carpeta = pago(await mcp.callTool(DRIVE, 'create_file', {title: CARPETA, contentMimeType: 'application/vnd.google-apps.folder'}));
+    const cid = carpeta.id || (carpeta.file || {}).id; if (!cid) throw {code: 'sin_carpeta'};
+    const titulo = `${P.nombre} — Radicado ${P.radicado}`;
+    if (!b.dataset.otra) {
+      const ya = pago(await mcp.callTool(DRIVE, 'search_files', {query: `title = '${q(titulo)}' and parentId = '${cid}' and trashed = false`, excludeContentSnippets: true, pageSize: 1}, {cache: false}));
+      if ((ya.files || []).length) { b.dataset.otra = 1; b.disabled = false; b.textContent = 'Guardar otra copia'; mostrarEnlace('Ya hay un patrón con ese nombre en la carpeta. Si cambiaste algo, toca «Guardar otra copia».', ya.files[0].viewUrl); return; }
+    }
+    const doc = pago(await mcp.callTool(DRIVE, 'create_file', {title: titulo, parentId: cid, textContent: docPedido(), contentMimeType: 'text/html'}));
+    delete b.dataset.otra; b.textContent = 'Guardar en Drive';
+    mostrarEnlace(`Guardado en «${CARPETA}» como «${titulo}».`, doc.viewUrl || (doc.file || {}).viewUrl);
+  } catch (err) {
+    const c = err && err.code;
+    est.textContent = c === 'sin_mcp' ? 'Desde aquí la página no puede usar Google Drive. Ábrela en claude.ai desde el computador o en Chrome.'
+      : c === 'not_granted' || c === 'consent_denied' ? 'No diste permiso para usar Google Drive. Puedes darlo en el menú de permisos de la página.'
+      : c === 'server_not_connected' ? 'Google Drive no está conectado a tu cuenta de Claude. Conéctalo y vuelve a intentar.'
+      : 'No se pudo guardar en Drive' + (err && err.message ? ': ' + err.message : '.') + ' Intenta otra vez.';
+  }
+  b.disabled = false;
+}
+function mostrarEnlace(txt, url) {
+  const est = $('r-estado'); est.textContent = txt + ' ';
+  if (url && /^https:\/\//.test(url)) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Abrir en Drive'; est.append(a); }
+}
+
+async function fotoReal() {
+  if (haciendoFoto) return;
+  haciendoFoto = true; $('foto-real').disabled = true; botonesReal([]);
+  zonaReal('<div class="cargando">Preparando… 🧶</div>');
+  try {
+    const prompt = descripcionReal(); if (!prompt) throw {code: 'sin_plantilla'};
+    if (!mcp) await Promise.race([mcpListo, esperaMs(20000)]);
+    if (!mcp) throw {code: 'sin_mcp'};
+    zonaReal('<div class="cargando">Tejiendo la foto… tarda cerca de un minuto 🧶</div>');
+    const r = await mcp.callTool(CANVA, 'generate-image', {prompt, aspectRatio: 'SQUARE_1_1', user_intent: 'Ver cómo quedaría tejido el amigurumi que estoy diseñando'});
+    const job = (r.payload && r.payload.jobId) || (() => { try { return JSON.parse(r.content.find(b => b.type === 'text').text).jobId; } catch (x) { return null; } })();
+    if (!job) throw {code: 'tool_error', message: 'sin número de trabajo'};
+    let img = null, enlace = null;
+    for (let i = 0; i < 30 && !img; i++) {
+      await esperaMs(i ? 5000 : 15000);
+      let j;
+      try { j = await mcp.callTool(CANVA, 'get-generate-image-job', {jobId: job, user_intent: 'Ver la foto del amigurumi'}, {cache: false}); }
+      catch (e) { if (e && e.retryable && i < 29) continue; throw e; }
+      const bl = j.content || [];
+      const b = bl.find(x => x.type === 'image' && typeof x.data === 'string' && /^image\/(png|jpeg|webp)$/.test(x.mimeType || ''));
+      if (b) img = 'data:' + b.mimeType + ';base64,' + b.data;
+      const ln = bl.find(x => x.type === 'resource_link' && typeof x.uri === 'string' && x.uri.startsWith('https://'));
+      if (ln) enlace = ln.uri;
+      const st = j.payload && j.payload.status;
+      if (st === 'FAILURE') throw {code: 'tool_error', message: j.payload.failureMessage || ''};
+      if (!img && enlace && st === 'SUCCESS') break;
+    }
+    if (img) { zonaReal(`<img alt="Foto de ejemplo del amigurumi tejido" src="${img}">`); botonesReal([['real-otra', 'Hacer otra'], ['real-cerrar', 'Quitar foto']]); }
+    else if (enlace) { zonaReal(`<p>La foto quedó lista en Canva.</p><a target="_blank" rel="noopener" href="${esc(enlace)}">Abrir la foto en Canva</a>`); botonesReal([['real-cerrar', 'Quitar']]); }
+    else { zonaReal('<p>La foto está tardando más de lo normal. Vuelve a intentar en un momento.</p>'); botonesReal([['real-otra', 'Intentar otra vez']]); }
+  } catch (e) {
+    zonaReal('<p>' + esc(errorCanva(e)) + '</p>'); botonesReal([['real-cerrar', 'Cerrar']]);
+  } finally { haciendoFoto = false; $('foto-real').disabled = false; }
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'foto-real' || t.id === 'real-otra') fotoReal();
+  else if (t.id === 'real-cerrar') { $('real').hidden = true; $('real-zona').innerHTML = ''; }
+});
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   const p = pieza(), it = activo();
   if (t.dataset.i != null && t.classList.contains('chip')) { if (enPlantilla()) E.activaP = +t.dataset.i; else E.activa = +t.dataset.i; todo(); }
+  else if (t.id === 'a-dino') { E.dino = E.dino || dino0(); E.modo = 'dino'; E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo(); }
   else if (t.id === 'a-persona') { E.persona = E.persona || persona0(); E.modo = 'persona'; E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo(); }
   else if (t.id === 'a-plantilla') { E.plantilla = E.plantilla || plantilla0(); E.modo = 'plantilla'; E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo(); }
   else if (t.id === 'a-libre') { E.modo = 'libre'; todo(); }
@@ -563,6 +794,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'acercar') visor.zoom(1.2);
   else if (t.id === 'alejar') visor.zoom(1 / 1.2);
   else if (t.id === 'frente') visor.vista(0, 0.1);
+  else if (t.id === 'modo3d') { const m = visor.modo(visor.modo() === 'hilo' ? 'liviano' : 'hilo'); t.textContent = m === 'hilo' ? 'Ver liviano' : 'Ver hilo real'; if ($('liso')) $('liso').hidden = m === 'hilo'; }
   else if (t.id === 'liso') { const tej = !visor.tejido; visor.verTejido(tej); t.textContent = tej ? 'Ver liso' : 'Ver tejido'; }
   else if (t.id === 'pincel') { const on = !visor.pincel; visor.pincel = on ? pincelar : null; visor.alSoltar = on ? () => { render(); hilos(); guardar(); } : null; t.setAttribute('aria-pressed', on); t.textContent = on ? 'Pincel prendido' : 'Pintar puntos'; $('ayuda-pincel').hidden = !on; }
   else if (t.id === 'borrar-pintura') { if (t.dataset.ok) { E.pintura = {}; delete t.dataset.ok; t.textContent = 'Quitar todo lo pintado'; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Quitar todo lo pintado'; }, 3000); } }
@@ -579,6 +811,8 @@ document.addEventListener('click', e => {
   else if (t.dataset.quitar) { p[t.dataset.quitar].splice(+t.dataset.i, 1); listas(); render(); hilos(); guardar(); }
   else if (t.dataset.v) { const v = +t.dataset.v, k = it.key; E.historial = E.historial || []; E.historial.push([k, E.progreso[k] || 0]); E.progreso[k] = (E.progreso[k] === v) ? v - 1 : v; render(); guardar(); }
   else if (t.id === 'deshacer') { const h = (E.historial || []).pop(); if (h) { E.progreso[h[0]] = h[1]; render(); guardar(); } }
+  else if (t.id === 'r-cargar') { cargarPedido(); }
+  else if (t.id === 'r-drive') { guardarDrive(t); }
   else if (t.id === 'copiar') {
     if (!resultado) return;
     const txt = `${it.nombre}${it.cantidad > 1 ? ' (×' + it.cantidad + ')' : ''}\nMedidas aproximadas: varían según si se teje más apretado o más flojo.\n${it.nota ? it.nota + '\n' : ''}` + resultado.vueltas.map(v => v.texto).join('\n');
@@ -592,6 +826,11 @@ document.addEventListener('change', e => {
   if (t.id === 'buscar') { parecidos(); return; }
   if (t.id === 'foto') { if (t.files && t.files[0]) verFoto(t.files[0]); return; }
   if (t.id === 'color-pincel') { colPincel = t.value; colorPincel(); return; }
+  if (t.id.startsWith('d-') && E.dino) {
+    const k = t.id.slice(2);
+    if (k === 'alto') { const v = parseFloat(t.value); if (v >= 12 && v <= 50) E.dino.alto = v; } else E.dino[k] = t.value;
+    todo(); return;
+  }
   if (t.id.startsWith('p-') && E.persona) {
     const k = t.id.slice(2);
     if (k === 'alto') { const v = parseFloat(t.value); if (v >= 10 && v <= 45) E.persona.alto = v; } else E.persona[k] = t.value;
@@ -610,6 +849,7 @@ document.addEventListener('change', e => {
     E.piezas.forEach(q => { q.color = cambia(q.color); q.franjas.forEach(f => f.color = cambia(f.color)); q.manchas.forEach(m => m.color = cambia(m.color)); });
     if (E.plantilla) { E.plantilla.base = cambia(E.plantilla.base); E.plantilla.dos = cambia(E.plantilla.dos); }
     if (E.persona) COL_P.forEach(c => E.persona[c] = cambia(E.persona[c]));
+    if (E.dino) COL_D.forEach(c => E.dino[c] = cambia(E.dino[c]));
     E.linea = nueva; todo(); return;
   }
   if (t.dataset.l) { const it = p[t.dataset.l][+t.dataset.i]; it[t.dataset.k] = t.type === 'number' ? (parseFloat(t.value) || 1) : t.value; listas(); render(); hilos(); guardar(); return; }
