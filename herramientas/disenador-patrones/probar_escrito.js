@@ -34,6 +34,14 @@ Object.keys(M.FORMAS).forEach(f => vuelta(M.generar({forma: f, ancho: 6, alto: 7
     ok(Math.abs(anc(7)[0] - anc(5)[0] + 3 * o.anchoPunto) < 0.01 && Math.abs(anc(7)[1] - anc(5)[1]) < 0.01, 'con cuentas impares el escalón sigue para el mismo lado'); }
   const e = X.leerPatron('Ch9\n1 row\n2 row\n3 row\n4 row\n5 row\nSc in the second stitch, 15Sc (16)\n3Sc (Image 1), skip 10 stitches and\ncrochet 1Sc on the 11th stitch, 2Sc (6)\n6Sc, 6Ch (12)\n9Sc (9)\nskip 6 stitches and crochet 1Sc on the 7th stitch, 5Sc (6)', 'BLANCO', col); ok(e.map(v => v.n + (v.resto ? '+' + v.resto : '')).join() === '16,6,12,9+3,6', 'esquinas en inglés: ' + e.map(v => v.n));
   mal('6 pb, deja 2, 1 pb', 9, /al final/); mal('9 pb', 12, /faltan 3/); }
+// portugués, como sale al copiar un PDF: números juntos, notas partidas, puntadas de más y comienzo corrido
+{ const l = X.leerPatron('3. Cabeça\n1 carr\n2 carr\n3 carr\n4 — 5 carr\n6 carr\n7 carr\nCom fio branco, agulha de\n1,00 milímetro\n6Pb no anel mágico (6)\n6AUM (12)\n(1Pb, AUM) repetir 6 vezes (18)\nPb em cada Pb da carreira (18)\n7Pb, 2AUM (nariz), 9Pb (20)\n16Pb (4 pontos devem ser deixados sem\nfazer) (20)\nPreencher com material de enchimento.\nImagem 4\n8 carr\n9 carr\n(3Pb, DIM) repetir 4 vezes, 1Pb (Pontos\nadicionais realizadas para esconder) (16)\n8DIM (8), pbx', 'NEGRO', n => n === 'branco' ? 'BLANCO' : col(n)); piezas++;
+  ok(l.map(v => v.n).join() === '6,12,18,18,18,20,20,16,8' && l[0].col[0] === 'BLANCO', 'portugués: ' + l.map(v => v.n));
+  const o = X.leerPatron('1 carr\n2 carr\nCom verde\n5 correntinhas\nPb na segunda correntinha, 2Pb, 3Pb na\npróxima correntinha (croche circular), 2Pb,\n2Pb (10)\nAUM, 2Pb, 3AUM, 2Pb, 2AUM (16)', 'BLANCO', col); ok(o.map(v => v.n).join() === '10,16' && o[0].cad === 5, 'óvalo en portugués');
+  const V = require('./visor3d.js').cuadritos || (global.LRVisor3D || {}).cuadritos;
+  if (V) { const an = (t, r) => { const g = V(M.desdeVueltas({nombre: 'r', vueltas: X.leerPatron(t, 'BLANCO', col)}, m), c => c, null, r), z = g.q.filter(q => q.v === 5).flatMap(q => q.p.map(a => a[2])); return [Math.min(...z), Math.max(...z)]; };
+    const pie = 'V1: 6 pb\nV2: 6 aum\nV3: 12 pb\nV4: 4 pb, 4 aum, 4 pb\nV5 a V7: 16 pb', par = 'V1: 6 pb\nV2: 6 aum\nV3: (1 pb, 1 aum) x6\nV4 a V7: 18 pb', a = an(pie, true), b = an(pie), c = an(par, true), d = an(par);
+    ok(a[1] > b[1] + 0.05 && a[0] > b[0], 'los aumentos juntos salen al frente'); ok(Math.abs(c[1] - d[1]) < 0.03, 'los aumentos parejos no deforman'); } else ok(false, 'visor sin cuadritos'); }
 // filas de ida y vuelta
 const f = (t, prev, n) => { try { const r = X.leerVuelta(t, prev, 'BLANCO', col, true); ok(r.n === n, t + ' da ' + r.n); } catch (e) { ok(false, t + ': ' + e.message); } };
 const fm = (t, prev, re) => { try { X.leerVuelta(t, prev, 'BLANCO', col, true); ok(false, 'debía fallar: ' + t); } catch (e) { ok(re.test(e.message), t + ' -> ' + e.message); } };

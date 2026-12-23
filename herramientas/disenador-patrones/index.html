@@ -338,10 +338,12 @@ details[open]>summary::after{content:'▴'}
         <label class="full" for="color">Color de la pieza<span class="conColor"><span class="sw" id="sw-color"></span><select id="color"></select></span></label>
         <label for="cantidad">¿Cuántas iguales?<input id="cantidad" type="number" inputmode="numeric" min="1" max="20" step="1"></label>
         <label for="papel">¿Qué es en el muñeco?<select id="papel">
-          <option value="cabeza">Cabeza</option><option value="cuerpo">Cuerpo</option><option value="hocico">Hocico</option>
+          <option value="cabeza">Cabeza</option><option value="cuerpo">Cuerpo</option><option value="cuerpo-4">Cuerpo acostado (en cuatro patas)</option><option value="patas-4a">Patas de adelante (en cuatro patas, par)</option><option value="patas-4t">Patas de atrás (en cuatro patas, par)</option><option value="hocico">Hocico</option>
           <option value="orejas-caidas">Orejas caídas (par)</option><option value="orejas-paradas">Orejas paradas (par)</option>
           <option value="brazos">Brazos a los lados (par)</option><option value="brazos-frente">Brazos al frente (par)</option><option value="piernas">Piernas sentado (par)</option><option value="pies">Pies para pararse (par)</option><option value="cola">Cola</option><option value="cola-plana">Cola plana o en zigzag (parada atrás)</option>
+          <option value="petalos">Pétalos cosidos (flor redonda)</option><option value="corona">Corona de la flor (arriba)</option>
           <option value="otra">Otra (va aparte)</option></select></label>
+        <label id="lab-unas" for="unas">Deditos bordados<select id="unas"><option value="">Sin deditos</option><option value="#ffffff">Blancos</option><option value="#2b2729">Negros</option></select></label>
         <label class="check" id="lab-cerrada" for="cerrada" style="align-self:end"><input id="cerrada" type="checkbox"> Se cierra al final</label>
       </div>
       <details id="det-cara"><summary>Cara (ojos, nariz, cachetes)</summary>
@@ -349,8 +351,9 @@ details[open]>summary::after{content:'▴'}
           <label for="ca-ojos">Ojos en la V<input id="ca-ojos" type="number" inputmode="numeric" min="0" max="200" step="1" placeholder="sin ojos"></label>
           <label for="ca-mm">Tamaño (mm)<input id="ca-mm" type="number" inputmode="numeric" min="3" max="40" step="1"></label>
           <label for="ca-sep">Puntos entre ojos<input id="ca-sep" type="number" inputmode="numeric" min="1" max="60" step="1"></label>
-          <label for="ca-tipo">Ojos<select id="ca-tipo"><option value="">De seguridad</option><option value="tejidos">Tejidos o de fieltro</option></select></label>
+          <label for="ca-tipo">Ojos<select id="ca-tipo"><option value="">De seguridad</option><option value="tejidos">Tejidos o de fieltro</option><option value="triangulo">En triángulo, rojo y blanco</option></select></label>
           <label class="check" style="align-self:end"><input id="ca-nariz" type="checkbox"> Nariz y boca</label>
+          <label class="check full"><input id="ca-boca" type="checkbox"> Boca ancha bordada</label>
           <label class="check full"><input id="ca-cachetes" type="checkbox"> Cachetes rojos</label>
         </div>
       </details>
@@ -556,7 +559,8 @@ function conEscrita(it) {
   return Object.assign({}, it, {res, mapa, error: null, escrita: true});
 }
 const itemsBase = items;
-const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); return p && p.cara && p.papel === 'cabeza' && !(it.res && it.res.resumen.filas) ? Object.assign({}, it, {detalles: caraDe(p, it.res)}) : it; };
+const conUnas = p => /^(patas-4|pies)/.test(p.papel);
+const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); if (p && p.unas && conUnas(p) && it.res && !it.res.resumen.filas) return Object.assign({}, it, {detalles: unasDe(p, it.res)}); return p && p.cara && p.papel === 'cabeza' && !(it.res && it.res.resumen.filas) ? Object.assign({}, it, {detalles: caraDe(p, it.res)}) : it; };
 items = () => itemsBase().map(conEscrita).map(conPintura).map(conCara);
 const activo = () => { const it = items(); return it[Math.min(enPlantilla() ? (E.activaP || 0) : E.activa, it.length - 1)]; };
 const hexMapa = mapa => c => (mapa[c] && porId[mapa[c]] ? porId[mapa[c]].hex : '#cccccc');
@@ -609,7 +613,7 @@ function formulario() {
   ['lab-forma', 'lab-ancho', 'lab-alto', 'lab-cerrada', 'det-franjas', 'det-manchas'].forEach(k => $(k).hidden = esc1); $('es-escrita').hidden = !esc1; $('color').closest('label').hidden = esc1;
   $('lab-ancho2').hidden = esc1 || !f.ancho2; if (f.ancho2) $('txt-ancho2').textContent = f.ancho2;
   $('lab-alto').firstChild.textContent = p.forma === 'cilindro' || p.forma === 'cono' || p.forma === 'oreja' ? 'Largo (cm)' : 'Alto (cm)';
-  const ca = p.cara || {}; $('ca-ojos').value = ca.v || ''; $('ca-mm').value = ca.mm || 10; $('ca-sep').value = ca.sep || 8; $('ca-tipo').value = ca.tipo || ''; $('ca-nariz').checked = !!ca.nariz; $('ca-cachetes').checked = !!ca.cachetes; $('det-cara').hidden = p.papel !== 'cabeza';
+  const ca = p.cara || {}; $('ca-ojos').value = ca.v || ''; $('ca-mm').value = ca.mm || 10; $('ca-sep').value = ca.sep || 8; $('ca-tipo').value = ca.tipo || ''; $('ca-nariz').checked = !!ca.nariz; $('ca-boca').checked = !!ca.boca; $('ca-cachetes').checked = !!ca.cachetes; $('det-cara').hidden = p.papel !== 'cabeza'; $('unas').value = p.unas || ''; $('lab-unas').hidden = !conUnas(p);
   listas();
 }
 // ---------- color del tejido ----------
@@ -634,13 +638,26 @@ function cambiarTinte(de, a) {
   const pin = (E.pintura || {})[it.key]; if (pin) Object.keys(pin).forEach(k => { if (pin[k] === de) pin[k] = a; });
   cpDe = a; $('cp-dice').textContent = `Listo: ${etiqueta(de).toLowerCase()} ahora es ${etiqueta(a).toLowerCase()}.`; todo();
 }
+// Tres puntadas en la punta del pie, donde la suela ya subió
+function unasDe(p, res) {
+  const ns = res.vueltas.map(v => v.n), mx = Math.max(...ns.slice(0, 7)), k = ns.findIndex(n => n >= mx * 0.95) + 1, s = 1.9 / (ns[k - 1] || 12);
+  return [-s, 0, s].map(d => ({tipo: 'una', t: 0.5 + d, v: k - 1, v2: k + 1, color: p.unas, w: 0.75 * 4 / E.muestra.pb4}));
+}
 // Cara de una pieza suelta: el frente es la mitad de la vuelta
 function caraDe(p, res) {
   const c = p.cara; if (!c || !res) return null; const n = v => (res.vueltas[Math.max(0, Math.min(res.vueltas.length, Math.round(v)) - 1)] || {n: 1}).n, d = [];
   const v = c.v || Math.round(res.vueltas.length / 2), s = (c.sep || 8) / 2 / n(v), mm = c.mm || 10, h = mm / 10 / (4 / E.muestra.v4); // alto del ojo en vueltas
-  if (c.v && c.tipo) [-1, 1].forEach(k => d.push({tipo: 'rubor', solido: true, v, t: 0.5 + k * s, r: mm / 20, color: '#1d1a1c', sale: 0.05}, {tipo: 'rubor', solido: true, v: v - h * 0.14, t: 0.5 + k * s, r: mm / 48, color: '#fff', sale: 0.05 + mm / 20 * 0.27}));
+  if (c.v && c.tipo === 'triangulo') [-1, 1].forEach(k => { // vértice arriba y afuera, base abajo; la franja blanca va del lado de afuera
+    const an = mm / 10 / (4 / E.muestra.pb4) / n(v), pto = (x, y) => [v + (0.5 - y) * h, 0.5 + k * (s + (x - 0.5) * an)], tri = (x0, x1, col, w) => { for (let i = 0; i <= 12; i++) { const y = i / 12; d.push({tipo: 'boca', puntos: [pto(x0 + (0.72 - x0) * y * 0.8, y), pto((x0 + x1) / 2 + (0.72 - (x0 + x1) / 2) * y * 0.8, y), pto(x1 + (0.86 - x1) * y * 0.5, y)], w, color: col}); } };
+    tri(0, 1, '#c8102e', mm / 95); d.push({tipo: 'boca', puntos: [pto(0.98, 0), pto(0.97, 0.5), pto(0.9, 0.98)], w: mm / 42, color: '#ffffff'}, {tipo: 'boca', puntos: [pto(0.42, 0.18), pto(0.5, 0.36), pto(0.56, 0.52)], w: mm / 55, color: '#ffffff'}, {tipo: 'ceja', puntos: [pto(-0.05, 0.72), pto(0.3, 0.98), pto(0.75, 1.18)], w: 0.07, color: '#1d1a1c'});
+  });
+  else if (c.v && c.tipo) [-1, 1].forEach(k => d.push({tipo: 'rubor', solido: true, v, t: 0.5 + k * s, r: mm / 20, color: '#1d1a1c', sale: 0.05}, {tipo: 'rubor', solido: true, v: v - h * 0.14, t: 0.5 + k * s, r: mm / 48, color: '#fff', sale: 0.05 + mm / 20 * 0.27}));
   else if (c.v) d.push({tipo: 'ojo', v, t: 0.5 - s, mm}, {tipo: 'ojo', v, t: 0.5 + s, mm});
   if (c.nariz) { const b = v + h * 1.15, u = 0.05; d.push({tipo: 'nariz', v: Math.round(v + h * 0.55), t: 0.5, mm: mm * 0.45}, {tipo: 'boca', puntos: [[b, 0.5 - u], [b + 0.5, 0.5 - u / 2], [b, 0.5], [b + 0.5, 0.5 + u / 2], [b, 0.5 + u]], w: 0.08, color: '#1d1a1c'}); }
+  if (c.boca) { // línea ancha con las puntas arriba y dos puntadas de nariz
+    const b = v + h * 1.0; d.push({tipo: 'boca', puntos: [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map(x => [b + 0.35 * Math.cos(x * 5.2) - 0.75 * x * x, 0.5 + x * s * 1.25]), w: 0.09, color: '#1d1a1c'});
+    [-1, 1].forEach(k => d.push({tipo: 'ceja', puntos: [[b - 1.5, 0.5 + k * s * 0.2], [b - 1.05, 0.5 + k * s * 0.14]], w: 0.1, color: '#1d1a1c'}));
+  }
   if (c.cachetes) d.push(...[-1, 1].map(k => ({tipo: 'rubor', v: v + h * 0.9, t: 0.5 + k * s * 1.75, r: mm / 20 * 1.1, solido: true, sale: 0.04, color: '#d9202a'})));
   return d;
 }
@@ -731,7 +748,7 @@ const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franja
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
 function listaVer() {
   return (modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
-    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}))
+    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, cantidad: it.cantidad, papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles, !!it.escrita)}))
     .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l);
 }
 // Pata trasera que empieza por la punta del pie y queda abierta: la punta va adelante y el empeine arriba
@@ -809,7 +826,7 @@ function pincelar(h) {
 let pegando = false, vista = 'patron';
 let escribiendo = false, editando = null, seguroV = null, colTejer = null, colEdit = null;
 const nTxt = n => n === 1 ? '1 punto' : n + ' puntos';
-const OTRO_NOMBRE = {rosado: ['rosa', 'palo'], rosa: ['rosado', 'palo'], cafe: ['marron', 'chocolate'], marron: ['cafe', 'chocolate'], morado: ['violeta', 'lila', 'purpura'], violeta: ['morado', 'lila'], lila: ['violeta', 'morado'], crema: ['crudo', 'marfil', 'beige'], crudo: ['crema', 'marfil'], fucsia: ['magenta', 'rosa'], yellow: ['amarillo'], black: ['negro'], white: ['blanco'], brown: ['cafe', 'marron'], red: ['rojo'], pink: ['rosa', 'rosado'], green: ['verde'], blue: ['azul'], orange: ['naranja'], gray: ['gris'], grey: ['gris'], purple: ['morado', 'violeta', 'lila'], cream: ['crema', 'crudo', 'blanco'], beige: ['crudo', 'piel']};
+const OTRO_NOMBRE = {rosado: ['rosa', 'palo'], rosa: ['rosado', 'palo'], cafe: ['marron', 'chocolate'], marron: ['cafe', 'chocolate'], morado: ['violeta', 'lila', 'purpura'], violeta: ['morado', 'lila'], lila: ['violeta', 'morado'], crema: ['crudo', 'marfil', 'beige'], crudo: ['crema', 'marfil'], vermelho: ['rojo'], branco: ['blanco'], brancos: ['blanco'], preto: ['negro'], amarelo: ['amarillo'], marrom: ['cafe', 'marron'], cinza: ['gris'], laranja: ['naranja'], roxo: ['morado', 'violeta'], turquesa: ['menta', 'aguamarina', 'jade'], fucsia: ['magenta', 'rosa'], yellow: ['amarillo'], black: ['negro'], white: ['blanco'], brown: ['cafe', 'marron'], red: ['rojo'], pink: ['rosa', 'rosado'], green: ['verde'], blue: ['azul'], orange: ['naranja'], gray: ['gris'], grey: ['gris'], purple: ['morado', 'violeta', 'lila'], cream: ['crema', 'crudo', 'blanco'], beige: ['crudo', 'piel']};
 const buscaHilo = nombre => {
   const pl = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), l = deLinea(E.linea), t = pl(nombre);
   const h = l.find(x => pl(etiqueta(x.id)) === t) || l.find(x => pl(x.nombre) === t) || l.find(x => pl(x.nombre).split(' ')[0] === t) || (OTRO_NOMBRE[t] || []).map(o => l.find(x => pl(x.nombre).split(' ')[0] === o)).find(Boolean); return h ? h.id : null;
@@ -1236,7 +1253,8 @@ document.addEventListener('change', e => {
   const t = e.target, p = pieza();
   if (t.id === 'te-color') { if (editando) colEdit = t.value; else colTejer = t.value; $('te-sw').style.background = (porId[t.value] || {}).hex; revisarTexto(); paletas(); return; }
   if (t.id === 'papel' && /^Pieza \d+$/.test(p.nombre || '') && t.value !== 'otra') p.nombre = t.selectedOptions[0].textContent.replace(/ \(.*/, ''); // «Pieza 5» pasa a llamarse «Cabeza»
-  if (t.id.startsWith('ca-')) { p.cara = {v: parseInt($('ca-ojos').value) || 0, mm: parseInt($('ca-mm').value) || 10, sep: parseInt($('ca-sep').value) || 8, tipo: $('ca-tipo').value, nariz: $('ca-nariz').checked, cachetes: $('ca-cachetes').checked}; todo(); return; }
+  if (t.id === 'unas') { p.unas = t.value; todo(); return; }
+  if (t.id.startsWith('ca-')) { p.cara = {v: parseInt($('ca-ojos').value) || 0, mm: parseInt($('ca-mm').value) || 10, sep: parseInt($('ca-sep').value) || 8, tipo: $('ca-tipo').value, nariz: $('ca-nariz').checked, boca: $('ca-boca').checked, cachetes: $('ca-cachetes').checked}; todo(); return; }
   if (t.id === 'te-cerrada' || t.id === 'te-plana') { escrita(activo().key)[t.id.slice(3)] = t.checked; tocada(activo().key); render(); guardar(); return; }
   if (t.id === 'te-tiras') { escrita(activo().key).tiras = Math.max(0, Math.min(120, parseInt(t.value) || 0)); tocada(activo().key); render(); hilos(); guardar(); return; }
   if (t.id.startsWith('te-') || t.id === 'pe-barra') return;

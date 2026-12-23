@@ -21,6 +21,23 @@
       .replace(/\binc\s*tr\b/gi, 'aumpad').replace(/\binc\s*hdc\b/gi, 'aummpa').replace(/\binc\s*dc\b/gi, 'aumpa').replace(/\binvdec\b/gi, 'dism')
       .replace(/\bsl(?: ?st)?\b/gi, 'pd').replace(/\bsts?\b/gi, ' ');
   }
+  // Patrones en portugués («1 carr», «6AUM», «repetir 6 vezes», «no anel mágico»). Traduce todo el texto de una vez,
+  // porque al copiar un PDF las notas entre paréntesis quedan partidas en varios renglones.
+  var PORTUGUES = /\bcarr(?:eira)?s?\b|\banel\b|\bc[ií]rculo m[aá]gico|correntinha|\bpbx\b|\bvezes\b|em cada pb|\bponto baixo/i;
+  function dePortugues(t) {
+    var P = '(?:pbx|pb|sc|pad|pa|mpa|aum|dim|pd|cad|tr|dc)';
+    return t.replace(/^[ \t]*(?:imagem \d+|\d+|\S+\.com)[ \t]*$/gim, '')
+      .replace(/^[ \t]*com[ \t]+(?:fios?[ \t]+)?(?:de[ \t]+)?(?!material|pontos)(?=[a-zà-ú]{4})/gim, 'with ')
+      .replace(/,\s*\d+\s*pb\s*\(\s*pontos\s+adiciona[^)]*\)/gi, '') // puntadas de más para esconder el escalón: no cuentan
+      .replace(/(\d+)\s*pb\s*\(\s*(\d+)\s+pontos\s+devem\s+ser\s+deixados[^)]*\)/gi, function (_, a, b) { return (+a + +b) + 'pb'; }) // el comienzo de la vuelta se corre
+      .replace(new RegExp('\\((?![^)]*\\b\\d*' + P + '\\b)[^)]*[a-zà-ú][^)]*\\)', 'gi'), ' ')
+      .replace(/\bpb\s+em\s+cada\s+(?:pb|sc|ponto)(?:\s+(?:da\s+carreira|em\s+torno))?(?:\s+de(?=\s*\())?/gi, 'pb')
+      .replace(/\bn[oa]\s+(?:anel|c[ií]rculo)(?:\s+m[aá]gico)?/gi, ' ').replace(/\bn[ao]\s+(?:segunda|pr[oó]xima)\s+corr\w*/gi, ' ')
+      .replace(/(\d)\s*corr(?:entinhas?|entes?)?\b/gi, '$1 cad').replace(/\b(?:pular|pule)\s*(\d+)(?:\s*pontos?)?/gi, 'salta $1')
+      .replace(/\brepetir\s+(\d+)\s+vezes\b/gi, 'x $1').replace(/\bpa\s*aum\b/gi, '1 aumtres') // «Pa AUM»: la cuenta del patrón da 3 puntos en uno
+      .replace(/(\(\d+\))\s*,?\s*pbx\b\.?/gi, '$1').replace(/\bmeio\s+ponto\s+alto\b/gi, 'mpa').replace(/pbx\b/gi, 'pd').replace(/(\d)sc\b/gi, '$1pb')
+      .replace(/(\d+)\s*(?:[-–—]|a)?\s*(\d+)?\s*carr(?:eiras?)?\b\.?/gi, function (_, a, b) { return a + (b ? '-' + b : '') + ' rnd'; });
+  }
   // Al copiar un PDF los números de vuelta pueden quedar juntos y el texto después: se vuelve a emparejar.
   function emparejar(lineas) {
     var out = [], i = 0, soloCab = function (l) { var m = CAB_ING.exec(l); return m && m[0].length === l.length; };
@@ -29,7 +46,7 @@
       if (!soloCab(lineas[i]) || !soloCab(lineas[i + 1] || '')) { out.push(lineas[i++]); continue; }
       var cabs = [], g = []; while (i < lineas.length && soloCab(lineas[i])) cabs.push(lineas[i++]);
       while (i < lineas.length && cabs.length && !CAB_ING.test(lineas[i])) {
-        var l = lineas[i++]; if (!g.length && !/^\(?\s*\d*\s*(?:skip|sc|hdc|dc|tr|sl|inc|invdec|dec)/i.test(l)) { out.push(l); continue; }
+        var l = lineas[i++]; if (!g.length && !/^\(?\s*\d*\s*(?:skip|sc|hdc|dc|tr|sl|inc|invdec|dec|pb|pad?\b|mpa|aum|dim|salta)/i.test(l)) { out.push(l); continue; }
         g.push(l); if (/\(\d+\)(?:\s*,?\s*sl)?\.?$/i.test(l)) { out.push(cabs.shift() + ' ' + g.join(' ')); g = []; }
       }
       out = out.concat(cabs.map(function (c) { return c + ' '; }));
@@ -44,6 +61,7 @@
   }
   // Quita «V5 (30):» del comienzo y el total del final; el total escrito se compara con la cuenta.
   function encabezado(t) {
+    if (PORTUGUES.test(t)) t = dePortugues(t);
     var m = /^\s*(?:v|vuelta|vta|r|carr|rnd|ronda|f|fila)\.?\s*(\d+)\s*(?:(?:-|–|—|a|al|hasta)\s*(?:v|r|f)?\s*(\d+))?\s*(?:\((\d+)\))?\s*[:.\-–]?\s*/i.exec(t);
     var o = { desde: null, hasta: null, total: null, resto: t };
     var en = m ? null : CAB_ING.exec(t);
@@ -149,6 +167,7 @@
     return sale;
   }
   function leerPatron(texto, color, buscar, filas) {
+    texto = String(texto); if (PORTUGUES.test(texto)) texto = dePortugues(texto);
     var bloques = [], out = [], cadIni = 0, tinte = null;
     // «With yellow yarn», «Connect brown yarn», «Con hilo negro», «Cambia a negro»: color de las vueltas que siguen
     function colorEn(l) { var m = /(?:with|connect|change to|con hilo|cambia a|hilo)\s+([a-zñáéíóú]+)/i.exec(l); return m && buscar ? buscar(sinTilde(m[1].toLowerCase())) : null; }

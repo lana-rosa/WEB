@@ -78,7 +78,72 @@
     }
     return p;
   }
-  function cuadritos(res, hexDe, detalles) {
+  // Relieve: cuando todos los aumentos van de un lado, ese lado sale y el de enfrente sigue derecho (el centro de la
+  // vuelta se corre); si van seguidos, además forman un bultico (nariz) que se borra con las disminuciones de encima.
+  function relieve(res, an) {
+    var w = res.anchoPunto, C = [{ x: 0, z: 0 }], B = [[]], cx = 0, cz = 0, vivos = [], hay = false;
+    res.vueltas.forEach(function (v) {
+      var pos = 0, sig = [], sx = 0, sz = 0; if (v.v > 1 && v.ops) v.ops.forEach(function (o) {
+        var d = o === 'aum3' ? 2 : o.indexOf('aum') === 0 ? 1 : o === 'dism' || o === 'salta' ? -1 : 0, m = o === 'salta' ? 0 : 1 + Math.max(0, d);
+        if (d) { var t = (pos + m / 2) / v.n, a = TAU * (t - 0.5); sx += d * Math.sin(a); sz += d * Math.cos(a); sig.push({ t: t, d: d, i: pos }); } pos += m;
+      });
+      cx += sx * w / TAU; cz += sz * w / TAU; if (Math.hypot(sx, sz) > 0.6) hay = true;
+      vivos = vivos.map(function (b) { return { t: b.t, a: b.a * 0.78, s: b.s }; }).filter(function (b) { return b.a > 0.02 * w; });
+      for (var i = 0; i < sig.length;) { // tandas de aumentos (o disminuciones) seguidos
+        var j = i + 1, su = sig[i].d, st = sig[i].t; while (j < sig.length && sig[j].d * sig[i].d > 0 && sig[j].i - sig[j - 1].i <= 2) { su += sig[j].d; st += sig[j].t; j++; }
+        if (Math.abs(su) > 1 && j - i < Math.max(3, v.n / 6)) { var tm = st / (j - i);
+          if (su > 0) { vivos.push({ t: tm, a: Math.min(3, su) * 0.4 * w, s: Math.max(0.05, 1.6 * su / v.n) }); hay = true; }
+          else vivos.forEach(function (b) { if (Math.abs(b.t - tm) < b.s * 1.5 + 0.03) b.a *= 0.35; }); }
+        i = j;
+      }
+      C.push({ x: cx, z: cz }); B.push(vivos);
+    });
+    if (!hay) return null;
+    while (C.length < an.length) { C.push(C[C.length - 1]); B.push([]); }
+    for (var it = 0; it < 3; it++) C = C.map(function (c, k) { var a = C[Math.max(0, k - 1)], b = C[Math.min(C.length - 1, k + 1)]; return { x: (a.x + 2 * c.x + b.x) / 4, z: (a.z + 2 * c.z + b.z) / 4 }; });
+    function bul(k, t) { var s = 0; (B[k] || []).forEach(function (b) { var d = Math.abs(t - b.t); d = Math.min(d, 1 - d) / b.s; s += b.a * Math.exp(-d * d / 2); }); return s; }
+    function en(k, t) { return { x: C[k].x, z: C[k].z, b: an[k].r > 0 ? (bul(k - 1, t) + 2 * bul(k, t) + bul(k + 1, t)) / 4 : 0 }; }
+    return function (k, t) {
+      k = Math.max(0, Math.min(an.length - 1, k)); var k0 = Math.floor(k), f = k - k0, a = en(k0, t); if (!f) return a;
+      var b = en(k0 + 1, t); return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f, b: a.b + (b.b - a.b) * f };
+    };
+  }
+  // Flor de pétalos cosidos lado a lado: cada pétalo aplanado es un gajo; se ve la cara de afuera.
+  function bulbo(p) {
+    var g = p.geo, N = Math.max(3, p.cantidad || 6), n = {}, V = 0, S = 0, A = g.anillos, k;
+    g.q.forEach(function (c) { n[c.v] = Math.max(n[c.v] || 0, c.i + 1); V = Math.max(V, c.v); });
+    for (k = 1; k < A.length; k++) S += Math.hypot(A[k].r - A[k - 1].r, A[k].y - A[k - 1].y);
+    var R = N * g.radio * 0.4, f0 = -46 * G, f1 = 82 * G, b = R * 0.66;
+    function largo(b) { var s = 0, m = 40; for (var i = 0; i < m; i++) { var f = f0 + (f1 - f0) * (i + 0.5) / m; s += Math.hypot(R * Math.sin(f), b * Math.cos(f)) * (f1 - f0) / m; } return s; }
+    while (b < R * 0.78 && largo(b) < S) b += R * 0.02;
+    function pto(j, u, s) { var f = f0 + (f1 - f0) * s, az = TAU * (j + 0.5 + u / 2) / N, gajo = 0.83 + 0.17 * Math.sqrt(Math.max(0, 1 - u * u)), r = R * Math.cos(f) * gajo; return [r * Math.sin(az), b * Math.sin(f) * (0.94 + 0.06 * gajo), r * Math.cos(az)]; }
+    var q = [];
+    for (var j = 0; j < N; j++) g.q.forEach(function (c) {
+      if (c.v < 1) return; var m = n[c.v], a = Math.max(-1, (c.i / m - 0.5) * 4), z = Math.min(1, ((c.i + 1) / m - 0.5) * 4); if (z <= a) return;
+      var s0 = (c.v - 1) / V, s1 = c.v / V, me = pto(j, (a + z) / 2, (s0 + s1) / 2);
+      var P4 = [pto(j, a, s0), pto(j, z, s0), pto(j, z, s1), pto(j, a, s1)], e1 = sub(P4[1], P4[0]), e2 = sub(P4[3], P4[0]);
+      if (Math.hypot(e1[0], e1[1], e1[2]) < 1e-6) e1 = sub(P4[2], P4[3]);
+      var nn = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], l = Math.hypot(nn[0], nn[1], nn[2]) || 1, si = nn[0] * me[0] + nn[1] * me[1] + nn[2] * me[2] < 0 ? -1 : 1;
+      q.push({ p: P4, c: c.c, n: nn.map(function (x) { return x * si / l; }), v: c.v, i: c.i });
+    });
+    return { q: q, extras: [], alto: b * 1.72, radio: R, b: b, anillos: [{ r: R, y: 0 }] };
+  }
+  // Corona de la flor: tubito abierto; la última vuelta hace puntas (una cada 3 puntos).
+  function tubito(p) {
+    var n = {}, V = 0, q = []; p.geo.q.forEach(function (c) { n[c.v] = Math.max(n[c.v] || 0, c.i + 1); V = Math.max(V, c.v); });
+    var mx = Math.max.apply(null, Object.keys(n).map(function (k) { return n[k]; })), w = TAU * p.geo.radio / mx, pu = Math.max(3, Math.round(n[V] / 3));
+    function pto(k, t) { // k = borde (0 = abajo)
+      var on = k === V ? 0.5 - 0.5 * Math.cos(TAU * pu * t) : 0, r = (n[Math.max(1, k)] || mx) * w / TAU * (0.72 + 0.12 * k / V + 0.16 * on), a = TAU * (t - 0.5);
+      return [r * Math.sin(a), w * 0.72 * (k === V ? k - 0.5 + 1.1 * on : k), r * Math.cos(a)];
+    }
+    p.geo.q.forEach(function (c) {
+      var m = n[c.v], a = c.i / m, z = (c.i + 1) / m, P4 = [pto(c.v - 1, a), pto(c.v - 1, z), pto(c.v, z), pto(c.v, a)], an = TAU * ((a + z) / 2 - 0.5);
+      q.push({ p: P4, c: c.c, n: [Math.sin(an), 0, Math.cos(an)], v: c.v, i: c.i });
+      q.push({ p: [P4[1], P4[0], P4[3], P4[2]], c: c.c, n: [-Math.sin(an), 0, -Math.cos(an)], v: c.v, i: c.i });
+    });
+    return { q: q, extras: [], alto: V * w, radio: mx * w / TAU, anillos: [{ r: mx * w / TAU, y: 0 }] };
+  }
+  function cuadritos(res, hexDe, detalles, conRelieve) { // conRelieve: piezas escritas o pegadas; las plantillas siguen redondas
     var plana = res.resumen.plana, an = anillos(res), q = [], aplast = plana ? 0.3 : 1;
     var redonda = (detalles || []).some(function (d) { return d.tipo === 'redonda'; }); // oreja de oso: punta en medio círculo
     if (plana && (detalles || []).some(function (d) { return d.tipo === 'ovalada'; })) { // pieza plana ovalada (oreja caída): extremos en arco, no en pico
@@ -109,11 +174,16 @@
       if (q1 <= c + 2 * oL) return [sg * rc, y, oL - (q1 - c)];
       a = (q1 - c - 2 * oL) / rc; return [sg * rc * Math.cos(a), y, -oL - rc * Math.sin(a)];
     }
-    function pt(r, y, t, k) { if (oL) return ptO(r, y, t); var a = TAU * (t - 0.5); return [r * Math.sin(a) * xs, y, r * Math.cos(a) * apl(k)]; }
+    var rel = conRelieve && fiel && !plana && !oL ? relieve(res, an) : null; // aumentos o disminuciones juntos: la pieza sale o entra por ese lado
+    function pt(r, y, t, k, kr) {
+      if (oL) return ptO(r, y, t); var a = TAU * (t - 0.5), e = rel ? rel(kr == null ? k : kr, t) : null; if (e) r += e.b;
+      return [(r * Math.sin(a) + (e ? e.x : 0)) * xs, y, (r * Math.cos(a) + (e ? e.z : 0)) * apl(k)];
+    }
     // normal suave de la banda entre dos anillos (para que la luz no marque escalones)
     function normal(k, t) {
       var a0 = an[Math.max(0, k - 1)], a1 = an[Math.min(an.length - 1, k + 2)], dr = a1.r - a0.r, dy = a1.y - a0.y, a = TAU * (t - 0.5);
       if (plana) return [0, 0, 1];
+      if (rel) { var e0 = rel(Math.max(0, k - 1), t), e1 = rel(Math.min(an.length - 1, k + 2), t); dr += e1.b - e0.b + (e1.x - e0.x) * Math.sin(a) + (e1.z - e0.z) * Math.cos(a); }
       var nn = [dy * Math.sin(a), -dr, dy * Math.cos(a)], l = Math.hypot(nn[0], nn[1], nn[2]) || 1;
       return [nn[0] / l, nn[1] / l, nn[2] / l];
     }
@@ -130,17 +200,17 @@
     var maxR = 0; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
     // Ojos, nariz y uñitas: v = vuelta (van entre la V v y la siguiente), t = lugar en la vuelta (0,5 = frente).
     var extras = [];
-    function sobre(k, t, sale) { var a = an[Math.max(0, Math.min(an.length - 1, k))], p0 = pt(a.r, a.y, t), nn = normal(Math.min(an.length - 2, k), t); return [p0[0] + nn[0] * sale, p0[1] + nn[1] * sale, p0[2] + nn[2] * sale]; }
+    function sobre(k, t, sale) { var a = an[Math.max(0, Math.min(an.length - 1, k))], p0 = pt(a.r, a.y, t, null, k), nn = normal(Math.min(an.length - 2, k), t); return [p0[0] + nn[0] * sale, p0[1] + nn[1] * sale, p0[2] + nn[2] * sale]; }
     function sobreF(v, t, sale) {
       var k0 = Math.max(0, Math.min(an.length - 1, Math.floor(v))), k1 = Math.min(an.length - 1, k0 + 1), f = Math.max(0, Math.min(1, v - k0));
-      var r = an[k0].r * (1 - f) + an[k1].r * f, y = an[k0].y * (1 - f) + an[k1].y * f, p0 = pt(r, y, t), nn = normalF(v, t);
+      var r = an[k0].r * (1 - f) + an[k1].r * f, y = an[k0].y * (1 - f) + an[k1].y * f, p0 = pt(r, y, t, null, v), nn = normalF(v, t);
       return [p0[0] + nn[0] * sale, p0[1] + nn[1] * sale, p0[2] + nn[2] * sale];
     }
     function normalF(v, t) { return normal(Math.max(0, Math.min(an.length - 2, Math.round(v))), t); }
     (detalles || []).forEach(function (d) {
       if (d.tipo === 'ojo') { var ro = d.mm / 20; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, ro * 0.35), r: ro, color: '#151316' }); }
       else if (d.tipo === 'nariz') { var rn = d.mm / 26; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, rn * 0.3), r: rn, color: '#1d1a1c', ancho: 1.3 }); }
-      else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: 0.09, color: '#2b2729' });
+      else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: d.w || 0.09, color: d.color || '#2b2729' });
       // Bordados de la cara: rubor (cachete rosado), boca y cejas (puntos [v, t] sobre la pieza, con v decimal).
       else if (d.tipo === 'rubor') extras.push({ tipo: 'rubor', p: sobreF(d.v, d.t, d.sale || 0.03), solido: d.solido, n: normalF(d.v, d.t), r: d.r || 0.45, color: d.color || '#F28FC0' });
       else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sombra ? 0.07 : 0.03); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color || '#3b2a31', sombra: !!d.sombra });
@@ -171,13 +241,18 @@
   // Arma el muñeco: cada pieza tiene un papel (cuerpo, cabeza, orejas...).
   function armar(piezas) {
     if (piezas.some(function (p) { return p.papel === 'dino-cuerpo' || p.papel === 'dino-cabezacuerpo'; })) return armarDino(piezas);
-    var cuerpo = piezas.find(function (p) { return p.papel === 'cuerpo'; });
+    var c4 = piezas.find(function (p) { return p.papel === 'cuerpo-4'; }), cuerpo = c4 || piezas.find(function (p) { return p.papel === 'cuerpo'; });
     var cabeza = piezas.find(function (p) { return p.papel === 'cabeza' || p.papel === 'cabeza-hocico'; });
     var horizontal = cabeza && cabeza.papel === 'cabeza-hocico', Lh = cabeza ? cabeza.geo.alto : 4;
     var Hc = cuerpo ? cuerpo.geo.alto : 0, anC = cuerpo ? cuerpo.geo.anillos : [{ r: 2, y: 0 }];
     var Rh = cabeza ? cabeza.geo.radio : 2, Hh = cabeza ? cabeza.geo.alto : 4;
     var cabezaY = horizontal ? Hc + Rh * 0.7 : Hc + Hh * 0.47 - (cuerpo ? Hh * 0.08 : 0); // centro de la cabeza
     var orejaZ = horizontal ? -Lh * 0.12 : 0;
+    // En cuatro patas: el cuerpo va acostado detrás de la cabeza (que queda en z = 0) y las patas a los lados
+    var pD = piezas.find(function (p) { return p.papel === 'patas-4a'; }), pT = piezas.find(function (p) { return p.papel === 'patas-4t'; }), flo = piezas.find(function (p) { return p.papel === 'petalos'; });
+    var r4 = c4 ? c4.geo.radio : 3, L4 = c4 ? c4.geo.alto : 6, y4 = pD || pT ? Math.max((pD || pT).geo.alto + r4 * 0.25, r4 * 1.05) : r4, z4 = -(cabeza ? Rh * 0.78 : 0) - L4;
+    if (c4) cabezaY = Math.max(Hh * 0.5, y4 + Hh * 0.08);
+    var gF = flo ? bulbo(flo) : null, yF = c4 ? y4 + r4 * 0.8 : Hc, zF = c4 ? z4 + L4 * 0.42 : 0, incF = c4 ? -9 * G : 0; if (gF) yF += gF.b * 0.6;
     // Persona de pie: piernas abajo, torso encima, cabeza sobre el cuello
     var torso = piezas.find(function (p) { return p.papel === 'torso'; }), pierna = piezas.find(function (p) { return p.papel === 'piernas-pie'; });
     var Lpie = pierna ? pierna.geo.alto * 0.97 : 0, rPie = pierna ? pierna.geo.radio : 1;
@@ -189,6 +264,12 @@
     piezas.forEach(function (p) {
       var g = p.geo, L = g.alto, r = g.radio, f = [];
       switch (p.papel) {
+        case 'cuerpo-4': f.push(mat(90 * G, 0, 0, 0, y4, z4)); break; // el comienzo es la cola y el final se cose a la cabeza
+        case 'patas-4a': case 'patas-4t':
+          var de = p.papel === 'patas-4a', zp = de ? z4 + L4 - r * 0.75 : z4 + r * 0.8;
+          [-1, 1].forEach(function (s) { f.push(mat(0, s * 14 * G, s * 7 * G, s * (r4 * 0.72 + r * 0.45), 0, zp, s < 0)); }); break;
+        case 'petalos': g = gF; f.push(mat(incF, 0, 0, 0, yF, zF)); break;
+        case 'corona': g = tubito(p); var yc4 = gF ? gF.b * 0.96 : Hc; f.push(mat(incF, 0, 0, 0, yF + yc4 * Math.cos(incF), zF + yc4 * Math.sin(incF))); break;
         case 'cuerpo': f.push(mat(0, 0, 0, 0, 0, 0)); break;
         case 'torso': f.push(mat(0, 0, 0, 0, Lpie - rT * 0.62, 0)); break;
         case 'piernas-pie': [-1, 1].forEach(function (s) { f.push(mat(0, 0, 0, s * Math.max(r * 1.02, rT * 0.42), 0, 0, s < 0)); }); break;
