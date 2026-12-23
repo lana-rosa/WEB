@@ -359,12 +359,13 @@
     var RhP = cabP ? cabP.geo.radio : 2, HhP = cabP ? cabP.geo.alto : 4, cabPY = Lpie - rT * 0.62 + Ht + HhP * 0.4;
     var mun = LM && piezas.some(function (p) { return p.papel === 'piernas-largas'; }) ? LM.poner(piezas) : null; // muñeca de pie con ropa
     if (mun) { cabezaY = mun.cabezaY; Rh = mun.Rh; }
+    var postura = !c4 && !bm && LM && LM.lado && piezas.some(function (p) { return p.postura === 'lado'; }) ? 'lado' : '', ctxLado = { cab: cabeza, Hc: mun ? 0 : Hc, Rh: Rh, cabezaY: cabezaY };
     var salida = [], aparte = 0, mx;
     piezas.forEach(function (p) {
       if (p.puas && LM && p.papel !== 'mitad-atras') p = Object.assign({}, p, { geo: LM.puas(p.geo) });
       var g = p.geo, L = g.alto, r = g.radio, f = [];
       var dm = mun && mun.piezas[p.key]; if (dm) { g = dm.g; L = 0; f = dm.par ? [mat(0, 0, 0, 0, 0, 0, true), mat(0, 0, 0, 0, 0, 0)] : [mat(0, 0, 0, 0, 0, 0)]; }
-      else if (LM && LM.pieza && (!mun || /^(orejas-lados|chupo|gorro-largo)$/.test(p.papel)) && (mx = LM.pieza(p, { mat: mat, radioEn: radioEn, base: bm, piezas: piezas, cabezaY: cabezaY, cab: cabeza, Hh: Hh, Rh: Rh, Hc: Hc, anC: anC }))) { g = mx.g; f = mx.f; }
+      else if (LM && LM.pieza && (!mun || /^(orejas-lados|chupo|gorro-largo)$/.test(p.papel)) && (mx = LM.pieza(p, { mat: mat, radioEn: radioEn, base: bm, piezas: piezas, cabezaY: cabezaY, cab: cabeza, Hh: Hh, Rh: Rh, Hc: Hc, anC: anC, postura: postura }))) { g = mx.g; f = mx.f; }
       else switch (p.papel) {
         case 'cuerpo-4': f.push(mat(90 * G, 0, 0, 0, y4, z4)); break; // el comienzo es la cola y el final se cose a la cabeza
         case 'patas-4a': case 'patas-4t':
@@ -474,6 +475,10 @@
         });
       });
     });
+    if (postura) { // acostado de lado, mirando a quien lo ve, con la cabeza a la izquierda
+      var bL = LM.lado(ctxLado).b, gz = mat(0, 0, 90 * G - bL, 0, 0, 0), bajo = 1e9; salida.forEach(function (c) { c.p = c.p.map(gz); if (c.n) c.n = gz(c.n); c.p.forEach(function (q) { bajo = Math.min(bajo, q[1] - (c.tipo === 'bola' ? c.r : 0)); }); });
+      salida.forEach(function (c) { c.p = c.p.map(function (q) { return [q[0], q[1] - bajo, q[2]]; }); });
+    }
     return salida;
   }
 
