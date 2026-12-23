@@ -55,6 +55,7 @@
       vc.forEach(function (v, i) { if (v.P >= med * 0.97) hom = i; });
       vc.forEach(function (v, i) { var u = i / vc.length, q = i <= hom ? 1.5 - 0.12 * u / Math.max(hom / vc.length, 0.1) : 1.38 - 0.38 * (i - hom) / Math.max(1, vc.length - 1 - hom), b = v.P / (Math.PI * (q + 1)), d = ant ? b * (1 + q) / 2 - ant : 0; ant = b * (1 + q) / 2; y += Math.sqrt(Math.max(v.h * v.h * 0.2, v.h * v.h - d * d)) * 0.97; C.push({ a: q * b, b: b, y: y }); });
       out[cu.key] = { g: malla(vc, function (k, t) { var e = C[k], a = TAU * (t - 0.5); return [e.a * Math.sin(a), e.y, e.b * Math.cos(a)]; }, function (k) { return [0, C[k].y, 0]; }) };
+      if (cu.bordado === 'botones') [0.42, 0.72].forEach(function (u) { var e = C[Math.round(u * (C.length - 1))]; out[cu.key].g.extras.push({ tipo: 'rubor', solido: true, p: [0, e.y, e.b + 0.06], n: [0, 0.1, 1], r: 0.34, color: cu.bordadoColor || '#ffffff' }); });
     } else C = [{ a: 1, b: 1, y: Lp }, { a: 1, b: 1, y: Lp + 1 }];
     var yC = C[C.length - 1].y, yHom = C[Math.max(0, hom - 1)].y, aHom = C[Math.max(0, hom - 1)].a;
     function cuerpoEn(y) { // óvalo del cuerpo a cierta altura; más abajo, las dos piernas juntas
@@ -80,9 +81,10 @@
     });
     // brazos: cuelgan del hombro y se abren lo necesario para no meterse en la falda
     var br = de('brazos')[0], vb = br ? vueltas(br) : null, Lb = 0, rb = 0.5, th = 13 * G, S = [aHom * 0.93, yHom, 0], Rb = [0.02], yb = [0];
+    var cono = cu && !(pi.ovalo > 0) && vc[hom].P < 0.87 * Math.max.apply(null, vc.map(function (v) { return v.P; })); if (cono) { var kS = Math.round((C.length - 1) * 0.84); S = [C[kS].a * 0.92, C[kS].y, 0]; } // cuerpo que se angosta desde abajo: los brazos van junto al cuello
     if (br) {
-      vb.forEach(function (v, i) { var r = v.P / TAU, d = r - Rb[i]; Lb += Math.sqrt(Math.max(v.h * v.h * 0.25, v.h * v.h - d * d)); Rb.push(r); yb.push(Lb); }); rb = Rb[Rb.length - 1]; S[1] = yHom - rb * 0.3;
-      for (k = 0; k < 40; k++) { var choca = telas.some(function (T) { return T.A.some(function (e) { var d = (S[1] - e.y) / Math.cos(th); return d > Lb * 0.25 && d < Lb && e.a + rb * 0.9 > S[0] + d * Math.sin(th); }); }); if (!choca) break; th += 1 * G; }
+      vb.forEach(function (v, i) { var r = v.P / TAU, d = r - Rb[i]; Lb += Math.sqrt(Math.max(v.h * v.h * 0.25, v.h * v.h - d * d)); Rb.push(r); yb.push(Lb); }); rb = Rb[Rb.length - 1]; S[1] -= rb * 0.3;
+      for (k = 0; k < 40; k++) { var choca = (cono ? telas.concat([{ A: C.map(function (e) { return { a: e.a, y: e.y }; }) }]) : telas).some(function (T) { return T.A.some(function (e) { var d = (S[1] - e.y) / Math.cos(th); return d > Lb * 0.25 && d < Lb && e.a + rb * 0.9 > S[0] + d * Math.sin(th); }); }); if (!choca) break; th += 1 * G; }
     }
     var pB = function (d, r, a) { return [S[0] + d * Math.sin(th) + r * Math.sin(a) * Math.cos(th), S[1] - d * Math.cos(th) + r * Math.sin(a) * Math.sin(th), S[2] + r * Math.cos(a)]; }; // d = distancia desde el hombro
     if (br) out[br.key] = { par: true, g: malla(vb, function (k, t) { return pB(Lb - yb[k], Rb[k], TAU * (t - 0.5)); }, function (k) { return pB(Lb - yb[k] - (k ? 0 : 0.5), 0, 0); }) };
@@ -166,8 +168,8 @@
   }
   // Pieza en tapa o cuenco, con el eje +Y desde el anillo; D: cuánto se abomba
   function tapa(V, D, oL, doble) {
-    var A = [{ r: 0.02, y: 0 }], R = 0, y = 0; V.forEach(function (v) { R = Math.max(R, (v.P - 4 * oL) / TAU); });
-    V.forEach(function (v, i) { var r = Math.max(0.1, (v.P - 4 * oL) / TAU), d = r - A[i].r, u = r / R, dom = D * (1 - Math.sqrt(Math.max(0, 1 - u * u * 0.98))); y = Math.max(dom, y + (Math.abs(d) < v.h * 0.6 ? Math.sqrt(v.h * v.h - d * d) : v.h * 0.12)); A.push({ r: r, y: y }); });
+    var A = [{ r: 0.02, y: 0 }], R = 0, y = 0; var rDe = function (v) { return V.length === 1 ? v.h * 0.92 : (v.P - 4 * oL) / TAU; }; V.forEach(function (v) { R = Math.max(R, rDe(v)); }); // una sola vuelta: disquito
+    V.forEach(function (v, i) { var r = Math.max(0.1, rDe(v)), d = r - A[i].r, u = r / R, dom = D * (1 - Math.sqrt(Math.max(0, 1 - u * u * 0.98))); y = Math.max(dom, y + (Math.abs(d) < v.h * 0.6 ? Math.sqrt(v.h * v.h - d * d) : v.h * 0.12)); A.push({ r: r, y: y }); });
     return { R: R, alto: y, A: A, g: malla(V, function (k, t) { // óvalo ancho hacia los lados
       var a = A[k], P = TAU * a.r + 4 * oL, s = (t - 0.5) * P, g = s < 0 ? -1 : 1, q = Math.abs(s), c = a.r * Math.PI / 2;
       if (q <= oL) return [g * q, a.y, a.r]; if (q <= oL + 2 * c) { var e = (q - oL) / a.r; return [g * (oL + a.r * Math.sin(e)), a.y, a.r * Math.cos(e)]; } return [g * (2 * oL + 2 * c - q), a.y, -a.r];
@@ -179,6 +181,19 @@
     if (pz) { var c = panza(pz), pt = piezas.filter(function (p) { return /^patas-4/.test(p.papel); })[0], y0 = pt ? pt.geo.alto * 0.72 : 0; return { tipo: 'panza', c: c, y0: y0, r4: c.radio, L4: c.largo, z4: -c.cuello - c.largo / 2, top: y0 + c.alto }; }
     if (mt.length) { var R = 0; mt.forEach(function (p) { R = Math.max(R, tapa(vueltas(p), 1, 0).R); }); var an = []; for (var i = 0; i <= 12; i++) { var yy = 2 * R * i / 12; an.push({ y: yy, r: Math.sqrt(Math.max(0.01, R * R - (yy - R) * (yy - R))) * 0.8 }); } return { tipo: 'mitad', R: R, an: an, Hc: 2 * R }; }
     return null;
+  }
+  // Lleva una pieza (eje +Y) del punto a hacia el punto b
+  function hacia(a, b, espejo) {
+    var y = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(y[0], y[1], y[2]) || 1; y = y.map(function (v) { return v / l; });
+    var u = Math.abs(y[1]) > 0.95 ? [0, 0, 1] : [0, 1, 0], x = [u[1] * y[2] - u[2] * y[1], u[2] * y[0] - u[0] * y[2], u[0] * y[1] - u[1] * y[0]], lx = Math.hypot(x[0], x[1], x[2]) || 1; x = x.map(function (v) { return v / lx; });
+    var z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+    return function (p) { var q = [0, 1, 2].map(function (i) { return a[i] + p[0] * x[i] + p[1] * y[i] + p[2] * z[i]; }); return espejo ? [-q[0], q[1], q[2]] : q; };
+  }
+  // Piernita doblada del bebé: cadera, rodilla y pie
+  function dobla(x) {
+    var L = function (n, d) { var p = x.piezas.filter(function (q) { return q.papel === n; })[0]; return p ? p.geo.alto : d; }, R = x.Hc ? x.radioEn(x.anC, x.Hc * 0.3) : 2;
+    var H = [R * 0.5, R * 0.62, R * 0.5], K = [0.72, 0.02, 0.69].map(function (v, i) { return H[i] + v * (L('muslo-bebe', 2) + 0.35); }), P = [-0.5, -0.16, 0.85].map(function (v, i) { return K[i] + v * (L('pantorrilla-bebe', 2.4) + 0.1); });
+    return { H: H, K: K, P: P, R: R };
   }
   // Devuelve { g, f: [posiciones] } si la pieza se acomoda de una manera especial, o null
   function pieza(p, x) {
@@ -206,6 +221,31 @@
         if (ca.nariz) { ex.push({ tipo: 'bola', p: [0, 0.0, rr * 0.42], r: 0.24, color: '#1d1a1c', ancho: 1.6 }, { tipo: 'curva', w: 0.1, color: '#1d1a1c', n: [0, -1, 0], pts: [[0, -0.04, rr * 0.4], [0, -0.05, 0], [0, -0.03, -rr * 0.4]] }); }
         if (p.bordado === 'hoyitos') [-1, 1].forEach(function (s) { ex.push({ tipo: 'curva', w: 0.17, color: p.bordadoColor || '#6b4226', n: [0, -1, 0], pts: [[s * oL * 0.75, -0.03, rr * 0.45], [s * oL * 0.9, -0.05, rr * 0.2], [s * oL * 0.95, -0.03, -rr * 0.05]] }); });
         t.g.extras = ex; return { g: t.g, f: [M(-90 * G, 0, 0, 0, x.cabezaY - hy, (p.ovalo > 2 ? rCab(-hy) - 0.05 : Math.min(rCab(-hy), rCab(-hy - t.R)) + 0.05) + t.alto)] };
+      case 'muslo-bebe': var d1 = dobla(x); return { g: p.geo, f: [hacia(d1.H, d1.K), hacia(d1.H, d1.K, true)] };
+      case 'pantorrilla-bebe': var d2 = dobla(x); return { g: p.geo, f: [hacia(d2.P, d2.K), hacia(d2.P, d2.K, true)] };
+      case 'rodilla-bebe': // se teje alrededor de la unión y se cierra hacia afuera
+        var d3 = dobla(x), fu = [0, 1, 2].map(function (i) { return (d3.K[i] - d3.H[i]) + (d3.K[i] - d3.P[i]); }), lf = Math.hypot(fu[0], fu[1], fu[2]); V = vueltas(p); var Kr = V.length, rk = V[0].P / TAU * 0.86;
+        t = malla(V, function (k, tt) { var u = k / Kr, a = TAU * tt, r = rk * Math.sqrt(Math.max(0.003, 1 - Math.pow(u, 2.4))); return [r * Math.sin(a), rk * 1.25 * u - rk * 0.55, r * Math.cos(a)]; }, function () { return [0, 0, 0]; });
+        var ha = [0, 1, 2].map(function (i) { return d3.K[i] + fu[i] / lf; }); return { g: t, f: [hacia(d3.K, ha), hacia(d3.K, ha, true)] };
+      case 'panal': // en filas: de la cintura de adelante, por debajo, hasta la cintura de atrás
+        V = vueltas(p); var Rp = x.radioEn(x.anC, x.Hc * 0.3) + 0.2, F = V.length;
+        return { g: malla(V, function (k, tt) { var fi = Math.PI * k / F, v = V[Math.max(0, k - 1)], ps = (tt - 0.5) * v.P / Rp, c = Math.cos(ps); return [Rp * Math.sin(ps), Rp - Rp * Math.sin(fi) * c, Rp * Math.cos(fi) * c]; }, function () { return [0, Rp, 0]; }, true), f: [M(0, 0, 0, 0, 0, 0)] };
+      case 'pretina': V = vueltas(p); var Rq = x.radioEn(x.anC, x.Hc * 0.3) + 0.24, yq = [0]; V.forEach(function (v) { yq.push(yq[yq.length - 1] + v.h * 0.95); });
+        return { g: malla(V, function (k, tt) { var a = TAU * (tt - 0.5), r = Math.max(x.radioEn(x.anC, Rq + yq[k]) + 0.2, V[Math.max(0, k - 1)].P / TAU * 0.9) + (k === V.length && V.length > 2 ? 0.1 * Math.sin(12 * a) : 0); return [r * Math.sin(a), Rq - 0.35 + yq[k], r * Math.cos(a)]; }, function (k) { return [0, Rq + yq[k], 0]; }, true), f: [M(0, 0, 0, 0, 0, 0)] };
+      case 'chupo': t = tapa(vueltas(p), 0.12, 0, true); var ar = []; for (var ia = 0; ia <= 14; ia++) ar.push([0.3 * Math.sin(TAU * ia / 14), -0.18 - 0.1 * Math.sin(Math.PI * ia / 14), 0.3 * Math.cos(TAU * ia / 14) - 0.12]);
+        t.g.extras = [{ tipo: 'bola', p: [0, -0.1, 0], r: 0.17, color: '#ffffff' }, { tipo: 'curva', w: 0.12, color: p.geo.q[0].c, n: [0, -1, 0], pts: ar }];
+        return { g: t.g, f: [M(-90 * G, 0, 0, 0, x.cabezaY - x.Hh * 0.2, rCab(-x.Hh * 0.2) + 0.12 + t.alto)] };
+      case 'gorro-largo': // gorro de dormir: la punta larga cae hacia un lado
+        V = vueltas(p); var N = V.length, E = [], libre = false, ri = [0.03], s1 = 0, yb = x.cabezaY + x.Hh * 0.1, cen = [0, yb, -0.1], an0 = 0, rH = function (y) { return x.radioEn(x.cab.geo.anillos, x.cabezaY + x.Hh / 2 - y); }; V.forEach(function (v) { ri.push(v.P / TAU); });
+        for (var g1 = N; g1 >= 0; g1--) { // del borde a la punta
+          var v1 = V[Math.min(N - 1, g1)], rr = ri[g1], dl = 0; libre = libre || cen[1] > x.cabezaY + x.Hh * 0.5 + 0.1; if (g1 < N) {
+            var dr = Math.abs(ri[g1 + 1] - ri[g1]); dl = Math.sqrt(Math.max(v1.h * v1.h * 0.35, v1.h * v1.h - dr * dr)); if (libre && rr < 1.7) an0 = Math.min(an0 + dl * (cen[0] < x.Rh + 0.9 && an0 > 80 * G ? 0.05 : 0.6), 174 * G);
+            cen = [cen[0] + dl * Math.sin(an0), cen[1] + dl * Math.cos(an0), cen[2]]; }
+          E[g1] = { c: cen, a: an0, r: g1 === 0 ? 0.03 : libre ? rr : Math.max(rr, rH(cen[1]) + 0.18), on: g1 === N ? 0.1 : 0 };
+        }
+        var gg = malla(V, function (k, tt) { var e = E[k], a = TAU * (tt - 0.5), r = e.r + e.on * Math.sin(16 * a), q = r * Math.sin(a); return [e.c[0] + q * Math.cos(e.a), e.c[1] - q * Math.sin(e.a) - (k > N - 2 ? 0.12 : 0) * Math.cos(a) * -1, e.c[2] + r * Math.cos(a)]; }, function (k) { return E[k].c; }, true);
+        if (p.bordado === 'pompon') gg.extras.push({ tipo: 'bola', p: [E[0].c[0], E[0].c[1] - 0.35, E[0].c[2]], r: 0.72, color: p.bordadoColor || '#ffffff' });
+        return { g: gg, f: [M(0, 0, 0, 0, 0, 0)] };
       case 'corbatin': // tejido plano amarrado en la mitad
         var a0 = [1e9, 1e9], a1 = [-1e9, -1e9]; p.geo.q.forEach(function (c) { c.p.forEach(function (q) { [0, 1].forEach(function (i) { a0[i] = Math.min(a0[i], q[i]); a1[i] = Math.max(a1[i], q[i]); }); }); });
         var w = a1[0] - a0[0], h = a1[1] - a0[1], do_ = function (q) { var u = (q[0] - a0[0]) / w * 2 - 1, v = (q[1] - a0[1]) / h * 2 - 1, k = Math.pow(Math.abs(u), 0.7); return [u * Math.max(w, 1.6) * 0.66, v * h * 0.5 * (0.26 + 0.74 * k) * (1 - 0.3 * Math.pow(Math.abs(u), 6)), (q[2] || 0) + 0.28 * Math.sin(Math.PI * Math.min(1, Math.abs(u))) ]; };

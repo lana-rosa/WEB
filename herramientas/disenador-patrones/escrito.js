@@ -206,7 +206,7 @@
     if (prev == null && filas) {
       if (sc.cad != null && sc.cad - 1 !== usa) throw new Error('Con ' + sc.cad + ' cadenas se tejen ' + (sc.cad - 1) + ' puntos (la primera cadena no se teje), y aquí usas ' + usa + '.');
     } else if (prev == null) {
-      if (ops.some(function (o) { return o !== 'pb'; })) throw new Error('La V1 es el anillo mágico: solo lleva pb, por ejemplo 6 pb.');
+      if (ops.some(function (o) { return !/^(pb|mpa|pma|pa)$/.test(o); })) throw new Error('La V1 es el anillo mágico: solo lleva puntos sencillos, por ejemplo 6 pb o 6 pa.');
       if (ops.length < 3) throw new Error('El anillo mágico necesita al menos 3 pb.');
     } else if (usa < prev && enc.fin && enc.total === col.length) { for (var q0 = usa; q0 < prev; q0++) ops.push('salta'); // última vuelta: el resto queda sin tejer
     } else if (usa < prev && op6.parcial && enc.total === col.length) { resto = prev - usa; // la vuelta siguiente salta esos puntos

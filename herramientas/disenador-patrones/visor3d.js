@@ -301,6 +301,7 @@
     function normalF(v, t) { return normal(Math.max(0, Math.min(an.length - 2, Math.round(v))), t); }
     (detalles || []).forEach(function (d) {
       if (d.tipo === 'ojo') { var ro = d.mm / 20; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, ro * (d.hundido ? -0.4 : 0.35)), r: ro, color: '#151316' }); }
+      else if (d.tipo === 'hebra') extras.push({ tipo: 'linea', a: [0, an[0].y, 0], b: [d.b[0], an[0].y - d.b[1], d.b[2]], w: d.w || 0.07, color: d.color }); // hebra suelta que sale de la coronilla
       else if (d.tipo === 'nariz') { var rn = d.mm / 26; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, rn * 0.3), r: rn, color: '#1d1a1c', ancho: 1.3 }); }
       else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: d.w || 0.09, color: d.color || '#2b2729' });
       // Bordados de la cara: rubor (cachete rosado), boca y cejas (puntos [v, t] sobre la pieza, con v decimal).
@@ -363,7 +364,7 @@
       if (p.puas && LM && p.papel !== 'mitad-atras') p = Object.assign({}, p, { geo: LM.puas(p.geo) });
       var g = p.geo, L = g.alto, r = g.radio, f = [];
       var dm = mun && mun.piezas[p.key]; if (dm) { g = dm.g; L = 0; f = dm.par ? [mat(0, 0, 0, 0, 0, 0, true), mat(0, 0, 0, 0, 0, 0)] : [mat(0, 0, 0, 0, 0, 0)]; }
-      else if (!mun && LM && LM.pieza && (mx = LM.pieza(p, { mat: mat, radioEn: radioEn, base: bm, piezas: piezas, cabezaY: cabezaY, cab: cabeza, Hh: Hh, Rh: Rh, Hc: Hc, anC: anC }))) { g = mx.g; f = mx.f; }
+      else if (LM && LM.pieza && (!mun || /^(orejas-lados|chupo|gorro-largo)$/.test(p.papel)) && (mx = LM.pieza(p, { mat: mat, radioEn: radioEn, base: bm, piezas: piezas, cabezaY: cabezaY, cab: cabeza, Hh: Hh, Rh: Rh, Hc: Hc, anC: anC }))) { g = mx.g; f = mx.f; }
       else switch (p.papel) {
         case 'cuerpo-4': f.push(mat(90 * G, 0, 0, 0, y4, z4)); break; // el comienzo es la cola y el final se cose a la cabeza
         case 'patas-4a': case 'patas-4t':
