@@ -1,0 +1,20 @@
+// papá cargando al bebé: junta los dos muñecos armados y teje los brazos curvos con sus mismas cuentas por vuelta
+const fs=require('fs'),{chromium}=require('playwright'),D=require('./lh/papa.js');
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:1000,height:860},deviceScaleFactor:2});p.setDefaultTimeout(15000);p.on('pageerror',e=>console.log('ERR',e.message));await p.route('**fonts.g**',r=>r.abort());
+await p.route('**/index.html',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><script>if(!localStorage.lrBiblioteca)localStorage.lrBiblioteca='+JSON.stringify(JSON.stringify(D)).replace(/</g,'\\u003c')+'</script>'+fs.readFileSync('pub/index.html','utf8')}));
+await p.goto('http://localhost:8792/index.html');await p.waitForTimeout(400);
+await p.evaluate(()=>{const o=LRVisor3D.armar;window.S={};window.oA=o;LRVisor3D.armar=l=>{const s=o(l);if(l.length>3)S.u=s;return s}});
+for(const id of ['papa','nene']){await p.click('[data-abre="d-'+id+'"]');await p.waitForTimeout(200);await p.evaluate(id=>{S[id]=JSON.parse(JSON.stringify(S.u))},id);await p.click('#ir-casa')}
+const info=await p.evaluate(()=>{
+ const n3=a=>{const l=Math.hypot(...a)||1;return a.map(v=>v/l)},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],su=(a,b)=>a.map((v,i)=>v-b[i]);
+ const brazo=(P,ns,c,key,k0=1.1)=>{const bz=u=>[0,1,2].map(i=>(1-u)**3*P[0][i]+3*(1-u)**2*u*P[1][i]+3*(1-u)*u*u*P[2][i]+u**3*P[3][i]);const M=200,pt=[],s=[0];for(let i=0;i<=M;i++){pt.push(bz(1-i/M));if(i)s.push(s[i-1]+Math.hypot(...su(pt[i],pt[i-1])))}const L=s[M],K=ns.length,R=[];let X=[1,0,0];
+  for(let k=0;k<=K;k++){const d=k<1?0:k===1?.16:.16+(L-.16)*(k-1)/(K-1);let j=1;while(j<M&&s[j]<d)j++;const f=(d-s[j-1])/(s[j]-s[j-1]),q=pt[j-1].map((v,i)=>v+(pt[j][i]-v)*f),T=n3(su(pt[Math.min(M,j+2)],pt[Math.max(0,j-3)]));const dt=X[0]*T[0]+X[1]*T[1]+X[2]*T[2];X=n3(X.map((v,i)=>v-T[i]*dt));const Y=cr(T,X),r=k?ns[k-1]*.4/6.283*k0*(k===1?.8:1):.02;R.push(a=>q.map((v,i)=>v+r*(Math.cos(a)*X[i]+Math.sin(a)*Y[i])));R[k].c=q}
+  const o=[];for(let k=0;k<K;k++)for(let i=0;i<ns[k];i++){const a=6.2832*i/ns[k],z=6.2832*(i+1)/ns[k],p=[R[k](a),R[k](z),R[k+1](z),R[k+1](a)],m=[0,1,2].map(j=>(p[0][j]+p[2][j])/2);o.push({p,c,n:n3(su(m,R[k].c)),key,v:k+1,i})}return {o,L,K}};
+ const papa=S.papa.filter(c=>c.key!=='qpapa12'),nene=S.nene.filter(c=>c.key!=='qnene12'),cp=S.papa.find(c=>c.key==='qpapa12').c,cn=S.nene.find(c=>c.key==='qnene12').c;
+ // brazos del bebé: el de adentro hacia el pecho del papá, el de afuera sobre la barriga
+ const b1=brazo([[1.5,2.75,.3],[2,2.3,1],[1.9,2.1,1.6],[1.5,2.2,2.1]],[6,8,8,8,8,8,6],cn,'bb1',1.05),b2=brazo([[-1.5,2.75,.3],[-2.2,2.1,.8],[-2,1.7,1.6],[-1.2,1.75,2.1]],[6,8,8,8,8,8,6],cn,'bb2',1.05);
+ const ry=8*Math.PI/180,rz=-7*Math.PI/180,T=[-3.05,2.5,2.5],g=q=>{let x=q[0]*Math.cos(rz)-q[1]*Math.sin(rz),y=q[0]*Math.sin(rz)+q[1]*Math.cos(rz),z=q[2];const x2=x*Math.cos(ry)+z*Math.sin(ry);return[x2,y,z*Math.cos(ry)-x*Math.sin(ry)]};
+ const be=nene.concat(b1.o,b2.o).map(c=>({...c,p:c.p.map(q=>g(q).map((v,i)=>v+T[i])),n:c.n&&g(c.n)}));
+ const a1=brazo([[-1.55,5.75,.1],[-3.6,5.3,-.5],[-4.8,2,.1],[-3.2,2.05,1.9]],Array(15).fill(6),cp,'pa1',1.15),a2=brazo([[1.6,5.75,.2],[3.1,4.9,.9],[1.9,3.7,2.7],[-1.25,4.1,3.5]],Array(15).fill(6),cp,'pa2',1.15);
+ const todo=papa.concat(be,a1.o,a2.o);LRVisor3D.armar=()=>todo;const cv=document.createElement('canvas');cv.id='mio';cv.style.cssText='position:fixed;inset:0;width:900px;height:860px;z-index:99999;background:linear-gradient(#fbf0f7,#eeeefc)';document.body.append(cv);window.H=(window.LRHilo3D||window.LRHilo).crear(cv);H.mostrar([]);return [a1.L,a2.L,b1.L,b2.L]});console.log('largos cm',info.map(x=>x.toFixed(1)).join(' '));
+for(const [n,y,q] of [['1',0,.12],['2',.65,.15],['3',-.75,.15],['4',-3.14,.15]]){await p.evaluate(([y,q])=>H.vista(y,q),[y,q]);await p.waitForTimeout(150);await p.locator('#mio').screenshot({path:'ab'+n+'.png'})}await b.close()})()
