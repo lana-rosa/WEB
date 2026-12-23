@@ -331,6 +331,7 @@
   }
   var G = Math.PI / 180;
 
+  function tiene(g, tipo) { return (g.detalles || []).some(function (d) { return d.tipo === tipo; }); }
   // Arma el muñeco: cada pieza tiene un papel (cuerpo, cabeza, orejas...).
   function armar(piezas) {
     if (piezas.some(function (p) { return p.papel === 'dino-cuerpo' || p.papel === 'dino-cabezacuerpo'; })) return armarDino(piezas);
@@ -408,12 +409,30 @@
           var incl = -Math.asin(Math.max(-0.6, Math.min(0.6, (z0 - z1) / L)));
           [-1, 1].forEach(function (s) { var m0 = mat(incl, 0, abre ? s * 7 * G : 0, s * rp * (abre ? 0.56 : 0.4), 0, z0, s < 0); f.push(abre ? aplasta(m0, L, 1, 0.7) : m0); }); break;
         case 'muslos':
-          var rm = radioEn(anC, r);
+          var rm = radioEn(anC, r), pie = !p.escrita && tiene(g, 'pie');
+          if (pie) { // empieza por la punta del pie: la punta va adelante y el empeine arriba
+            var vu = function (a) { return [a[0], L - a[1], -a[2]]; };
+            g = Object.assign({}, g, { q: g.q.map(function (q) { return Object.assign({}, q, { p: q.p.map(vu), n: q.n && [q.n[0], -q.n[1], -q.n[2]] }); }), extras: g.extras.map(function (e) { return e.pts ? Object.assign({}, e, { pts: e.pts.map(vu), n: [e.n[0], -e.n[1], -e.n[2]] }) : e; }) });
+          }
+          if (pie) { // el tobillo se cose al costado del cuerpo; el pie sale en diagonal y toda la pata apoya en la mesa
+            var anP = p.geo.anillos; [-1, 1].forEach(function (s) {
+              var b0 = mat(90 * G, s * 50 * G, 0, s * rm * 0.8, r, rm * 0.2, s < 0);
+              f.push(function (q) { var d = b0(q); if (q[1] < L * 0.6) d[1] -= r - radioEn(anP, L - q[1]); return d; });
+            }); break;
+          }
           if (p.escrita) { [-1, 1].forEach(function (s) { f.push(mat(90 * G, s * 38 * G, 0, s * rm * 0.5, r * 0.95, rm * 0.05, s < 0)); }); break; }
           [-1, 1].forEach(function (s) { f.push(mat(90 * G, 0, 0, s * (rm * 0.78 + r * 0.45), r * 1.05, -L * 0.62, s < 0)); }); break;
         case 'hocico': f.push(mat(-90 * G, 0, 0, 0, cabezaY - Rh * 0.2, Rh * 0.78 + L)); break;
         case 'orejas-caidas':
           if (p.escrita && !p.plana) { [-1, 1].forEach(function (s) { f.push(aplasta(mat(0, s * (horizontal ? 80 : 20) * G, s * 10 * G, s * Rh * (horizontal ? 1.16 : 1.08), cabezaY + Rh * 0.66 - L, orejaZ, s < 0), L, 0.38, 0.55)); }); break; }
+          if (!p.escrita && horizontal && tiene(g, 'ovalada')) { // la oreja sigue la redondez de la cabeza y de la mitad para abajo cuelga
+            var anH = cabeza.geo.anillos, tope = cabezaY + Rh * 0.72;
+            [-1, 1].forEach(function (s) { var b1 = mat(0, s * 90 * G, 0, 0, tope - L, orejaZ, s < 0); f.push(function (q) {
+              var d = b1(q), y = d[1] - cabezaY, u = Math.min(1, Math.max(0, (tope - d[1]) / L) * 2.2), zc = orejaZ + (d[2] - orejaZ) * (0.6 + 0.4 * u);
+              var rh = radioEn(anH, Math.max(0, Math.min(Lh, Lh * 0.5 - zc))) * 0.7 + Rh * 0.3;
+              return [s * ((y > 0 ? Math.sqrt(Math.max(0, rh * rh - y * y)) : rh - y * 0.08) + 0.25) + d[0], d[1], zc];
+            }); }); break;
+          }
           [-1, 1].forEach(function (s) { f.push(mat(0, horizontal ? s * 90 * G : 0, s * -12 * G, s * Rh * (horizontal ? 0.98 : 0.92), cabezaY + Rh * 0.55 - L, orejaZ, s < 0)); }); break;
         case 'orejas-paradas':
           if (p.escrita && L < r * 1.8) { [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -30 * G, s * (Rh * 0.52 + L * 0.42), cabezaY + Hh * 0.5 - Rh * 0.2 + L * 0.72, orejaZ, s < 0)); }); break; } // cortas y anchas: hundidas en la cabeza
@@ -435,7 +454,7 @@
         case 'orejas-redondas':
           [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -14 * G, s * Rh * 0.6, cabezaY + Rh * 0.72 + L * 1.05, horizontal ? -Lh * 0.12 : 0, s < 0)); }); break;
         case 'cola-bolita':
-          var yb = Hc * 0.16, rbol = radioEn(anC, yb) * 0.92;
+          var yb = Hc * 0.16, rbol = radioEn(anC, yb) * (p.escrita ? 0.92 : 0.74);
           f.push(mat(-90 * G, 0, 0, 0, yb, -(rbol + L * 0.25))); break;
         case 'cola-plana': // parada detrás: la última vuelta se cose abajo en la espalda y el comienzo queda arriba
           var ycp = Hc * 0.13, ac = 8 * G, az = 194 * G, zcp = 0, yq; // recostada sobre la espalda sin hundirse, inclinada hacia un lado
@@ -445,6 +464,7 @@
           var yk = Hc * 0.14, ck = p.papel === 'cola-caracol', co = piezas.filter(function (q) { return q.papel === 'caparazon'; })[0], zc = co ? co.geo.radio * 0.3 : 0; if (co) yk = Hc * 0.05; f.push(curva(L, (ck ? 430 : 105) * G, ck ? 1.5 : 1.1, yk + r * 0.3, -Math.max(radioEn(anC, yk) * 0.8, zc ? cuerpo.geo.radio * 0.55 + zc : 0), ck ? 0.6 : 1)); break;
         case 'cola':
           var yc = Hc * 0.2, rcol = radioEn(anC, yc) * 0.9;
+          if (!p.escrita && tiene(g, 'sube')) { f.push(curva(L, 62 * G, 1, yc, -rcol, 1)); break; }
           f.push(mat(110 * G, 0, 0, 0, yc + 0.34 * L, -(rcol + 0.94 * L))); break;
         default:
           aparte += r + 1.5; f.push(mat(0, 0, 0, (radioEn(anC, Hc * 0.5) || 2) + aparte, 0, 0)); aparte += r;

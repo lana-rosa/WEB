@@ -25,7 +25,7 @@
   function perritoSentado(o, m) {
     var w = 4 / m.pb4, h = 4 / m.v4, sW = (o.alto / 20) * (0.4 / w), sH = (o.alto / 20) * (0.4 / h);
     var base = o.base, dos = o.dos, piezas = [], armado = [];
-    var cOrejas = o.orejasColor === 'base' ? base : dos, cCola = o.colaColor === 'base' ? base : dos;
+    var cOrejas = o.orejasColor === 'base' ? base : dos, cCola = o.colaColor === 'dos' || !o.colaColor ? dos : base;
 
     // ---------- CABEZA: empieza en la punta del hocico; el inicio de la vuelta queda bajo el mentón ----------
     // especie: perro (por defecto), gato, oso o conejo. Cambia el ancho del hocico, las orejas y la cola.
@@ -104,11 +104,17 @@
     piezas.push({ parte: 'patad', nombre: 'Patas delanteras', papel: 'patas-delanteras', cantidad: 2, res: resPat, detalles: detPat,
       nota: 'El frente de la patita es la mitad de la vuelta (donde están las disminuciones). Rellena el pie y casi toda la pata. Al final, aplana con las disminuciones hacia adelante y une los dos lados con ' + Math.floor(L / 2) + ' pb. Uñitas bordadas.' });
 
-    // ---------- MUSLOS (patas traseras en bolita) ----------
-    var Tq = r6(36 * sW), mus = hasta(6, Tq, 6).concat(veces(Tq, Math.max(2, Math.round(5 * sH)))).concat(hasta(Tq - 6, 6, -6));
-    var fm = {}; if (o.pintas) { fm[Math.round(mus.length * 0.45)] = [-6 * Tq / 36]; fm[Math.round(mus.length * 0.62)] = [4 * Tq / 36]; }
-    var resMus = M.desdeCuentas({ nombre: 'Muslo', cuentas: mus, color: function (v, n, i) { return pintaEn(n, i, fm[v] || []) ? dos : base; }, cerrada: true }, m);
-    piezas.push({ parte: 'patat', nombre: 'Muslos (patas traseras)', papel: 'muslos', cantidad: 2, res: resMus, nota: 'Bolitas para los muslos. Rellena y cierra; deja hebra larga para coserlas a los lados.' });
+    // ---------- PATAS TRASERAS (perrito 3.14): pie y tobillo; el marcador queda en la planta y las disminuciones arriba, en el empeine ----------
+    var Tq = Math.max(12, r6(36 * sW)), Tt = Math.min(Tq - 6, r6(24 * sW)), tra = hasta(6, Tq, 6).concat(veces(Tq, Math.max(1, Math.round(4 * sH)))), vt = {};
+    var finPie = tra.length;
+    for (var nt = Tq; nt > Tt; nt -= 6) { tra.push(nt - 6); vt[tra.length] = { centro: 0.5, ancho: (nt - 6 === Tt ? 12 : 18) / nt }; }
+    tra = tra.concat(veces(Tt, Math.max(2, Math.round(4 * sH))));
+    var fm = {}; if (o.pintas) { fm[Math.round(finPie * 0.7)] = [-6 * Tq / 36]; fm[Math.max(finPie + 2, tra.length - Math.round(2 * sH))] = [5 * Tt / 24]; }
+    var resTra = M.desdeCuentas({ nombre: 'Pata trasera', cuentas: tra, ventanas: vt, color: function (v, n, i) { return pintaEn(n, i, fm[v] || []) ? dos : base; } }, m);
+    var vT = Tq / 6, detTra = [-1, 0, 1].map(function (d) { return { tipo: 'ceja', w: 0.1 * o.alto / 20, color: '#2b2729', puntos: [0.35, 0.5, 0.65, 0.8].map(function (f) { return [f * vT, 0.5 + d * (0.16 - 0.1 * f)]; }) }; });
+    detTra.push({ tipo: 'pie' });
+    piezas.push({ parte: 'patat', nombre: 'Patas traseras', papel: 'muslos', cantidad: 2, res: resTra, detalles: detTra,
+      nota: 'Empieza por la punta del pie. El marcador queda abajo, en la planta; las disminuciones quedan juntas arriba, en el empeine. Rellena firme el pie y un poco menos el tobillo. No la cierres: deja abierta la última vuelta y una hebra larga para coser. Al final borda 3 uñitas en la punta.' });
 
     // ---------- OREJAS ----------
     var E = r6(24 * sW), ore, tipoO = o.orejas || 'caidas';
@@ -126,14 +132,16 @@
       var El = r3(18 * sW); ore = [6]; for (var xl = 9; xl <= El; xl += 3) ore.push(xl);
       ore = ore.concat(veces(El, Math.max(6, Math.round(16 * sH)))).concat([r3(El * 0.84), r3(El * 0.67)]);
     } else {
-      // ovalada (v3.10, 20-dic): crece rápido (redonda abajo), sigue derecha (más larga que ancha) y cierra rápido (redonda arriba, sin punta)
-      var Eo = r3(21 * sW); ore = hasta(6, Eo - 3, 6).concat([Eo]).concat(veces(Eo, Math.max(4, Math.round(8 * sH)))).concat([r3(Eo * 0.86), r3(Eo * 0.57)]);
+      // perrito 3.14: ancha en la mitad, angosta arriba (donde se cose) y redonda abajo
+      var Eo = Math.max(12, r6(42 * sW)), Eb = Math.min(Eo - 6, Math.max(12, r6(18 * sW))), rep = Math.max(1, Math.round(2 * sH / sW));
+      ore = hasta(6, Eo - 6, 6).concat([Eo - 6, Eo]).concat(veces(Eo, Math.max(1, Math.round(5 * sH))));
+      for (var no = Eo - 6; no >= Eb; no -= 6) ore = ore.concat(veces(no, rep));
     }
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
     piezas.push({ parte: 'oreja', nombre: NOMBRE_O[tipoO] || 'Orejas', papel: PAPEL_O[tipoO] || 'orejas-caidas', cantidad: 2, res: resOre,
       detalles: tipoO === 'redondas' ? [{ tipo: 'redonda' }] : tipoO === 'caidas' ? [{ tipo: 'ovalada' }] : undefined,
-      nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. Deja hebra larga para coser.' });
+      nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. ' + (tipoO === 'caidas' ? 'Dobla ese borde por la mitad y asegúralo con una puntada: así cae con forma. ' : '') + 'Deja hebra larga para coser.' });
 
     // ---------- COLA ----------
     var tipoC = o.cola || { gato: 'larga', oso: 'bolita', conejo: 'bolita' }[esp] || 'normal';
@@ -143,16 +151,20 @@
       piezas.push({ parte: 'cola', nombre: 'Cola (bolita)', papel: 'cola-bolita', cantidad: 1, res: resColB, nota: 'Bolita: rellena un poquito y cierra. Se cose atrás, abajo.' });
     } else {
       var tc = r3((tipoC === 'larga' ? 9 : 12) * sW), col = [6]; for (var z = 9; z < tc; z += 3) col.push(z); col.push(tc);
-      col = col.concat(veces(tc, Math.max(3, Math.round((tipoC === 'larga' ? 22 : 12) * sH))));
-      var resCol = M.desdeCuentas({ nombre: 'Cola', cuentas: col, color: function () { return cCola; } }, m);
-      piezas.push({ parte: 'cola', nombre: tipoC === 'larga' ? 'Cola larga' : 'Cola', papel: 'cola', cantidad: 1, res: resCol, nota: 'No la rellenes. Aplana y une con ' + Math.floor(tc / 2) + ' pb; deja hebra para coser.' });
+      var punta = o.colaColor === 'punta' ? Math.max(2, Math.round(4 * sH)) : 0, colN = tipoC !== 'larga'; // color de manchas solo en la punta
+      if (colN) { var yaC = col.length; col = col.concat(veces(tc, Math.max(3, Math.round(21 * sH) - yaC))).concat([tc * 2 / 3]); } // perrito 3.14: más larga y recogida al final
+      else col = col.concat(veces(tc, Math.max(3, Math.round(22 * sH))));
+      var resCol = M.desdeCuentas({ nombre: 'Cola', cuentas: col, color: function (v) { return punta ? (v <= punta ? dos : base) : cCola; } }, m), ultC = col[col.length - 1];
+      piezas.push({ parte: 'cola', nombre: tipoC === 'larga' ? 'Cola larga' : 'Cola', papel: 'cola', cantidad: 1, res: resCol, detalles: colN ? [{ tipo: 'sube' }] : undefined, nota: 'Empieza por la punta. ' + (colN ? 'Rellénala muy poquito.' : 'No la rellenes.') + ' Aplana y une con ' + Math.floor(ultC / 2) + ' pb; deja hebra para coser.' });
     }
 
     var o1 = fFin + Math.round(3 * sH), o2 = fFin + Math.round(7 * sH);
-    armado.push('Orejas a los lados de la cabeza, entre V' + o1 + ' y V' + o2 + (o.cara ? ', sobre el color de la cara.' : '.'));
+    if (tipoO === 'caidas') { o1 = fFin + Math.round(2 * sH); o2 = fFin + Math.round(6 * sH); var dO = Math.round(10 * Hm / 72); }
+    armado.push((dO ? 'Orejas caídas a los lados de la cabeza (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - dO) + ' y ' + (Hm / 2 - dO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + dO) + ' y ' + (Hm / 2 + dO + 1) + ')' : 'Orejas a los lados de la cabeza') + ', entre V' + o1 + ' y V' + o2 + (o.cara ? ', sobre el color de la cara.' : '.'));
     armado.push('Cabeza al cuerpo: el mentón sobre el pecho y la nuca sobre la espalda (columna del marcador).');
-    armado.push('Patas delanteras arriba, a los lados del pecho, entre V' + Math.round(V * 0.74) + ' y V' + Math.round(V * 0.84) + ' del cuerpo, con unos ' + par(10 * sW) + ' pb de separación; bajan derechas hasta el piso con la patita hacia adelante.');
-    armado.push('Muslos a los lados del cuerpo, abajo, entre V' + Math.max(2, Math.round(V * 0.16)) + ' y V' + Math.round(V * 0.42) + '.');
+    armado.push('Patas delanteras arriba, a los lados del pecho, entre V' + Math.round(V * 0.81) + ' y V' + Math.round(V * 0.92) + ' del cuerpo, con unos ' + par(10 * sW) + ' pb de separación; bajan derechas hasta el piso con la patita hacia adelante.');
+    var dT = Math.round(13 * Bm / 60);
+    armado.push('Patas traseras a los lados del cuerpo, abajo, con el pie en diagonal hacia adelante y hacia afuera y las disminuciones hacia arriba. Cose el borde abierto, como un círculo, entre V' + Math.max(2, Math.round(V * 0.18)) + ' y V' + Math.round(V * 0.37) + ' del cuerpo: en una vuelta de ' + Bm + ' puntos, una centrada entre los puntos ' + (Bm / 2 - dT) + ' y ' + (Bm / 2 - dT + 1) + ' y la otra entre los puntos ' + (Bm / 2 + dT) + ' y ' + (Bm / 2 + dT + 1) + '. Préndelas con alfileres y prueba que se siente derecho antes de coser.');
     armado.push('Cola en el centro de la espalda (columna del marcador), entre V' + Math.round(V * 0.21) + ' y V' + Math.round(V * 0.26) + '.');
     return { piezas: piezas, armado: armado, ojoMm: ojoMm };
   }

@@ -393,7 +393,7 @@ main.grid{gap:0;padding:0;max-width:none}
         <label class="check full" for="t-pintas"><input id="t-pintas" type="checkbox"> Pintitas en el pecho y las patas</label>
         <label for="t-orejasColor">Color de orejas<select id="t-orejasColor"><option value="dos">De manchas</option><option value="base">Principal</option></select></label>
         <label for="t-cola">Cola<select id="t-cola"><option value="normal">Normal</option><option value="larga">Larga (gato)</option><option value="bolita">Bolita</option></select></label>
-          <label for="t-colaColor">Color de cola<select id="t-colaColor"><option value="dos">De manchas</option><option value="base">Principal</option></select></label>
+          <label for="t-colaColor">Color de cola<select id="t-colaColor"><option value="dos">De manchas</option><option value="base">Principal</option><option value="punta">Principal, punta de manchas</option></select></label>
       </div>
       <details><summary>Cómo se arma y se cose</summary><ul id="armado" class="nota" style="padding-left:18px"></ul></details>
     </div>
@@ -1218,7 +1218,7 @@ async function rosinaPropone(btn) {
   const pedido = 'Eres Rosina, de Lana Rosa Crochet. Mira la foto de una mascota (perro) y propone cómo tejerla con la plantilla «perrito sentado». '
     + 'Responde SOLO un JSON con estas claves: hocico ("corto", "medio" o "largo"), orejas ("caidas" o "paradas"), base (color principal del pelo, en hex #rrggbb), dos (color de las manchas, en hex), '
     + 'cara (true si tiene antifaz de otro color alrededor de los ojos con línea clara en la frente), lomo (true si la espalda es del color de las manchas), pintas (true si tiene pintitas pequeñas), '
-    + 'orejasColor ("dos" o "base"), colaColor ("dos" o "base"), nota (una frase corta en español de Colombia, sin términos técnicos, explicando lo que viste). Hilos disponibles para orientarte: ' + hilos;
+    + 'orejasColor ("dos" o "base"), colaColor ("dos", "base" o "punta" si es del color principal con la punta del color de las manchas), nota (una frase corta en español de Colombia, sin términos técnicos, explicando lo que viste). Hilos disponibles para orientarte: ' + hilos;
   try {
     const r = await sample.json(pedido, {images: [fotoBlob], modelTier: 'default'});
     const o = E.plantilla, hilo = hx => /^#[0-9a-f]{6}$/i.test(hx || '') ? (masParecido(hx, E.linea)[0] || {}).id : null;
@@ -1226,7 +1226,7 @@ async function rosinaPropone(btn) {
     if (['caidas', 'paradas'].includes(r.orejas)) o.orejas = r.orejas;
     const b = hilo(r.base), d = hilo(r.dos); if (b) o.base = b; if (d) o.dos = d;
     ['cara', 'lomo', 'pintas'].forEach(k => { if (typeof r[k] === 'boolean') o[k] = r[k]; });
-    ['orejasColor', 'colaColor'].forEach(k => { if (['dos', 'base'].includes(r[k])) o[k] = r[k]; });
+    ['orejasColor', 'colaColor'].forEach(k => { if (['dos', 'base'].includes(r[k]) || (k === 'colaColor' && r[k] === 'punta')) o[k] = r[k]; });
     $('rosina-dice').textContent = (typeof r.nota === 'string' ? r.nota.slice(0, 300) + ' ' : '') + 'Revisa y ajusta lo que haga falta.';
     todo();
   } catch (e) {
