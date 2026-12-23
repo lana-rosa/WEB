@@ -78,6 +78,27 @@
     }
     return p;
   }
+  // Pieza rellena escrita a mano: se infla como un globo de tela. Cada vuelta conserva su largo y su ancho de puntos;
+  // si a una bola le falta largo, el relleno estira las vueltas hasta un 16 %. Así los aumentos seguidos no quedan planos.
+  function inflado(res) {
+    var w = res.anchoPunto, h = res.altoVuelta, R = [0], L = [0], k, S = 0, mx = 0;
+    res.vueltas.forEach(function (v) { R.push(v.n * w / TAU); L.push(h * (v.alto || 1)); });
+    if (res.resumen.cerrada) { L.push(Math.max(h * 0.6, R[R.length - 1] * 0.9)); R.push(0); }
+    var n = R.length; for (k = 1; k < n; k++) { L[k] = Math.max(L[k], Math.min(R[k], 1.05 * Math.abs(R[k] - R[k - 1]))); S += L[k]; mx = Math.max(mx, R[k]); }
+    var est = Math.max(1, Math.min(1.16, Math.PI * mx * (res.resumen.cerrada ? 0.93 : 0.75) / S)), r = R.slice(), y = [0];
+    for (k = 1; k < n; k++) { L[k] *= est; y.push(y[k - 1] + Math.sqrt(Math.max(0.09 * L[k] * L[k], L[k] * L[k] - (R[k] - R[k - 1]) * (R[k] - R[k - 1])))); }
+    for (var it = 0; it < 500; it++) {
+      var pr = h * 0.05 * (it < 400 ? 1 : (500 - it) / 100), nr = r.slice(), ny = y.slice(), dr, dy, l, f;
+      for (k = 0; k < n; k++) { var a = Math.max(0, k - 1), b = Math.min(n - 1, k + 1); dr = r[b] - r[a]; dy = y[b] - y[a]; l = Math.hypot(dr, dy) || 1; if (R[k] > 0) { nr[k] += pr * dy / l + (R[k] - r[k]) * 0.1; ny[k] -= pr * dr / l; } else ny[k] += k ? pr : -pr; }
+      r = nr; y = ny;
+      for (var j = 0; j < 6; j++) {
+        for (k = 1; k < n; k++) { dr = r[k] - r[k - 1]; dy = y[k] - y[k - 1]; l = Math.hypot(dr, dy) || 1e-6; f = l > L[k] ? (l - L[k]) / l / 2 : l < L[k] * 0.9 ? (l - L[k] * 0.9) / l / 2 : 0; if (f) { r[k] -= dr * f; y[k] -= dy * f; r[k - 1] += dr * f; y[k - 1] += dy * f; } }
+        for (k = 0; k < n; k++) r[k] = R[k] > 0 ? Math.min(R[k] * 1.03, Math.max(R[k] * 0.6, r[k])) : 0;
+      }
+    }
+    for (it = 0; it < 2; it++) r = r.map(function (q, i) { return i && i < n - 1 ? (r[i - 1] + 2 * q + r[i + 1]) / 4 : q; });
+    return r.map(function (q, i) { return { r: q, y: y[i] - y[0] }; });
+  }
   // Relieve: cuando todos los aumentos van de un lado, ese lado sale y el de enfrente sigue derecho (el centro de la
   // vuelta se corre); si van seguidos, además forman un bultico (nariz) que se borra con las disminuciones de encima.
   function relieve(res, an) {
@@ -228,7 +249,7 @@
       });
     }
     var fiel = res.pieza && !res.pieza.forma;
-    if (res.resumen.ovalo) ; else if (!plana) an = redondear(an, res.resumen.cerrada, fiel); /* la suela en óvalo queda plana */ else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
+    if (res.resumen.ovalo) ; else if (!plana && fiel && conRelieve === 'relleno' && res.vueltas.length > 2) an = inflado(res); else if (!plana) an = redondear(an, res.resumen.cerrada, fiel); /* la suela en óvalo queda plana */ else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
       var Lr = an[an.length - 1].y, Rr = 0; an.forEach(function (a) { if (a.r > Rr) Rr = a.r; });
       an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });
       aplast = 0.55;
@@ -354,7 +375,7 @@
           var Rb = cabeza ? Rh : cuerpo ? cuerpo.geo.radio : 3, yb0 = cabeza ? cabezaY : Hc * 0.5;
           if (p.papel === 'boton') g = enFrente(g, Rb, 0.12 + 0.1 * piezas.filter(function (q) { return q.papel === 'boton'; }).indexOf(p)); else g = mediaBola(g, (cabeza || cuerpo || p).geo.anillos, p.papel === 'media-bola' ? 1 : -1);
           f.push(mat(0, 0, 0, 0, yb0, 0)); break;
-        case 'caparazon': g = concha(g); f.push(mat(-4 * G, 0, 0, 0, Hc * 0.52, -radioEn(anC, Hc * 0.5) * 0.5)); break;
+        case 'caparazon': g = concha(g); f.push(mat(-4 * G, 0, 0, 0, Hc * 0.52, -radioEn(anC, Hc * 0.5) * 0.62)); break;
         case 'petalos': g = gF; f.push(mat(incF, 0, 0, 0, yF, zF)); break;
         case 'corona': g = tubito(p); var yc4 = gF ? gF.b * 0.96 : Hc; f.push(mat(incF, 0, 0, 0, yF + yc4 * Math.cos(incF), zF + yc4 * Math.sin(incF))); break;
         case 'cuerpo': f.push(mat(0, 0, 0, 0, 0, 0)); break;
@@ -410,7 +431,7 @@
           for (yq = ycp; yq < Hc * 0.95; yq += 0.2) zcp = Math.max(zcp, radioEn(anC, yq) - (yq - ycp) * Math.tan(ac));
           f.push(mat(ac, 0, az, L * Math.cos(ac) * Math.sin(az), ycp - L * Math.cos(ac) * Math.cos(az), -zcp - L * Math.sin(ac))); break;
         case 'cola-curva': case 'cola-caracol':
-          var yk = Hc * 0.14, ck = p.papel === 'cola-caracol'; f.push(curva(L, (ck ? 430 : 105) * G, ck ? 1.5 : 1.1, yk + r * 0.3, -radioEn(anC, yk) * 0.8, ck ? 0.6 : 1)); break;
+          var yk = Hc * 0.14, ck = p.papel === 'cola-caracol', co = piezas.filter(function (q) { return q.papel === 'caparazon'; })[0], zc = co ? co.geo.radio * 0.3 : 0; if (co) yk = Hc * 0.05; f.push(curva(L, (ck ? 430 : 105) * G, ck ? 1.5 : 1.1, yk + r * 0.3, -Math.max(radioEn(anC, yk) * 0.8, zc ? cuerpo.geo.radio * 0.55 + zc : 0), ck ? 0.6 : 1)); break;
         case 'cola':
           var yc = Hc * 0.2, rcol = radioEn(anC, yc) * 0.9;
           f.push(mat(110 * G, 0, 0, 0, yc + 0.34 * L, -(rcol + 0.94 * L))); break;

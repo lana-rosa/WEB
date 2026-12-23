@@ -60,6 +60,11 @@ try { X.leerPatron('F1: 2 cad; 1 pb', 'BLANCO', col); ok(false, 'filas en redond
   l = X.leerPatron('V1: 6 pb\nV2: 6 aum\nV3: 9 pb, 1 dism de 3', 'BLANCO', col); piezas++; ok(l[2].n === 10, 'dism de 3: ' + l[2].n);
   ok(/dism de 3/.test(M.desdeVueltas({nombre: 'x', vueltas: l}, {pb4: 10, v4: 10}).vueltas[2].texto), 'texto dism de 3');
   l = X.leerPatron('carr 1. 6pb no am (6)\ncarr 2. 6aum - (12)\ncarr 3-4. pb em toda volta (2carr)\ncarr 5. (1pb, 1aum) 6x - (18)', 'BLANCO', col); piezas++; ok(l.map(v => v.n).join() === '6,12,12,12,18', 'carr 1.: ' + l.map(v => v.n)); }
+// el relleno redondea: una bola con todos los aumentos seguidos no sale achatada y conserva su ancho; un tubo no se estira
+{ const V = require('./visor3d.js').cuadritos, geo = t => { const l = X.leerPatron(t, 'BLANCO', col); return V(M.desdeVueltas({nombre: 'x', vueltas: l, cerrada: l[l.length - 1].n <= 6}, {pb4: 10, v4: 10}), c => c, null, 'relleno'); };
+  const sube = 'V1: 6 pb\nV2: 6 aum\nV3: (1 pb, 1 aum) x6\nV4: (2 pb, 1 aum) x6\nV5: (3 pb, 1 aum) x6\nV6: (4 pb, 1 aum) x6\n', b = geo(sube + 'V7 a V12: 36 pb\nV13: (4 pb, 1 dism) x6\nV14: (3 pb, 1 dism) x6\nV15: (2 pb, 1 dism) x6\nV16: (1 pb, 1 dism) x6\nV17: 6 dism'); piezas++;
+  ok(b.alto / b.radio / 2 > 0.85 && b.alto / b.radio / 2 < 1.25 && Math.abs(b.radio * 2 - 36 * 0.4 / Math.PI) < 0.35, 'bola ' + (b.radio * 2).toFixed(2) + ' x ' + b.alto.toFixed(2));
+  const t = geo('V1: 6 pb\nV2: 6 aum\nV3 a V22: 12 pb'); piezas++; ok(Math.abs(t.alto - 22 * 0.4) < 0.6 && Math.abs(t.radio * 2 - 12 * 0.4 / Math.PI) < 0.12, 'tubo ' + (t.radio * 2).toFixed(2) + ' x ' + t.alto.toFixed(2)); }
 // el patrón del perrito, pegado como sale en el documento
 const dir = path.join(__dirname, 'pedidos/perrito-vaquita'), ult = fs.readdirSync(dir).filter(f => /^perrito-20cm-v3\.\d+/.test(f)).sort((a, b) => +a.match(/v3\.(\d+)/)[1] - +b.match(/v3\.(\d+)/)[1]).pop();
 fs.readFileSync(path.join(dir, ult), 'utf8').split('<h2>').slice(1).filter(x => /<th>[VF]1</.test(x)).forEach(x => { piezas++; const nom = x.split('</h2>')[0];
