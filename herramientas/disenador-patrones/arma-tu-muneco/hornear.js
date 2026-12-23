@@ -4,14 +4,15 @@
    La hoja h trae los lados h, h+4, h+8… así se puede girar desde que llega la primera.
    Uso: node hornear.js <salida> <modelo> [modelo…]   (sin modelos: los lista) */
 const fs = require('fs'), path = require('path'), http = require('http'), D = path.join(__dirname, '..');
-const LADO = 500, N = 36, HOJAS = 4;
-const AN = ['perro', 'gato', 'oso', 'conejo'], PE = [].concat(...['corto', 'largo'].map(p => ['pantalon', 'falda', 'vestido'].map(r => 'persona-' + p + '-' + r)));
+const LADO = 500, N = +process.env.LADOS || 36, HOJAS = 4;
+const AN = ['perro', 'gato', 'oso', 'conejo'], PE = [].concat(...require('./muneca.js').PELOS.map(p => require('./muneca.js').ROPAS.map(r => 'persona-' + p + '-' + r)));
 const [, , OUT, ...pide] = process.argv; if (!pide.length) { console.log(AN.concat(PE).join(' ')); process.exit(); }
 // copia del visor con acceso a la escena y un modo «máscara» (colores planos, sin luz)
 let H = fs.readFileSync(path.join(D, 'hilo3d.js'), 'utf8');
 const cambia = (a, b) => { if (H.split(a).length !== 2) throw Error('cambió hilo3d.js: ' + a); H = H.replace(a, b); };
 cambia("mostrarCaras: function (caras)", "interno: { r: r, escena: escena, grupo: grupo, piso: piso },\n      mostrarCaras: function (caras)");
-const motores = ['vendor/three.min.js', 'motor.js', 'plantilla.js', 'visor3d.js'].map(f => fs.readFileSync(path.join(process.env.FUENTE || D, f), 'utf8'));
+const MUN = require('./muneca.js'), LISTA = {};
+const motores = ['vendor/three.min.js', 'motor.js', 'plantilla.js', 'muneca3d.js', 'visor3d.js'].map(f => fs.readFileSync(path.join(process.env.FUENTE || D, f), 'utf8'));
 (async () => {
   const { chromium } = require('playwright');
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] }), p = await b.newPage();
@@ -19,18 +20,26 @@ const motores = ['vendor/three.min.js', 'motor.js', 'plantilla.js', 'visor3d.js'
   await p.setContent('<canvas id="c" style="width:' + LADO + 'px;height:' + LADO + 'px"></canvas>');
   for (const c of motores.concat(H)) await p.addScriptTag({ content: c });
   fs.mkdirSync(OUT, { recursive: true });
+  const per = pide.filter(k => k.startsWith('persona-'));
+  if (per.length) { // la muñeca sale del diseñador de verdad: se abre su documento y se toma el muñeco armado
+    const F = path.resolve(process.env.FUENTE || D), tipos = { js: 'text/javascript', html: 'text/html; charset=utf-8' }, docs = {}; per.forEach(k => { docs['d-' + k] = MUN(k.split('-')[1], k.split('-')[2]); });
+    const srv = http.createServer((q, r) => { const f = path.join(F, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(F) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } let t = fs.readFileSync(f); if (f.endsWith('index.html')) t = '<!doctype html><script>localStorage.lrBiblioteca=' + JSON.stringify(JSON.stringify(docs)).replace(/</g, '\\u003c') + '</script>' + t; r.writeHead(200, { 'content-type': tipos[f.split('.').pop()] || 'application/octet-stream' }); r.end(t); });
+    await new Promise(z => srv.listen(0, '127.0.0.1', z)); const w = await b.newPage(); await w.route('**fonts.g**', r => r.abort()); await w.goto('http://127.0.0.1:' + srv.address().port + '/index.html');
+    for (const k of per) { await w.click('[data-abre="d-' + k + '"]'); await w.waitForTimeout(250); LISTA[k] = await w.evaluate(() => JSON.stringify(listaVer())); await w.click('#ir-casa'); }
+    await w.close(); srv.close();
+  }
   for (const k of pide) {
     const t0 = Date.now();
-    const zonas = await p.evaluate(({ k, N }) => {
+    const zonas = await p.evaluate(({ k, N, L, HZ }) => {
       const P = LRPlantillas, mac = { pb4: 10, v4: 10 }, pr = k.split('-');
-      const r = pr[0] === 'persona' ? P.personaDePie({ alto: 20, piel: 'piel', pelo: 'pelo', camisa: 'camisa', abajo: 'abajo', zapatos: 'zapatos', peinado: pr[1], manga: 'corta', ropa: pr[2] }, mac)
-        : P.perritoSentado(Object.assign({ alto: 20, especie: k, base: 'base', dos: 'dos' }, P.ESPECIES[k], { cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos' }), mac);
+      const r = L ? null : P.perritoSentado(Object.assign({ alto: 20, especie: k, base: 'base', dos: 'dos' }, P.ESPECIES[k], { cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos' }), mac);
       const Z = pr[0] === 'persona' ? ['piel', 'pelo', 'camisa', 'abajo', 'zapatos'] : ['base', 'partes', 'manchas'];
       const zona = (c, pz) => c === 'dos' ? (/oreja|cola/.test(pz.parte + pz.papel) ? 'partes' : 'manchas') : c;
-      window.arma = f => r.piezas.map((pz, i) => ({ key: pz.parte + i, papel: pz.papel, cantidad: pz.cantidad, geo: LRVisor3D.cuadritos(pz.res, c => f(zona(c, pz)), pz.detalles) }));
+      if (L) window.arma = f => JSON.parse(L).map(p => { p.geo.q.forEach(q => { const z = HZ[String(q.c).toLowerCase()]; q.c = z ? f(z) : q.c; }); return p; });
+      else window.arma = f => r.piezas.map((pz, i) => ({ key: pz.parte + i, papel: pz.papel, cantidad: pz.cantidad, geo: LRVisor3D.cuadritos(pz.res, c => f(zona(c, pz)), pz.detalles) }));
       if (!window.V) { window.V = LRHilo3D.crear(document.getElementById('c')); V.zoom(0.96); V.interno.r.toneMappingExposure = 0.95; } window.Z = Z;
       return Z;
-    }, { k, N });
+    }, { k, N, L: LISTA[k] || null, HZ: MUN.HEX });
     const hacer = (q, set) => p.evaluate(({ q, set, LADO, N, HOJAS }) => {
       const I = V.interno, T = THREE, r = I.r;
       if (set < 0) { r.toneMapping = T.ACESFilmicToneMapping; r.outputEncoding = T.sRGBEncoding; I.piso.visible = true; r.shadowMap.enabled = true; V.mostrar(arma(() => '#b4b4b4')); }
