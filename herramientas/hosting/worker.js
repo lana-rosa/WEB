@@ -56,6 +56,12 @@ export default {
       if (r.status === 301 && typeof que === 'string') return servirArchivo(new Request(new URL(r.headers.get('Location'), pedido.url), opciones), env);   // como fetch(): sigue la redirección
       return r;
     };
-    return agentes.fetch(request, { ASSETS: env.ASSETS, SUPABASE_URL: env.SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: env.SUPABASE_PUBLISHABLE_KEY, CANONICAL_ORIGIN: env.CANONICAL_ORIGIN, ORIGEN }, ctx);
+    const r = await agentes.fetch(request, { ASSETS: env.ASSETS, SUPABASE_URL: env.SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: env.SUPABASE_PUBLISHABLE_KEY, CANONICAL_ORIGIN: env.CANONICAL_ORIGIN, ORIGEN }, ctx);
+    // Cloudflare no dice que el texto está en UTF-8 (GitHub Pages sí): sin esto, un .txt puede verse con las tildes dañadas
+    const tipo = r.headers.get('Content-Type') || '';
+    if (!/^(text\/|application\/xml|application\/json)/i.test(tipo) || /charset/i.test(tipo)) return r;
+    const con = new Response(r.body, r);
+    con.headers.set('Content-Type', tipo + '; charset=utf-8');
+    return con;
   },
 };
