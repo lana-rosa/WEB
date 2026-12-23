@@ -17,7 +17,7 @@ import html, json, math, os, re
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 ARTICULOS = os.path.join(RAIZ, 'herramientas', 'revista', 'articulos')
 SITIO = 'https://lanarosacrochet.com'
-ORDEN = ['me-encanta-no-es-lo-compro', 'tamano-amigurumi-personalizado', 'taller-o-clase-crochet', 'cambiar-color-crochet', 'rellenar-amigurumi', 'guardar-cuidar-lanas-hilos', 'cuanta-lana-necesito', 'puntos-basicos-crochet', 'colores-combinan-amigurumis', 'errores-comunes-principiantes', 'conoce-a-rosina', 'cuidar-lavar-tejidos', 'cuanto-cobrar-tejidos',
+ORDEN = ['cuanto-cobrar-amigurumi', 'me-encanta-no-es-lo-compro', 'tamano-amigurumi-personalizado', 'taller-o-clase-crochet', 'cambiar-color-crochet', 'rellenar-amigurumi', 'guardar-cuidar-lanas-hilos', 'cuanta-lana-necesito', 'puntos-basicos-crochet', 'colores-combinan-amigurumis', 'errores-comunes-principiantes', 'conoce-a-rosina', 'cuidar-lavar-tejidos', 'cuanto-cobrar-tejidos',
          'regalos-graduacion', 'anillo-magico', 'leer-patron-crochet', 'elegir-hilo-amigurumi', 'aguja-segun-hilo', 'amigurumi-de-tu-mascota',
          'fotos-amigurumi-personalizado', 'empezar-crochet', 'materiales-primer-amigurumi', 'pedir-amigurumi-personalizado', 'pausas-activas',
          'ideas-regalo', 'tejer-desconectar']
@@ -34,7 +34,8 @@ def mes_anio(iso):
     a, m, _ = iso.split('-'); return f'{MESES[int(m) - 1]} de {a}'
 
 def texto(h):
-    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
+    t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', h))).strip()
+    return re.sub(r' ([,.;:!?)»])', r'\1', t)   # sin espacio antes de la puntuación que sigue a un enlace o negrita
 
 def leer():
     arts = {}
