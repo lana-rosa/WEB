@@ -154,8 +154,21 @@
       var V = vueltas(p), K = V.length, L = Math.min(V[0].n * p.w / 2, ST * 0.56), s1 = de('peluca').length ? 0.62 : 0.2;
       out[p.key] = { g: malla(V, function (k, t) { var u = (t - 0.5) * 2 * L, c = cab(Math.abs(u), s1); return [(u < 0 ? -1 : 1) * c.r, c.y, (k - K / 2) * p.h * 1.15 + 0.25]; }, function () { return [0, cabezaY, 0]; }, true) };
     });
+    de('lazo').concat(de('lazo-cuello')).forEach(function (p) { // aro aplanado y amarrado en la mitad: dos orejas que se angostan en el centro
+      var V = vueltas(p), K = V.length, W = V[0].P / 4, alto = K * p.h, cuello = p.papel === 'lazo-cuello', xk = cuello ? Math.min(1, 1.5 / W) : 1, fz, y0, z0, c = p.bordadoColor || V[0].col[0];
+      if (cuello) { y0 = yC - (yC - yHom) * 0.3; z0 = cuerpoEn(y0).b; telas.forEach(function (T) { for (var w = 1; w < T.A.length; w++) if (T.A[w].y <= y0 && T.A[w - 1].y >= y0) z0 = Math.max(z0, T.A[w].b); }); z0 += 0.35; } else { y0 = top + 0.1 - Rh * 0.1; z0 = Rh * 0.62; }
+      fz = Math.min(W * 0.32, 1.1) * xk;
+      var pL = function (k, t) { var a = TAU * (t - 0.5), s = Math.sin(a), u = Math.abs(s), v = (k / K - 0.5) * alto * xk; return [W * xk * s, y0 + v * (0.3 + 0.7 * Math.pow(u, 0.6)) + (cuello ? 0 : 0.12 * W * u * u), z0 + fz * Math.cos(a) * Math.min(1, u * 1.6 + 0.12)]; }, g = malla(V, pL, function (k) { return [0, y0, z0]; }, true), m = Math.max(0.22, alto * xk * 0.19), n = Math.max(0.2, W * xk * 0.1);
+      [-1, 0, 1].forEach(function (i) { var f = 0.32 * fz + 0.14, Q = function (z, s) { return [[-n * s, y0 + (i / 3 - 1 / 6) * m * 2, z], [n * s, y0 + (i / 3 - 1 / 6) * m * 2, z], [n * s, y0 + (i / 3 + 1 / 6) * m * 2, z], [-n * s, y0 + (i / 3 + 1 / 6) * m * 2, z]]; }; g.q.push({ p: Q(z0 + f, 1), c: c, n: [0, 0, 1], v: K, i: 0 }, { p: Q(z0 - f, -1), c: c, n: [0, 0, -1], v: K, i: 0 }); });
+      out[p.key] = { g: g };
+    });
+    de('chongo').forEach(function (p) { // moño recogido: bolita sobre la coronilla, un poco hacia atrás
+      var V = vueltas(p), y = 0, A = [{ r: 0.02, y: 0 }]; V.forEach(function (v, k) { var r = v.P / TAU, d = r - A[k].r; y += Math.sqrt(Math.max(v.h * v.h * 0.15, v.h * v.h - d * d)); A.push({ r: r, y: y }); });
+      out[p.key] = { g: malla(V, function (k, t) { var a = TAU * (t - 0.5); return [A[k].r * Math.sin(a), top + 0.1 + y - A[k].y, A[k].r * Math.cos(a) - Rh * 0.2]; }, function (k) { return [0, top + 0.1 + y / 2, -Rh * 0.2]; }) };
+    });
     de('bolso').forEach(function (p) { // bolsito cruzado: va sobre la cadera y la tira pasa por el hombro del otro lado
       var V = vueltas(p), y0 = C[0].y + 0.9, frente = function (y, x) { var e = cuerpoEn(y), z = e.b * Math.sqrt(Math.max(0.1, 1 - Math.pow(x / (e.a + 0.8), 2))); telas.forEach(function (T) { for (var w = 1; w < T.A.length; w++) if (T.A[w].y <= y && T.A[w - 1].y >= y) z = Math.max(z, T.A[w].b * Math.sqrt(Math.max(0.05, 1 - Math.pow(x / T.A[w].a, 2)))); }); return z; };
+      telas.forEach(function (T) { var h = T.A[T.A.length - 1].y; if (h < y0 && h > y0 - 2.2) y0 = h + 2.2; }); // falda corta: el bolso va encima, no debajo del ruedo
       var xb = 0.75, zb = frente(y0 - 0.6, xb) + 0.4, alto = [0]; V.forEach(function (v, k) { alto.push(alto[k] + (k > 0 && v.P <= V[k - 1].P ? v.h : 0.12)); }); var H = alto[alto.length - 1], q = malla(V, function (k, t) { var a = TAU * (t - 0.5), P = k ? V[k - 1].P : 0.1, b = Math.min(0.32, P / 8), an = Math.max(0.04, (P - 4 * b) / 4 + b * 0.5); return [xb + an * Math.sign(Math.sin(a)) * Math.pow(Math.abs(Math.sin(a)), 0.6), y0 - H + alto[k], zb + b * Math.cos(a)]; }, function (k) { return [xb, y0 - H + alto[k] + (k < 2 ? 0.5 : 0), zb]; }, true).q, c = V[V.length - 1].col[0], x1 = -S[0] * 0.62, y1 = yC - (yC - yHom) * 0.45, N = 26;
       for (var j = 0; j < N; j++) { var pt = function (u, l) { var x = xb + (x1 - xb) * u, y = y0 + (y1 - y0) * u; return [x + 0.13 * l, y + 0.09 * l, frente(y, x) + 0.17 + 0.2 * Math.pow(1 - u, 3)]; }; q.push({ p: [pt(j / N, -1), pt(j / N, 1), pt((j + 1) / N, 1), pt((j + 1) / N, -1)], c: c, n: [0, 0.1, 0.99], v: V.length, i: 0 }); }
       out[p.key] = { g: { q: q, extras: [{ tipo: 'rubor', solido: true, p: [xb, y0 - H * 0.45, zb + 0.36], n: [0, 0, 1], r: 0.13, color: '#d4a72c' }] } };
