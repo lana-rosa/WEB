@@ -1,5 +1,5 @@
 <title>Diseñador de patrones</title>
-<meta name="claude:search" content="Diseñador de patrones de amigurumi en crochet, con dos partes: a un lado se escribe o se pega el patrón, vuelta por vuelta o en filas, con la cuenta de puntos revisada; al otro se ve el modelo 3D construyéndose. Tiene pestañas de patrón, forma y color e hilos, y un menú con plantillas de animal, persona y dinosaurio, muestra, foto del cliente y pedidos. Marca en qué vuelta vas y calcula el hilo. Parecido a un contador de vueltas o una calculadora de patrones.">
+<meta name="claude:search" content="Diseñador de patrones de amigurumi en crochet. Abre en Mis diseños, una biblioteca con una miniatura 3D de cada muñeco, buscador, copias y notas. Al entrar a un diseño, a un lado se ve el modelo 3D construyéndose y al otro se escribe o se pega el patrón, vuelta por vuelta o en filas, con la cuenta de puntos revisada. Tiene forma y color, cálculo de hilo, plantillas de animal, persona y dinosaurio, y marca en qué vuelta vas.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -128,35 +128,138 @@ details[open]>summary::after{content:'▴'}
 .paleta button[aria-pressed=true]{outline:3px solid var(--rosa);outline-offset:2px}
 .vacio{padding:24px;text-align:center;color:var(--sub)}
 @media(prefers-reduced-motion:no-preference){.barra i{transition:width .3s}}
+/* === Diseño nuevo (23-dic-2026): «Mis diseños» y taller === */
+:root{--boton:#cf2f78;--lila:light-dark(#ECEDFE,#262440);--sombra:0 1px 2px #5a1f3a14,0 6px 20px #5a1f3a14}
+.ic{width:22px;height:22px;max-height:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button{background:var(--boton)}
+button.sec{background:var(--rosa2)}
+.chip[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--boton);border-color:var(--boton)}
+.barra-top{background:var(--bg);padding-block:6px;position:sticky;top:0;z-index:6;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+.barra-top .wrap{max-width:none;gap:8px;min-height:48px}
+.barra-top h1{font-size:20px;flex:1}
+.icono{display:inline-flex;align-items:center;justify-content:center;gap:4px;background:none;color:var(--ink);padding:0 10px;min-width:44px;font-weight:600}
+.icono:hover{background:var(--rosa3)}
+#titulo{flex:1;border-color:transparent;font-family:'DynaPuff','Hanken Grotesk',sans-serif;font-size:18px;padding:6px 10px;min-height:44px;max-width:420px;background:none}
+#titulo:hover{border-color:var(--linea)}
+#nube-corto{font-size:13px;color:var(--sub);white-space:nowrap;margin-left:auto}
+body.casa .solo-taller,body:not(.casa) .solo-casa{display:none!important}
+.portada{background:linear-gradient(120deg,var(--rosa2),var(--lila));padding:clamp(22px,4vw,44px) 0}
+.portada h2{font-size:clamp(28px,5vw,42px);margin:0 0 6px}
+.portada p{margin:0 0 16px;max-width:52ch}
+.empezar{display:flex;flex-wrap:wrap;gap:10px}
+.empezar button{display:inline-flex;gap:8px;align-items:center;min-height:48px;padding-inline:20px}
+.empezar .sec{background:var(--bg)}
+.estante{padding-top:20px;padding-bottom:60px}
+.estante .busca{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.estante h3{font-size:20px}
+.estante .busca input{max-width:320px}
+.tarjetas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px}
+.tarj{position:relative}
+.tarj .abre{display:block;width:100%;padding:0;background:none;color:var(--ink);text-align:left;border-radius:18px;font-weight:400}
+.tarj .mini{display:grid;place-items:center;aspect-ratio:1/1;border-radius:18px;background:linear-gradient(160deg,var(--rosa3),var(--lila));overflow:hidden;color:var(--sub)}
+.tarj .mini img{width:100%;height:100%;object-fit:contain;display:block}
+.tarj .abre:hover .mini{box-shadow:0 0 0 3px var(--rosa)}
+.tarj b{display:block;margin:10px 44px 0 2px;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.tarj small{display:block;margin:2px 44px 0 2px;color:var(--sub);font-size:14px;line-height:1.35}
+.tarj .mas{position:absolute;right:0;top:auto;margin-top:-48px;width:44px;padding:0;background:none;color:var(--sub);font-size:24px;line-height:1}
+.tarj .mas:hover{background:var(--rosa3)}
+.acciones{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.acciones label{flex:1 1 100%}
+@media(max-width:560px){.tarjetas{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.tarj b{font-size:15px}.tarj small{font-size:13px}}
+.vacia{border:2px dashed var(--linea);border-radius:18px;padding:32px 20px;text-align:center;color:var(--sub);grid-column:1/-1}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:20;background:#2b2228;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--sombra);width:max-content;max-width:calc(100vw - 32px)}
+#aviso button{background:#fff;color:#2b2228}
+@media(max-width:600px){#ir-casa span{display:none}#ir-casa{padding:0}}
+/* taller */
+main.grid{gap:0;padding:0;max-width:none}
+.trabajo{padding:12px max(16px,env(safe-area-inset-right,0px)) 100px max(16px,env(safe-area-inset-left,0px))}
+.ver3d{top:calc(61px + env(safe-area-inset-top,0px));padding:0;background:linear-gradient(160deg,var(--rosa3),var(--lila));z-index:4}
+.ver3d:has(#mas3d[open]){position:sticky}
+.figura{display:block;border:0;border-radius:0;padding:44px 0 56px;background:none;position:relative}
+.lienzo{background:none;border-radius:0;height:30dvh;min-height:170px}
+.escribiendo .lienzo{height:22dvh}
+.sobre.lado{top:-36px;right:8px}
+.redondo,.cual .chip,#mas3d summary{box-shadow:var(--sombra);border-color:transparent}
+.bajo{position:absolute;top:8px;left:8px;right:60px;margin:0;width:auto;justify-content:flex-start;align-items:flex-start;pointer-events:none}
+.bajo>*{pointer-events:auto}
+.cual{background:var(--bg);border-radius:999px;padding:3px;box-shadow:var(--sombra)}
+.cual .chip{box-shadow:none}
+#mas3d summary{background:var(--bg);border-radius:999px;padding:4px 14px;min-height:42px;font-size:14px;color:var(--ink);width:max-content}
+#mas3d[open]{background:var(--bg);border-radius:18px;box-shadow:var(--sombra);max-height:min(52dvh,460px);overflow-y:auto;padding:0 10px 12px;flex:0 1 420px}
+#mas3d[open] summary{box-shadow:none}
+.pelicula{position:absolute;left:8px;right:8px;bottom:8px;width:auto;margin:0;background:var(--bg);border-radius:999px;padding:4px 16px 4px 4px;box-shadow:var(--sombra)}
+#pe-dice{bottom:-2px;left:14px;background:none}
+.piezas{margin:0 -4px 10px;gap:6px}
+.piezas .chip,.piezas .sec{min-height:40px;padding:6px 14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;background:var(--bg);border:0;border-top:1px solid var(--linea);padding:4px 8px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;min-height:52px;border:0;margin:0;padding:4px;border-radius:14px}
+.tabs button[aria-selected=true]{color:var(--boton);background:var(--rosa3)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tabs button[aria-selected=true]{color:var(--rosa)}}
+:root[data-theme=dark] .tabs button[aria-selected=true]{color:#f48dbd}
+.trabajo details{border-top-color:var(--linea)}
+.vuelta{border-radius:0}
+.op{display:flex;gap:10px;align-items:center;min-height:48px}
+#menu .grupo{border-bottom:1px solid var(--linea);padding-bottom:10px}
+#menu .grupo:last-of-type{border:0}
+#menu[data-solo=pieza] :is(.g-muneco,.g-taller),#menu[data-solo=nuevo] .g-taller,#menu:not([data-solo=nuevo]) .g-nuevo{display:none}
+@media(min-width:900px){
+ main.grid{grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);gap:0;padding:0}
+ .ver3d{order:0;top:61px;height:calc(100dvh - 61px)}
+ .figura{padding:0 0 84px}.lienzo,.escribiendo .lienzo{height:calc(100dvh - 145px)}
+ .pelicula{left:24px;right:24px;bottom:20px;max-width:560px;margin:0 auto}
+ #pe-dice{bottom:0;left:28px}.bajo{top:16px;left:16px}.sobre.lado{top:16px;right:16px}
+ .trabajo{padding:16px 28px 60px;border-left:1px solid var(--linea);min-height:calc(100dvh - 61px)}
+ .tabs{position:static;border:0;padding:4px;margin-bottom:16px;background:var(--rosa3);border-radius:18px}
+ .tabs button{flex-direction:row;justify-content:center;font-size:15px;min-height:44px}
+ .tabs button[aria-selected=true]{background:var(--bg);box-shadow:var(--sombra)}
+ #aviso{bottom:28px}
+}
 </style>
 
 <header class="barra-top"><div class="wrap">
-  <h1>Diseñador de patrones</h1>
-  <button type="button" class="sec" id="abrir-menu" aria-haspopup="dialog">☰ Menú</button>
+  <h1 class="solo-casa">Diseñador de patrones</h1>
+  <button type="button" class="icono solo-taller" id="ir-casa" aria-label="Volver a Mis diseños"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Mis diseños</span></button>
+  <input class="solo-taller" id="titulo" type="text" maxlength="60" aria-label="Nombre del diseño" placeholder="Ponle nombre al diseño" autocomplete="off">
+  <span id="nube-corto" class="solo-taller" role="status"></span>
+  <button type="button" class="icono solo-taller" id="abrir-menu" aria-haspopup="dialog" aria-label="Menú"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
 
 <dialog id="menu" aria-label="Menú">
-  <div class="menu-tit"><h2>Menú</h2><button type="button" class="sec min" id="cerrar-menu">Cerrar</button></div>
-  <h3>Empezar una pieza</h3>
-  <button type="button" class="op" id="nueva-escrita">🧶 Escribir vuelta por vuelta</button>
-  <button type="button" class="op" id="nueva-filas">🧣 Escribir en filas (plana)</button>
-  <button type="button" class="op" id="nueva-pegada">📋 Pegar un patrón</button>
-  <button type="button" class="op" id="nueva">📐 Con forma y medidas</button>
-  <h3>Muñecos completos</h3>
+  <div class="menu-tit"><h2 id="menu-t">Menú</h2><button type="button" class="sec min" id="cerrar-menu">Cerrar</button></div>
+  <div class="grupo g-pieza"><h3 id="menu-p">Agregar una pieza</h3>
+  <button type="button" class="op" id="nueva-escrita">Escribir vuelta por vuelta</button>
+  <button type="button" class="op" id="nueva-pegada">Pegar un patrón</button>
+  <button type="button" class="op" id="nueva-filas">Escribir en filas (plana)</button>
+  <button type="button" class="op" id="nueva">Con forma y medidas</button></div>
+  <div class="grupo g-muneco"><h3>Muñecos completos</h3>
   <button type="button" class="op" id="a-plantilla">Animal sentado</button>
   <button type="button" class="op" id="a-persona">Persona de pie</button>
   <button type="button" class="op" id="a-dino">Dinosaurio de pie</button>
-  <button type="button" class="op" id="a-libre">Mis piezas sueltas</button>
-  <h3>Herramientas</h3>
+  <button type="button" class="op" id="a-libre">Mis piezas sueltas</button></div>
+  <div class="grupo g-nuevo"><h3>Para mirar</h3>
+  <button type="button" class="op" id="n-ejemplo">Un ejemplo ya armado</button></div>
+  <div class="grupo g-taller"><h3>Herramientas</h3>
   <button type="button" class="op" data-ir="muestra">Mi muestra y mi hilo</button>
   <button type="button" class="op" data-ir="foto">Foto del cliente</button>
   <button type="button" class="op" data-ir="pedido">Pedido de Personaliza</button>
   <button type="button" class="op" data-ir="real">Verlo como foto real</button>
-  <p class="nota" id="nube" role="status">Guardado en este aparato.</p>
-  <button type="button" class="op suave" id="reiniciar">Borrar mis piezas y poner el ejemplo</button>
+  <p class="nota" id="nube" role="status">Guardado en este aparato.</p></div>
 </dialog>
 
-<main class="wrap grid">
+<div id="casa" class="solo-casa">
+  <section class="portada"><div class="wrap">
+    <h2>Mis diseños</h2>
+    <p>Escribe o pega un patrón y mira cómo se arma en 3D. Todo se guarda solo.</p>
+    <div class="empezar"><button type="button" id="h-nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo diseño</button><button type="button" class="sec" id="h-seguir" hidden></button></div>
+  </div></section>
+  <section class="wrap estante">
+    <div class="busca"><h3 id="h-cuantos">Guardados</h3><input id="h-buscar" type="search" placeholder="Buscar por nombre o nota" aria-label="Buscar un diseño" hidden></div>
+    <div class="tarjetas" id="tarjetas"></div>
+  </section>
+</div>
+<div id="aviso" role="status" hidden><span></span><button type="button" class="min">Deshacer</button></div>
+
+<main class="wrap grid solo-taller">
   <section class="ver3d" aria-label="Modelo 3D">
     <div class="figura">
       <div class="marco">
@@ -199,6 +302,7 @@ details[open]>summary::after{content:'▴'}
         <button type="button" class="sec min" data-aj="x" data-paso="-0.3" id="aj-juntar">Juntar</button>
         <button type="button" class="sec min" data-aj="g" data-paso="10">Inclinar afuera</button>
         <button type="button" class="sec min" data-aj="g" data-paso="-10">Inclinar adentro</button>
+        <button type="button" class="sec min" data-aj="r" data-paso="15">Girar la pieza</button>
         <button type="button" class="sec min" id="aj-reset">Como estaba</button>
         <p class="nota" style="flex-basis:100%;text-align:center;margin:0">Es solo para ver cómo queda; las vueltas del armado no cambian. En pares (orejas, patas) «Separar» mueve las dos hacia afuera.</p>
       </div>
@@ -208,12 +312,12 @@ details[open]>summary::after{content:'▴'}
   </section>
 
   <section class="trabajo">
-    <div class="chips piezas" id="chips"></div>
     <div class="tabs" role="tablist">
-      <button type="button" role="tab" id="tab-patron" data-ir="patron" aria-controls="v-patron" aria-selected="true">Patrón</button>
-      <button type="button" role="tab" id="tab-forma" data-ir="forma" aria-controls="v-forma" aria-selected="false">Forma y color</button>
-      <button type="button" role="tab" id="tab-hilos" data-ir="hilos" aria-controls="v-hilos" aria-selected="false">Hilos</button>
+      <button type="button" role="tab" id="tab-patron" data-ir="patron" aria-controls="v-patron" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h2M5 12h2M5 18h2M10 6h9M10 12h9M10 18h9"/></svg>Patrón</button>
+      <button type="button" role="tab" id="tab-forma" data-ir="forma" aria-controls="v-forma" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1.2 1.4-2.3-.7-1.300.1-2.700 1.600-2.700H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg>Forma y color</button>
+      <button type="button" role="tab" id="tab-hilos" data-ir="hilos" aria-controls="v-hilos" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5 8c4 1 8 5 9 12M9 4c5 1 9 5 11 9M3.500 13c3 .5 5.500 3 6 7"/></svg>Hilos</button>
     </div>
+    <div class="chips piezas" id="chips"></div>
 
     <div id="v-patron" role="tabpanel" aria-labelledby="tab-patron">
       <div class="seg" id="seg" role="group" aria-label="Qué quieres hacer con el patrón">
@@ -338,10 +442,10 @@ details[open]>summary::after{content:'▴'}
         <label class="full" for="color">Color de la pieza<span class="conColor"><span class="sw" id="sw-color"></span><select id="color"></select></span></label>
         <label for="cantidad">¿Cuántas iguales?<input id="cantidad" type="number" inputmode="numeric" min="1" max="20" step="1"></label>
         <label for="papel">¿Qué es en el muñeco?<select id="papel">
-          <option value="cabeza">Cabeza</option><option value="cuerpo">Cuerpo</option><option value="cuerpo-4">Cuerpo acostado (en cuatro patas)</option><option value="patas-4a">Patas de adelante (en cuatro patas, par)</option><option value="patas-4t">Patas de atrás (en cuatro patas, par)</option><option value="hocico">Hocico</option>
+          <option value="cabeza">Cabeza</option><option value="cuerpo">Cuerpo</option><option value="cuerpo-4">Cuerpo acostado (en cuatro patas)</option><option value="patas-4a">Patas de adelante (en cuatro patas, par)</option><option value="patas-4t">Patas de atrás (en cuatro patas, par)</option><option value="cabeza-hocico">Cabeza que empieza en el hocico</option><option value="hocico">Hocico</option>
           <option value="orejas-caidas">Orejas caídas (par)</option><option value="orejas-paradas">Orejas paradas (par)</option>
-          <option value="brazos">Brazos a los lados (par)</option><option value="brazos-frente">Brazos al frente (par)</option><option value="piernas">Piernas sentado (par)</option><option value="pies">Pies para pararse (par)</option><option value="cola">Cola</option><option value="cola-plana">Cola plana o en zigzag (parada atrás)</option>
-          <option value="petalos">Pétalos cosidos (flor redonda)</option><option value="corona">Corona de la flor (arriba)</option>
+          <option value="brazos">Brazos a los lados (par)</option><option value="brazos-frente">Brazos al frente (par)</option><option value="piernas">Piernas sentado (par)</option><option value="pies">Pies para pararse (par)</option><option value="patas-pie">Patas a los lados, de pie (par)</option><option value="zapatos">Piececitos acostados (par)</option><option value="patas-delanteras">Patas de adelante, sentado (par)</option><option value="muslos">Patas de atrás, sentado (par)</option><option value="cola">Cola</option><option value="cola-curva">Cola curva (sube)</option><option value="cola-caracol">Cola en caracol</option><option value="cola-plana">Cola plana o en zigzag (parada atrás)</option>
+          <option value="panza-plana">Panza en filas (cosida al frente)</option><option value="caparazon">Caparazón redondo (espalda)</option><option value="media-bola">Media bola encima (con hueco al frente)</option><option value="media-bola-abajo">Media bola debajo (con hueco al frente)</option><option value="boton">Botón redondo (al frente)</option><option value="hojas">Hojas paradas (arriba)</option><option value="petalos">Pétalos cosidos (flor redonda)</option><option value="corona">Corona de la flor (arriba)</option>
           <option value="otra">Otra (va aparte)</option></select></label>
         <label id="lab-unas" for="unas">Deditos bordados<select id="unas"><option value="">Sin deditos</option><option value="#ffffff">Blancos</option><option value="#2b2729">Negros</option></select></label>
         <label class="check" id="lab-cerrada" for="cerrada" style="align-self:end"><input id="cerrada" type="checkbox"> Se cierra al final</label>
@@ -351,7 +455,8 @@ details[open]>summary::after{content:'▴'}
           <label for="ca-ojos">Ojos en la V<input id="ca-ojos" type="number" inputmode="numeric" min="0" max="200" step="1" placeholder="sin ojos"></label>
           <label for="ca-mm">Tamaño (mm)<input id="ca-mm" type="number" inputmode="numeric" min="3" max="40" step="1"></label>
           <label for="ca-sep">Puntos entre ojos<input id="ca-sep" type="number" inputmode="numeric" min="1" max="60" step="1"></label>
-          <label for="ca-tipo">Ojos<select id="ca-tipo"><option value="">De seguridad</option><option value="tejidos">Tejidos o de fieltro</option><option value="triangulo">En triángulo, rojo y blanco</option></select></label>
+          <label for="ca-tipo">Ojos<select id="ca-tipo"><option value="">De seguridad</option><option value="tejidos">Tejidos o de fieltro</option><option value="ovalo">En óvalo, con pupila</option><option value="triangulo">En triángulo, rojo y blanco</option></select></label>
+          <label id="lab-ca-color" for="ca-color">Color de los ojos<select id="ca-color"><option value="">Negro</option><option value="#2456c4">Azul</option><option value="#c2337f">Fucsia</option><option value="#f07ab8">Rosado</option><option value="#3f8f3a">Verde</option><option value="#7a4a22">Café</option></select></label>
           <label class="check" style="align-self:end"><input id="ca-nariz" type="checkbox"> Nariz y boca</label>
           <label class="check full"><input id="ca-boca" type="checkbox"> Boca ancha bordada</label>
           <label class="check full"><input id="ca-cachetes" type="checkbox"> Cachetes rojos</label>
@@ -467,22 +572,24 @@ const ejemplo = () => {
 };
 let E;
 try { E = JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { E = null; }
+const habia = !!(E && Array.isArray(E.piezas) && E.piezas.length); // no se guarda nada solo por abrir la página
 if (!E || !Array.isArray(E.piezas) || !E.piezas.length) E = ejemplo();
 E.progreso = E.progreso || {};
 if (!E.linea || !deLinea(E.linea).length) E.linea = LINEA0;
 // diseños guardados antes del catálogo: pasar nombres de color a hilos de la línea
 const arreglar = c => porId[c] ? c : hiloDe(c, E.linea);
 const adivinar = p => { const n = (p.nombre || '').toLowerCase(); return n.includes('cabeza') ? 'cabeza' : n.includes('cuerpo') ? 'cuerpo' : n.includes('hocico') ? 'hocico' : n.includes('oreja') ? 'orejas-caidas' : n.includes('brazo') ? 'brazos' : (n.includes('pierna') || n.includes('pata')) ? 'piernas' : n.includes('cola') ? 'cola' : 'otra'; };
-E.piezas.forEach(p => { p.color = arreglar(p.color); p.cantidad = p.cantidad || 1; p.papel = p.papel || adivinar(p); (p.franjas || []).forEach(f => f.color = arreglar(f.color)); (p.manchas || []).forEach(m => m.color = arreglar(m.color)); });
+const arreglaPiezas = () => E.piezas.forEach(p => { p.color = arreglar(p.color); p.cantidad = p.cantidad || 1; p.papel = p.papel || adivinar(p); (p.franjas || []).forEach(f => f.color = arreglar(f.color)); (p.manchas || []).forEach(m => m.color = arreglar(m.color)); });
+arreglaPiezas();
 // Se guarda en este aparato al momento y, si hay cuenta, también en la cuenta (para verlo desde cualquier aparato).
 let nube = null, nubeLista = false, tNube = null;
-const estadoNube = t => { const el = document.getElementById('nube'); if (el) el.textContent = {ok: 'Guardado en tu cuenta: lo ves igual desde cualquier aparato.', subiendo: 'Guardando en tu cuenta…', local: 'Guardado solo en este aparato.', error: 'No se pudo guardar en tu cuenta; quedó en este aparato y se intenta de nuevo con el próximo cambio.'}[t] || ''; };
+const estadoNube = t => { const el = document.getElementById('nube'); const co = document.getElementById('nube-corto'); if (co) co.textContent = {ok: 'Guardado', subiendo: 'Guardando…', local: 'En este aparato', error: 'Sin conexión'}[t] || ''; if (el) el.textContent = {ok: 'Guardado en tu cuenta: lo ves igual desde cualquier aparato.', subiendo: 'Guardando en tu cuenta…', local: 'Guardado solo en este aparato.', error: 'No se pudo guardar en tu cuenta; quedó en este aparato y se intenta de nuevo con el próximo cambio.'}[t] || ''; };
 function subir() {
   if (!nube || !nubeLista) return;
   clearTimeout(tNube); estadoNube('subiendo');
-  tNube = setTimeout(() => { nube.set(JSON.parse(JSON.stringify(E))).then(() => estadoNube('ok'), () => estadoNube('error')); }, 1200);
+  tNube = setTimeout(enviar, 1200);
 }
-const guardar = () => { E.actualizado = Date.now(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} subir(); };
+const guardar = () => { E.actualizado = Date.now(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} anotar(); subir(); };
 const $ = s => document.getElementById(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let hexEtq = {};
@@ -559,8 +666,8 @@ function conEscrita(it) {
   return Object.assign({}, it, {res, mapa, error: null, escrita: true});
 }
 const itemsBase = items;
-const conUnas = p => /^(patas-4|pies)/.test(p.papel);
-const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); if (p && p.unas && conUnas(p) && it.res && !it.res.resumen.filas) return Object.assign({}, it, {detalles: unasDe(p, it.res)}); return p && p.cara && p.papel === 'cabeza' && !(it.res && it.res.resumen.filas) ? Object.assign({}, it, {detalles: caraDe(p, it.res)}) : it; };
+const conUnas = p => /^(patas-(4|pie)|pies)/.test(p.papel);
+const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); if (p && p.unas && conUnas(p) && it.res && !it.res.resumen.filas) return Object.assign({}, it, {detalles: unasDe(p, it.res)}); return p && p.cara && /^cabeza/.test(p.papel) && !(it.res && it.res.resumen.filas) ? Object.assign({}, it, {detalles: caraDe(p, it.res)}) : it; };
 items = () => itemsBase().map(conEscrita).map(conPintura).map(conCara);
 const activo = () => { const it = items(); return it[Math.min(enPlantilla() ? (E.activaP || 0) : E.activa, it.length - 1)]; };
 const hexMapa = mapa => c => (mapa[c] && porId[mapa[c]] ? porId[mapa[c]].hex : '#cccccc');
@@ -613,7 +720,7 @@ function formulario() {
   ['lab-forma', 'lab-ancho', 'lab-alto', 'lab-cerrada', 'det-franjas', 'det-manchas'].forEach(k => $(k).hidden = esc1); $('es-escrita').hidden = !esc1; $('color').closest('label').hidden = esc1;
   $('lab-ancho2').hidden = esc1 || !f.ancho2; if (f.ancho2) $('txt-ancho2').textContent = f.ancho2;
   $('lab-alto').firstChild.textContent = p.forma === 'cilindro' || p.forma === 'cono' || p.forma === 'oreja' ? 'Largo (cm)' : 'Alto (cm)';
-  const ca = p.cara || {}; $('ca-ojos').value = ca.v || ''; $('ca-mm').value = ca.mm || 10; $('ca-sep').value = ca.sep || 8; $('ca-tipo').value = ca.tipo || ''; $('ca-nariz').checked = !!ca.nariz; $('ca-boca').checked = !!ca.boca; $('ca-cachetes').checked = !!ca.cachetes; $('det-cara').hidden = p.papel !== 'cabeza'; $('unas').value = p.unas || ''; $('lab-unas').hidden = !conUnas(p);
+  const ca = p.cara || {}; $('ca-ojos').value = ca.v || ''; $('ca-mm').value = ca.mm || 10; $('ca-sep').value = ca.sep || 8; $('ca-tipo').value = ca.tipo || ''; $('ca-color').value = ca.color || ''; $('lab-ca-color').hidden = !/tejidos|ovalo/.test(ca.tipo || ''); $('ca-nariz').checked = !!ca.nariz; $('ca-boca').checked = !!ca.boca; $('ca-cachetes').checked = !!ca.cachetes; $('det-cara').hidden = !/^cabeza/.test(p.papel); $('unas').value = p.unas || ''; $('lab-unas').hidden = !conUnas(p);
   listas();
 }
 // ---------- color del tejido ----------
@@ -647,16 +754,22 @@ function unasDe(p, res) {
 function caraDe(p, res) {
   const c = p.cara; if (!c || !res) return null; const n = v => (res.vueltas[Math.max(0, Math.min(res.vueltas.length, Math.round(v)) - 1)] || {n: 1}).n, d = [];
   const v = c.v || Math.round(res.vueltas.length / 2), s = (c.sep || 8) / 2 / n(v), mm = c.mm || 10, h = mm / 10 / (4 / E.muestra.v4); // alto del ojo en vueltas
-  if (c.v && c.tipo === 'triangulo') [-1, 1].forEach(k => { // vértice arriba y afuera, base abajo; la franja blanca va del lado de afuera
+  if (c.v && c.tipo === 'ovalo') [-1, 1].forEach(k => { // más alto que ancho: blanco del lado de afuera, color, pupila y brillo
+    const an = mm / 10 / (4 / E.muestra.pb4) / n(v), ov = (cx, cy, w, al, color, sale) => { const m = Math.max(5, Math.round(al * 12)); for (let i = 0; i <= m; i++) { const y = i / m * 2 - 1, q = w / 2 * Math.pow(1 - Math.pow(Math.abs(y), 3), 0.5); d.push({tipo: 'boca', puntos: [-1, 0, 1].map(x => [v - (cy + y * al / 2) * h, 0.5 + k * (s + (cx + x * q) * an)]), w: al * mm / 10 / m * 1.5, color, sale}); } };
+    ov(0.06, 0, 0.62, 1, '#ffffff', 0.03); ov(-0.06, 0, 0.5, 1, c.color || '#2456c4', 0.05); ov(-0.06, -0.04, 0.24, 0.58, '#1d1a1c', 0.07); ov(0.0, 0.24, 0.13, 0.2, '#ffffff', 0.09);
+    d.push({tipo: 'ceja', puntos: [[v - h * 0.72, 0.5 + k * (s - 0.2 * an)], [v - h * 0.78, 0.5 + k * (s + 0.05 * an)], [v - h * 0.7, 0.5 + k * (s + 0.3 * an)]], w: 0.07, color: '#1d1a1c'});
+  });
+  else if (c.v && c.tipo === 'triangulo') [-1, 1].forEach(k => { // vértice arriba y afuera, base abajo; la franja blanca va del lado de afuera
     const an = mm / 10 / (4 / E.muestra.pb4) / n(v), pto = (x, y) => [v + (0.5 - y) * h, 0.5 + k * (s + (x - 0.5) * an)], tri = (x0, x1, col, w) => { for (let i = 0; i <= 12; i++) { const y = i / 12; d.push({tipo: 'boca', puntos: [pto(x0 + (0.72 - x0) * y * 0.8, y), pto((x0 + x1) / 2 + (0.72 - (x0 + x1) / 2) * y * 0.8, y), pto(x1 + (0.86 - x1) * y * 0.5, y)], w, color: col}); } };
     tri(0, 1, '#c8102e', mm / 95); d.push({tipo: 'boca', puntos: [pto(0.98, 0), pto(0.97, 0.5), pto(0.9, 0.98)], w: mm / 42, color: '#ffffff'}, {tipo: 'boca', puntos: [pto(0.42, 0.18), pto(0.5, 0.36), pto(0.56, 0.52)], w: mm / 55, color: '#ffffff'}, {tipo: 'ceja', puntos: [pto(-0.05, 0.72), pto(0.3, 0.98), pto(0.75, 1.18)], w: 0.07, color: '#1d1a1c'});
   });
-  else if (c.v && c.tipo) [-1, 1].forEach(k => d.push({tipo: 'rubor', solido: true, v, t: 0.5 + k * s, r: mm / 20, color: '#1d1a1c', sale: 0.05}, {tipo: 'rubor', solido: true, v: v - h * 0.14, t: 0.5 + k * s, r: mm / 48, color: '#fff', sale: 0.05 + mm / 20 * 0.27}));
+  else if (c.v && c.tipo) [-1, 1].forEach(k => d.push({tipo: 'rubor', solido: true, v, t: 0.5 + k * s, r: mm / 20, color: c.color || '#1d1a1c', sale: 0.05}, {tipo: 'rubor', solido: true, v: v - h * 0.14, t: 0.5 + k * s, r: mm / 48, color: '#fff', sale: 0.05 + mm / 20 * 0.27}));
   else if (c.v) d.push({tipo: 'ojo', v, t: 0.5 - s, mm}, {tipo: 'ojo', v, t: 0.5 + s, mm});
-  if (c.nariz) { const b = v + h * 1.15, u = 0.05; d.push({tipo: 'nariz', v: Math.round(v + h * 0.55), t: 0.5, mm: mm * 0.45}, {tipo: 'boca', puntos: [[b, 0.5 - u], [b + 0.5, 0.5 - u / 2], [b, 0.5], [b + 0.5, 0.5 + u / 2], [b, 0.5 + u]], w: 0.08, color: '#1d1a1c'}); }
+  if (c.nariz && p.papel === 'cabeza-hocico') d.push({tipo: 'nariz', v: 2, t: 0.5, mm: mm * 1.9});
+  else if (c.nariz) { const b = v + h * 1.15, u = 0.05; d.push({tipo: 'nariz', v: Math.round(v + h * 0.55), t: 0.5, mm: mm * 0.45}, {tipo: 'boca', puntos: [[b, 0.5 - u], [b + 0.5, 0.5 - u / 2], [b, 0.5], [b + 0.5, 0.5 + u / 2], [b, 0.5 + u]], w: 0.08, color: '#1d1a1c'}); }
   if (c.boca) { // línea ancha con las puntas arriba y dos puntadas de nariz
-    const b = v + h * 1.0; d.push({tipo: 'boca', puntos: [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map(x => [b + 0.35 * Math.cos(x * 5.2) - 0.75 * x * x, 0.5 + x * s * 1.25]), w: 0.09, color: '#1d1a1c'});
-    [-1, 1].forEach(k => d.push({tipo: 'ceja', puntos: [[b - 1.5, 0.5 + k * s * 0.2], [b - 1.05, 0.5 + k * s * 0.14]], w: 0.1, color: '#1d1a1c'}));
+    const ch = c.tipo === 'tejidos' ? 0.36 : 1.25, b = v + h * 1.0; d.push({tipo: 'boca', puntos: [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map(x => [b + 0.35 * Math.cos(x * 5.2) - 0.75 * x * x, 0.5 + x * s * ch]), w: 0.09, color: '#1d1a1c'});
+    if (ch > 1) [-1, 1].forEach(k => d.push({tipo: 'ceja', puntos: [[b - 1.5, 0.5 + k * s * 0.2], [b - 1.05, 0.5 + k * s * 0.14]], w: 0.1, color: '#1d1a1c'}));
   }
   if (c.cachetes) d.push(...[-1, 1].map(k => ({tipo: 'rubor', v: v + h * 0.9, t: 0.5 + k * s * 1.75, r: mm / 20 * 1.1, solido: true, sale: 0.04, color: '#d9202a'})));
   return d;
@@ -742,13 +855,91 @@ function parecidos() {
 }
 let modo = 'pieza';
 const visor = window.LRVista3D.crear($('lienzo'));
+// ---------- Mis diseños: la biblioteca (se guarda en este aparato y en la cuenta) ----------
+const CLAVE_B = 'lrBiblioteca';
+let BIB = {}; try { BIB = JSON.parse(localStorage.getItem(CLAVE_B)) || {}; } catch (e) { BIB = {}; }
+const guardaBib = () => { try { localStorage.setItem(CLAVE_B, JSON.stringify(BIB)); return true; } catch (e) { return false; } };
+const sucios = new Set(); let enviando = false, tMini = null, abierta = null;
+function vacio() { const m = E && E.muestra || {pb4: 10, v4: 10}; return {muestra: {pb4: m.pb4, v4: m.v4}, linea: E && E.linea || LINEA0, piezas: [], activa: 0, progreso: {}, modo: 'libre', disenoId: 'd-' + nuevaId(), titulo: ''}; }
+function anotar() { // pasa el diseño abierto a la biblioteca
+  if (!E.disenoId) E.disenoId = 'd-' + nuevaId();
+  const v = BIB[E.disenoId] || {}, tipo = enDino() ? 'Dinosaurio' : enPersona() ? 'Persona' : enPlantilla() ? 'Animal' : '';
+  BIB[E.disenoId] = {titulo: E.titulo || '', nota: v.nota || '', mini: v.mini || '', actualizado: E.actualizado, dice: tipo || E.piezas.length + (E.piezas.length === 1 ? ' pieza' : ' piezas'), datos: JSON.stringify(E)};
+  sucios.add(E.disenoId); guardaBib(); clearTimeout(tMini); tMini = setTimeout(miniatura, 900);
+}
+function miniatura(otraVez) {
+  const v = BIB[E.disenoId]; if (!v || v.borrado || document.body.classList.contains('casa') && !otraVez) return;
+  if (peli || (modo === 'pieza' && v.mini && E.piezas.length > 1 && !v.miniPieza)) return; // la del muñeco armado vale más que la de una pieza
+  const c = $('lienzo').parentNode.querySelector('canvas.lienzo:not([hidden])'); if (!c || !c.width || !c.clientWidth) return;
+  const L = 300, o = document.createElement('canvas'), k = Math.min(c.width, c.height); o.width = o.height = L;
+  o.getContext('2d').drawImage(c, (c.width - k) / 2, (c.height - k) / 2, k, k, 0, 0, L, L);
+  let m; try { m = o.toDataURL('image/webp', 0.8); } catch (e) { return; }
+  if (m.length > 150000 || m === v.mini) return;
+  v.mini = m; v.miniPieza = modo === 'pieza' && E.piezas.length > 1; sucios.add(E.disenoId); guardaBib(); subir();
+}
+async function enviar() { // una por una, solo las que cambiaron
+  if (!nubeLista || enviando) return; enviando = true; let mal = false;
+  while (sucios.size && !mal) { const k = sucios.values().next().value; sucios.delete(k); try { await nube.doc(k).set(JSON.parse(JSON.stringify(BIB[k]))); } catch (e) { sucios.add(k); mal = true; } }
+  enviando = false; estadoNube(mal ? 'error' : 'ok');
+}
+const hace = t => { const m = Math.round((Date.now() - t) / 60000); return !t ? '' : m < 2 ? 'ahora' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : m < 2880 ? 'ayer' : m < 43200 ? `hace ${Math.round(m / 1440)} días` : new Date(t).toLocaleDateString('es-CO'); };
+const nombreDe = v => v.titulo || 'Sin nombre';
+const vivos = () => Object.entries(BIB).filter(([, v]) => !v.borrado && v.datos).sort((a, b) => b[1].actualizado - a[1].actualizado);
+function casa() {
+  const q = $('h-buscar').value.trim().toLowerCase(), l = vivos(), f = l.filter(([, v]) => !q || (nombreDe(v) + ' ' + (v.nota || '')).toLowerCase().includes(q));
+  $('h-buscar').hidden = l.length < 5; $('h-cuantos').textContent = l.length ? `${l.length} ${l.length === 1 ? 'guardado' : 'guardados'}` : 'Aún no hay diseños';
+  $('h-seguir').hidden = !l.length; if (l.length) $('h-seguir').textContent = 'Seguir con ' + nombreDe(l[0][1]);
+  $('tarjetas').innerHTML = f.map(([k, v]) => `<article class="tarj" data-k="${esc(k)}"><button type="button" class="abre" data-abre="${esc(k)}"><span class="mini">${/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(v.mini || '') ? `<img alt="" src="${v.mini}">` : 'Sin vista todavía'}</span><b>${esc(nombreDe(v))}</b><small>${esc(v.dice || '')} · ${hace(v.actualizado)}</small>${v.nota ? `<small>${esc(v.nota)}</small>` : '<small>&nbsp;</small>'}</button>
+    <button type="button" class="mas" data-mas="${esc(k)}" aria-label="Más opciones de ${esc(nombreDe(v))}" aria-expanded="${abierta === k}">⋯</button>
+    ${abierta === k ? `<div class="acciones"><label>Nombre<input data-nom="${esc(k)}" maxlength="60" value="${esc(v.titulo || '')}"></label><label>Nota<input data-nota="${esc(k)}" maxlength="120" value="${esc(v.nota || '')}" placeholder="De quién es, para quién va…"></label><button type="button" class="sec min" data-copia="${esc(k)}">Hacer una copia</button><button type="button" class="sec min" data-fuera="${esc(k)}">Borrar</button></div>` : ''}</article>`).join('')
+    || (q ? '<p class="vacia">Ningún diseño tiene ese nombre.</p>' : '<p class="vacia">Toca «Nuevo diseño» para empezar. Aquí irán quedando tus muñecos.</p>');
+}
+function irCasa() {
+  if (escribiendo) { const antes = JSON.stringify(E.escritas); cerrarEscribir(); if (antes !== JSON.stringify(E.escritas)) pintar(); }
+  pararPeli(); if (E.disenoId && BIB[E.disenoId]) { clearTimeout(tMini); if (peli) ver3d(); miniatura(true); }
+  visor.girar(false); $('girar').textContent = 'Girar solo'; document.body.classList.add('casa'); casa(); window.scrollTo(0, 0);
+}
+function irTaller() { document.body.classList.remove('casa'); $('titulo').value = E.titulo || ''; window.scrollTo(0, 0); }
+function ponerModo(m) { modo = m; $('ver-pieza').setAttribute('aria-pressed', m === 'pieza'); $('ver-muneco').setAttribute('aria-pressed', m === 'muneco'); }
+function abrirDiseno(k) {
+  const v = BIB[k]; if (!v) return; let d; try { d = JSON.parse(v.datos); } catch (e) { return; }
+  E = d; E.disenoId = k; E.titulo = v.titulo; E.progreso = E.progreso || {}; if (!E.linea || !deLinea(E.linea).length) E.linea = LINEA0; arreglaPiezas(); cacheP = {k: null, v: null}; chipVisto = null;
+  $('chips').innerHTML = ''; $('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4; $('linea').value = E.linea; cerrarEscribir();
+  ponerModo(enPlantilla() || E.piezas.length > 1 ? 'muneco' : 'pieza'); visor.vista(-0.45, 0.12); irTaller(); verVista('patron');
+  try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} pintar();
+}
+let tAviso = null;
+function aviso(t, volver) { const a = $('aviso'); a.firstChild.textContent = t; a.hidden = false; a.lastChild.onclick = () => { a.hidden = true; volver(); }; clearTimeout(tAviso); tAviso = setTimeout(() => { a.hidden = true; }, 8000); }
+function cambiaFicha(k, x) { BIB[k] = Object.assign({}, BIB[k], x, {actualizado: Date.now()}); if (k === E.disenoId && 'titulo' in x) E.titulo = x.titulo; sucios.add(k); guardaBib(); subir(); }
+$('casa').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
+  if (t.id === 'h-nuevo') abrirMenu('nuevo');
+  else if (t.id === 'h-seguir') { const l = vivos()[0]; if (l) abrirDiseno(l[0]); }
+  else if (d.abre) abrirDiseno(d.abre);
+  else if (d.mas) { abierta = abierta === d.mas ? null : d.mas; casa(); }
+  else if (d.copia) { const v = BIB[d.copia], k = 'd-' + nuevaId(); BIB[k] = Object.assign({}, v, {titulo: nombreDe(v) + ' (copia)', actualizado: Date.now()}); sucios.add(k); guardaBib(); subir(); abierta = null; casa(); }
+  else if (d.fuera) { const k = d.fuera, v = BIB[k]; BIB[k] = {borrado: true, titulo: v.titulo, actualizado: Date.now()}; sucios.add(k); guardaBib(); subir(); abierta = null; casa(); aviso(`Borraste «${nombreDe(v)}».`, () => { BIB[k] = Object.assign({}, v, {actualizado: Date.now()}); sucios.add(k); guardaBib(); subir(); casa(); }); }
+});
+$('casa').addEventListener('change', e => { const d = e.target.dataset; if (d.nom) cambiaFicha(d.nom, {titulo: e.target.value.trim()}); else if (d.nota) cambiaFicha(d.nota, {nota: e.target.value.trim()}); else return; setTimeout(casa, 250); });
+$('h-buscar').addEventListener('input', casa);
+$('titulo').addEventListener('change', e => { E.titulo = e.target.value.trim(); guardar(); });
+$('titulo').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+function abrirMenu(solo) {
+  const m = $('menu'), libre = !enPlantilla(); m.dataset.solo = solo || '';
+  $('menu-t').textContent = solo === 'nuevo' ? 'Nuevo diseño' : solo === 'pieza' ? 'Agregar pieza' : 'Menú'; $('menu-p').textContent = solo === 'nuevo' ? 'Empezar por una pieza' : 'Agregar una pieza';
+  const nuevo = solo === 'nuevo', otros = [['a-plantilla', E.plantilla], ['a-persona', E.persona], ['a-dino', E.dino]];
+  otros.forEach(([i, hay]) => { $(i).hidden = !nuevo && !hay; }); $('a-libre').hidden = nuevo || libre || !!E.sinPiezas;
+  m.querySelector('.g-muneco').hidden = !nuevo && !(libre ? otros.some(x => x[1]) : !$('a-libre').hidden || otros.filter(x => x[1]).length > 1);
+  m.querySelector('.g-pieza').hidden = !nuevo && !libre; m.showModal();
+}
+
 if (visor.hayHilo) { $('modo3d').hidden = false; $('modo3d').textContent = visor.modo() === 'hilo' ? 'Ver liviano' : 'Ver hilo real'; }
 if ($('liso')) $('liso').hidden = visor.modo() === 'hilo';
 const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franjas: p.franjas.map(f => Object.assign({}, f, {color: etiqueta(f.color)})), manchas: p.manchas.map(m => Object.assign({}, m, {color: etiqueta(m.color)}))});
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
 function listaVer() {
   return (modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
-    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, cantidad: it.cantidad, papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles, !!it.escrita)}))
+    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, cantidad: it.cantidad, escrita: !!it.escrita, papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles, !!it.escrita)}))
     .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l);
 }
 // Pata trasera que empieza por la punta del pie y queda abierta: la punta va adelante y el empeine arriba
@@ -826,10 +1017,10 @@ function pincelar(h) {
 let pegando = false, vista = 'patron';
 let escribiendo = false, editando = null, seguroV = null, colTejer = null, colEdit = null;
 const nTxt = n => n === 1 ? '1 punto' : n + ' puntos';
-const OTRO_NOMBRE = {rosado: ['rosa', 'palo'], rosa: ['rosado', 'palo'], cafe: ['marron', 'chocolate'], marron: ['cafe', 'chocolate'], morado: ['violeta', 'lila', 'purpura'], violeta: ['morado', 'lila'], lila: ['violeta', 'morado'], crema: ['crudo', 'marfil', 'beige'], crudo: ['crema', 'marfil'], vermelho: ['rojo'], branco: ['blanco'], brancos: ['blanco'], preto: ['negro'], amarelo: ['amarillo'], marrom: ['cafe', 'marron'], cinza: ['gris'], laranja: ['naranja'], roxo: ['morado', 'violeta'], turquesa: ['menta', 'aguamarina', 'jade'], fucsia: ['magenta', 'rosa'], yellow: ['amarillo'], black: ['negro'], white: ['blanco'], brown: ['cafe', 'marron'], red: ['rojo'], pink: ['rosa', 'rosado'], green: ['verde'], blue: ['azul'], orange: ['naranja'], gray: ['gris'], grey: ['gris'], purple: ['morado', 'violeta', 'lila'], cream: ['crema', 'crudo', 'blanco'], beige: ['crudo', 'piel']};
+const OTRO_NOMBRE = {rosado: ['rosa', 'palo'], rosa: ['rosado', 'palo'], cafe: ['marron', 'chocolate'], marron: ['cafe', 'chocolate'], morado: ['violeta', 'lila', 'purpura'], violeta: ['morado', 'lila'], lila: ['violeta', 'morado'], crema: ['crudo', 'marfil', 'beige'], crudo: ['crema', 'marfil'], vermelho: ['rojo'], verdeclaro: ['verde limon', 'verde lima', 'verde menta'], lightgreen: ['verde limon', 'verde lima'], lightblue: ['celeste claro', 'celeste', 'azul palido', 'azul cielo'], navyblue: ['azul indigo', 'azul marino'], navy: ['azul indigo'], darkbrown: ['cafe'], darkgreen: ['verde oscuro'], lightplum: ['lila', 'fucsia'], sand: ['camel', 'beige', 'arena'], crimson: ['rojo carmin', 'vino'], naranja: ['naranja'], celeste: ['celeste claro'], branco: ['blanco'], brancos: ['blanco'], preto: ['negro'], amarelo: ['amarillo'], marrom: ['cafe', 'marron'], cinza: ['gris'], laranja: ['naranja'], roxo: ['morado', 'violeta'], turquesa: ['menta', 'aguamarina', 'jade'], fucsia: ['magenta', 'rosa'], yellow: ['amarillo'], black: ['negro'], white: ['blanco'], brown: ['cafe', 'marron'], red: ['rojo'], pink: ['rosa', 'rosado'], green: ['verde'], blue: ['azul'], orange: ['naranja'], gray: ['gris'], grey: ['gris'], purple: ['morado', 'violeta', 'lila'], cream: ['crema', 'crudo', 'blanco'], beige: ['crudo', 'piel']};
 const buscaHilo = nombre => {
   const pl = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), l = deLinea(E.linea), t = pl(nombre);
-  const h = l.find(x => pl(etiqueta(x.id)) === t) || l.find(x => pl(x.nombre) === t) || l.find(x => pl(x.nombre).split(' ')[0] === t) || (OTRO_NOMBRE[t] || []).map(o => l.find(x => pl(x.nombre).split(' ')[0] === o)).find(Boolean); return h ? h.id : null;
+  const h = l.find(x => pl(etiqueta(x.id)) === t) || l.find(x => pl(x.nombre) === t) || l.find(x => pl(x.nombre).split(' ')[0] === t) || (OTRO_NOMBRE[t] || []).map(o => l.find(x => pl(x.nombre) === o || pl(x.nombre).split(' ')[0] === o)).find(Boolean); return h ? h.id : null;
 };
 const filasDe = k => escrita(k).filas;
 const puntosDe = f => abreFila(f).col.length;
@@ -999,20 +1190,31 @@ function todo() { pintar(); guardar(); }
     const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
     const uid = db && user ? await user.id() : null;
     if (!uid) { estadoNube('local'); return; }
-    nube = db.doc('data/users/' + uid + '/disenador');
+    nube = db.collection('data/users/' + uid);
     const espera = setTimeout(() => { if (!nubeLista) estadoNube('local'); }, 10000);
     nube.onSnapshot(snap => {
       if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
       clearTimeout(espera);
-      const remoto = snap.exists ? snap.data() : null, primera = !nubeLista;
+      const primera = !nubeLista, ya = {}; let cambio = false, elMio = false;
+      snap.docs.forEach(d => {
+        const r = d.data();
+        if (d.id === 'disenador') { // lo guardado antes de tener biblioteca pasa a ser un diseño más
+          if (primera && !ya['d-antes'] && r && Array.isArray(r.piezas) && (!BIB['d-antes'] || (r.actualizado || 0) > (BIB['d-antes'].actualizado || 0)) && !snap.docs.some(x => x.id === 'd-antes')) {
+            const q = JSON.parse(JSON.stringify(r)); q.disenoId = 'd-antes'; q.titulo = 'Mis piezas de antes';
+            BIB['d-antes'] = {titulo: q.titulo, nota: '', mini: '', actualizado: r.actualizado || 1, dice: q.piezas.length + ' piezas', datos: JSON.stringify(q)}; cambio = true; if (E.disenoId === 'd-antes') elMio = true;
+          }
+          return;
+        }
+        if (!/^d-/.test(d.id) || !r) return; ya[d.id] = r.actualizado || 0;
+        const l = BIB[d.id]; if (l && (l.actualizado || 0) >= ya[d.id]) return;
+        BIB[d.id] = JSON.parse(JSON.stringify(r)); sucios.delete(d.id); cambio = true; if (d.id === E.disenoId) elMio = true;
+      });
       nubeLista = true;
-      if (remoto && Array.isArray(remoto.piezas) && (remoto.actualizado || 0) > (E.actualizado || 0)) {
-        E = JSON.parse(JSON.stringify(remoto)); E.progreso = E.progreso || {}; cerrarEscribir();
-        try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {}
-        $('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4; cacheP = {k: null, v: null};
-        pintar(); estadoNube('ok');
-      } else if (primera && (!remoto || (E.actualizado || 0) > (remoto.actualizado || 0))) subir();
-      else estadoNube('ok');
+      if (primera) Object.keys(BIB).forEach(k => { if (!(k in ya) || (BIB[k].actualizado || 0) > ya[k]) sucios.add(k); });
+      if (cambio) guardaBib();
+      if (document.body.classList.contains('casa')) { if (cambio && !(document.activeElement && document.activeElement.closest('.acciones'))) casa(); }
+      else if (elMio) { if (BIB[E.disenoId].borrado || !BIB[E.disenoId].datos) irCasa(); else abrirDiseno(E.disenoId); }
+      if (sucios.size) subir(); else estadoNube('ok');
     }, () => estadoNube('error'));
   } catch (e) { estadoNube('local'); }
 })();
@@ -1193,10 +1395,16 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.closest('#menu') && t.id !== 'reiniciar' && t.id !== 'cerrar-menu') { cerrarEscribir(); $('menu').close(); if (t.id && t.id !== 'a-libre' && !t.id.startsWith('nueva-')) verVista('forma'); }
+  if (t.closest('#menu') && t.id !== 'cerrar-menu' && $('menu').dataset.solo === 'nuevo') { // diseño aparte: lo anterior ya quedó guardado
+    const ej = ejemplo(); E = Object.assign(vacio(), t.id === 'n-ejemplo' ? {piezas: ej.piezas, titulo: 'Ejemplo'} : t.id.startsWith('a-') ? {piezas: ej.piezas, sinPiezas: true} : {});
+    cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = ''; escribiendo = pegando = false; visor.vista(-0.45, 0.12); ponerModo('pieza'); irTaller();
+    if (t.id === 'n-ejemplo') { $('menu').close(); ponerModo('muneco'); verVista('patron'); todo(); return; }
+  }
+  if (t.closest('#menu') && t.id !== 'cerrar-menu') { cerrarEscribir(); $('menu').close(); if (t.id && t.id !== 'a-libre' && !t.id.startsWith('nueva-')) verVista('forma'); }
   const p = pieza(), it = activo();
   if (t.dataset.i != null && t.classList.contains('chip')) { if (enPlantilla()) E.activaP = +t.dataset.i; else E.activa = +t.dataset.i; cerrarEscribir(); todo(); }
-  else if (t.id === 'abrir-menu' || t.id === 'mas-pieza') $('menu').showModal();
+  else if (t.id === 'ir-casa') irCasa();
+  else if (t.id === 'abrir-menu' || t.id === 'mas-pieza') abrirMenu(t.id === 'mas-pieza' ? 'pieza' : '');
   else if (t.id === 'cerrar-menu') $('menu').close();
   else if (t.dataset.ir) { $('menu').close(); verVista(t.dataset.ir); }
   else if (t.dataset.seg) { if (t.dataset.seg === 'leer') { cerrarEscribir(); todo(); } else if (escribiendo) { pegando = t.dataset.seg === 'pegar'; render(); } else abrirTejer(t.dataset.seg === 'pegar'); }
@@ -1232,7 +1440,6 @@ document.addEventListener('click', e => {
   else if (t.dataset.tinte) { if (t.closest('.paleta').dataset.pal === 'cp') { if (cpDe && cpDe !== t.dataset.tinte) cambiarTinte(cpDe, t.dataset.tinte); } else { const c = $('te-color'); c.value = t.dataset.tinte; c.dispatchEvent(new Event('change', {bubbles: true})); } }
   else if (t.dataset.usar) { p.color = t.dataset.usar; todo(); }
   else if (t.id === 'nueva') { E.modo = 'libre'; modo = 'pieza'; $('ver-pieza').setAttribute('aria-pressed', true); $('ver-muneco').setAttribute('aria-pressed', false); E.piezas.push({id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: hiloDe('blanco', E.linea), cantidad: 1, cerrada: true, franjas: [], manchas: []}); E.activa = E.piezas.length - 1; todo(); }
-  else if (t.id === 'reiniciar') { if (t.dataset.ok) { const m = E.muestra; E = ejemplo(); E.muestra = m; $('menu').close(); cerrarEscribir(); t.textContent = 'Borrar mis piezas y poner el ejemplo'; delete t.dataset.ok; verVista('patron'); todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Se borran tus piezas. Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Borrar mis piezas y poner el ejemplo'; }, 3000); } }
   else if (t.id === 'borrar') { if (E.piezas.length < 2) return; clearTimeout(quitaT); if (t.dataset.ok === p.id) { if (E.escritas) delete E.escritas[p.id]; E.piezas.splice(E.activa, 1); E.activa = 0; delete t.dataset.ok; t.textContent = 'Quitar esta pieza'; todo(); } else { t.dataset.ok = p.id; t.textContent = '¿Seguro? Toca otra vez'; quitaT = setTimeout(() => { delete t.dataset.ok; t.textContent = 'Quitar esta pieza'; }, 3000); } }
   else if (t.id === 'mas-franja') { p.franjas.push({color: hiloDe('negro', E.linea), desde: 1, hasta: 2}); listas(); render(); hilos(); guardar(); }
   else if (t.id === 'mas-mancha') { p.manchas.push({color: hiloDe('negro', E.linea), desde: 5, hasta: 10, puntos: 8, centro: 'mitad'}); listas(); render(); hilos(); guardar(); }
@@ -1254,7 +1461,7 @@ document.addEventListener('change', e => {
   if (t.id === 'te-color') { if (editando) colEdit = t.value; else colTejer = t.value; $('te-sw').style.background = (porId[t.value] || {}).hex; revisarTexto(); paletas(); return; }
   if (t.id === 'papel' && /^Pieza \d+$/.test(p.nombre || '') && t.value !== 'otra') p.nombre = t.selectedOptions[0].textContent.replace(/ \(.*/, ''); // «Pieza 5» pasa a llamarse «Cabeza»
   if (t.id === 'unas') { p.unas = t.value; todo(); return; }
-  if (t.id.startsWith('ca-')) { p.cara = {v: parseInt($('ca-ojos').value) || 0, mm: parseInt($('ca-mm').value) || 10, sep: parseInt($('ca-sep').value) || 8, tipo: $('ca-tipo').value, nariz: $('ca-nariz').checked, boca: $('ca-boca').checked, cachetes: $('ca-cachetes').checked}; todo(); return; }
+  if (t.id.startsWith('ca-')) { p.cara = {v: parseInt($('ca-ojos').value) || 0, mm: parseInt($('ca-mm').value) || 10, sep: parseInt($('ca-sep').value) || 8, tipo: $('ca-tipo').value, color: $('ca-color').value, nariz: $('ca-nariz').checked, boca: $('ca-boca').checked, cachetes: $('ca-cachetes').checked}; todo(); return; }
   if (t.id === 'te-cerrada' || t.id === 'te-plana') { escrita(activo().key)[t.id.slice(3)] = t.checked; tocada(activo().key); render(); guardar(); return; }
   if (t.id === 'te-tiras') { escrita(activo().key).tiras = Math.max(0, Math.min(120, parseInt(t.value) || 0)); tocada(activo().key); render(); hilos(); guardar(); return; }
   if (t.id.startsWith('te-') || t.id === 'pe-barra') return;
@@ -1306,6 +1513,7 @@ $('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4;
 $('lienzo-foto').addEventListener('pointerdown', colorDeFoto);
 if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); }
 cerrarEscribir(); // si se cerró la página mirando «Escribir», la pieza vuelve a su forma
-todo();
+if (!E.disenoId && habia) { E.disenoId = 'd-antes'; E.titulo = 'Mis piezas de antes'; if (!BIB['d-antes']) { const v = E.actualizado || 1; anotar(); BIB['d-antes'].actualizado = v; guardaBib(); } }
+document.body.classList.add('casa'); pintar(); casa();
 }
 </script>

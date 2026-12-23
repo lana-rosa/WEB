@@ -104,7 +104,7 @@
   // alto de cada punto comparado con el pb (aproximado)
   var ALTO = { pd: 0.45, pb: 1, mpa: 1.45, pa: 2, pad: 2.7 };
   function altoMedio(ops) { var s = 0, n = 0; ops.forEach(function (o) { if (o === 'salta' || o === 'cad') return; var k = o === 'aum3' ? 3 : o.indexOf('aum') === 0 ? 2 : 1; n += k; s += k * (ALTO[o.replace('aum-', '')] || 1); }); return n ? s / n : 1; }
-  function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : o === 'cad' ? 0 : 1; }); return s; }
+  function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : o === 'dism3' ? 3 : o === 'cad' ? 0 : 1; }); return s; }
 
   // Color de cada punto: base, franjas (vueltas completas) y manchas (puntos seguidos centrados).
   function colorDe(p, v, n, i) {
@@ -228,6 +228,7 @@
         if (a === b) out.push({ c: a, t: 'aum' });
         else out.push({ c: '', t: 'aum (' + a.toLowerCase() + ' + ' + b.toLowerCase() + ')' });
       } else if (op === 'aum3') { out.push({ c: vu.col[idx], t: 'aum de 3' }); idx += 3;
+      } else if (op === 'dism3') { out.push({ c: vu.col[idx], t: 'dism de 3' }); idx++;
       } else { out.push({ c: vu.col[idx], t: op }); idx++; }
     });
     return out;

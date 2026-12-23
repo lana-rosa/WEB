@@ -84,7 +84,7 @@
     var w = res.anchoPunto, C = [{ x: 0, z: 0 }], B = [[]], cx = 0, cz = 0, vivos = [], hay = false;
     res.vueltas.forEach(function (v) {
       var pos = 0, sig = [], sx = 0, sz = 0; if (v.v > 1 && v.ops) v.ops.forEach(function (o) {
-        var d = o === 'aum3' ? 2 : o.indexOf('aum') === 0 ? 1 : o === 'dism' || o === 'salta' ? -1 : 0, m = o === 'salta' ? 0 : 1 + Math.max(0, d);
+        var d = o === 'dism3' ? -2 : o === 'aum3' ? 2 : o.indexOf('aum') === 0 ? 1 : o === 'dism' || o === 'salta' ? -1 : 0, m = o === 'salta' ? 0 : 1 + Math.max(0, d);
         if (d) { var t = (pos + m / 2) / v.n, a = TAU * (t - 0.5); sx += d * Math.sin(a); sz += d * Math.cos(a); sig.push({ t: t, d: d, i: pos }); } pos += m;
       });
       cx += sx * w / TAU; cz += sz * w / TAU; if (Math.hypot(sx, sz) > 0.6) hay = true;
@@ -92,7 +92,7 @@
       for (var i = 0; i < sig.length;) { // tandas de aumentos (o disminuciones) seguidos
         var j = i + 1, su = sig[i].d, st = sig[i].t; while (j < sig.length && sig[j].d * sig[i].d > 0 && sig[j].i - sig[j - 1].i <= 2) { su += sig[j].d; st += sig[j].t; j++; }
         if (Math.abs(su) > 1 && j - i < Math.max(3, v.n / 6)) { var tm = st / (j - i);
-          if (su > 0) { vivos.push({ t: tm, a: Math.min(3, su) * 0.4 * w, s: Math.max(0.05, 1.6 * su / v.n) }); hay = true; }
+          if (su > 0) { vivos = vivos.filter(function (b) { return Math.abs(b.t - tm) > b.s + 0.05; }); vivos.push({ t: tm, a: Math.min(3, su) * 0.4 * w, s: Math.max(0.05, 1.6 * su / v.n) }); hay = true; }
           else vivos.forEach(function (b) { if (Math.abs(b.t - tm) < b.s * 1.5 + 0.03) b.a *= 0.35; }); }
         i = j;
       }
@@ -127,6 +127,77 @@
       q.push({ p: P4, c: c.c, n: nn.map(function (x) { return x * si / l; }), v: c.v, i: c.i });
     });
     return { q: q, extras: [], alto: b * 1.72, radio: R, b: b, anillos: [{ r: R, y: 0 }] };
+  }
+  // Hoja parada: la punta (V1) arriba, aplanada y un poco arqueada hacia afuera. s = [hacia el lado, hacia adelante] en grados.
+  function hoja(L, s, y0, Rh) {
+    var lado = s[0] * G, ad = s[1] * G, cl = Math.cos(lado), sl = Math.sin(lado), ca = Math.cos(ad), sa = Math.sin(ad), at = s[1] < 0 ? -1 : 1;
+    return function (q) {
+      var u = 1 - q[1] / L, x = q[0] * 1.3, y = L * u, z = q[2] * 0.4 + at * L * 0.16 * u * u, t; // u: 0 en la base, 1 en la punta
+      t = y * ca - z * sa; z = y * sa + z * ca; y = t; t = x * cl + y * sl; y = -x * sl + y * cl; x = t;
+      return [x + sl * Rh * 0.42, y + y0 - Rh * 0.28 * (1 - cl), z + sa * Rh * 0.6];
+    };
+  }
+  // Panza tejida en filas: se acuesta sobre el frente del cuerpo; la F1 abajo.
+  function sobrePanza(g, an) {
+    var se = Math.sin(0.7), co = Math.cos(0.7), S = [0], k, q = [], alto = g.alto;
+    for (k = 1; k < an.length; k++) S.push(S[k - 1] + Math.hypot(an[k].r - an[k - 1].r, an[k].y - an[k - 1].y));
+    var T = S[S.length - 1], fin = T * 0.985, esc = Math.min(1, fin * 0.86 / alto), ini = fin - alto * esc;
+    function en(s) { for (k = 1; k < S.length - 1 && S[k] < s; k++); var f = Math.max(0, Math.min(1, (s - S[k - 1]) / (S[k] - S[k - 1] || 1))), a = an[k - 1], b = an[k], dr = b.r - a.r, dy = b.y - a.y, l = Math.hypot(dr, dy) || 1; return { r: a.r + dr * f, y: a.y + dy * f, nr: dy / l, ny: -dr / l }; }
+    function pto(p) { var y = p[1] * co - p[2] * se, e = en(ini + y * esc), a = Math.max(-1.35, Math.min(1.35, p[0] / Math.max(e.r, 0.3))), r = e.r + e.nr * 0.13; return { p: [r * Math.sin(a), e.y + e.ny * 0.13, r * Math.cos(a)], n: [e.nr * Math.sin(a), e.ny, e.nr * Math.cos(a)] }; }
+    g.q.forEach(function (c) { if (c.n[1] * se + c.n[2] * co < 0) return; var P = c.p.map(pto); q.push({ p: P.map(function (x) { return x.p; }), c: c.c, n: P[0].n, v: c.v, i: c.i }); });
+    return { q: q, extras: [], alto: alto, radio: g.radio, anillos: g.anillos };
+  }
+  // Disco redondo (botón) apoyado en el frente de una bola de radio R; el anillo mágico queda en el centro.
+  function discoDe(g, fn) {
+    var n = {}, q = []; g.q.forEach(function (c) { n[c.v] = Math.max(n[c.v] || 0, c.i + 1); });
+    var mx = 0; Object.keys(n).forEach(function (v) { mx = Math.max(mx, n[v]); });
+    var w = TAU * g.radio / mx, llega = 0; while (n[llega + 1] && n[llega + 1] > (n[llega] || 0)) llega++;
+    g.q.forEach(function (c) {
+      if (c.v < 1) return; var m = n[c.v], r0 = c.v > 1 ? n[c.v - 1] * w / TAU : 0, r1 = m * w / TAU, a0 = TAU * c.i / m, a1 = TAU * (c.i + 1) / m, d = Math.max(0, c.v - llega);
+      var P = [fn(r0, a0, Math.max(0, d - 1), mx * w / TAU), fn(r0, a1, Math.max(0, d - 1), mx * w / TAU), fn(r1, a1, d, mx * w / TAU), fn(r1, a0, d, mx * w / TAU)];
+      q.push({ p: P.map(function (x) { return x.p; }), c: c.c, n: P[2].n, v: c.v, i: c.i });
+    });
+    return { q: q, extras: [], alto: g.alto, radio: g.radio, anillos: g.anillos, w: w };
+  }
+  function enFrente(g, R, sale) {
+    return discoDe(g, function (r, a, borde) { var t = r / R, d = [Math.sin(t) * Math.sin(a), Math.sin(t) * Math.cos(a), Math.cos(t)], q = R + sale + (borde ? -0.1 * borde : 0); return { p: d.map(function (x) { return x * q; }), n: d }; });
+  }
+  // Media bola que cubre la mitad de otra (sigue su contorno); al frente deja un medio círculo libre para el botón.
+  function mediaBola(g, an, lado) {
+    var V = 0, n = {}, q = [], S = [0], k, H = an[an.length - 1].y, R = 0; an.forEach(function (a) { R = Math.max(R, a.r); });
+    var p = an.map(function (a) { return { r: a.r, y: a.y - H / 2 }; }); if (lado > 0) p.reverse();
+    p = p.filter(function (a) { return a.y * lado > 0; }); p.push({ r: R, y: 0 });
+    for (k = 1; k < p.length; k++) S.push(S[k - 1] + Math.hypot(p[k].r - p[k - 1].r, p[k].y - p[k - 1].y));
+    var T = S[S.length - 1] - R * 0.075, libre = R * 0.36;
+    g.q.forEach(function (c) { V = Math.max(V, c.v); n[c.v] = Math.max(n[c.v] || 0, c.i + 1); });
+    function pto(v, a) {
+      var s = T * v / V, i = 1; while (i < S.length - 1 && S[i] < s) i++; var f = (s - S[i - 1]) / (S[i] - S[i - 1] || 1), r = p[i - 1].r + (p[i].r - p[i - 1].r) * f, y = p[i - 1].y + (p[i].y - p[i - 1].y) * f, e = 1 + 0.2 / R;
+      return [r * e * Math.sin(a), y * e, r * e * Math.cos(a)];
+    }
+    function dentro(b) { return b[2] > 0 && Math.hypot(b[0], b[1]) < libre; }
+    function orilla(b) { if (!dentro(b)) return b; var d = Math.hypot(b[0], b[1]) || 1, x = b[0] * libre / d, y = b[1] * libre / d, r = Math.hypot(b[0], b[2]); return [x, y, Math.sqrt(Math.max(0, r * r - x * x))]; }
+    g.q.forEach(function (c) {
+      if (c.v < 1) return; var a0 = TAU * (c.i / n[c.v] - 0.5), a1 = TAU * ((c.i + 1) / n[c.v] - 0.5), P = [pto(c.v - 1, a0), pto(c.v - 1, a1), pto(c.v, a1), pto(c.v, a0)], me = pto(c.v - 0.5, (a0 + a1) / 2), l = Math.hypot(me[0], me[1], me[2]);
+      if (P.every(dentro)) return; P = P.map(orilla); if (lado < 0) P = [P[1], P[0], P[3], P[2]];
+      q.push({ p: P, c: c.c, n: me.map(function (x) { return x / l; }), v: c.v, i: c.i });
+    });
+    return { q: q, extras: [], alto: g.alto, radio: R, anillos: g.anillos };
+  }
+  // Pieza sin relleno o que se cierra aplanando el borde: el final queda plano. z = qué tan gruesa queda.
+  function aplasta(tr, L, z, desde) { return function (q) { var u = Math.max(0, Math.min(1, (q[1] / L - desde) / (1 - desde))); return tr([q[0] * (1 + (z < 1 ? 0.25 : -0.1) * u), q[1], q[2] * z * (1 - 0.92 * u)]); }; }
+  // Cola que se curva: sale hacia atrás desde el final de la pieza (lo que se cose) y sube; con más vuelta hace un caracol.
+  function curva(L, giro, pot, y0, z0, z) {
+    var C = [[0, 0]], N = 60, i, an = function (u) { return -0.15 + giro * Math.pow(u, pot); };
+    for (i = 0; i < N; i++) { var t = an((i + 0.5) / N); C.push([C[i][0] + Math.sin(t) * L / N, C[i][1] - Math.cos(t) * L / N]); }
+    return function (q) {
+      var u = Math.max(0, Math.min(1, 1 - q[1] / L)), k = Math.min(N - 1, Math.floor(u * N)), f = u * N - k, t = an(u), y = C[k][0] + (C[k + 1][0] - C[k][0]) * f, zz = C[k][1] + (C[k + 1][1] - C[k][1]) * f, h = -q[2] * z;
+      return [q[0], y0 + y + h * Math.cos(t), z0 + zz + h * Math.sin(t)];
+    };
+  }
+  // Caparazón: el disco grande hace una cúpula en la espalda; las vueltas que ya no crecen son el borde.
+  function concha(g) {
+    var paso = TAU * g.radio / Math.max.apply(null, g.q.map(function (c) { return c.i + 1; }));
+    return discoDe(g, function (r, a, borde, R) { var f = r / R, D = R * 0.42, z = -D * (1 - f * f), k = borde ? 1.05 : 1; return { p: [-r * k * Math.sin(a), r * k * Math.cos(a), z + borde * paso * 0.45], n: borde ? [-Math.sin(a), Math.cos(a), 0] : [-Math.sin(a) * f * 0.84, Math.cos(a) * f * 0.84, -Math.sqrt(1 - 0.7 * f * f)] }; });
   }
   // Corona de la flor: tubito abierto; la última vuelta hace puntas (una cada 3 puntos).
   function tubito(p) {
@@ -213,7 +284,7 @@
       else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: d.w || 0.09, color: d.color || '#2b2729' });
       // Bordados de la cara: rubor (cachete rosado), boca y cejas (puntos [v, t] sobre la pieza, con v decimal).
       else if (d.tipo === 'rubor') extras.push({ tipo: 'rubor', p: sobreF(d.v, d.t, d.sale || 0.03), solido: d.solido, n: normalF(d.v, d.t), r: d.r || 0.45, color: d.color || '#F28FC0' });
-      else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sombra ? 0.07 : 0.03); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color || '#3b2a31', sombra: !!d.sombra });
+      else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sale || (d.sombra ? 0.07 : 0.03)); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color || '#3b2a31', sombra: !!d.sombra });
     });
     var zonas = (detalles || []).filter(function (d) { return d.tipo === 'zonas'; })[0] || null;
     return { q: q, extras: extras, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an, zonas: zonas, detalles: detalles || null };
@@ -268,6 +339,22 @@
         case 'patas-4a': case 'patas-4t':
           var de = p.papel === 'patas-4a', zp = de ? z4 + L4 - r * 0.75 : z4 + r * 0.8;
           [-1, 1].forEach(function (s) { f.push(mat(0, s * 14 * G, s * 7 * G, s * (r4 * 0.72 + r * 0.45), 0, zp, s < 0)); }); break;
+        case 'patas-pie': // de pie: suela en el piso, la parte aplanada cosida al lado de la barriga
+          var rpp = radioEn(anC, Hc * 0.3);
+          [-1, 1].forEach(function (s) { f.push(mat(0, s * 16 * G, s * 7 * G, s * (rpp * 0.72 + r * 0.42), -L * 0.42, rpp * 0.15, s < 0)); }); break;
+        case 'zapatos': // piececitos acostados: el comienzo es la punta y va adelante
+          var bz = cuerpo ? 0 : cabezaY - Hh * 0.5, xz = cuerpo ? radioEn(anC, Hc * 0.2) * 0.5 : Rh * 0.36;
+          [-1, 1].forEach(function (s) { f.push(mat(-90 * G, s * 10 * G, 0, s * xz, bz - r * 0.55, L * 0.62, s < 0)); }); break;
+        case 'hojas':
+          var LH = piezas.filter(function (q) { return q.papel === 'hojas'; }), ant = 0, tot = 0; LH.forEach(function (q) { if (LH.indexOf(q) < LH.indexOf(p)) ant += q.cantidad || 1; tot += q.cantidad || 1; });
+          var sitios = tot === 1 ? [[0, 0]] : tot === 2 ? [[-28, 0], [28, 0]] : [[0, 16], [-52, 4], [52, 4], [-25, -14], [25, -14], [0, -26], [-70, -20], [70, -20]];
+          for (var nh = 0; nh < (p.cantidad || 1); nh++) f.push(hoja(L, sitios[(ant + nh) % sitios.length], cabezaY + Hh * 0.5 - L * 0.06, Rh)); break;
+        case 'panza-plana': g = sobrePanza(g, anC); f.push(mat(0, 0, 0, 0, 0, 0)); break;
+        case 'boton': case 'media-bola': case 'media-bola-abajo': // sobre la cabeza o, si no hay, sobre el cuerpo
+          var Rb = cabeza ? Rh : cuerpo ? cuerpo.geo.radio : 3, yb0 = cabeza ? cabezaY : Hc * 0.5;
+          if (p.papel === 'boton') g = enFrente(g, Rb, 0.12 + 0.1 * piezas.filter(function (q) { return q.papel === 'boton'; }).indexOf(p)); else g = mediaBola(g, (cabeza || cuerpo || p).geo.anillos, p.papel === 'media-bola' ? 1 : -1);
+          f.push(mat(0, 0, 0, 0, yb0, 0)); break;
+        case 'caparazon': g = concha(g); f.push(mat(-4 * G, 0, 0, 0, Hc * 0.52, -radioEn(anC, Hc * 0.5) * 0.5)); break;
         case 'petalos': g = gF; f.push(mat(incF, 0, 0, 0, yF, zF)); break;
         case 'corona': g = tubito(p); var yc4 = gF ? gF.b * 0.96 : Hc; f.push(mat(incF, 0, 0, 0, yF + yc4 * Math.cos(incF), zF + yc4 * Math.sin(incF))); break;
         case 'cuerpo': f.push(mat(0, 0, 0, 0, 0, 0)); break;
@@ -283,17 +370,21 @@
         case 'cabeza': f.push(mat(0, 0, 180 * G, 0, cabezaY + Hh / 2, 0)); break; // anillo arriba
         case 'cabeza-hocico': f.push(mat(-90 * G, 0, 0, 0, cabezaY, Lh * 0.5)); break; // punta del hocico adelante
         case 'patas-delanteras':
+          var abre = p.escrita;
           // la patita adelante en el piso y la parte de arriba (aplanada y cerrada) cosida al pecho
           var rp = radioEn(anC, Hc * 0.3), z0 = rp * 0.78 + r * 0.55, rTop = radioEn(anC, Math.min(Hc * 0.95, L)), z1 = rTop * 0.82 + r * 0.25;
           var incl = -Math.asin(Math.max(-0.6, Math.min(0.6, (z0 - z1) / L)));
-          [-1, 1].forEach(function (s) { f.push(mat(incl, 0, 0, s * rp * 0.4, 0, z0, s < 0)); }); break;
+          [-1, 1].forEach(function (s) { var m0 = mat(incl, 0, abre ? s * 7 * G : 0, s * rp * (abre ? 0.56 : 0.4), 0, z0, s < 0); f.push(abre ? aplasta(m0, L, 1, 0.7) : m0); }); break;
         case 'muslos':
           var rm = radioEn(anC, r);
+          if (p.escrita) { [-1, 1].forEach(function (s) { f.push(mat(90 * G, s * 38 * G, 0, s * rm * 0.5, r * 0.95, rm * 0.05, s < 0)); }); break; }
           [-1, 1].forEach(function (s) { f.push(mat(90 * G, 0, 0, s * (rm * 0.78 + r * 0.45), r * 1.05, -L * 0.62, s < 0)); }); break;
         case 'hocico': f.push(mat(-90 * G, 0, 0, 0, cabezaY - Rh * 0.2, Rh * 0.78 + L)); break;
         case 'orejas-caidas':
+          if (p.escrita && !p.plana) { [-1, 1].forEach(function (s) { f.push(aplasta(mat(0, s * (horizontal ? 80 : 20) * G, s * 10 * G, s * Rh * (horizontal ? 1.16 : 1.08), cabezaY + Rh * 0.66 - L, orejaZ, s < 0), L, 0.38, 0.55)); }); break; }
           [-1, 1].forEach(function (s) { f.push(mat(0, horizontal ? s * 90 * G : 0, s * -12 * G, s * Rh * (horizontal ? 0.98 : 0.92), cabezaY + Rh * 0.55 - L, orejaZ, s < 0)); }); break;
         case 'orejas-paradas':
+          if (p.escrita && L < r * 1.8) { [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -30 * G, s * (Rh * 0.52 + L * 0.42), cabezaY + Hh * 0.5 - Rh * 0.2 + L * 0.72, orejaZ, s < 0)); }); break; } // cortas y anchas: hundidas en la cabeza
           [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -28 * G, s * Math.max(Rh * 0.62 + r * 0.35, Rh * 0.42 + L * 0.47), cabezaY + Rh * 0.72 + L * 0.9, orejaZ, s < 0)); }); break;
         case 'brazos':
           var yh = Hc * 0.85, rc = 0;
@@ -318,6 +409,8 @@
           var ycp = Hc * 0.13, ac = 8 * G, az = 194 * G, zcp = 0, yq; // recostada sobre la espalda sin hundirse, inclinada hacia un lado
           for (yq = ycp; yq < Hc * 0.95; yq += 0.2) zcp = Math.max(zcp, radioEn(anC, yq) - (yq - ycp) * Math.tan(ac));
           f.push(mat(ac, 0, az, L * Math.cos(ac) * Math.sin(az), ycp - L * Math.cos(ac) * Math.cos(az), -zcp - L * Math.sin(ac))); break;
+        case 'cola-curva': case 'cola-caracol':
+          var yk = Hc * 0.14, ck = p.papel === 'cola-caracol'; f.push(curva(L, (ck ? 430 : 105) * G, ck ? 1.5 : 1.1, yk + r * 0.3, -radioEn(anC, yk) * 0.8, ck ? 0.6 : 1)); break;
         case 'cola':
           var yc = Hc * 0.2, rcol = radioEn(anC, yc) * 0.9;
           f.push(mat(110 * G, 0, 0, 0, yc + 0.34 * L, -(rcol + 0.94 * L))); break;
@@ -326,6 +419,7 @@
       }
       // Ajuste a mano (Jennifer acomoda la pieza): subir, separar (en pares, hacia afuera) y adelante.
       var aj = p.ajuste || {}, par = f.length === 2;
+      if (aj.r) f = f.map(function (tr0, ix) { var ar = aj.r * G * (par && ix === 0 ? -1 : 1), cr = Math.cos(ar), sr = Math.sin(ar); return function (q) { return tr0([q[0] * cr + q[2] * sr, q[1], q[2] * cr - q[0] * sr]); }; }); // girar sobre sí misma
       if (aj.g) f = f.map(function (tr0, ix) { // inclinar: gira alrededor de donde se cose (el final de la pieza)
         var piv = tr0([0, L, 0]), an0 = aj.g * G * (par && ix === 0 ? 1 : -1), cg = Math.cos(an0), sg = Math.sin(an0);
         return function (q) { var w = tr0(q), dx = w[0] - piv[0], dy = w[1] - piv[1]; return [piv[0] + dx * cg - dy * sg, piv[1] + dx * sg + dy * cg, w[2]]; };
