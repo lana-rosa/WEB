@@ -120,3 +120,4 @@ AL TERMINAR CADA TAREA: anota de 3 a 5 líneas en el archivo del tema, actualiza
 
 AHORA: no cambies nada. Cuéntame en palabras sencillas qué está pendiente, qué me toca a mí y cuál tarea sugieres primero.
 ```
+- **Menú de arriba sin recuadros (23-dic-2026, pedido y sí de Jennifer con fotos):** nombres sueltos en gris; la página actual va con el color de su casa y una raya debajo. Reemplaza los botones con borde del #1103. Está en `css/comun.css` (v61, bloque «Menú de arriba con los nombres sueltos»); el HTML del menú no cambió. No se ve en celular (tres rayitas) ni en la agenda, que no tiene menú horizontal visible. Prueba: `probar_menus.py` (265 bien) y las 139 direcciones del mapa y páginas comunes a 1280 px. La copia de prueba de Cloudflare queda sin este cambio: volver a subirla antes del cambio real.
