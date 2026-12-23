@@ -406,3 +406,11 @@ html body .nav-movil-panel button.grupo-boton { background: transparent; border-
 html body .nav-movil-panel button.grupo-boton:first-of-type { margin: 0; }
 /* Títulos en negrita y gris oscuro, sin el color de la casa (pedido de Jennifer, 19-nov-2026). */
 html body .nav-movil-panel button.grupo-boton { color: var(--tinta); font-weight: 800; text-transform: none; letter-spacing: 0; font-size: 1rem; }
+
+/* Menú: solo se resalta la página en la que está la persona, con un tono suave de su casa (pedido de Jennifer, 23-dic-2026).
+   Los demás botones van iguales entre sí en las tres casas. La marca aria-current la ponen sincronizar_encabezado.py y js/casa-menu.js. */
+html:not([data-casa="agenda"]) .nav-principal li[class*="g-"] a { background: #fff; color: var(--rosa-texto); box-shadow: inset 0 0 0 1.5px var(--rosa-medio); }
+html:not([data-casa="agenda"]) .nav-principal li[class*="g-"] a:hover,
+html:not([data-casa="agenda"]) .nav-principal li[class*="g-"] a:focus-visible { background: var(--rosa-boton); color: var(--sobre-principal); box-shadow: none; }
+html:not([data-casa="agenda"]) .nav-principal li[class*="g-"] a[aria-current]:not(:hover):not(:focus-visible) { background: var(--casa-t2); font-weight: 700; }
+html body .nav-movil-panel a[aria-current] { background: var(--casa-t2); color: var(--rosa-texto); font-weight: 700; box-shadow: inset 4px 0 0 var(--rosa-principal); }
