@@ -261,7 +261,7 @@
     (detalles || []).forEach(function (d) { if (d.tipo === 'ovalo') { xs = d.x || 1; aplast *= d.z || 1; } }); // hocico ovalado
     var oL = (res.resumen.ovalo || 0) / 2; // inicio en óvalo sobre cadenas: medio largo recto, de adelante hacia atrás
     function ptO(r, y, t) { // recorre el contorno: medio círculo adelante, lado, medio círculo atrás, lado
-      var rc = Math.max(r - 2 * oL / Math.PI, r * 0.25), P = TAU * rc + 4 * oL, s = (t - 0.5) * P, sg = s < 0 ? -1 : 1, q1 = Math.abs(s), c = rc * Math.PI / 2, a;
+      var rc = Math.max(r - 2 * oL / Math.PI, r * 0.25, 1e-6), P = TAU * rc + 4 * oL, s = (t - 0.5) * P, sg = s < 0 ? -1 : 1, q1 = Math.abs(s), c = rc * Math.PI / 2, a;
       if (q1 <= c) { a = q1 / rc; return [sg * rc * Math.sin(a), y, oL + rc * Math.cos(a)]; }
       if (q1 <= c + 2 * oL) return [sg * rc, y, oL - (q1 - c)];
       a = (q1 - c - 2 * oL) / rc; return [sg * rc * Math.cos(a), y, -oL - rc * Math.sin(a)];
@@ -339,11 +339,15 @@
     var Hc = cuerpo ? cuerpo.geo.alto : 0, anC = cuerpo ? cuerpo.geo.anillos : [{ r: 2, y: 0 }];
     var Rh = cabeza ? cabeza.geo.radio : 2, Hh = cabeza ? cabeza.geo.alto : 4;
     var cabezaY = horizontal ? Hc + Rh * 0.7 : Hc + Hh * 0.47 - (cuerpo ? Hh * 0.08 : 0); // centro de la cabeza
+    var LM = raiz.LRMuneca || (typeof require === 'function' ? require('./muneca3d.js') : null);
+    var bm = LM && LM.base ? LM.base(piezas) : null; // vaquita (cuerpo desde la barriga) o erizo (dos mitades)
+    if (bm && bm.tipo === 'mitad') { Hc = bm.Hc; anC = bm.an; cabezaY = horizontal ? Hc + Rh * 0.62 : Hc + Hh * 0.38; }
     var orejaZ = horizontal ? -Lh * 0.12 : 0;
     // En cuatro patas: el cuerpo va acostado detrás de la cabeza (que queda en z = 0) y las patas a los lados
     var pD = piezas.find(function (p) { return p.papel === 'patas-4a'; }), pT = piezas.find(function (p) { return p.papel === 'patas-4t'; }), flo = piezas.find(function (p) { return p.papel === 'petalos'; });
     var r4 = c4 ? c4.geo.radio : 3, L4 = c4 ? c4.geo.alto : 6, y4 = pD || pT ? Math.max((pD || pT).geo.alto + r4 * 0.25, r4 * 1.05) : r4, z4 = -(cabeza ? Rh * 0.78 : 0) - L4;
     if (c4) cabezaY = Math.max(Hh * 0.5, y4 + Hh * 0.08);
+    if (bm && bm.tipo === 'panza') { r4 = bm.r4; L4 = bm.L4; z4 = bm.z4; cabezaY = bm.top + Hh * 0.36; }
     var gF = flo ? bulbo(flo) : null, yF = c4 ? y4 + r4 * 0.8 : Hc, zF = c4 ? z4 + L4 * 0.42 : 0, incF = c4 ? -9 * G : 0; if (gF) yF += gF.b * 0.6;
     // Persona de pie: piernas abajo, torso encima, cabeza sobre el cuello
     var torso = piezas.find(function (p) { return p.papel === 'torso'; }), pierna = piezas.find(function (p) { return p.papel === 'piernas-pie'; });
@@ -352,12 +356,14 @@
     anT.forEach(function (a) { if (a.r > rT) rT = a.r; });
     var cabP = piezas.find(function (p) { return p.papel === 'cabeza-persona'; });
     var RhP = cabP ? cabP.geo.radio : 2, HhP = cabP ? cabP.geo.alto : 4, cabPY = Lpie - rT * 0.62 + Ht + HhP * 0.4;
-    var LM = raiz.LRMuneca || (typeof require === 'function' ? require('./muneca3d.js') : null), mun = LM && piezas.some(function (p) { return p.papel === 'piernas-largas'; }) ? LM.poner(piezas) : null; // muñeca de pie con ropa
+    var mun = LM && piezas.some(function (p) { return p.papel === 'piernas-largas'; }) ? LM.poner(piezas) : null; // muñeca de pie con ropa
     if (mun) { cabezaY = mun.cabezaY; Rh = mun.Rh; }
-    var salida = [], aparte = 0;
+    var salida = [], aparte = 0, mx;
     piezas.forEach(function (p) {
+      if (p.puas && LM && p.papel !== 'mitad-atras') p = Object.assign({}, p, { geo: LM.puas(p.geo) });
       var g = p.geo, L = g.alto, r = g.radio, f = [];
       var dm = mun && mun.piezas[p.key]; if (dm) { g = dm.g; L = 0; f = dm.par ? [mat(0, 0, 0, 0, 0, 0, true), mat(0, 0, 0, 0, 0, 0)] : [mat(0, 0, 0, 0, 0, 0)]; }
+      else if (!mun && LM && LM.pieza && (mx = LM.pieza(p, { mat: mat, radioEn: radioEn, base: bm, piezas: piezas, cabezaY: cabezaY, cab: cabeza, Hh: Hh, Rh: Rh, Hc: Hc, anC: anC }))) { g = mx.g; f = mx.f; }
       else switch (p.papel) {
         case 'cuerpo-4': f.push(mat(90 * G, 0, 0, 0, y4, z4)); break; // el comienzo es la cola y el final se cose a la cabeza
         case 'patas-4a': case 'patas-4t':

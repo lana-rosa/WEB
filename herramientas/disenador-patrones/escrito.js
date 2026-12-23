@@ -15,7 +15,7 @@
   var TURCO = /\b(?:sh i[çc]|zn\b|ilmek|s[ıi]ra\b|\d+x\s*,\s*\d+[ve]\b|\(\d+x\s*,\s*\d*[ve]\))/i;
   function deTurco(t) {
     return t.replace(/\bsh i[çc](?:ine|erisine)\b/gi, 'into mr').replace(/\bher bir ilme[ğg]e 1v\b/gi, '1inc in each stitch')
-      .replace(/\b(\d+)\s*zn\s*[-–,]?\s*(\d+)\s*ilmek atla/gi, '$1ch - skip $2').replace(/\b(\d+)\s*zn [üu]zerine\s*(\d+)x/gi, '$2sc').replace(/\b(\d+)\s*zn\b(?:\s*[çc]ek(?:elim)?)?(?:\s*2\s*\.?\s*den itibaren)?/gi, '$1ch ')
+      .replace(/\b(\d+)\s*zn\s*[-–,]?\s*(\d+)\s*(?:ilmek\s*)?atla/gi, '$1ch - skip $2').replace(/\b(\d+)\s*zn [üu]zerine\s*(\d+)x/gi, '$2sc').replace(/\b(\d+)\s*zn\b(?:\s*[çc]ek(?:elim)?)?(?:\s*2\s*\.?\s*den itibaren)?/gi, '$1ch ')
       .replace(/(\d+)x\s+(?:koldan|bacaktan)/gi, '$1sc with arm').replace(/\ba\.?\s*i\.?\s*(?=\d)/gi, 'iss ').replace(/\b\d+\s*s[ıi]ra(?: boyunca)?\s*(?=\d)/gi, '').replace(/\b(?:hdc|dc|tr)\s*\(?v\)?/gi, function (m) { return 'inc' + /[a-z]+(?=\(?v)/i.exec(m)[0]; })
       .replace(/ten rengine ge[çc]\w*/gi, 'switch to skin').replace(/siyah renge ge[çc]\w*/gi, 'switch to black').replace(/\b(?:olarak|daha [öo]relim)\b/gi, ' ')
       .replace(/(\d)x(?![a-zçğıöşü])/gi, '$1sc').replace(/(\d)v(?![a-zçğıöşü])/gi, '$1inc').replace(/(\d)e(?![a-zçğıöşü])/gi, '$1dec').replace(/(\d)cc\b/gi, '$1sl st');

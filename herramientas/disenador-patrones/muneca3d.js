@@ -138,6 +138,88 @@
     });
     return { piezas: out, cabezaY: cabezaY, Rh: Rh + (de('capucha').length ? 0.8 : de('sombrero').length ? 0.5 : de('peluca').length ? 0.3 : 0), tapa: de('capucha').length || de('sombrero').length ? 0.6 : 0.2 };
   }
-  var API = { poner: poner };
+  // ---------- mascotas: piezas que se cosen distinto a un muñeco sentado ----------
+  // Púas del erizo: una argollita parada sobre cada punto (si la pieza tiene dos colores, solo en el segundo)
+  function puas(g) {
+    var base = g.q.length ? g.q[0].c : '', dos = g.q.some(function (c) { return c.c !== base; }), q = g.q.slice();
+    g.q.forEach(function (c, j) {
+      if (!c.n || (dos && c.c === base) || c.pua) return; var P = c.p, n = c.n, l = 0.42 + 0.1 * Math.sin(j * 12.9898), d = 0.16 * Math.sin(j * 78.233);
+      var a = [0, 1, 2].map(function (i) { return (P[0][i] + P[3][i]) / 2; }), b = [0, 1, 2].map(function (i) { return (P[1][i] + P[2][i]) / 2; }), u = [0, 1, 2].map(function (i) { return (P[3][i] - P[0][i]) * 0.5; });
+      var s = function (x, k) { return x.map(function (y, i) { return y + n[i] * l * k + u[i] * d * 6 * k; }); }, ul = Math.hypot(u[0], u[1], u[2]) || 1;
+      q.push({ p: [a, b, s(b, 1), s(a, 1)], c: c.c, n: u.map(function (x) { return -x / ul; }), v: c.v, i: c.i, pua: true });
+    });
+    return Object.assign({}, g, { q: q });
+  }
+  // Cuerpo en cuatro patas que empieza en la barriga (óvalo de cadenas): sube por los lados y se cose en el lomo; adelante queda el cuello
+  function panza(p) {
+    var V = vueltas(p), o0 = (p.ovalo || 0) / 2, mx = 0, A = [{ r: 0.02, o: o0, y: 0 }], y = 0, n = V.length, km = 0; V.forEach(function (v, i) { if (v.P >= mx) { mx = v.P; km = i; } });
+    var rm = Math.max(0.3, (mx - 4 * o0) / TAU);
+    V.forEach(function (v, i) { var r = Math.max(0.12, (v.P - 4 * o0) / TAU), o = o0; if (i > km) { r = Math.max(r, rm - (rm - r) * 0.6); o = Math.max(0, (v.P - TAU * r) / 4); } var d = r - A[i].r; y += Math.sqrt(Math.max(v.h * v.h * (i > 1 ? 0.3 : 0.01), v.h * v.h - d * d)); A.push({ r: r, o: o, y: y }); });
+    var F = o0 + rm, fin = A[n], rc = Math.min(fin.r, 1.6); A.forEach(function (a, k) { a.z = k > km ? (F - a.o - a.r) * 0.75 : 0; });
+    var zc = fin.z + fin.o + fin.r - rc;
+    return { alto: y, radio: rm, largo: 2 * F, cuello: zc, g: malla(V, function (k, t) {
+      var a = A[k], P = TAU * a.r + 4 * a.o, s = (t - 0.5) * P, g = s < 0 ? -1 : 1, q = Math.abs(s), c = a.r * Math.PI / 2, x, z, e;
+      if (q <= c) { e = q / a.r; x = a.r * Math.sin(e); z = a.o + a.r * Math.cos(e); } else if (q <= c + 2 * a.o) { x = a.r; z = a.o - (q - c); } else { e = (q - c - 2 * a.o) / a.r; x = a.r * Math.cos(e); z = -a.o - a.r * Math.sin(e); }
+      var u = lim((k - (n - 4)) / 4, 0, 1), w = 1 - sua((z + a.z - (zc - rc * 1.6)) / (rc * 1.1)); // el lomo se cierra cosido
+      return [g * x * Math.sqrt(1 - 0.99 * u * u * w), a.y - (1 - w) * 0, z + a.z];
+    }, function (k) { return [0, A[k].y + (k < 3 ? 1 : 0), A[k].z]; }) };
+  }
+  // Pieza en tapa o cuenco, con el eje +Y desde el anillo; D: cuánto se abomba
+  function tapa(V, D, oL, doble) {
+    var A = [{ r: 0.02, y: 0 }], R = 0, y = 0; V.forEach(function (v) { R = Math.max(R, (v.P - 4 * oL) / TAU); });
+    V.forEach(function (v, i) { var r = Math.max(0.1, (v.P - 4 * oL) / TAU), d = r - A[i].r, u = r / R, dom = D * (1 - Math.sqrt(Math.max(0, 1 - u * u * 0.98))); y = Math.max(dom, y + (Math.abs(d) < v.h * 0.6 ? Math.sqrt(v.h * v.h - d * d) : v.h * 0.12)); A.push({ r: r, y: y }); });
+    return { R: R, alto: y, A: A, g: malla(V, function (k, t) { // óvalo ancho hacia los lados
+      var a = A[k], P = TAU * a.r + 4 * oL, s = (t - 0.5) * P, g = s < 0 ? -1 : 1, q = Math.abs(s), c = a.r * Math.PI / 2;
+      if (q <= oL) return [g * q, a.y, a.r]; if (q <= oL + 2 * c) { var e = (q - oL) / a.r; return [g * (oL + a.r * Math.sin(e)), a.y, a.r * Math.cos(e)]; } return [g * (2 * oL + 2 * c - q), a.y, -a.r];
+    }, function (k) { return [0, y + 1, 0]; }, doble) };
+  }
+  // Medidas del cuerpo de la mascota para que la cabeza y lo demás se acomoden
+  function base(piezas) {
+    var pz = piezas.filter(function (p) { return p.papel === 'cuerpo-panza'; })[0], mt = piezas.filter(function (p) { return /^mitad-/.test(p.papel); });
+    if (pz) { var c = panza(pz), pt = piezas.filter(function (p) { return /^patas-4/.test(p.papel); })[0], y0 = pt ? pt.geo.alto * 0.72 : 0; return { tipo: 'panza', c: c, y0: y0, r4: c.radio, L4: c.largo, z4: -c.cuello - c.largo / 2, top: y0 + c.alto }; }
+    if (mt.length) { var R = 0; mt.forEach(function (p) { R = Math.max(R, tapa(vueltas(p), 1, 0).R); }); var an = []; for (var i = 0; i <= 12; i++) { var yy = 2 * R * i / 12; an.push({ y: yy, r: Math.sqrt(Math.max(0.01, R * R - (yy - R) * (yy - R))) * 0.8 }); } return { tipo: 'mitad', R: R, an: an, Hc: 2 * R }; }
+    return null;
+  }
+  // Devuelve { g, f: [posiciones] } si la pieza se acomoda de una manera especial, o null
+  function pieza(p, x) {
+    // radio de la cabeza a la altura y (contada desde su centro): el hocico y los gorros se apoyan ahí
+    var rCab = function (y) { return x.cab && x.cab.papel === 'cabeza' ? x.radioEn(x.cab.geo.anillos, x.Hh / 2 - y) : x.Rh; };
+    var M = x.mat, b = x.base, par = function (h) { return [h(-1), h(1)]; }, V, t, esF = p.geo.q.length && p.geo.filas;
+    switch (p.papel) {
+      case 'cuerpo-panza': return { g: b.c.g, f: [M(0, 0, 0, 0, b.y0, -b.c.cuello)] };
+      case 'patas-4a': case 'patas-4t': // tejidas con el cuerpo: justo debajo, en las cuatro esquinas
+        if (!b || b.tipo !== 'panza') return null; var rp = p.geo.radio, ad = p.papel === 'patas-4a'; return { g: p.geo, f: par(function (s) { return M(0, 0, 0, s * (b.r4 - rp * 0.92), 0, ad ? b.z4 + b.L4 - rp * 1.35 : b.z4 + rp * 1.35, s < 0); }) };
+      case 'mitad-frente': t = tapa(vueltas(p), b.R * 0.62, 0); return { g: t.g, f: [M(-90 * G, 0, 0, 0, b.R, t.alto * 0.92)] };
+      case 'mitad-atras': t = tapa(vueltas(p), b.R * 0.95, 0); return { g: p.puas ? puas(t.g) : t.g, f: [M(90 * G, 0, 0, 0, b.R, -t.alto * 0.94)] };
+      case 'brazos-frente': if (!b || b.tipo !== 'mitad') return null; return { g: p.geo, f: par(function (s) { return M(-60 * G, 0, 0, s * b.R * 0.62, b.R * 1.62, b.R * 0.26 + p.geo.alto, s < 0); }) };
+      case 'piernas': if (!b && p.ovalo > 0 && x.Hc) { var rq = x.radioEn(x.anC, x.Hc * 0.2), al = p.geo.alto; return { g: p.geo, f: par(function (s) { return M(-90 * G, s * 27 * G, 0, s * (rq * 0.42 + al * 0.45), p.geo.radio, rq * 0.45 + al * 0.89, s < 0); }) }; } // con pie en óvalo: abiertas
+        if (!b || b.tipo !== 'mitad') return null; return { g: p.geo, f: par(function (s) { return M(-90 * G, 0, 0, s * b.R * 0.52, b.R * 0.42, b.R * 0.24 + p.geo.alto, s < 0); }) };
+      case 'ojos-arriba': t = tapa(vueltas(p), 0.55, 0, true);
+        if (p.cara !== 'redonda') t.g.extras = [{ tipo: 'curva', w: 0.13, color: '#1d1a1c', n: [0, -1, 0], pts: [[-0.42, -0.02, -0.3], [-0.2, -0.06, 0.08], [0, -0.08, 0.42], [0.2, -0.06, 0.08], [0.42, -0.02, -0.3]] }];
+        return { g: t.g, f: par(function (s) { return M(-90 * G, 0, 0, s * t.R * 0.98, x.cabezaY + x.Hh * 0.36, x.Rh * 0.6 + t.alto, s < 0); }) };
+      case 'orejas-lados': // abiertas hacia los lados, a la altura de la frente; la segunda va por dentro de la primera
+        t = tapa(vueltas(p), 0.35, 0, true); var otras = x.piezas.filter(function (q) { return q.papel === 'orejas-lados'; }), j = otras.indexOf(p), R0 = tapa(vueltas(otras[0]), 0.35, 0).R;
+        t.g.q = t.g.q.map(function (c) { return Object.assign({}, c, { p: c.p.map(function (q) { return [q[0] * 1.18, -q[1], q[2] * 0.82]; }), n: [c.n[0], -c.n[1], c.n[2]] }); });
+        return { g: t.g, f: par(function (s) { return M(-90 * G, 0, s * -12 * G, s * (x.Rh * 0.92 + R0 * 0.95), x.cabezaY + x.Hh * 0.13, 0.25 + j * 0.16, s < 0); }) };
+      case 'hocico': if (!(p.ovalo > 0)) return null;
+        V = vueltas(p); t = tapa(V, 0.5, p.ovalo / 2); var hy = x.Hh * (p.ovalo > 2 ? 0.29 : 0.17); var oL = p.ovalo / 2, rr = t.R, ex = [], ca = p.cara || {};
+        if (ca.nariz) { ex.push({ tipo: 'bola', p: [0, 0.0, rr * 0.42], r: 0.24, color: '#1d1a1c', ancho: 1.6 }, { tipo: 'curva', w: 0.1, color: '#1d1a1c', n: [0, -1, 0], pts: [[0, -0.04, rr * 0.4], [0, -0.05, 0], [0, -0.03, -rr * 0.4]] }); }
+        if (p.bordado === 'hoyitos') [-1, 1].forEach(function (s) { ex.push({ tipo: 'curva', w: 0.17, color: p.bordadoColor || '#6b4226', n: [0, -1, 0], pts: [[s * oL * 0.75, -0.03, rr * 0.45], [s * oL * 0.9, -0.05, rr * 0.2], [s * oL * 0.95, -0.03, -rr * 0.05]] }); });
+        t.g.extras = ex; return { g: t.g, f: [M(-90 * G, 0, 0, 0, x.cabezaY - hy, (p.ovalo > 2 ? rCab(-hy) - 0.05 : Math.min(rCab(-hy), rCab(-hy - t.R)) + 0.05) + t.alto)] };
+      case 'corbatin': // tejido plano amarrado en la mitad
+        var a0 = [1e9, 1e9], a1 = [-1e9, -1e9]; p.geo.q.forEach(function (c) { c.p.forEach(function (q) { [0, 1].forEach(function (i) { a0[i] = Math.min(a0[i], q[i]); a1[i] = Math.max(a1[i], q[i]); }); }); });
+        var w = a1[0] - a0[0], h = a1[1] - a0[1], do_ = function (q) { var u = (q[0] - a0[0]) / w * 2 - 1, v = (q[1] - a0[1]) / h * 2 - 1, k = Math.pow(Math.abs(u), 0.7); return [u * Math.max(w, 1.6) * 0.66, v * h * 0.5 * (0.26 + 0.74 * k) * (1 - 0.3 * Math.pow(Math.abs(u), 6)), (q[2] || 0) + 0.28 * Math.sin(Math.PI * Math.min(1, Math.abs(u))) ]; };
+        var gc = { q: p.geo.q.map(function (c) { return Object.assign({}, c, { p: c.p.map(do_) }); }), extras: [{ tipo: 'linea', a: [0, -h * 0.17, 0.1], b: [0, h * 0.17, 0.1], w: 0.42, color: p.geo.q[0].c }] };
+        return { g: gc, f: [M(0, 0, 0, 0, x.cabezaY - x.Hh * 0.5 + (x.Hc ? -0.05 : -0.3), x.Hc ? Math.max(x.radioEn(x.anC, x.Hc * 0.82) + 0.5, x.Rh * 0.66) : x.Rh * 0.42)] };
+      case 'sombrero': t = tapa(vueltas(p), 0.7, 0, true); t.g.q.forEach(function (c) { c.p = c.p.map(function (q) { return [q[0], q[1] * 0.72, q[2]]; }); }); return { g: t.g, f: [M(0, 0, 180 * G - 20 * G, x.Rh * 0.42, x.cabezaY + x.Hh * 0.5 + t.alto * 0.3, 0)] };
+      case 'cola': case 'cola-curva': if (!b || b.tipo !== 'panza') return null;
+        var L = 0, n = 0, c0 = p.geo.q[0].c; p.geo.q.forEach(function (c) { n = Math.max(n, c.i + 1); }); L = p.filasPlanas ? n * p.w : p.geo.alto; n = Math.max(4, Math.round(L / p.h)); V = []; for (var i = 0; i < n; i++) V.push({ n: 4, col: [c0, c0, c0, c0], h: L / n, P: 1.4 });
+        var eje = function (k) { var u = k / n; return [0, L * 0.42 * Math.sin(u * 2.2), -L * 0.86 * u]; }, gt = malla(V, function (k, tt) { var e = eje(k), an = TAU * tt, r = 0.24; return [r * Math.sin(an), e[1] + r * Math.cos(an) * 0.9, e[2] + r * Math.cos(an) * 0.4]; }, eje);
+        gt.q.forEach(function (c) { c.v = 1; }); var pu = eje(n); if (p.bordado === 'borla') for (i = 0; i < 9; i++) gt.extras.push({ tipo: 'linea', a: pu, b: [Math.sin(i * 2.4) * 0.4, pu[1] + 0.1 + Math.cos(i * 1.9) * 0.4, pu[2] - 1.15], w: 0.13, color: p.bordadoColor || '#e79ab8' });
+        return { g: gt, f: [M(0, 0, 0, 0, b.y0 + b.c.alto * 0.68, b.z4 + b.r4 * 0.16)] };
+    }
+    return null;
+  }
+  var API = { poner: poner, puas: puas, base: base, pieza: pieza };
   if (typeof module !== 'undefined' && module.exports) module.exports = API; else raiz.LRMuneca = API;
 })(typeof window !== 'undefined' ? window : this);

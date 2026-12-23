@@ -91,6 +91,7 @@
         }
       });
       // encuadre: el piso bajo los pies
+      grupo.position.set(0, 0, 0); grupo.updateMatrixWorld(true); // medir desde cero: si no, el muñeco siguiente queda corrido
       var caja = new THREE.Box3().setFromObject(grupo); caja.getCenter(centro);
       grupo.position.set(-centro.x, -caja.min.y, -centro.z);
       var tam = new THREE.Vector3(); caja.getSize(tam); radio = Math.max(tam.x, tam.y, tam.z) * 0.62 + 0.5;
