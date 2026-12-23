@@ -432,6 +432,7 @@ main.grid{gap:0;padding:0;max-width:none}
       <p class="nota" id="cp-dice" role="status"></p>
     </div>
     <div class="panel" id="panel-pieza">
+      <details id="det-armado" hidden><summary>Cómo se arma y se cose</summary><ul id="armado-l" class="nota" style="padding-left:18px"></ul></details>
       <h2 id="tit-pieza">Pieza</h2>
       <p class="nota" id="es-escrita" style="margin-top:0" hidden>Esta pieza está escrita vuelta por vuelta: su forma y su tamaño salen de los puntos.</p>
       <div class="campos">
@@ -538,6 +539,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="catalogo.js"></script>
 <script src="motor.js"></script>
 <script src="escrito.js"></script>
+<script src="persona-lr.js"></script>
 <script src="vendor/three.min.js"></script>
 <script src="muneca3d.js"></script>
 <script src="visor3d.js"></script>
@@ -719,7 +721,7 @@ function formulario() {
     $('armado').innerHTML = plantillaRes().armado.map(a => `<li>${esc(a)}</li>`).join('');
     return;
   }
-  const p = pieza();
+  const p = pieza(); $('det-armado').hidden = !(E.armado || []).length; $('armado-l').innerHTML = (E.armado || []).map(a => `<li>${esc(a)}</li>`).join('');
   $('nombre').value = p.nombre || ''; $('forma').value = p.forma; $('ancho').value = p.ancho; $('alto').value = p.alto;
   $('ancho2').value = p.ancho2 || ''; $('cerrada').checked = !!p.cerrada; $('color').innerHTML = opcionesColor(p.color);
   $('cantidad').value = p.cantidad || 1; $('papel').value = p.papel || 'otra'; $('sw-color').style.background = hex(p.color); $('linea').value = E.linea;
@@ -1317,7 +1319,7 @@ function leerCodigo(txt) {
 const hiloExacto = n => (deLinea(MACRAME).find(h => h.nombre.toLowerCase() === String(n || '').toLowerCase()) || {}).id;
 function nombrePedido(o) {
   const t = (o.tam || '') + ' cm';
-  if (o.figura === 'persona') return `Persona cabello ${o.cabello} con ${{pantalon: 'pantalón', falda: 'falda', vestido: 'vestido'}[o.ropa] || o.ropa} ${t}`;
+  if (o.figura === 'persona') return `Persona cabello ${({melena: 'a los hombros'})[o.cabello] || o.cabello} con ${{pantalon: 'pantalón', falda: 'falda', vestido: 'vestido'}[o.ropa] || o.ropa} ${t}`;
   if (o.figura === 'dino') return `Dinosaurio ${t}`;
   const an = {perro: 'Perrito', gato: 'Gatito', oso: 'Osito', conejo: 'Conejito'}[o.figura] || 'Animal';
   return `${an} ${{uno: 'de un color', dos: 'con orejas y cola de otro color', manchas: 'con manchas'}[o.colores] || ''} ${t}`.replace(/\s+/g, ' ');
@@ -1328,11 +1330,12 @@ function cargarPedido() {
   if (!o) { est.textContent = 'No encontré el código. Debe empezar con [LR3D y terminar con ].'; return; }
   const tam = parseFloat(o.tam); if (!(tam >= 8 && tam <= 50)) { est.textContent = 'El tamaño del código no es válido.'; return; }
   const faltan = [], h = k => { const id = hiloExacto(o[k]); if (!id && o[k]) faltan.push(o[k]); return id; };
+  E = Object.assign(vacio(), {piezas: ejemplo().piezas, sinPiezas: true}); // diseño nuevo: no toca el que estaba abierto
   E.linea = MACRAME; E.muestra = {pb4: 10, v4: 10}; $('pb4').value = 10; $('v4').value = 10; cacheP = {k: null, v: null};
-  if (o.figura === 'persona') {
-    E.persona = Object.assign(persona0(), {alto: tam, peinado: o.cabello === 'largo' ? 'largo' : 'corto', ropa: ['pantalon', 'falda', 'vestido'].includes(o.ropa) ? o.ropa : 'pantalon', manga: 'corta'});
-    COL_P.forEach(k => { const id = h(k); if (id) E.persona[k] = id; }); if (o.ropa === 'vestido') E.persona.abajo = E.persona.camisa;
-    E.modo = 'persona';
+  if (o.figura === 'persona') { // la muñeca propia: piezas escritas, en un diseño nuevo
+    const H = {}; [['piel', 'piel claro'], ['pelo', 'café'], ['camisa', 'rosa fuerte'], ['abajo', 'azul índigo'], ['zapatos', 'blanco']].forEach(([k, d]) => H[k] = h(k) || hiloDe(d, MACRAME));
+    const r = window.LRPersona.crear({pelo: o.cabello, ropa: o.ropa, alto: tam, hilos: H}, window.LREscrito);
+    Object.assign(E, {piezas: r.piezas, escritas: r.escritas, ajustes: r.ajustes, armado: r.armado, modo: 'libre', activa: 0});
   } else if (o.figura === 'dino') {
     E.dino = Object.assign(dino0(), {alto: tam}); COL_D.forEach(k => { const id = h(k); if (id) E.dino[k] = id; }); E.modo = 'dino';
   } else if (PL.ESPECIES[o.figura]) {
@@ -1340,14 +1343,16 @@ function cargarPedido() {
     E.plantilla = Object.assign(plantilla0(), PL.ESPECIES[o.figura], {especie: o.figura, alto: tam, base, dos, cara: c === 'manchas', lomo: c === 'manchas', pintas: c === 'manchas', orejasColor: c === 'uno' ? 'base' : 'dos', colaColor: c === 'uno' ? 'base' : 'dos'});
     E.modo = 'plantilla';
   } else { est.textContent = 'No conozco la figura «' + o.figura + '».'; return; }
-  E.pedido = {radicado: rad, codigo: o, nombre: nombrePedido(o)};
+  if (o.figura === 'persona') delete E.sinPiezas;
+  E.pedido = {radicado: rad, codigo: o, nombre: nombrePedido(o)}; E.titulo = (E.pedido.nombre + (rad ? ' · ' + rad : '')).slice(0, 60);
+  irTaller();
   E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo();
   est.textContent = `Listo: ${E.pedido.nombre}${rad ? ', radicado ' + rad : ''}, con tu muestra de macramé (10 × 10 en 4 cm; si tejes distinto, cámbiala en el menú, en «Mi muestra»).` + (faltan.length ? ' Ojo: no encontré estos hilos y dejé otro: ' + faltan.join(', ') + '.' : '') + (rad ? '' : ' Escribe el radicado para poder guardar en Drive.');
   $('r-drive').hidden = !rad;
 }
 // Documento del patrón (HTML que Drive convierte en documento de Google)
 function docPedido() {
-  const P = E.pedido, r = plantillaRes(), lista = items(), ids = new Set();
+  const P = E.pedido, r = enPlantilla() ? plantillaRes() : {armado: E.armado || []}, lista = items(), ids = new Set();
   lista.forEach(it => Object.values(it.mapa).forEach(id => ids.add(id)));
   const e = esc, mapaT = Object.assign({}, ...lista.map(it => it.mapa)), col = c => { const hh = porId[mapaT[c]]; return hh ? hh.nombre.toUpperCase() : c; };
   let h = `<h1>${e(P.nombre)} · Radicado ${e(P.radicado)}</h1>`;
