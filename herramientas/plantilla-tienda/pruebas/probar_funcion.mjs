@@ -2,7 +2,8 @@
 import { createHash } from 'node:crypto';
 const env = {}; let atiende, llamadas = [], tarifas, respuesta;
 globalThis.Deno = { env: { get: (n) => env[n] }, serve: (f) => { atiende = f; } };
-globalThis.fetch = async (u, o) => { u = String(u); if (u.includes('/tarifas.json')) return Response.json(tarifas); llamadas.push({ u, h: o.headers, b: JSON.parse(o.body) }); return Response.json(respuesta); };
+globalThis.fetch = async (u, o) => { u = String(u); if (u.includes('/tarifas.json')) return Response.json(tarifas); llamadas.push({ u, h: o.headers, b: JSON.parse(o.body) }); if (u.includes('resend.com')) return new Response('{}', { status: correo }); if (u.endsWith('/tomar_aviso')) return Response.json(venta); if (u.endsWith('/aviso_enviado')) return new Response(null, { status: 204 }); return Response.json(respuesta); };
+let correo = 200, venta = null;
 console.log = ((v) => (...a) => { if (a[0] !== 'Wompi') v(...a); })(console.log); console.error = () => {};
 await import('../funciones/pagos.ts');
 let malas = 0; const ok = (t, b) => { console.log((b ? 'ok ' : 'FALLA ') + t); if (!b) malas++; };
@@ -39,6 +40,18 @@ const evento = (cambio = {}, props = ['transaction.id', 'transaction.status', 't
 respuesta = 'pagado'; r = await pide(evento());
 ok('aviso firmado: registra', r.s === 200 && llamadas[0].u.endsWith('/registrar_pago') && llamadas[0].b.p_centavos === 2800000 && llamadas[0].b.p_prueba === false);
 for (const [t, e] of [['estado cambiado', evento({ status: 'DECLINED' })], ['valor cambiado', evento({ amount_in_cents: 1 })], ['otro secreto', evento({}, undefined, 'x')], ['firma sin el valor', evento({}, ['transaction.id'])], ['sin firma', { event: 'transaction.updated', data: {} }], ['firma vacía', evento({}, [])]]) ok('aviso con ' + t + ': rechazado', (await pide(e)).s === 401 && !llamadas.length);
+ok('sin claves de correo no intenta avisar', (await pide(evento())).s === 200 && llamadas.length === 1);
+Object.assign(env, { RESEND_API_KEY: 're_x', AVISO_CORREO: 'duena@ejemplo.com' });
+venta = { numero: 7, total: 1238000, recoge: false, zona: 'Bogotá', es_regalo: true, alerta: null, prueba: false, productos: ['2 × Jabón', '1 × Kit'] };
+r = await pide(evento()); let m = llamadas.find((x) => x.u.includes('resend.com'));
+ok('correo a la dueña con la venta', r.s === 200 && m.b.to[0] === 'duena@ejemplo.com' && m.b.subject === 'Venta nueva, pedido n.º 7 por $1.238.000' && ['2 × Jabón', 'envío a Bogotá', 'Es para regalo', 'por_preparar'].every((x) => m.b.text.includes(x)) && !m.b.text.includes('PRUEBA'));
+console.log(m.b.text.replace(/^/gm, 'ok   | '));
+ok('marca el aviso solo después de enviarlo', llamadas.at(-1).u.endsWith('/aviso_enviado'));
+correo = 500; r = await pide(evento()); ok('si el correo falla, Wompi repite y no queda como enviado', r.s === 500 && llamadas[0].u.endsWith('/registrar_pago') && !llamadas.some((x) => x.u.endsWith('/aviso_enviado'))); correo = 200;
+respuesta = 'ya estaba'; await pide(evento()); ok('en la repetición intenta otra vez', llamadas.some((x) => x.u.includes('resend.com')));
+venta = null; await pide(evento()); ok('si ya salió, no manda otro', !llamadas.some((x) => x.u.includes('resend.com')));
+respuesta = 'rechazado'; await pide(evento()); ok('un pago rechazado no avisa', llamadas.length === 1);
+respuesta = 'pagado'; venta = { numero: 8, total: 5000, recoge: true, prueba: true, alerta: 'No alcanzaron', productos: [] }; await pide(evento()); m = llamadas.find((x) => x.u.includes('resend.com')); ok('dice si es prueba, si lo recogen y si hay alerta', m.b.subject.startsWith('PRUEBA') && m.b.text.includes('lo recogen') && m.b.text.includes('REVISA ANTES DE DESPACHAR: No alcanzaron'));
 // El ejemplo de la documentación de Wompi: https://docs.wompi.co/docs/colombia/widget-checkout-web/
 ok('ejemplo oficial de la firma', sha('sk8-438k4-xmxm392-sn2m2490000COPprod_integrity_Z5mMke9x0k8gpErbDqwrJXMqsI6SFli6') === '37c8407747e595535433ef8f6a811d853cd943046624a0ec04662b17bbf33bf5');
 console.log(malas ? malas + ' FALLAS' : 'TODO BIEN'); process.exit(malas ? 1 : 0);

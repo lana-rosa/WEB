@@ -1,5 +1,5 @@
 #!/bin/bash
-# Prueba 01-tienda.sql y 03-pagos.sql en una base temporal de este computador. Necesita PostgreSQL instalado. No toca ninguna base real.
+# Prueba 01-tienda.sql, 03-pagos.sql y 04-aviso-correo.sql en una base temporal de este computador. Necesita PostgreSQL instalado. No toca ninguna base real.
 set -eo pipefail
 AQUI="$(cd "$(dirname "$0")/.." && pwd)"; BIN=$(ls -d /usr/lib/postgresql/*/bin | tail -1); D=$(mktemp -d); PUERTO=${PUERTO:-5599}
 como() { if [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$1"; else bash -c "$1"; fi; }
@@ -15,4 +15,6 @@ create schema storage; create table storage.buckets (id text primary key, name t
 S
 como "$P" < "$AQUI/base-de-datos/01-tienda.sql"
 como "$P" < "$AQUI/base-de-datos/03-pagos.sql"
+como "$P" < "$AQUI/base-de-datos/04-aviso-correo.sql"
+como "$P" < "$AQUI/base-de-datos/04-aviso-correo.sql" 2>/dev/null  # se puede correr dos veces
 como "$P" 2>&1 < "$AQUI/pruebas/pagos.sql" | grep -v '^$' | sed 's/^.*NOTICE: *//'

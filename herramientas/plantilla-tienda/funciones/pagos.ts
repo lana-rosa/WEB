@@ -7,6 +7,9 @@
 //   WOMPI_PUBLIC_KEY         pub_test_…       o  pub_prod_…
 //   WOMPI_INTEGRITY_SECRET   test_integrity_… o  prod_integrity_…
 //   WOMPI_EVENTS_SECRET      test_events_…    o  prod_events_…
+// Opcional, para que la dueña reciba un correo con cada venta (antes se corre 04-aviso-correo.sql):
+//   RESEND_API_KEY           re_…
+//   AVISO_CORREO             el correo con el que se abrió la cuenta de Resend
 // La misma dirección de esta función se pone en Wompi como «URL de eventos».
 //
 // Los precios salen de la base y los envíos de SITIO/tarifas.json (lo arma preparar.py). El navegador no decide ningún valor.
@@ -41,7 +44,7 @@ async function base(funcion: string, datos: unknown) {
   if (!llave) headers.Authorization = 'Bearer ' + antigua;
   const r = await fetch(`${env('SUPABASE_URL')}/rest/v1/rpc/${funcion}`, { method: 'POST', headers, body: JSON.stringify(datos) });
   if (!r.ok) throw new Error(`${funcion}: ${r.status} ${(await r.json().catch(() => ({})))?.code || ''}`);
-  return await r.json();
+  return r.status === 204 ? null : await r.json();
 }
 
 const texto = (v: unknown, max: number) => String(typeof v === 'string' ? v : '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max);
@@ -88,6 +91,27 @@ async function crear(c: any) {
   return json({ url: 'https://checkout.wompi.co/p/?' + q, referencia: pedido.referencia });
 }
 
+/** Correo de texto a la dueña, sin datos personales de quien compró. Sin las dos claves de Resend no hace nada. */
+async function avisarVenta(referencia: string) {
+  if (!env('RESEND_API_KEY') || !env('AVISO_CORREO')) return;
+  const v = await base('tomar_aviso', { p_referencia: referencia });
+  if (!v) return; // ya salió o está saliendo
+  const total = '$' + String(v.total).replace(/\B(?=(\d{3})+$)/g, '.');
+  const r = await fetch('https://api.resend.com/emails', {
+    method: 'POST', signal: AbortSignal.timeout(10000),
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + env('RESEND_API_KEY') },
+    body: JSON.stringify({
+      from: env('AVISO_DESDE') || 'Tu tienda <onboarding@resend.dev>', to: [env('AVISO_CORREO')],
+      subject: `${v.prueba ? 'PRUEBA: ' : ''}Venta nueva, pedido n.º ${v.numero} por ${total}`,
+      text: [v.prueba ? 'Esto es una prueba. No se cobró nada.\n' : '', `Pedido n.º ${v.numero}`, `Total pagado: ${total}`, '', ...(v.productos || []).map((x: string) => '- ' + x), '',
+        v.recoge ? 'Entrega: lo recogen' : 'Entrega: envío a ' + v.zona, v.es_regalo ? 'Es para regalo' : '', v.alerta ? '\nREVISA ANTES DE DESPACHAR: ' + v.alerta : '',
+        '\nEl nombre, la dirección y el celular están en Supabase: Table Editor, ' + (v.prueba ? 'pedidos.' : 'por_preparar.')].filter((x, i, a) => x || a[i - 1]).join('\n'),
+    }),
+  });
+  if (!r.ok) throw new Error('correo: ' + r.status);
+  await base('aviso_enviado', { p_referencia: referencia });
+}
+
 /** Aviso de Wompi. Solo vale si la firma es correcta. Responde 200 a lo que no es de la página (por ejemplo, un enlace de pago hecho a mano). */
 async function aviso(ev: any) {
   const m = modo();
@@ -106,6 +130,8 @@ async function aviso(ev: any) {
     p_moneda: String(t.currency || ''), p_medio: t.payment_method_type ? String(t.payment_method_type) : null, p_prueba: m === 'pruebas',
   });
   console.log('Wompi', t.id, t.status, '→', resultado);
+  // El pago ya quedó registrado. Si el correo falla se responde error a propósito: Wompi repite el aviso más tarde y se intenta otra vez.
+  if (resultado === 'pagado' || resultado === 'ya estaba') await avisarVenta(String(t.reference));
   return new Response('ok');
 }
 

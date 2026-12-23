@@ -243,10 +243,22 @@ Los secretos van solo en Supabase. Nunca en `configuracion.txt`, ni en GitHub, n
 
 **Todos los días**
 
-- Abre **Table Editor → por_preparar**: es la lista de lo pagado que falta despachar. La página no te manda un aviso, así que mírala a diario y compárala con las ventas de Wompi.
+- Abre **Table Editor → por_preparar**: es la lista de lo pagado que falta despachar. Mírala a diario y compárala con las ventas de Wompi, aunque actives el aviso por correo: un correo se puede perder.
 - Si `alerta` dice algo, revisa ese pedido antes de despacharlo.
 - Cuando lo envíes, en la tabla `pedidos` cambia `entrega` a `enviado` y escribe la guía. No cambies `pago` a mano: eso lo hace Wompi.
 - Las devoluciones de dinero se hacen en Wompi. Después suma de nuevo las existencias si el producto no salió.
+
+**Un correo con cada venta (opcional)**
+
+Te llega un correo cuando alguien paga: número del pedido, total, productos y ciudad o zona. No trae el nombre ni la dirección de quien compró; eso lo miras en Supabase. Conviene hacerlo mientras estás en pruebas.
+
+1. Crea una cuenta en [resend.com](https://resend.com) con el correo donde quieres recibir los avisos. El [plan gratis](https://resend.com/pricing) permite 100 correos al día.
+2. En Resend, en **API Keys**, crea una clave que solo sirva para enviar correos («Sending access») y cópiala. Se muestra una sola vez.
+3. En Supabase abre **SQL Editor**, pega todo el archivo `base-de-datos/04-aviso-correo.sql` y toca **Run**.
+4. En **Edge Functions → Secrets** guarda dos datos más: `RESEND_API_KEY`, con esa clave, y `AVISO_CORREO`, con el **mismo** correo de tu cuenta de Resend. Con otro correo no funciona, porque [sin verificar un dominio solo deja escribirte a ti](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain).
+5. Haz otra compra de prueba. Debe llegarte un correo que empieza con «PRUEBA». Si no lo ves, mira en no deseados y márcalo como seguro.
+
+Si el correo falla, el pago queda registrado igual y se intenta de nuevo cuando Wompi repite su aviso.
 
 **Listo cuando:** tu compra pequeña aparece en Wompi y en `por_preparar`.
 
@@ -355,6 +367,7 @@ No hagas todo a la vez. Abre, vende, escucha qué te preguntan y agrega lo que m
 | Sale «Agotado» | `existencias` está en 0. |
 | No sale el botón de pagar | Revisa los cuatro datos en Supabase y que «Verify JWT» esté apagado. Con llaves de prueba solo lo ves tú, con `?probar-pago`. |
 | Pagaron y el pedido sigue en `pendiente` | Mira la URL de eventos en Wompi. Si el aviso falla, Wompi lo repite hasta 3 veces en 24 horas. |
+| No llega el correo de la venta | Mira en no deseados. `AVISO_CORREO` debe ser el mismo correo de tu cuenta de Resend, y el archivo `04-aviso-correo.sql` debe haberse corrido. |
 
 ## Para mantenerla segura
 
