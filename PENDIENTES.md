@@ -391,7 +391,9 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] Desconexión de Google que revoca y borra: prueba real pendiente (E30). 14-dic: NO se puede hacer desde el chat (necesita la cuenta de Google de Jennifer; el chat no llega a Google ni a Supabase). Pasos en `E30-AUTORIZACIONES-GOOGLE-INFORME-TECNICO.md` («Para la prueba real»); falta cita con Jennifer y sus capturas.
 - [ ] Autorización verificable del representante para fotos de menores: no existe; la política dice que se exigirá antes de habilitar ese uso. **Propuesta lista para la abogada (14-dic): `herramientas/legal/VERIFICACION-REPRESENTANTE-FOTOS-MENORES.md`; la lleva el chat 6. Mientras tanto no se habilita en ningún lado; ojo: el formulario de Personaliza no avisa que no se aceptan fotos de menores (Jennifer, 14-dic: NO poner el aviso en Personaliza por ahora; lo decide la abogada).
 
-## 🌐 Sitio, SEO y Revista (chat 6; 18-dic-2026)
+## 🌐 Sitio, SEO y Revista (proyecto «Web Lana Rosa» desde el 23-dic-2026)
+
+- [ ] **De otros chats, para no perderlo:** producto «Amigurumi personalizado 10 cm» ($65.000) para pagar en línea (Tienda y Mercería; el 23-dic no está en la tienda) y unir Aprende con Academy (chat 7).
 
 - [ ] 🔴 **Mudanza de GitHub Pages a Cloudflare (encargo del orquestador, 22-dic-2026):** las reglas de GitHub Pages no permiten tiendas. Plan en `herramientas/PLAN-MUDANZA-CLOUDFLARE.md`; copia de prueba subida el 23-dic (dirección en el plan, sección 8); la web real sigue en GitHub Pages. Falta que Jennifer la revise y su sí para el cambio de dominio.
 - [ ] **Copia de prueba en Cloudflare:** puesta al día el 23-dic-2026 con el sí de Jennifer (versión `aed2e02`, con el menú y los colores nuevos; 6 páginas revisadas a 390 y 1280 px, sin errores ni desbordes). Jennifer la revisó el 23-dic y dijo «se ve bien» (no es el sí para el cambio real). Antes del cambio real, volver a subirla con el flujo «Copia de prueba en Cloudflare» si la web cambió. La llave vence hacia el 22-ene-2027.
