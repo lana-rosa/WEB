@@ -9,7 +9,7 @@ da('[1 pb, aum] ×6', 12, 18); da('pb', 18, 18); da('pb en cada punto', 18, 18);
 let r = da('BLANCO 2 pb · NEGRO 1 pb · 1 aum (negro + blanco) · BLANCO 2 pb', 6, 7); ok(r && r.col.join().replace(/LANCO|EGRO/g, '') === 'B,B,N,N,B,B,B', 'colores');
 r = da('azul índigo 6 pb', 6, 6); ok(r && r.col[0] === 'AZUL ÍNDIGO', 'color de dos palabras');
 r = da('NARANJA 150 2 pb, blanco 4 pb', 6, 6); ok(r && r.col[0] === 'NARANJA 150', 'color con código');
-mal('5 pb', 6, /falta 1 punto/); mal('8 pb', 6, /pasaste por 2/); mal('6 aum', null, /anillo/); mal('(1 pb, 1 aum ×3', 6, /paréntesis/); mal('6', 6, /qué punto/); mal('6 pa', 6, /pb, aum y dism/); mal('verde 6 pb', 6, /No entiendo/); mal('6 aum = 13', 6, /13 puntos/); mal('', 6, /Escribe/); mal('4 pb en el mismo punto', 6, /2 pb/);
+mal('5 pb', 6, /falta 1 punto/); mal('8 pb', 6, /pasaste por 2/); mal('6 aum', null, /anillo/); mal('(1 pb, 1 aum ×3', 6, /paréntesis/); mal('6', 6, /qué punto/); da('6 pa', 6, 6); da('2 pd, 1 aum de pad, 3 mpa', 6, 7); da('4 pb, salta 2', 6, 4); da('5 cad; 10 pb alrededor', null, 10); mal('5 cad; 6 pb', null, /por lo menos 8/); mal('6 mp', 6, /Dibujo pb/); mal('verde 6 pb', 6, /No entiendo/); mal('6 aum = 13', 6, /13 puntos/); mal('', 6, /Escribe/); mal('4 pb en el mismo punto', 6, /2 pb/);
 // ida y vuelta: lo que escribe el motor se vuelve a leer igual (formas y plantillas)
 const m = {pb4: 10, v4: 10}; let piezas = 0;
 const vuelta = (res, nom) => { piezas++; try { const l = X.leerPatron(res.vueltas.map(v => v.texto).join('\n'), 'BLANCO', n => n.toUpperCase());
@@ -18,6 +18,10 @@ const vuelta = (res, nom) => { piezas++; try { const l = X.leerPatron(res.vuelta
   const d = M.desdeVueltas({nombre: nom, vueltas: l, cerrada: res.resumen.cerrada, plana: res.resumen.plana}, m); ok(sin(d.vueltas.map(v => v.texto).join()) === sin(res.vueltas.map(v => v.texto).join()), nom + ': el texto cambia'); } catch (e) { ok(false, nom + ': ' + e.message); } };
 Object.keys(M.FORMAS).forEach(f => vuelta(M.generar({forma: f, ancho: 6, alto: 7, ancho2: 3, color: 'BLANCO', manchas: [{color: 'NEGRO', desde: 3, hasta: 9, puntos: 7, centro: 'mitad'}]}, m), f));
 ['perro', 'gato', 'oso', 'conejo'].forEach(e => PL.animalSentado(Object.assign({alto: 20, base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'}, PL.ESPECIES[e], {especie: e}), m).piezas.forEach(p => vuelta(p.res, e + ' ' + p.nombre)));
+// patrón en inglés, como sale al copiar un PDF (los números juntos y el texto después); vueltas inventadas para la prueba
+{ const l = X.leerPatron('Leg\n1 row\n2 row\n3 — 4 rows\n5 row\nWith black yarn, 2 mm hook\n6Sc in magic circle (6)\n6INC (12)\nConnect white yarn\nSc in each Sc around (12)\n(2Sc, INVDEC) repeat 3\ntimes (9), Sl\nImage 3', 'BLANCO', n => ({black: 'NEGRO', white: 'BLANCO'})[n] || null);
+  ok(l.map(v => v.n).join() === '6,12,12,12,9' && l.map(v => v.col[0][0]).join('') === 'NNBBB', 'inglés: ' + l.map(v => v.n + v.col[0][0]));
+  const o = X.leerPatron('Ch5\n1 rnd: Sc in the second stitch, 2Sc, 3Sc in the next stitch, 4Sc (10)\n2 rnd: 3 sc, incdc, (inc)*2t, 1 hdc, 3 sc = 13 sc', 'BLANCO', col); ok(o[0].cad === 5 && o[1].n === 13, 'óvalo en inglés'); }
 // filas de ida y vuelta
 const f = (t, prev, n) => { try { const r = X.leerVuelta(t, prev, 'BLANCO', col, true); ok(r.n === n, t + ' da ' + r.n); } catch (e) { ok(false, t + ': ' + e.message); } };
 const fm = (t, prev, re) => { try { X.leerVuelta(t, prev, 'BLANCO', col, true); ok(false, 'debía fallar: ' + t); } catch (e) { ok(re.test(e.message), t + ' -> ' + e.message); } };

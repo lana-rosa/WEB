@@ -100,7 +100,10 @@
     return res;
   }
   function rep(x, n) { var a = []; for (var i = 0; i < n; i++) a.push(x); return a; }
-  function salen(ops) { var s = 0; ops.forEach(function (o) { s += o === 'aum' ? 2 : o === 'aum3' ? 3 : 1; }); return s; }
+  function salen(ops) { var s = 0; ops.forEach(function (o) { s += o === 'salta' ? 0 : o === 'aum3' ? 3 : o.indexOf('aum') === 0 ? 2 : 1; }); return s; }
+  // alto de cada punto comparado con el pb (aproximado)
+  var ALTO = { pd: 0.45, pb: 1, mpa: 1.45, pa: 2, pad: 2.7 };
+  function altoMedio(ops) { var s = 0, n = 0; ops.forEach(function (o) { if (o === 'salta') return; var k = o === 'aum3' ? 3 : o.indexOf('aum') === 0 ? 2 : 1; n += k; s += k * (ALTO[o.replace('aum-', '')] || 1); }); return n ? s / n : 1; }
   function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : 1; }); return s; }
 
   // Color de cada punto: base, franjas (vueltas completas) y manchas (puntos seguidos centrados).
@@ -164,7 +167,8 @@
 
   // Pieza escrita a mano, vuelta por vuelta (escrito.js). def: { nombre, vueltas:[{ops, col}], cerrada, plana }
   function desdeVueltas(def, m) {
-    var vs = def.vueltas.map(function (f, k) { return { v: k + 1, n: f.col.length, ops: f.ops.slice(), col: f.col.slice(), cierre: f.col.slice() }; });
+    var vs = def.vueltas.map(function (f, k) { return { v: k + 1, n: f.col.length, ops: f.ops.slice(), col: f.col.slice(), cierre: f.col.slice(), alto: altoMedio(f.ops) }; });
+    if (!def.filas && def.vueltas.length && def.vueltas[0].cad) vs[0].cad = def.vueltas[0].cad; // inicio en óvalo
     if (def.filas && vs.length) { // tejido en filas de ida y vuelta: la F1 va sobre cadenas; «tiras» = pd de cada tira para amarrar
       vs[0].cad = entran(vs[0].ops) + 1;
       var u = vs[vs.length - 1], c = u.col.slice();
@@ -185,7 +189,7 @@
       pieza: p, vueltas: vueltas, anchoPunto: anchoPunto, altoVuelta: altoVuelta,
       resumen: {
         vueltas: n.length, maximo: nmax, vueltaMax: vmax,
-        filas: !!p.filas, altoReal: n.length * altoVuelta,
+        filas: !!p.filas, altoReal: vueltas.reduce(function (s, x) { return s + (x.alto || 1); }, 0) * altoVuelta, ovalo: vueltas[0] && !p.filas && vueltas[0].cad ? (vueltas[0].cad - 2) * anchoPunto : 0,
         anchoReal: p.filas ? nmax * anchoPunto : plana ? nmax * anchoPunto / 2 : nmax * anchoPunto / Math.PI,
         plana: plana, cerrada: p.cerrada, rellenar: p.cerrada ? Math.max(2, n.length - 3) : null
       }
@@ -214,7 +218,9 @@
   function fichas(vu) {
     var out = [], idx = 0;
     vu.ops.forEach(function (op) {
-      if (op === 'aum') {
+      if (op === 'salta') out.push({ c: vu.col[Math.max(0, idx - 1)] || '', t: 'salta' });
+      else if (op.indexOf('aum-') === 0) { out.push({ c: vu.col[idx], t: 'aum de ' + op.slice(4) }); idx += 2; }
+      else if (op === 'aum') {
         var a = vu.col[idx], b = vu.col[idx + 1]; idx += 2;
         if (a === b) out.push({ c: a, t: 'aum' });
         else out.push({ c: '', t: 'aum (' + a.toLowerCase() + ' + ' + b.toLowerCase() + ')' });
@@ -255,13 +261,13 @@
       return [{ color: vu.col[0], texto: 'tiras y borde, sin cortar el hilo: ' + t + '; ' + vu.n + ' pb por el borde de arriba; ' + t + '; 1 pd en el último pb. Corta y esconde la hebra' }];
     }
     return bloques.map(function (b, k) {
-      var x = comprimir(b.t).replace(/(^|[^\d])1 aum de 3/g, function (_, a) { return a + '3 pb en el mismo punto'; });
-      return { color: b.c, texto: (k === 0 && vu.cad ? vu.cad + ' cad; desde la segunda cadena, ' : '') + x };
+      var x = comprimir(b.t).replace(/(^|[^\d])1 aum de 3/g, function (_, a) { return a + '3 pb en el mismo punto'; }).replace(/(\d+) salta/g, 'salta $1');
+      return { color: b.c, texto: (k === 0 && vu.cad ? vu.cad + (vu.fila ? ' cad; desde la segunda cadena, ' : ' cad; ') : '') + x + (vu.cad && !vu.fila ? ' alrededor' : '') };
     });
   }
   function textoVuelta(vu) {
     var t = tramos(vu).map(function (b) { return (b.color ? b.color + ' ' : '') + b.texto; }).join(' · ');
-    if (vu.v === 1 && !vu.fila) t = t.replace('6 pb', '6 pb en am');
+    if (vu.v === 1 && !vu.fila && !vu.cad) t = t.replace(/(\d+) pb/, '$1 pb en am');
     return (vu.fila ? 'F' : 'V') + vu.v + ' (' + vu.n + '): ' + t;
   }
 

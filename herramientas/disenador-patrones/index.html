@@ -123,6 +123,9 @@ details[open]>summary::after{content:'▴'}
 .op.suave{color:var(--sub);font-size:14px;margin-top:10px}
 @media(max-width:899px){.escribiendo .lienzo{height:min(24vh,220px)}#te-texto,#te-pegado{scroll-margin-top:340px}}
 @media(min-width:900px){main.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;padding-top:16px;align-items:start}.ver3d{order:2;top:12px;padding-top:0}.ver3d:has(#mas3d[open]){position:sticky}.lienzo{height:min(66vh,620px)}}
+.paleta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.paleta button{width:40px;min-height:40px;padding:0;border:2px solid var(--linea);border-radius:50%}
+.paleta button[aria-pressed=true]{outline:3px solid var(--rosa);outline-offset:2px}
 .vacio{padding:24px;text-align:center;color:var(--sub)}
 @media(prefers-reduced-motion:no-preference){.barra i{transition:width .3s}}
 </style>
@@ -194,6 +197,8 @@ details[open]>summary::after{content:'▴'}
         <button type="button" class="sec min" data-aj="z" data-paso="-0.3">Atrás</button>
         <button type="button" class="sec min" data-aj="x" data-paso="0.3" id="aj-separar">Separar</button>
         <button type="button" class="sec min" data-aj="x" data-paso="-0.3" id="aj-juntar">Juntar</button>
+        <button type="button" class="sec min" data-aj="g" data-paso="10">Inclinar afuera</button>
+        <button type="button" class="sec min" data-aj="g" data-paso="-10">Inclinar adentro</button>
         <button type="button" class="sec min" id="aj-reset">Como estaba</button>
         <p class="nota" style="flex-basis:100%;text-align:center;margin:0">Es solo para ver cómo queda; las vueltas del armado no cambian. En pares (orejas, patas) «Separar» mueve las dos hacia afuera.</p>
       </div>
@@ -226,6 +231,7 @@ details[open]>summary::after{content:'▴'}
             <label for="te-color">Color<span class="conColor"><span class="sw" id="te-sw"></span><select id="te-color"></select></span></label>
             <label for="te-veces">¿Cuántas vueltas así?<input id="te-veces" type="number" inputmode="numeric" min="1" max="60" step="1" value="1"></label>
           </div>
+          <div class="paleta" data-pal="te" role="group" aria-label="Color del tejido"></div>
           <p id="te-cuenta" role="status"></p>
           <div class="chips"><button type="button" id="te-poner">Tejer esta vuelta</button><button type="button" class="sec" id="te-quitar">Destejer la última</button><button type="button" class="sec" id="te-cancelar" hidden>Dejarla como estaba</button></div>
           <details><summary>Ayuda y final de la pieza</summary>
@@ -241,6 +247,9 @@ details[open]>summary::after{content:'▴'}
         <div id="te-pegar-caja" hidden>
         <p class="nota" style="margin-top:0">Copia aquí las vueltas de <b>una sola pieza</b>. Cada una empieza con V y su número (o con F, si va en filas).</p>
         <textarea id="te-pegado" rows="6" placeholder="V1 (6): 6 pb&#10;V2 (12): 6 aum&#10;V3 (18): (1 pb, 1 aum) ×6&#10;V4 a V7 (18): 18 pb"></textarea>
+        <p style="margin:10px 0 0;font-weight:600;font-size:14px">Color del tejido: <span class="pal-nombre"></span></p>
+        <div class="paleta" data-pal="te" role="group" aria-label="Color del tejido"></div>
+        <p class="nota" style="margin-top:4px">Es para las vueltas que no digan su color. Después lo puedes cambiar en «Forma y color».</p>
         <div class="chips"><button type="button" id="te-pegar">Ver este patrón en 3D</button></div>
         <p class="nota" id="te-pegado-dice" role="status"></p>
         </div>
@@ -309,6 +318,13 @@ details[open]>summary::after{content:'▴'}
       </div>
       <details><summary>Cómo se arma y se cose</summary><ul id="armado-d" class="nota" style="padding-left:18px"></ul></details>
     </div>
+    <div id="colores-pieza" hidden>
+      <h2>Color del tejido</h2>
+      <p class="nota" style="margin-top:0">Toca un color de la pieza y después el hilo nuevo.</p>
+      <div class="chips" id="cp-usados"></div>
+      <div class="paleta" data-pal="cp" role="group" aria-label="Hilo nuevo"></div>
+      <p class="nota" id="cp-dice" role="status"></p>
+    </div>
     <div class="panel" id="panel-pieza">
       <h2 id="tit-pieza">Pieza</h2>
       <p class="nota" id="es-escrita" style="margin-top:0" hidden>Esta pieza está escrita vuelta por vuelta: su forma y su tamaño salen de los puntos.</p>
@@ -323,10 +339,20 @@ details[open]>summary::after{content:'▴'}
         <label for="papel">¿Qué es en el muñeco?<select id="papel">
           <option value="cabeza">Cabeza</option><option value="cuerpo">Cuerpo</option><option value="hocico">Hocico</option>
           <option value="orejas-caidas">Orejas caídas (par)</option><option value="orejas-paradas">Orejas paradas (par)</option>
-          <option value="brazos">Brazos (par)</option><option value="piernas">Piernas sentado (par)</option><option value="cola">Cola</option>
+          <option value="brazos">Brazos a los lados (par)</option><option value="brazos-frente">Brazos al frente (par)</option><option value="piernas">Piernas sentado (par)</option><option value="pies">Pies para pararse (par)</option><option value="cola">Cola</option>
           <option value="otra">Otra (va aparte)</option></select></label>
         <label class="check" id="lab-cerrada" for="cerrada" style="align-self:end"><input id="cerrada" type="checkbox"> Se cierra al final</label>
       </div>
+      <details id="det-cara"><summary>Cara (ojos, nariz, cachetes)</summary>
+        <div class="campos">
+          <label for="ca-ojos">Ojos en la V<input id="ca-ojos" type="number" inputmode="numeric" min="0" max="200" step="1" placeholder="sin ojos"></label>
+          <label for="ca-mm">Tamaño (mm)<input id="ca-mm" type="number" inputmode="numeric" min="3" max="40" step="1"></label>
+          <label for="ca-sep">Puntos entre ojos<input id="ca-sep" type="number" inputmode="numeric" min="1" max="60" step="1"></label>
+          <label for="ca-tipo">Ojos<select id="ca-tipo"><option value="">De seguridad</option><option value="tejidos">Tejidos o de fieltro</option></select></label>
+          <label class="check" style="align-self:end"><input id="ca-nariz" type="checkbox"> Nariz y boca</label>
+          <label class="check full"><input id="ca-cachetes" type="checkbox"> Cachetes rojos</label>
+        </div>
+      </details>
       <details id="det-franjas"><summary>Franjas de color (vueltas completas)</summary>
         <div class="lista" id="franjas"></div>
         <button type="button" class="sec min" id="mas-franja">Agregar franja</button>
@@ -519,17 +545,18 @@ function conPintura(it) {
 }
 // Piezas escritas a mano: E.escritas[clave] = {filas:[{o:'1 pb,1 aum', c:'[[2,"id"]]'}], cerrada, plana, nueva}
 const corrido = (l, f) => { const r = []; l.forEach(x => { const u = r[r.length - 1]; if (u && u[1] === x) u[0]++; else r.push([1, x]); }); return f(r); };
-const guardaFila = (f, aId) => ({o: corrido(f.ops, r => r.map(x => x.join(' ')).join(',')), c: corrido(f.col.map(aId), JSON.stringify)});
-const abreFila = f => { const ops = [], col = []; f.o.split(',').forEach(x => { const [n, o] = x.split(' '); for (let i = 0; i < +n; i++) ops.push(o); }); JSON.parse(f.c).forEach(([n, id]) => { for (let i = 0; i < n; i++) col.push(id); }); return {ops, col}; };
+const guardaFila = (f, aId) => ({o: corrido(f.ops, r => r.map(x => x.join(' ')).join(',')), c: corrido(f.col.map(aId), JSON.stringify), ...(f.cad && !f.fila ? {k: f.cad} : {})});
+const abreFila = f => { const ops = [], col = []; f.o.split(',').forEach(x => { const [n, o] = x.split(' '); for (let i = 0; i < +n; i++) ops.push(o); }); JSON.parse(f.c).forEach(([n, id]) => { for (let i = 0; i < n; i++) col.push(id); }); return {ops, col, cad: f.k}; };
 const escrita = k => (E.escritas || {})[k];
 function conEscrita(it) {
   const w = escrita(it.key); if (!w) return it;
   const filas = w.filas.map(abreFila), mapa = mapaDe([...new Set(filas.flatMap(f => f.col))]), ult = filas.length ? filas[filas.length - 1].col.length : 0;
-  const res = filas.length ? M.desdeVueltas({nombre: it.nombre, plana: w.plana, filas: !!w.ida, tiras: w.tiras || 0, cerrada: w.cerrada && filas.length > 2 && ult <= 12, vueltas: filas.map(f => ({ops: f.ops, col: f.col.map(etiqueta)}))}, E.muestra) : null;
+  const res = filas.length ? M.desdeVueltas({nombre: it.nombre, plana: w.plana, filas: !!w.ida, tiras: w.tiras || 0, cerrada: w.cerrada && filas.length > 2 && ult <= 12, vueltas: filas.map(f => ({ops: f.ops, cad: f.cad, col: f.col.map(etiqueta)}))}, E.muestra) : null;
   return Object.assign({}, it, {res, mapa, error: null, escrita: true});
 }
 const itemsBase = items;
-items = () => itemsBase().map(conEscrita).map(conPintura);
+const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); return p && p.cara && p.papel === 'cabeza' && !(it.res && it.res.resumen.filas) ? Object.assign({}, it, {detalles: caraDe(p, it.res)}) : it; };
+items = () => itemsBase().map(conEscrita).map(conPintura).map(conCara);
 const activo = () => { const it = items(); return it[Math.min(enPlantilla() ? (E.activaP || 0) : E.activa, it.length - 1)]; };
 const hexMapa = mapa => c => (mapa[c] && porId[mapa[c]] ? porId[mapa[c]].hex : '#cccccc');
 
@@ -539,6 +566,9 @@ function chips() {
       ;
     return;
   }
+  // si son las mismas piezas, se actualizan sin recrear los botones: así no se pierde el toque al salir de una casilla
+  const bs = $('chips').querySelectorAll('.chip');
+  if (bs.length === E.piezas.length && $('mas-pieza')) { E.piezas.forEach((p, i) => { const t = p.nombre || 'Pieza'; if (bs[i].textContent !== t) bs[i].textContent = t; bs[i].setAttribute('aria-pressed', i === E.activa); }); return; }
   $('chips').innerHTML = E.piezas.map((p, i) => `<button type="button" class="chip min" aria-pressed="${i === E.activa}" data-i="${i}">${esc(p.nombre || 'Pieza')}</button>`).join('')
     + `<button type="button" class="sec min" id="mas-pieza">+ Pieza</button>`;
 }
@@ -578,7 +608,40 @@ function formulario() {
   ['lab-forma', 'lab-ancho', 'lab-alto', 'lab-cerrada', 'det-franjas', 'det-manchas'].forEach(k => $(k).hidden = esc1); $('es-escrita').hidden = !esc1; $('color').closest('label').hidden = esc1;
   $('lab-ancho2').hidden = esc1 || !f.ancho2; if (f.ancho2) $('txt-ancho2').textContent = f.ancho2;
   $('lab-alto').firstChild.textContent = p.forma === 'cilindro' || p.forma === 'cono' || p.forma === 'oreja' ? 'Largo (cm)' : 'Alto (cm)';
+  const ca = p.cara || {}; $('ca-ojos').value = ca.v || ''; $('ca-mm').value = ca.mm || 10; $('ca-sep').value = ca.sep || 8; $('ca-tipo').value = ca.tipo || ''; $('ca-nariz').checked = !!ca.nariz; $('ca-cachetes').checked = !!ca.cachetes; $('det-cara').hidden = p.papel !== 'cabeza';
   listas();
+}
+// ---------- color del tejido ----------
+let quitaT = 0; // espera de «¿Seguro?» al quitar una pieza
+let cpDe = null; // color de la pieza que se va a cambiar
+function paletas() {
+  const it = activo(), usados = it.res ? [...new Set(it.res.vueltas.flatMap(v => v.col))].map(c => it.mapa[c]).filter(Boolean) : [];
+  const puede = !enPlantilla() || !!escrita(it.key); $('colores-pieza').hidden = !puede || !usados.length;
+  if (!usados.includes(cpDe)) cpDe = usados[0];
+  $('cp-usados').innerHTML = usados.map(id => `<button type="button" class="chip min" data-cp="${esc(id)}" aria-pressed="${id === cpDe}"><span class="sw" style="background:${hex(id)}"></span> ${esc(etiqueta(id).toLowerCase())}</button>`).join('');
+  document.querySelectorAll('.paleta').forEach(d => {
+    const sel = d.dataset.pal === 'cp' ? cpDe : $('te-color').value;
+    d.innerHTML = deLinea(E.linea).map(h => `<button type="button" data-tinte="${esc(h.id)}" title="${esc(h.nombre)}" aria-label="${esc(h.nombre)}" aria-pressed="${h.id === sel}" style="background:${h.hex}"></button>`).join('');
+  });
+  const h = porId[$('te-color').value]; document.querySelectorAll('.pal-nombre').forEach(x => { x.textContent = h ? h.nombre : ''; });
+}
+// Cambia un hilo por otro en toda la pieza (escrita a mano o por forma, con lo pintado)
+function cambiarTinte(de, a) {
+  const it = activo(), w = escrita(it.key), p = pieza();
+  if (w) w.filas.forEach(f => { f.c = JSON.stringify(JSON.parse(f.c).map(([n, id]) => [n, id === de ? a : id])); });
+  else if (!enPlantilla()) { if (p.color === de) p.color = a; p.franjas.concat(p.manchas).forEach(x => { if (x.color === de) x.color = a; }); }
+  const pin = (E.pintura || {})[it.key]; if (pin) Object.keys(pin).forEach(k => { if (pin[k] === de) pin[k] = a; });
+  cpDe = a; $('cp-dice').textContent = `Listo: ${etiqueta(de).toLowerCase()} ahora es ${etiqueta(a).toLowerCase()}.`; todo();
+}
+// Cara de una pieza suelta: el frente es la mitad de la vuelta
+function caraDe(p, res) {
+  const c = p.cara; if (!c || !res) return null; const n = v => (res.vueltas[Math.max(0, Math.min(res.vueltas.length, Math.round(v)) - 1)] || {n: 1}).n, d = [];
+  const v = c.v || Math.round(res.vueltas.length / 2), s = (c.sep || 8) / 2 / n(v), mm = c.mm || 10, h = mm / 10 / (4 / E.muestra.v4); // alto del ojo en vueltas
+  if (c.v && c.tipo) [-1, 1].forEach(k => d.push({tipo: 'rubor', solido: true, v, t: 0.5 + k * s, r: mm / 20, color: '#1d1a1c', sale: 0.05}, {tipo: 'rubor', solido: true, v: v - h * 0.14, t: 0.5 + k * s, r: mm / 48, color: '#fff', sale: 0.05 + mm / 20 * 0.27}));
+  else if (c.v) d.push({tipo: 'ojo', v, t: 0.5 - s, mm}, {tipo: 'ojo', v, t: 0.5 + s, mm});
+  if (c.nariz) { const b = v + h * 1.15, u = 0.05; d.push({tipo: 'nariz', v: Math.round(v + h * 0.55), t: 0.5, mm: mm * 0.45}, {tipo: 'boca', puntos: [[b, 0.5 - u], [b + 0.5, 0.5 - u / 2], [b, 0.5], [b + 0.5, 0.5 + u / 2], [b, 0.5 + u]], w: 0.08, color: '#1d1a1c'}); }
+  if (c.cachetes) d.push(...[-1, 1].map(k => ({tipo: 'rubor', v: v + h * 0.9, t: 0.5 + k * s * 1.75, r: mm / 20 * 1.1, solido: true, sale: 0.04, color: '#d9202a'})));
+  return d;
 }
 function listas() {
   const p = pieza();
@@ -616,7 +679,7 @@ function render() {
   const hecho = E.progreso[it.key] || 0;
   $('vueltas').innerHTML = r.vueltas.map(v => {
     const t = v.tramos.map(b => (b.color ? `<span class="tag" style="background:${hex(b.color)};color:${oscuro(hex(b.color)) ? '#fff' : '#222'}">${esc(b.color)}</span> ` : '') + esc(b.texto)).join(' · ');
-    const txt = v.v === 1 && !s.filas ? t.replace('6 pb', '6 pb en am') : t;
+    const txt = v.v === 1 && !s.filas && !v.cad ? t.replace(/(\d+) pb/, '$1 pb en am') : t;
     const cls = escribiendo ? (v.v === editando ? 'actual' : '') : v.v <= hecho ? 'hecha' : (v.v === hecho + 1 ? 'actual' : '');
     return `<button type="button" class="vuelta ${cls}" data-v="${v.v}"><span class="v">V${v.v}<small>(${v.n})</small></span><span>${txt}</span></button>`;
   }).join('');
@@ -667,7 +730,7 @@ const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franja
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
 function listaVer() {
   return (modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
-    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, papel: modo === 'pieza' ? 'cuerpo' : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}))
+    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}))
     .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l);
 }
 // Pata trasera que empieza por la punta del pie y queda abierta: la punta va adelante y el empeine arriba
@@ -726,7 +789,8 @@ function avance() {
   $('voy').textContent = h === 0 ? 'Aún no empiezas' : (h >= total ? '¡Pieza terminada!' : `Vas en la V${h + 1} · ${h} de ${total} hechas`);
   $('barra').style.width = total ? (100 * h / total) + '%' : '0';
 }
-function pintar() { chips(); const ch = $('chips').querySelector('[aria-pressed=true]'); if (ch) $('chips').scrollLeft = ch.offsetLeft - $('chips').offsetLeft - 60; // la pieza elegida queda a la vista
+let chipVisto = '';
+function pintar() { setTimeout(paletas); chips(); const ch = $('chips').querySelector('[aria-pressed=true]'); if (ch && ch.dataset.i + E.modo !== chipVisto) $('chips').scrollLeft = ch.offsetLeft - $('chips').offsetLeft - 60; if (ch) chipVisto = ch.dataset.i + E.modo; // la pieza elegida queda a la vista (solo al cambiar: si se corre durante un toque, el toque se pierde)
   formulario(); render(); hilos(); parecidos(); colorPincel(); }
 // ---------- pincel ----------
 let colPincel = null, pendiente = false;
@@ -744,7 +808,7 @@ function pincelar(h) {
 let pegando = false, vista = 'patron';
 let escribiendo = false, editando = null, seguroV = null, colTejer = null, colEdit = null;
 const nTxt = n => n === 1 ? '1 punto' : n + ' puntos';
-const OTRO_NOMBRE = {rosado: ['rosa', 'palo'], rosa: ['rosado', 'palo'], cafe: ['marron', 'chocolate'], marron: ['cafe', 'chocolate'], morado: ['violeta', 'lila', 'purpura'], violeta: ['morado', 'lila'], lila: ['violeta', 'morado'], crema: ['crudo', 'marfil', 'beige'], crudo: ['crema', 'marfil'], fucsia: ['magenta', 'rosa']};
+const OTRO_NOMBRE = {rosado: ['rosa', 'palo'], rosa: ['rosado', 'palo'], cafe: ['marron', 'chocolate'], marron: ['cafe', 'chocolate'], morado: ['violeta', 'lila', 'purpura'], violeta: ['morado', 'lila'], lila: ['violeta', 'morado'], crema: ['crudo', 'marfil', 'beige'], crudo: ['crema', 'marfil'], fucsia: ['magenta', 'rosa'], yellow: ['amarillo'], black: ['negro'], white: ['blanco'], brown: ['cafe', 'marron'], red: ['rojo'], pink: ['rosa', 'rosado'], green: ['verde'], blue: ['azul'], orange: ['naranja'], gray: ['gris'], grey: ['gris'], purple: ['morado', 'violeta', 'lila'], cream: ['crema', 'crudo', 'blanco'], beige: ['crudo', 'piel']};
 const buscaHilo = nombre => {
   const pl = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), l = deLinea(E.linea), t = pl(nombre);
   const h = l.find(x => pl(etiqueta(x.id)) === t) || l.find(x => pl(x.nombre) === t) || l.find(x => pl(x.nombre).split(' ')[0] === t) || (OTRO_NOMBRE[t] || []).map(o => l.find(x => pl(x.nombre).split(' ')[0] === o)).find(Boolean); return h ? h.id : null;
@@ -1146,10 +1210,12 @@ document.addEventListener('click', e => {
   else if (t.id === 'rosina-propone') rosinaPropone(t);
   else if (t.dataset.aj) { const k = $('aj-pieza').value; if (!k) return; E.ajustes = E.ajustes || {}; const a = E.ajustes[k] = E.ajustes[k] || {}; a[t.dataset.aj] = Math.round(((a[t.dataset.aj] || 0) + parseFloat(t.dataset.paso)) * 10) / 10; ver3d(); guardar(); }
   else if (t.id === 'aj-reset') { const k = $('aj-pieza').value; if (E.ajustes) delete E.ajustes[k]; ver3d(); guardar(); }
+  else if (t.dataset.cp) { cpDe = t.dataset.cp; $('cp-dice').textContent = ''; paletas(); }
+  else if (t.dataset.tinte) { if (t.closest('.paleta').dataset.pal === 'cp') { if (cpDe && cpDe !== t.dataset.tinte) cambiarTinte(cpDe, t.dataset.tinte); } else { const c = $('te-color'); c.value = t.dataset.tinte; c.dispatchEvent(new Event('change', {bubbles: true})); } }
   else if (t.dataset.usar) { p.color = t.dataset.usar; todo(); }
   else if (t.id === 'nueva') { E.modo = 'libre'; modo = 'pieza'; $('ver-pieza').setAttribute('aria-pressed', true); $('ver-muneco').setAttribute('aria-pressed', false); E.piezas.push({id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: hiloDe('blanco', E.linea), cantidad: 1, cerrada: true, franjas: [], manchas: []}); E.activa = E.piezas.length - 1; todo(); }
   else if (t.id === 'reiniciar') { if (t.dataset.ok) { const m = E.muestra; E = ejemplo(); E.muestra = m; $('menu').close(); cerrarEscribir(); t.textContent = 'Borrar mis piezas y poner el ejemplo'; delete t.dataset.ok; verVista('patron'); todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Se borran tus piezas. Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Borrar mis piezas y poner el ejemplo'; }, 3000); } }
-  else if (t.id === 'borrar') { if (E.piezas.length < 2) return; if (t.dataset.ok) { if (E.escritas) delete E.escritas[p.id]; E.piezas.splice(E.activa, 1); E.activa = 0; todo(); } else { t.dataset.ok = 1; t.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete t.dataset.ok; t.textContent = 'Quitar esta pieza'; }, 3000); } }
+  else if (t.id === 'borrar') { if (E.piezas.length < 2) return; clearTimeout(quitaT); if (t.dataset.ok === p.id) { if (E.escritas) delete E.escritas[p.id]; E.piezas.splice(E.activa, 1); E.activa = 0; delete t.dataset.ok; t.textContent = 'Quitar esta pieza'; todo(); } else { t.dataset.ok = p.id; t.textContent = '¿Seguro? Toca otra vez'; quitaT = setTimeout(() => { delete t.dataset.ok; t.textContent = 'Quitar esta pieza'; }, 3000); } }
   else if (t.id === 'mas-franja') { p.franjas.push({color: hiloDe('negro', E.linea), desde: 1, hasta: 2}); listas(); render(); hilos(); guardar(); }
   else if (t.id === 'mas-mancha') { p.manchas.push({color: hiloDe('negro', E.linea), desde: 5, hasta: 10, puntos: 8, centro: 'mitad'}); listas(); render(); hilos(); guardar(); }
   else if (t.dataset.quitar) { p[t.dataset.quitar].splice(+t.dataset.i, 1); listas(); render(); hilos(); guardar(); }
@@ -1167,7 +1233,9 @@ document.addEventListener('input', e => { if (e.target.id === 'te-texto') revisa
 $('te-texto').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('te-poner').click(); } });
 document.addEventListener('change', e => {
   const t = e.target, p = pieza();
-  if (t.id === 'te-color') { if (editando) colEdit = t.value; else colTejer = t.value; $('te-sw').style.background = (porId[t.value] || {}).hex; revisarTexto(); return; }
+  if (t.id === 'te-color') { if (editando) colEdit = t.value; else colTejer = t.value; $('te-sw').style.background = (porId[t.value] || {}).hex; revisarTexto(); paletas(); return; }
+  if (t.id === 'papel' && /^Pieza \d+$/.test(p.nombre || '') && t.value !== 'otra') p.nombre = t.selectedOptions[0].textContent.replace(/ \(.*/, ''); // «Pieza 5» pasa a llamarse «Cabeza»
+  if (t.id.startsWith('ca-')) { p.cara = {v: parseInt($('ca-ojos').value) || 0, mm: parseInt($('ca-mm').value) || 10, sep: parseInt($('ca-sep').value) || 8, tipo: $('ca-tipo').value, nariz: $('ca-nariz').checked, cachetes: $('ca-cachetes').checked}; todo(); return; }
   if (t.id === 'te-cerrada' || t.id === 'te-plana') { escrita(activo().key)[t.id.slice(3)] = t.checked; tocada(activo().key); render(); guardar(); return; }
   if (t.id === 'te-tiras') { escrita(activo().key).tiras = Math.max(0, Math.min(120, parseInt(t.value) || 0)); tocada(activo().key); render(); hilos(); guardar(); return; }
   if (t.id.startsWith('te-') || t.id === 'pe-barra') return;

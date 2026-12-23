@@ -29,7 +29,7 @@
     res.vueltas.forEach(function (v, k) {
       var r = plana ? v.n * w / 4 : v.n * w / TAU;
       if (alturaEn) y = Math.max(y + h * 0.05, alturaEn(k + 1));
-      else y += plana ? h : Math.sqrt(Math.max(h * h * 0.3, h * h - (r - prev) * (r - prev))); // relleno: nada queda plano del todo
+      else { var hv = h * (v.alto || 1); y += plana ? hv : Math.sqrt(Math.max(hv * hv * (res.resumen.ovalo && k < 3 ? 0.02 : 0.3), hv * hv - (r - prev) * (r - prev))); } // relleno: nada queda plano del todo
       prev = r; out.push({ r: r, y: y });
     });
     if (res.resumen.cerrada) out.push({ r: 0, y: alturaEn ? Math.max(y + h * 0.2, res.pieza.alto) : y + h * 0.4 });
@@ -44,7 +44,7 @@
   // Cuadritos (un punto = un cuadrito) en espacio local.
   // El relleno redondea la pieza: se suaviza el contorno (puntas, aumentos y cierres)
   // sin cambiar su ancho ni su largo.
-  function redondear(an, cerrada) {
+  function redondear(an, cerrada, fiel) { /* fiel: pieza escrita a mano; una punta larga se queda en punta */
     var maxR = 0, largo = an[an.length - 1].y; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
     var p = an.map(function (a) { return { r: a.r, y: a.y }; });
     for (var it = 0; it < 6; it++) {
@@ -63,6 +63,7 @@
       var tope = Math.max(2, Math.floor(lista.length * 0.4)), rMax = 0, k = 1;
       for (var i = 0; i < tope; i++) if (lista[i].r > rMax) rMax = lista[i].r;
       while (k < tope && lista[k].r < 0.8 * rMax) k++;
+      if (fiel && lista[k].r < 0.8 * (lista[k].y - lista[0].y)) return lista;
       var rk = lista[k].r, Rc = Math.max(rk * 1.3, 0.01), cy = lista[k].y + Math.sqrt(Rc * Rc - rk * rk);
       for (var j = 0; j < k; j++) {
         var r = Math.min(lista[j].r, rk);
@@ -90,7 +91,8 @@
         return { r: Ro, y: a.y };
       });
     }
-    if (!plana) an = redondear(an, res.resumen.cerrada); else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
+    var fiel = res.pieza && !res.pieza.forma;
+    if (res.resumen.ovalo) ; else if (!plana) an = redondear(an, res.resumen.cerrada, fiel); /* la suela en óvalo queda plana */ else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
       var Lr = an[an.length - 1].y, Rr = 0; an.forEach(function (a) { if (a.r > Rr) Rr = a.r; });
       an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });
       aplast = 0.55;
@@ -100,7 +102,14 @@
     function apl(k) { if (!aplanar || k == null || k < kA) return aplast; return aplast * (1 - 0.92 * Math.min(1, (k - kA) / Math.max(1, an.length - 1 - kA))); }
     var xs = (detalles || []).some(function (d) { return d.tipo === 'cuna'; }) ? 0.6 : 1; // cola en cuña: aplanada a los lados
     (detalles || []).forEach(function (d) { if (d.tipo === 'ovalo') { xs = d.x || 1; aplast *= d.z || 1; } }); // hocico ovalado
-    function pt(r, y, t, k) { var a = TAU * (t - 0.5); return [r * Math.sin(a) * xs, y, r * Math.cos(a) * apl(k)]; }
+    var oL = (res.resumen.ovalo || 0) / 2; // inicio en óvalo sobre cadenas: medio largo recto, de adelante hacia atrás
+    function ptO(r, y, t) { // recorre el contorno: medio círculo adelante, lado, medio círculo atrás, lado
+      var rc = Math.max(r - 2 * oL / Math.PI, r * 0.25), P = TAU * rc + 4 * oL, s = (t - 0.5) * P, sg = s < 0 ? -1 : 1, q1 = Math.abs(s), c = rc * Math.PI / 2, a;
+      if (q1 <= c) { a = q1 / rc; return [sg * rc * Math.sin(a), y, oL + rc * Math.cos(a)]; }
+      if (q1 <= c + 2 * oL) return [sg * rc, y, oL - (q1 - c)];
+      a = (q1 - c - 2 * oL) / rc; return [sg * rc * Math.cos(a), y, -oL - rc * Math.sin(a)];
+    }
+    function pt(r, y, t, k) { if (oL) return ptO(r, y, t); var a = TAU * (t - 0.5); return [r * Math.sin(a) * xs, y, r * Math.cos(a) * apl(k)]; }
     // normal suave de la banda entre dos anillos (para que la luz no marque escalones)
     function normal(k, t) {
       var a0 = an[Math.max(0, k - 1)], a1 = an[Math.min(an.length - 1, k + 2)], dr = a1.r - a0.r, dy = a1.y - a0.y, a = TAU * (t - 0.5);
@@ -133,7 +142,7 @@
       else if (d.tipo === 'nariz') { var rn = d.mm / 26; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, rn * 0.3), r: rn, color: '#1d1a1c', ancho: 1.3 }); }
       else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: 0.09, color: '#2b2729' });
       // Bordados de la cara: rubor (cachete rosado), boca y cejas (puntos [v, t] sobre la pieza, con v decimal).
-      else if (d.tipo === 'rubor') extras.push({ tipo: 'rubor', p: sobreF(d.v, d.t, 0.03), n: normalF(d.v, d.t), r: d.r || 0.45, color: d.color || '#F28FC0' });
+      else if (d.tipo === 'rubor') extras.push({ tipo: 'rubor', p: sobreF(d.v, d.t, d.sale || 0.03), solido: d.solido, n: normalF(d.v, d.t), r: d.r || 0.45, color: d.color || '#F28FC0' });
       else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sombra ? 0.07 : 0.03); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color || '#3b2a31', sombra: !!d.sombra });
     });
     var zonas = (detalles || []).filter(function (d) { return d.tipo === 'zonas'; })[0] || null;
@@ -204,14 +213,21 @@
         case 'orejas-caidas':
           [-1, 1].forEach(function (s) { f.push(mat(0, horizontal ? s * 90 * G : 0, s * -12 * G, s * Rh * (horizontal ? 0.98 : 0.92), cabezaY + Rh * 0.55 - L, orejaZ, s < 0)); }); break;
         case 'orejas-paradas':
-          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -28 * G, s * (Rh * 0.62 + r * 0.35), cabezaY + Rh * 0.72 + L * 0.9, orejaZ, s < 0)); }); break;
+          [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -28 * G, s * Math.max(Rh * 0.62 + r * 0.35, Rh * 0.42 + L * 0.47), cabezaY + Rh * 0.72 + L * 0.9, orejaZ, s < 0)); }); break;
         case 'brazos':
           var yh = Hc * 0.85, rc = 0;
           for (var yy = Math.max(0, yh - L); yy <= yh; yy += 0.2) rc = Math.max(rc, radioEn(anC, yy));
           [-1, 1].forEach(function (s) { f.push(mat(0, 0, s * 8 * G, s * (rc * 0.92 + r), yh - L, rc * 0.15, s < 0)); }); break;
+        case 'brazos-frente': // cosidos bajo el cuello, colgando sobre la panza
+          var yf = Hc * 0.86, rf = 0;
+          for (var yg = Math.max(0, yf - L); yg <= yf; yg += 0.2) rf = Math.max(rf, radioEn(anC, yg));
+          [-1, 1].forEach(function (s) { f.push(mat(-6 * G, s * 38 * G, 0, s * (rf + r * 0.35) * 0.62, yf - L, (rf + r * 0.35) * 0.79, s < 0)); }); break;
         case 'piernas':
           var rb = radioEn(anC, Hc * 0.2);
           [-1, 1].forEach(function (s) { f.push(mat(-90 * G, 0, 0, s * rb * 0.5, r, rb * 0.55 + L, s < 0)); }); break;
+        case 'pies': // para pararse: la suela abajo, bajo el cuerpo, un poco hacia adelante
+          var rpi = radioEn(anC, Hc * 0.15);
+          [-1, 1].forEach(function (s) { f.push(mat(0, s * 8 * G, 0, s * rpi * 0.48, -L * 0.3, rpi * 0.42, s < 0)); }); break;
         case 'orejas-redondas':
           [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -14 * G, s * Rh * 0.6, cabezaY + Rh * 0.72 + L * 1.05, horizontal ? -Lh * 0.12 : 0, s < 0)); }); break;
         case 'cola-bolita':
@@ -225,6 +241,10 @@
       }
       // Ajuste a mano (Jennifer acomoda la pieza): subir, separar (en pares, hacia afuera) y adelante.
       var aj = p.ajuste || {}, par = f.length === 2;
+      if (aj.g) f = f.map(function (tr0, ix) { // inclinar: gira alrededor de donde se cose (el final de la pieza)
+        var piv = tr0([0, L, 0]), an0 = aj.g * G * (par && ix === 0 ? 1 : -1), cg = Math.cos(an0), sg = Math.sin(an0);
+        return function (q) { var w = tr0(q), dx = w[0] - piv[0], dy = w[1] - piv[1]; return [piv[0] + dx * cg - dy * sg, piv[1] + dx * sg + dy * cg, w[2]]; };
+      });
       if (aj.x || aj.y || aj.z) f = f.map(function (tr0, ix) {
         var sx = par ? (ix === 0 ? -1 : 1) : 1;
         return function (q) { var w = tr0(q); return [w[0] + sx * (aj.x || 0), w[1] + (aj.y || 0), w[2] + (aj.z || 0)]; };
@@ -238,7 +258,7 @@
           if (x.tipo === 'bola') salida.push({ tipo: 'bola', p: [tr(x.p)], r: x.r, c: x.color, ancho: x.ancho || 1 });
           else if (x.tipo === 'rubor' || x.tipo === 'curva') {
             var base = x.tipo === 'rubor' ? x.p : x.pts[Math.floor(x.pts.length / 2)], b0 = tr(base);
-            salida.push({ tipo: x.tipo, p: x.tipo === 'rubor' ? [b0] : x.pts.map(tr), r: x.r, w: x.w, c: x.color, sombra: x.sombra, n: sub(tr([base[0] + x.n[0], base[1] + x.n[1], base[2] + x.n[2]]), b0) });
+            salida.push({ tipo: x.tipo, p: x.tipo === 'rubor' ? [b0] : x.pts.map(tr), r: x.r, w: x.w, c: x.color, sombra: x.sombra, solido: x.solido, n: sub(tr([base[0] + x.n[0], base[1] + x.n[1], base[2] + x.n[2]]), b0) });
           }
           else salida.push({ tipo: 'linea', p: [tr(x.a), tr(x.b)], w: x.w, c: x.color });
         });
@@ -605,7 +625,7 @@
             continue;
           }
           var zb = 0; pr.forEach(function (q) { zb += q[2]; }); zb = zb / pr.length + 0.04;
-          vis.push({ tipo: c.tipo, pr: pr, z: zb, c: c.rgb, sombra: c.sombra, r: c.r ? c.r * esc * dist / (dist - pr[0][2]) : 0, w: c.w ? Math.max(1, c.w * esc) : 0, cara: bnz / bl });
+          vis.push({ tipo: c.tipo, pr: pr, z: zb, c: c.rgb, sombra: c.sombra, s: c.solido, r: c.r ? c.r * esc * dist / (dist - pr[0][2]) : 0, w: c.w ? Math.max(1, c.w * esc) : 0, cara: bnz / bl });
           continue;
         }
         if (c.tipo) { // ojo, nariz o uñita: se ordena junto con los puntos por su profundidad
@@ -650,6 +670,7 @@
     // Cachete rosado: mancha suave que se desvanece en los bordes.
     function rubor(v) {
       var x = v.pr[0][0], y = v.pr[0][1], r = Math.max(2, v.r), a = 0.75 * Math.min(1, v.cara * 1.5);
+      if (v.s) { ctx.fillStyle = 'rgb(' + v.c.join(',') + ')'; ctx.beginPath(); ctx.ellipse(x, y, r * Math.max(0.3, v.cara), r, 0, 0, TAU); ctx.fill(); return; } // disco tejido
       ctx.save(); ctx.translate(x, y); ctx.scale(1, 0.62);
       var g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
       g.addColorStop(0, 'rgba(' + v.c[0] + ',' + v.c[1] + ',' + v.c[2] + ',' + a + ')'); g.addColorStop(1, 'rgba(' + v.c[0] + ',' + v.c[1] + ',' + v.c[2] + ',0)');

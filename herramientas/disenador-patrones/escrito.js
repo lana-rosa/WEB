@@ -5,12 +5,39 @@
    buscar(nombre) -> identificador del color, o null. Navegador: window.LREscrito; node: module.exports. */
 (function (raiz) {
   'use strict';
-  var OPS = { pb: 'pb', sc: 'pb', aum: 'aum', aumento: 'aum', aumentos: 'aum', aumtres: 'aum3', inc: 'aum', dism: 'dism', dim: 'dism', disminucion: 'dism', disminuciones: 'dism', dec: 'dism' };
-  var OTROS = { mpa: 1, pa: 1, pd: 1, mp: 1, cad: 1, corr: 1, hdc: 1, dc: 1, tr: 1, ch: 1, slst: 1 };
+  var OPS = { pb: 'pb', sc: 'pb', aum: 'aum', aumento: 'aum', aumentos: 'aum', aumtres: 'aum3', inc: 'aum', mpa: 'mpa', hdc: 'mpa', pa: 'pa', dc: 'pa', pad: 'pad', tr: 'pad', pd: 'pd', aummpa: 'aum-mpa', aumpa: 'aum-pa', aumpad: 'aum-pad', salta: 'salta', dism: 'dism', dim: 'dism', disminucion: 'dism', disminuciones: 'dism', dec: 'dism' };
+  var OTROS = { mp: 1, cad: 1, corr: 1, ch: 1 };
   var sinTilde = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  // Patrones en inglés (abreviaturas de Estados Unidos) -> las nuestras
+  var INGLES = /\b\d*(?:sc|hdc|inc|incdc|inctr|invdec|dec|sl st|rnds?|rows?|rounds?)\b/i;
+  var CAB_ING = /^\s*(?:(\d+)\s*(?:(?:[-–—]|to)\s*(\d+)\s*)?(?:rows?|rnds?|rounds?)|(?:rows?|rnds?|rounds?)\s*(\d+)\s*(?:(?:[-–—]|to)\s*(\d+))?)\s*[:.]?\s*/i;
+  function deIngles(t) {
+    return t.replace(/(\d)(sc|hdc|dc|tr|sl|inc|invdec|dec|ch)/gi, '$1 $2').replace(/,?\s*\d+\s*sc\s*\(\s*extra[^)]*\)/gi, ' ').replace(/\(\s*images?[^)]*\)/gi, ' ')
+      .replace(/\((?![^)]*\b(?:sc|hdc|dc|tr|sl|inc\w*|invdec|dec)\b)[^)]*[a-z][^)]*\)/gi, ' ') // «(nose)» y otras notas
+      .replace(/\bsc in each(?: sc| st(?:itch)?)?(?: around)?/gi, 'pb').replace(/\bin (?:a |the )?(?:magic|amigurumi) (?:circle|ring)|\b(?:in|into) mr\b/gi, ' ')
+      .replace(/\bskip (\d+)(?: st(?:itche)?s?)?/gi, '$1 salta')
+      .replace(/\brepeat (\d+) times?/gi, ' x $1').replace(/\)\s*\*?\s*(\d+)\s*t(?:imes)?\b/gi, ') x $1')
+      .replace(/\binc\s*tr\b/gi, 'aumpad').replace(/\binc\s*hdc\b/gi, 'aummpa').replace(/\binc\s*dc\b/gi, 'aumpa').replace(/\binvdec\b/gi, 'dism')
+      .replace(/\bsl(?: ?st)?\b/gi, 'pd').replace(/\bsts?\b/gi, ' ');
+  }
+  // Al copiar un PDF los números de vuelta pueden quedar juntos y el texto después: se vuelve a emparejar.
+  function emparejar(lineas) {
+    var out = [], i = 0, soloCab = function (l) { var m = CAB_ING.exec(l); return m && m[0].length === l.length; };
+    lineas = lineas.map(function (l) { return l.trim(); }).filter(Boolean);
+    while (i < lineas.length) {
+      if (!soloCab(lineas[i]) || !soloCab(lineas[i + 1] || '')) { out.push(lineas[i++]); continue; }
+      var cabs = [], g = []; while (i < lineas.length && soloCab(lineas[i])) cabs.push(lineas[i++]);
+      while (i < lineas.length && cabs.length && !CAB_ING.test(lineas[i])) {
+        var l = lineas[i++]; if (!g.length && !/^\(?\s*\d*\s*(?:sc|hdc|dc|tr|sl|inc|invdec|dec)/i.test(l)) { out.push(l); continue; }
+        g.push(l); if (/\(\d+\)(?:\s*,?\s*sl)?\.?$/i.test(l)) { out.push(cabs.shift() + ' ' + g.join(' ')); g = []; }
+      }
+      out = out.concat(cabs.map(function (c) { return c + ' '; }));
+    }
+    return out;
+  }
   function mismoPunto(_, n) { if (n === '2') return ' 1 aum '; if (n === '3') return ' 1 aumtres '; throw new Error('En un mismo punto puedo dibujar 2 pb (1 aum) o 3 pb.'); }
   function limpiar(t) {
-    return sinTilde(String(t).toLowerCase()).replace(/puntos? bajos?/g, 'pb').replace(/(\d+)\s*pb en (?:el|un) mismo punto/g, mismoPunto).replace(/\baum(?:entos?)? de 3\b/g, ' aumtres ').replace(/[×*]/g, ' x ').replace(/puntos? bajos?|p\.\s?b\./g, 'pb')
+    return sinTilde(String(t).toLowerCase()).replace(/puntos? bajos?/g, 'pb').replace(/(\d+)\s*pb en (?:el|un) mismo punto/g, mismoPunto).replace(/\baum(?:entos?)? de 3\b/g, ' aumtres ').replace(/\baum(?:entos?)? de (mpa|pad|pa)\b/g, ' aum$1 ').replace(/\bsalta(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?/g, ' $1 salta ').replace(/[×*]/g, ' x ').replace(/puntos? bajos?|p\.\s?b\./g, 'pb')
       .replace(/\ben (un |el )?(anillo magico|anillo|am)\b/g, ' ').replace(/\ben (cada punto|toda la vuelta|toda volta)\b/g, ' ')
       .replace(/\)\s*(\d+)\s*veces\b/g, ') x $1').replace(/\b(repetir|repite|veces)\b/g, ' ').replace(/(\d)([a-z])/g, '$1 $2').replace(/\bx(\d)/g, 'x $1').replace(/\[/g, '(').replace(/\]/g, ')');
   }
@@ -18,8 +45,11 @@
   function encabezado(t) {
     var m = /^\s*(?:v|vuelta|vta|r|carr|rnd|ronda|f|fila)\.?\s*(\d+)\s*(?:(?:-|–|—|a|al|hasta)\s*(?:v|r|f)?\s*(\d+))?\s*(?:\((\d+)\))?\s*[:.\-–]?\s*/i.exec(t);
     var o = { desde: null, hasta: null, total: null, resto: t };
-    if (m) { o.desde = +m[1]; o.hasta = m[2] ? +m[2] : o.desde; o.total = m[3] ? +m[3] : null; o.resto = t.slice(m[0].length); }
-    var f = /(?:=\s*\(?(\d+)\)?\s*(?:pb|puntos|pts)?|[\s\-–]\((\d+)\))\s*\.?\s*$/i.exec(o.resto);
+    var en = m ? null : CAB_ING.exec(t);
+    if (en) { o.desde = +(en[1] || en[3]); o.hasta = +(en[2] || en[4] || o.desde); o.resto = t.slice(en[0].length); }
+    if (INGLES.test(o.resto)) o.resto = deIngles(o.resto.replace(/(\(\d+\))\s*,?\s*sl(?: ?st)?\.?\s*$/i, function (_, a) { o.fin = true; return a; }));
+    if (m) { o.desde = +m[1]; o.hasta = m[2] ? +m[2] : o.desde; o.total = m[3] ? +m[3] : null; o.resto = t.slice(m[0].length); if (INGLES.test(o.resto)) o.resto = deIngles(o.resto); }
+    var f = /(?:=\s*\(?(\d+)\)?\s*(?:pb|puntos|pts|sc|sts?)?|[\s\-–]\((\d+)\))\s*\.?\s*$/i.exec(o.resto);
     if (f) { o.total = +(f[1] || f[2]); o.resto = o.resto.slice(0, f.index); }
     return o;
   }
@@ -33,12 +63,21 @@
   }
   function leerVuelta(texto, prev, color, buscar, filas) {
     var enc = encabezado(String(texto)), sc = filas ? sinCadenas(enc.resto, prev == null) : null; if (sc) enc.resto = sc.t;
+    // óvalo: «5 cad; 10 pb alrededor» teje por los dos lados de la cadena
+    var ov = !filas && prev == null && /(\d+)\s*cad(?:enas?)?\b/i.exec(enc.resto);
+    if (ov) {
+      var suma = enc.total || 0; if (!suma) (enc.resto.slice(ov.index + ov[0].length).match(/\d+(?=\s*pb)/g) || []).forEach(function (x) { suma += +x; });
+      if (+ov[1] < 3 || suma < 2 * (+ov[1] - 1)) throw new Error('Alrededor de ' + ov[1] + ' cadenas van por lo menos ' + 2 * (+ov[1] - 1) + ' pb. Escríbelo así: 5 cad; 10 pb alrededor.');
+      if (suma > 400) throw new Error('Son demasiados puntos.');
+      var oo = [], oc = []; for (var z = 0; z < suma; z++) { oo.push('pb'); oc.push(color); }
+      return { ops: oo, col: oc, n: suma, cad: +ov[1] };
+    }
     var toks = limpiar(enc.resto).match(/\d+|[a-zñ][a-zñ0-9]*|[()+]/g) || [], p = 0;
     if (!toks.length) throw new Error('Escribe la vuelta, por ejemplo: 6 pb');
     function numero() { return /^\d+$/.test(toks[p] || '') ? +toks[p++] : null; }
     function colorDe(ps) {
       var n = ps.join(' '), id = buscar ? buscar(n) : n;
-      if (OTROS[ps[0]]) throw new Error('Por ahora solo dibujo pb, aum y dism; no «' + ps[0] + '».');
+      if (OTROS[ps[0]]) throw new Error('Dibujo pb, mpa, pa, pad, pd, aum y dism; no «' + ps[0] + '».');
       if (!id) throw new Error('No entiendo «' + n + '». Si es un color, escríbelo como sale en la lista de hilos.');
       return id;
     }
@@ -84,7 +123,7 @@
         else for (i = 0; i < x.k; i++) {
           if (ops.length > 1000) throw new Error('Son demasiados puntos.');
           ops.push(x.op); usa += x.op === 'dism' ? 2 : 1;
-          if (x.op === 'aum3') col.push(act, act, act); else if (x.op === 'aum') col.push(x.dos ? x.dos[0] : act, x.dos ? x.dos[1] : act); else col.push(act);
+          if (x.op === 'salta') ; else if (x.op === 'aum3') col.push(act, act, act); else if (x.op.indexOf('aum') === 0) col.push(x.dos ? x.dos[0] : act, x.dos ? x.dos[1] : act); else col.push(act);
         }
       });
     })(arbol);
@@ -94,6 +133,7 @@
     } else if (prev == null) {
       if (ops.some(function (o) { return o !== 'pb'; })) throw new Error('La V1 es el anillo mágico: solo lleva pb, por ejemplo 6 pb.');
       if (ops.length < 3) throw new Error('El anillo mágico necesita al menos 3 pb.');
+    } else if (usa < prev && enc.fin && enc.total === col.length) { for (var q0 = usa; q0 < prev; q0++) ops.push('salta'); // última vuelta: el resto queda sin tejer
     } else if (usa < prev) throw new Error('Te ' + (prev - usa === 1 ? 'falta 1 punto' : 'faltan ' + (prev - usa) + ' puntos') + ' por tejer: la vuelta anterior tiene ' + prev + ' y aquí usas ' + usa + '.');
     else if (usa > prev) throw new Error('Te ' + (usa - prev === 1 ? 'pasaste por 1 punto' : 'pasaste por ' + (usa - prev) + ' puntos') + ': la vuelta anterior tiene ' + prev + ' y aquí usas ' + usa + '.');
     if (col.length > 400) throw new Error('Quedan más de 400 puntos en la vuelta.');
@@ -101,9 +141,14 @@
     return { ops: ops, col: col, n: col.length };
   }
   function leerPatron(texto, color, buscar, filas) {
-    var bloques = [], out = [];
-    String(texto).split(/\r?\n/).forEach(function (l) {
-      if (!l.trim()) return; var e = encabezado(l);
+    var bloques = [], out = [], cadIni = 0, tinte = null;
+    // «With yellow yarn», «Connect brown yarn», «Con hilo negro», «Cambia a negro»: color de las vueltas que siguen
+    function colorEn(l) { var m = /(?:with|connect|change to|con hilo|cambia a|hilo)\s+([a-zñáéíóú]+)/i.exec(l); return m && buscar ? buscar(sinTilde(m[1].toLowerCase())) : null; }
+    emparejar(String(texto).split(/\r?\n/)).forEach(function (l) {
+      if (!l.trim()) return;
+      var ch = /^(?:ch\s*(\d+)|(\d+)\s*(?:ch|cad))\s*[.;,]?$/i.exec(l.trim()), cc = colorEn(l);
+      if (ch && !bloques.length) { cadIni = +(ch[1] || ch[2]); return; }
+      if (cc && !/\d\s*(?:pb|sc)/i.test(l)) { if (bloques.length) bloques[bloques.length - 1].luego = cc; else tinte = cc; return; } var e = encabezado(l);
       if (e.desde != null) bloques.push({ e: e, l: [l] }); else if (bloques.length) bloques[bloques.length - 1].l.push(l);
     });
     if (!bloques.length) throw new Error('No encontré vueltas. Cada una empieza con V y su número, por ejemplo: V1 (6): 6 pb');
@@ -118,12 +163,14 @@
       if (b.e.hasta < b.e.desde || b.e.hasta > 400) throw new Error('Revisa los números de vuelta de la ' + nom + '.');
       for (var v = b.e.desde; v <= b.e.hasta; v++) {
         var prev = out.length ? out[out.length - 1].n : null, r = null, err = null;
-        for (var k = 1; k <= Math.min(4, b.l.length) && !r; k++) { // una vuelta larga puede venir partida en varios renglones
-          try { r = leerVuelta(b.l.slice(0, k).join(' '), prev, color, buscar, filas); } catch (e) { err = err || e; }
+        for (var k = 1; k <= Math.min(6, b.l.length) && !r; k++) { // una vuelta larga puede venir partida en varios renglones
+          try { r = leerVuelta((v === 1 && cadIni && !filas ? 'V1: ' + cadIni + ' cad; ' + deIngles(b.l.slice(0, k).join(' ').replace(CAB_ING, '')) : b.l.slice(0, k).join(' ')), prev, tinte || color, buscar, filas); } catch (e) { err = err || e; }
         }
+        if (!r && out.length && /\bskip\b|\d\s*ch\b|chain|\d\s*cad/i.test(todo)) throw new Error('V' + v + ': esta vuelta salta puntos o agrega cadenas en la mitad (una pieza con esquinas). Todavía no sé dibujarla.');
         if (!r) throw new Error('V' + v + ': ' + err.message);
         out.push(r);
       }
+      if (b.luego) tinte = b.luego;
     });
     return out;
   }
