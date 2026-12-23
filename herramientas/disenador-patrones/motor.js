@@ -162,6 +162,12 @@
     return terminar(vueltas, { nombre: def.nombre, cerrada: !!def.cerrada, forma: null }, w, h, !!def.plana);
   }
 
+  // Pieza escrita a mano, vuelta por vuelta (escrito.js). def: { nombre, vueltas:[{ops, col}], cerrada, plana }
+  function desdeVueltas(def, m) {
+    var vs = def.vueltas.map(function (f, k) { return { v: k + 1, n: f.col.length, ops: f.ops.slice(), col: f.col.slice(), cierre: f.col.slice() }; });
+    return terminar(vs, { nombre: def.nombre, cerrada: !!def.cerrada, forma: null }, 4 / m.pb4, 4 / m.v4, !!def.plana);
+  }
+
   function terminar(vueltas, p, anchoPunto, altoVuelta, plana) {
     // cada punto se cierra con el color del punto que sigue (el último, con el primero de la vuelta siguiente)
     vueltas.forEach(function (vu, k) {
@@ -246,6 +252,6 @@
 
   // Vuelve a escribir el texto de una pieza después de cambiar colores a mano (pintura sobre el 3D).
   function retexto(res) { return terminar(res.vueltas, res.pieza, res.anchoPunto, res.altoVuelta, res.resumen.plana); }
-  var api = { FORMAS: FORMAS, generar: generar, desdeCuentas: desdeCuentas, retexto: retexto, perfil: perfil, operaciones: operaciones, operacionesVentana: operacionesVentana };
+  var api = { FORMAS: FORMAS, generar: generar, desdeCuentas: desdeCuentas, desdeVueltas: desdeVueltas, retexto: retexto, perfil: perfil, operaciones: operaciones, operacionesVentana: operacionesVentana };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRMotor = api;
 })(this);
