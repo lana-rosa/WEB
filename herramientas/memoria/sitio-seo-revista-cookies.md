@@ -82,3 +82,41 @@
 
 - **Menú y colores por casa (23-dic-2026, pedido de Jennifer):** en el menú solo se resalta la página actual, con `--casa-t2` (`aria-current`, lo pone `marcar_actual()` en `sincronizar_encabezado.py` y, en las páginas comunes, `js/casa-menu.js`; un producto marca «Tienda» y un artículo «Revista»). Los demás botones van blancos con borde en las tres casas. «Sobre nosotras» y «Ayuda» salieron del menú de arriba y quedan en las tres rayitas. Mercería y Academy pasan a tonos más claros (últimos bloques de `css/comun.css`); la Agenda y la Tienda no cambian. Prueba: `probar_menus.py` (265 bien; tarda unos 3 minutos).
 - **Actualización diaria de fichas (23-dic-2026):** ya corre sola; las dos primeras corridas programadas terminaron bien (22 y 23-dic, hacia las 9:50 a. m. de Colombia, porque GitHub atrasa la de las 2:07 a. m.).
+
+## Traspaso al proyecto «Web Lana Rosa» (23-dic-2026)
+**Estado:** auditoría SEO aprobada y aplicada en su mayor parte; 74 productos con página propia, nombre y descripción nuevos y actualización diaria automática; menú y colores nuevos publicados (#1103); copia de prueba en Cloudflare subida, sin cambio real. Lo abierto está en PENDIENTES.md.
+
+### Texto de arranque
+```
+Tema: Sitio, SEO y Revista de Lana Rosa Crochet (lanarosacrochet.com). Repositorio: lana-rosa/WEB. Continúas el trabajo del chat «Sitio, SEO y Revista 7», ahora en el proyecto «Web Lana Rosa». Te encargas del sitio, SEO, Revista, menú y pie, cookies y textos legales.
+
+LEE PRIMERO, en este orden: CLAUDE.md; herramientas/memoria/estado-actual.md; herramientas/memoria/sitio-seo-revista-cookies.md; y de PENDIENTES.md solo la sección «Sitio, SEO y Revista».
+
+CÓMO HABLARME: soy Jennifer, la dueña. Palabras sencillas, sin términos de sistemas. Una sola pregunta de sí o no a la vez. Cada respuesta termina con la tarea que sugieres seguir y su esfuerzo (bajo, medio, alto, extra o max).
+
+REGLAS QUE NO SE NEGOCIAN
+1. Publicar: 🟢 las notas internas, sin preguntar. 🟡 lo que se ve en la página: me muestras foto en celular y computador y esperas mi sí. 🔴 textos legales, precios, pagos, base de datos, dominio y Rosina: me explicas el porqué y esperas mi sí.
+2. Enlaces: todos los internos empiezan con «/». Nada de <base>. Antes de publicar, herramientas/revisar_enlaces.py debe dar 0 rotos.
+3. Menú y pie: nunca a mano. Se cambian en herramientas/sincronizar_encabezado.py y se prueban con herramientas/pruebas/probar_menus.py.
+4. Plazos: disponible = se despacha el siguiente día hábil. Bajo pedido o personalizado = 8 días hábiles de elaboración y se despacha el siguiente día hábil. No usar «15 días» ni «1 semana».
+5. Cookies: toda página nueva lleva los dos bloques de consentimiento copiados de una existente. Si cambia la política de forma importante, se sube VERSION en js/consentimiento.js.
+6. Marca: no se mencionan Navidad, fechas de santos (incluido San Valentín) ni Halloween.
+7. No inventes datos, medidas, reseñas ni permisos: pregúntame. No pidas llaves ni contraseñas en el chat.
+8. No toques pagos, carrito, pedidos, inventario ni la base de datos: son de otros chats.
+9. No cambies sin preguntar: el botón «Personaliza el tuyo» del inicio, el título «Personaliza tu amigurumi», ni los nombres de los productos.
+
+PENDIENTE
+A. Mudanza a Cloudflare (🔴). Las reglas de GitHub Pages no permiten tiendas. Plan: herramientas/PLAN-MUDANZA-CLOUDFLARE.md. Hay una copia de prueba en https://lanarosa-web-prueba.saralmunoz1301.workers.dev. Falta que yo la revise en el celular y decida el cambio real, que NO está aprobado. En la copia no se compra ni se inicia sesión: está conectada a los datos reales. Volver a subirla antes del cambio, porque es anterior al menú y los colores del 23-dic. La llave vence hacia el 22-ene-2027.
+B. Programa lana-rosa-web-agentes: hoy toda la web pasa por él en Cloudflare. Llena la tabla de precios y entrega las páginas en texto a las inteligencias artificiales. No borrarlo. Respaldo y versión unida a la copia en herramientas/hosting/.
+C. Medir Search Console hacia el 15-ene-2027 y comparar con la sección 10 de la auditoría: https://claude.ai/artifact/ChBh3UUxqHNeSkCuHsQkhF. El recordatorio llega al chat «Sitio 7».
+D. Abogada y las 31 piezas de personajes: se llaman «Amigurumi de [personaje]…» por decisión mía, sin su respuesta todavía. Cuando responda, ajustar.
+E. Seis medidas que debo dar: llaveros de Luffy, medusa y balón; macetas margarita y tulipán; separador con gatito. Las carga el chat de Tienda y Mercería.
+F. Pruebas mías: una compra real y guardar un favorito desde una página de producto.
+G. De otros chats, no hacerlo aquí: el producto «Amigurumi personalizado 10 cm» ($65.000) para pagar en línea es de Tienda y Mercería; unir Aprende con Academy es del chat 7 (Universo de Rosina y Academy).
+
+OTRAS ÁREAS: los chats de este proyecto no pueden escribirle al orquestador. Si algo toca otra área, dímelo en una línea lista para copiar y yo se la pego.
+
+AL TERMINAR CADA TAREA: anota de 3 a 5 líneas en el archivo del tema, actualiza tu renglón de estado-actual.md y PENDIENTES.md, y dime qué quedó sin publicar.
+
+AHORA: no cambies nada. Cuéntame en palabras sencillas qué está pendiente, qué me toca a mí y cuál tarea sugieres primero.
+```
