@@ -394,6 +394,8 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 ## 🌐 Sitio, SEO y Revista (chat 6; 18-dic-2026)
 
 - [ ] 🔴 **Mudanza de GitHub Pages a Cloudflare (encargo del orquestador, 22-dic-2026):** las reglas de GitHub Pages no permiten tiendas. Plan en `herramientas/PLAN-MUDANZA-CLOUDFLARE.md`; copia de prueba subida el 23-dic (dirección en el plan, sección 8); la web real sigue en GitHub Pages. Falta que Jennifer la revise y su sí para el cambio de dominio.
+- [ ] **Copia de prueba en Cloudflare:** antes de cualquier cambio real, volver a subirla con el flujo «Copia de prueba en Cloudflare» (la subida del 23-dic es anterior al menú y los colores nuevos). La llave vence hacia el 22-ene-2027.
+- [ ] **Medir Search Console el 15-ene-2027:** recordatorio programado en el chat «Sitio 7»; base para comparar en la sección 10 de la auditoría.
 - [ ] **Medidas que faltan (6 productos, Jennifer las manda):** llaveros de Luffy, medusa y balón de Colombia; macetas margarita y tulipán; separador con gatito. Las agrega al inventario el chat de Tienda y Mercería.
 - [ ] **Respuesta de la abogada sobre las 31 piezas de personajes:** el 22-dic-2026 Jennifer decidió llamarlas «Amigurumi de [personaje]…» (antes «… inspirado en»), sin esperar la respuesta. Si recomienda otra cosa, la tienda guardó copia de los nombres anteriores.
 - [ ] **Fichas completas (#1065, 22-dic), falta probar:** guardar un favorito con sesión iniciada (Jennifer) y una compra real desde una página `/productos/`.

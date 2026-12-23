@@ -48,8 +48,9 @@ Tema: Base de datos y pagos. Lee CLAUDE.md, herramientas/memoria/estado-actual.m
 ```
 
 ## 6. Sitio, SEO y Revista
+Proyecto de Claude «Web Lana Rosa» (Jennifer, 23-dic-2026). Primer mensaje de un chat nuevo:
 ```
-Tema: Sitio, SEO y Revista. Lee CLAUDE.md, herramientas/memoria/estado-actual.md y herramientas/memoria/sitio-seo-revista-cookies.md. Trabaja solo en este tema. Al terminar, agrega una nota de 3 a 5 líneas al archivo del tema y actualiza estado-actual.md. Tarea: [escribe aquí lo que necesitas]
+Tema: Sitio, SEO y Revista. Continúas el trabajo de «Sitio, SEO y Revista 7». Lee CLAUDE.md, herramientas/memoria/estado-actual.md, herramientas/memoria/sitio-seo-revista-cookies.md y solo la sección «Sitio, SEO y Revista» de PENDIENTES.md. Trabaja solo en este tema. No cambies nada todavía: dime en palabras sencillas qué está pendiente, qué me toca a mí y cuál tarea sugieres primero.
 ```
 
 ## 7. Universo de Rosina y Academy
