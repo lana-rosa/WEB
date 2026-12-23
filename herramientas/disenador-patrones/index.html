@@ -276,7 +276,8 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px s
       </div>
       <p id="te-cuenta" role="status"></p>
       <div class="chips"><button type="button" id="te-poner">Tejer esta vuelta</button><button type="button" class="sec" id="te-quitar">Destejer la última</button><button type="button" class="sec" id="te-cancelar" hidden>Dejarla como estaba</button></div>
-      <div class="chips">
+      <div class="campos" id="te-tiras-caja" hidden><label class="full" for="te-tiras">Tiras para amarrar: puntos de cada una (0 = sin tiras)<input id="te-tiras" type="number" inputmode="numeric" min="0" max="120" step="1" value="0"></label></div>
+      <div class="chips" id="te-remates">
         <label class="check"><input id="te-cerrada" type="checkbox"> Se cierra al final</label>
         <label class="check"><input id="te-plana" type="checkbox"> Va aplanada (oreja)</label>
       </div>
@@ -435,7 +436,7 @@ const escrita = k => (E.escritas || {})[k];
 function conEscrita(it) {
   const w = escrita(it.key); if (!w) return it;
   const filas = w.filas.map(abreFila), mapa = mapaDe([...new Set(filas.flatMap(f => f.col))]), ult = filas.length ? filas[filas.length - 1].col.length : 0;
-  const res = filas.length ? M.desdeVueltas({nombre: it.nombre, plana: w.plana, cerrada: w.cerrada && filas.length > 2 && ult <= 12, vueltas: filas.map(f => ({ops: f.ops, col: f.col.map(etiqueta)}))}, E.muestra) : null;
+  const res = filas.length ? M.desdeVueltas({nombre: it.nombre, plana: w.plana, filas: !!w.ida, tiras: w.tiras || 0, cerrada: w.cerrada && filas.length > 2 && ult <= 12, vueltas: filas.map(f => ({ops: f.ops, col: f.col.map(etiqueta)}))}, E.muestra) : null;
   return Object.assign({}, it, {res, mapa, error: null, escrita: true});
 }
 const itemsBase = items;
@@ -450,7 +451,7 @@ function chips() {
     return;
   }
   $('chips').innerHTML = E.piezas.map((p, i) => `<button type="button" class="chip min" aria-pressed="${i === E.activa}" data-i="${i}">${esc(p.nombre || 'Pieza')}</button>`).join('')
-    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="nueva-escrita">🧶 Pieza vuelta por vuelta</button><button type="button" class="min" id="a-plantilla">Plantilla: animal sentado</button><button type="button" class="min" id="a-persona">Plantilla: persona de pie</button><button type="button" class="min" id="a-dino">Plantilla: dinosaurio de pie</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
+    + `<button type="button" class="min" id="nueva">Nueva pieza</button><button type="button" class="min" id="nueva-escrita">🧶 Pieza vuelta por vuelta</button><button type="button" class="min" id="nueva-filas">🧣 Pieza en filas</button><button type="button" class="min" id="a-plantilla">Plantilla: animal sentado</button><button type="button" class="min" id="a-persona">Plantilla: persona de pie</button><button type="button" class="min" id="a-dino">Plantilla: dinosaurio de pie</button><button type="button" class="sec min" id="reiniciar">Ejemplo</button>`;
 }
 function formulario() {
   $('panel-plantilla').hidden = !enPlantilla() || !!enPersona() || !!enDino(); $('panel-persona').hidden = !enPersona(); $('panel-dino').hidden = !enDino(); $('panel-pieza').hidden = !!enPlantilla(); $('det-buscar').hidden = !!enPlantilla();
@@ -514,23 +515,35 @@ function render() {
   resultado = it.res;
   $('nota-pieza').textContent = it.nota || '';
   tejer(it);
-  if (!resultado && it.escrita) { ver3d(); $('datos').innerHTML = ''; $('consejo').textContent = ''; $('vueltas').innerHTML = '<p class="vacio">Aún no hay vueltas. Empieza con el anillo mágico.</p>'; avance(); return; }
+  if (!resultado && it.escrita) { ver3d(); $('datos').innerHTML = ''; $('consejo').textContent = ''; $('vueltas').innerHTML = '<p class="vacio">' + (escrita(it.key).ida ? 'Aún no hay filas. Empieza con las cadenas de la F1.' : 'Aún no hay vueltas. Empieza con el anillo mágico.') + '</p>'; avance(); vocabulario(); return; }
   if (!resultado) { $('vueltas').innerHTML = `<p class="vacio">Revisa las medidas: ${esc(it.error || '')}</p>`; return; }
   const r = resultado, s = r.resumen, cm = x => x.toFixed(1).replace('.', ',');
   ver3d();
   $('datos').innerHTML = [
-    [s.vueltas, 'vueltas'], [s.maximo, 'puntos en la vuelta más ancha'], [cm(s.anchoReal) + ' cm', s.plana ? 'de ancho (aplanada)' : 'de ancho (rellena)']
+    [s.vueltas, 'vueltas'], [s.maximo, 'puntos en la vuelta más ancha'], [cm(s.anchoReal) + ' cm', s.filas ? 'de ancho' : s.plana ? 'de ancho (aplanada)' : 'de ancho (rellena)'], ...(s.filas ? [[cm(s.altoReal) + ' cm', 'de alto']] : [])
   ].map(([a, b]) => `<div class="dato"><b>${a}</b><span>${b}</span></div>`).join('');
   $('consejo').textContent = `Medidas aproximadas: cambian si tejes más apretado o más flojo. Revisa con la regla en la V${s.vueltaMax}: debe medir unos ${cm(s.anchoReal)} cm de ancho; si no, ajusta tu muestra arriba.`
-    + (s.cerrada ? ` Rellena antes de la V${s.rellenar} y cierra al final.` : ' Queda abierta para coser; deja una hebra larga.');
+    + (s.cerrada ? ` Rellena antes de la V${s.rellenar} y cierra al final.` : s.filas ? ' ' + GIRA : ' Queda abierta para coser; deja una hebra larga.');
   const hecho = E.progreso[it.key] || 0;
   $('vueltas').innerHTML = r.vueltas.map(v => {
     const t = v.tramos.map(b => (b.color ? `<span class="tag" style="background:${hex(b.color)};color:${oscuro(hex(b.color)) ? '#fff' : '#222'}">${esc(b.color)}</span> ` : '') + esc(b.texto)).join(' · ');
-    const txt = v.v === 1 ? t.replace('6 pb', '6 pb en am') : t;
+    const txt = v.v === 1 && !s.filas ? t.replace('6 pb', '6 pb en am') : t;
     const cls = escribiendo ? (v.v === editando ? 'actual' : '') : v.v <= hecho ? 'hecha' : (v.v === hecho + 1 ? 'actual' : '');
     return `<button type="button" class="vuelta ${cls}" data-v="${v.v}"><span class="v">V${v.v}<small>(${v.n})</small></span><span>${txt}</span></button>`;
   }).join('');
-  avance();
+  avance(); vocabulario();
+}
+const GIRA = 'Al terminar cada fila haz 1 cadena y gira el tejido; esa cadena no cuenta como punto.';
+// En una pieza de ida y vuelta la pantalla dice «fila» y «F» en vez de «vuelta» y «V»
+const enFilas = t => t.replace(/(?<!ida y )\bvuelta/g, 'fila').replace(/\bVuelta/g, 'Fila').replace(/\bV(?=\d|\s+y su número)/g, 'F');
+const esIda = () => { const it = activo(), w = it && escrita(it.key); return !!(w && w.ida); };
+const textoBase = new WeakMap();
+function vocabulario() {
+  const ida = esIda();
+  ['avance', 'ayuda-vueltas', 'tejer', 'es-escrita', 'vueltas', 'consejo', 'datos'].forEach(id => {
+    const w = document.createTreeWalker($(id), NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { if (!textoBase.has(n)) { if (!ida) continue; textoBase.set(n, n.data); } n.data = ida ? enFilas(textoBase.get(n)) : textoBase.get(n); }
+  });
 }
 const oscuro = h => { const [r, g, b] = rgb(h); return (r * 299 + g * 587 + b * 114) / 1000 < 140; };
 const anchoPunto = () => 4 / E.muestra.pb4;
@@ -540,6 +553,7 @@ function hilos() {
   items().forEach(it => {
     if (!it.res) return;
     it.res.vueltas.forEach(v => v.col.forEach(c => { const id = it.mapa[c]; if (id) cuenta[id] = (cuenta[id] || 0) + it.cantidad; }));
+    it.res.vueltas.forEach(v => { const id = v.tira && it.mapa[v.col[0]]; if (id) cuenta[id] += 3 * v.tira * it.cantidad; }); // dos tiras: cadena más pd
   });
   $('cmpunto').value = cmPunto();
   $('hilos').innerHTML = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([id, pts]) => {
@@ -564,7 +578,7 @@ const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franja
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
 function listaVer() {
   return (modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
-    .map(it => ({nombre: it.nombre, vueltas: it.res.vueltas.length, key: it.key, papel: modo === 'pieza' ? 'cuerpo' : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}))
+    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, papel: modo === 'pieza' ? 'cuerpo' : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}))
     .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l);
 }
 // Pata trasera que empieza por la punta del pie y queda abierta: la punta va adelante y el empeine arriba
@@ -582,7 +596,7 @@ function hastaVuelta(lista, n) {
 }
 function pararPeli() { clearTimeout(peliT); peliT = null; $('pe-ver').textContent = '▶ Ver cómo se teje'; }
 function dicePeli(lista, n) {
-  let van = 0; for (const l of lista) { if (n <= van + l.vueltas) { $('pe-dice').textContent = (modo === 'pieza' ? '' : l.nombre + ' · ') + `V${n - van} de ${l.vueltas}`; return; } van += l.vueltas; }
+  let van = 0; for (const l of lista) { if (n <= van + l.vueltas) { $('pe-dice').textContent = (modo === 'pieza' ? '' : l.nombre + ' · ') + `${l.letra}${n - van} de ${l.vueltas}`; return; } van += l.vueltas; }
   $('pe-dice').textContent = '';
 }
 function cuadro(n) {
@@ -657,23 +671,35 @@ function tejer(it) {
   const v = editando || total + 1, prev = antesDe(it.key, v);
   if (!colTejer || !porId[colTejer] || porId[colTejer].marca + '|' + porId[colTejer].linea !== E.linea) { const f = total && abreFila(w.filas[total - 1]).col; colTejer = f ? f[f.length - 1] : hiloDe('blanco', E.linea); }
   $('te-titulo').textContent = (it.nombre || 'Pieza') + ': vuelta por vuelta';
-  $('te-ahora').innerHTML = (editando ? `Estás corrigiendo la <b>V${v}</b>. ` : `Sigue la <b>V${v}</b>. `) + (prev ? `La vuelta anterior tiene <b>${nTxt(prev)}</b>.` : 'Es el anillo mágico.');
+  $('te-ahora').innerHTML = (editando ? `Estás corrigiendo la <b>V${v}</b>. ` : `Sigue la <b>V${v}</b>. `) + (prev ? `La vuelta anterior tiene <b>${nTxt(prev)}</b>.` : w.ida ? 'Va sobre las cadenas del comienzo.' : 'Es el anillo mágico.') + (w.ida && prev ? ' Haz 1 cadena y gira.' : '');
   const b = (t, x) => `<button type="button" class="chip min" data-te="${x}">${t}</button>`;
-  $('te-rapidos').innerHTML = !prev ? b('6 pb en anillo mágico', '6 pb') + b('8 pb en anillo mágico', '8 pb')
+  $('te-rapidos').innerHTML = w.ida ? (!prev ? [1, 6, 10, 20].map(k => b(`${k + 1} cad y ${k} pb`, `${k + 1} cad, ${k} pb`)).join('')
+      : b(`Pareja: ${prev} pb`, prev + ' pb') + b(`+1 en cada orilla (quedan ${prev + 2})`, '+o') + (prev > 1 ? b(`+1 en el centro (quedan ${prev + 1})`, '+c') : '') + (prev > 3 ? b(`−1 en cada orilla (quedan ${prev - 2})`, '-o') : '') + (prev > 1 ? b(`−1 en el centro (quedan ${prev - 1})`, '-c') : ''))
+    : !prev ? b('6 pb en anillo mágico', '6 pb') + b('8 pb en anillo mágico', '8 pb')
     : b(`Pareja: ${prev} pb`, prev + ' pb') + [3, 6].filter(k => k <= prev).map(k => b(`+${k} (quedan ${prev + k})`, '+' + k)).join('') + (prev > 6 ? b(`Todo aumentos (${prev * 2})`, prev + ' aum') : '')
       + [3, 6].filter(k => k * 2 <= prev && prev - k >= 5).map(k => b(`−${k} (quedan ${prev - k})`, '-' + k)).join('');
   const cSel = editando ? colEdit || colTejer : colTejer;
   $('te-color').innerHTML = opcionesColor(cSel); $('te-sw').style.background = (porId[cSel] || {}).hex || '#ccc';
   $('te-veces').closest('label').hidden = !!editando; $('te-poner').textContent = editando ? `Cambiar la V${v}` : 'Tejer esta vuelta';
   $('te-quitar').hidden = !!editando || !total; $('te-cancelar').hidden = !editando;
+  $('te-remates').hidden = !!w.ida; $('te-tiras-caja').hidden = !w.ida || !total; $('te-tiras').value = w.tiras || 0;
+  $('te-texto').placeholder = w.ida ? (prev ? '1 aum, 3 pb, 1 aum' : '7 cad, 6 pb') : '(1 pb, 1 aum) ×6';
+  $('te-pegado').placeholder = w.ida ? 'F1 (1): 2 cad; 1 pb\nF2 (3): 3 pb en el mismo punto\nF3 (5): 1 aum, 1 pb, 1 aum\nF4 a F7 (5): 5 pb' : 'V1 (6): 6 pb\nV2 (12): 6 aum\nV3 (18): (1 pb, 1 aum) ×6\nV4 a V7 (18): 18 pb';
   $('te-cerrada').checked = !!w.cerrada; $('te-plana').checked = !!w.plana; $('te-original').textContent = w.nueva ? 'Borrar todas las vueltas' : 'Volver al patrón original';
 }
-const diceTejer = (t, c) => { $('te-cuenta').textContent = t; $('te-cuenta').className = c || ''; };
+const diceTejer = (t, c) => { $('te-cuenta').textContent = esIda() ? enFilas(t) : t; $('te-cuenta').className = c || ''; };
 // Convierte lo escrito (o un botón rápido «+6») en una vuelta; lanza un error en palabras sencillas
 function leeVuelta(txt, prev, color, corre) {
   const r = /^([+-])(\d+)$/.exec(txt);
   if (r) { const d = +(r[1] + r[2]), ops = M.operaciones(prev, d, corre), col = []; ops.forEach(o => { col.push(color); if (o === 'aum') col.push(color); }); return {ops, col, n: col.length}; }
-  return window.LREscrito.leerVuelta(txt, prev, color, buscaHilo);
+  const o = /^([+-])(o|c)$/.exec(txt); // filas: crecer o menguar en las orillas o en el centro
+  if (o) {
+    const pb = n => n > 0 ? n + ' pb' : '', junta = l => l.filter(Boolean).join(', '), mas = o[1] === '+';
+    if (o[2] === 'o') txt = mas ? (prev === 1 ? '3 pb en el mismo punto' : junta(['1 aum', pb(prev - 2), '1 aum'])) : prev > 3 ? junta(['1 dism', pb(prev - 4), '1 dism']) : '';
+    else txt = mas ? junta([pb(Math.floor((prev - 1) / 2)), '1 aum', pb(Math.ceil((prev - 1) / 2))]) : prev > 1 ? junta([pb(Math.floor((prev - 2) / 2)), '1 dism', pb(Math.ceil((prev - 2) / 2))]) : '';
+    if (!txt) throw new Error('Ya no quedan puntos suficientes para disminuir.');
+  }
+  return window.LREscrito.leerVuelta(txt, prev, color, buscaHilo, esIda());
 }
 const igualId = x => x;
 function revisarTexto() {
@@ -719,8 +745,8 @@ function abrirTejer() {
 function dosToques(b, dice, hacer) { if (b.dataset.ok) { delete b.dataset.ok; hacer(); } else { const antes = b.textContent; b.dataset.ok = 1; b.textContent = dice; setTimeout(() => { if (b.dataset.ok) { delete b.dataset.ok; b.textContent = antes; } }, 3500); } }
 function pegarPatron(b) {
   const k = activo().key, w = escrita(k); let l;
-  try { l = window.LREscrito.leerPatron($('te-pegado').value, $('te-color').value, buscaHilo); } catch (e) { $('te-pegado-dice').textContent = e.message; return; }
-  const poner = () => { w.filas = l.map(f => guardaFila(f, igualId)); if (l[l.length - 1].n <= 6) w.cerrada = true; editando = null; colTejer = null; $('te-pegado').value = ''; $('te-det').open = false; terminarPuesta(k, `Listo: ${l.length} vueltas. Mira cómo se teje.`); $('te-pegado-dice').textContent = ''; verPeli(); };
+  try { l = window.LREscrito.leerPatron($('te-pegado').value, $('te-color').value, buscaHilo, !!w.ida); } catch (e) { $('te-pegado-dice').textContent = w.ida ? enFilas(e.message) : e.message; return; }
+  const poner = () => { w.filas = l.map(f => guardaFila(f, igualId)); if (w.ida) w.tiras = l.tiras; else if (l[l.length - 1].n <= 6) w.cerrada = true; editando = null; colTejer = null; $('te-pegado').value = ''; $('te-det').open = false; terminarPuesta(k, `Listo: ${l.length} vueltas. Mira cómo se teje.`); $('te-pegado-dice').textContent = ''; verPeli(); };
   if (w.filas.length && !b.dataset.ok) $('te-pegado-dice').textContent = `Se entendieron ${l.length} vueltas. Van a reemplazar las ${w.filas.length} que tiene la pieza.`;
   if (w.filas.length) dosToques(b, 'Sí, reemplazar', poner); else poner();
 }
@@ -982,14 +1008,15 @@ document.addEventListener('click', e => {
   else if (t.id === 'a-plantilla') { E.plantilla = E.plantilla || plantilla0(); E.modo = 'plantilla'; E.activaP = 0; modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); todo(); }
   else if (t.id === 'pe-ver') verPeli();
   else if (t.id === 'te-abrir') abrirTejer();
-  else if (t.id === 'nueva-escrita') { const q = {id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: hiloDe('blanco', E.linea), cantidad: 1, papel: 'otra', cerrada: false, franjas: [], manchas: []}; E.piezas.push(q); E.activa = E.piezas.length - 1; E.escritas = E.escritas || {}; E.escritas[q.id] = {filas: [], cerrada: false, plana: false, nueva: true}; abrirTejer(); }
+  else if (t.id === 'nueva-escrita' || t.id === 'nueva-filas') { const q = {id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: hiloDe('blanco', E.linea), cantidad: 1, papel: 'otra', cerrada: false, franjas: [], manchas: []}; E.piezas.push(q); E.activa = E.piezas.length - 1; E.escritas = E.escritas || {}; E.escritas[q.id] = {filas: [], cerrada: false, plana: false, nueva: true}; if (t.id === 'nueva-filas') E.escritas[q.id].ida = true; abrirTejer(); }
   else if (t.dataset.te) ponerVuelta(t.dataset.te);
   else if (t.id === 'te-poner') { const x = $('te-texto').value; if (x.trim() || !seguroV) ponerVuelta(x); else ponerVuelta(seguroV); }
-  else if (t.id === 'te-quitar') { filasDe(it.key).pop(); terminarPuesta(it.key, filasDe(it.key).length ? `Destejida. Vas en la V${filasDe(it.key).length}.` : 'Destejida. Empieza otra vez con el anillo mágico.'); }
+  else if (t.id === 'te-quitar') { filasDe(it.key).pop(); terminarPuesta(it.key, filasDe(it.key).length ? `Destejida. Vas en la V${filasDe(it.key).length}.` : 'Destejida. Empieza otra vez.'); }
   else if (t.id === 'te-cancelar') { editando = null; seguroV = null; $('te-texto').value = ''; diceTejer(''); render(); }
   else if (t.id === 'te-listo') { escribiendo = false; render(); }
   else if (t.id === 'te-pegar') pegarPatron(t);
-  else if (t.id === 'te-original') dosToques(t, '¿Seguro? Toca otra vez', () => { const w = escrita(it.key); if (w.nueva) { w.filas = []; terminarPuesta(it.key, 'Borradas. Empieza con el anillo mágico.'); } else { delete E.escritas[it.key]; escribiendo = false; todo(); } });
+  else if (t.id === 'te-original') dosToques(t, '¿Seguro? Toca otra vez', () => { const w = escrita(it.key); if (w.nueva) { w.filas = []; w.tiras = 0; terminarPuesta(it.key, 'Borradas. Empieza otra vez.'); } else { delete E.escritas[it.key]; escribiendo = false; todo(); } });
+  else if (escribiendo && t.dataset.v && +t.dataset.v > filasDe(it.key).length) $('te-tiras').focus(); // la fila de las tiras se cambia en su casilla
   else if (escribiendo && t.dataset.v) { const f = resultado.vueltas[+t.dataset.v - 1]; editando = f.v; seguroV = null; colEdit = abreFila(filasDe(it.key)[f.v - 1]).col[0]; $('te-texto').value = f.tramos.length === 1 ? f.tramos[0].texto : f.texto.replace(/^V\d+ \(\d+\): /, '').replace(' en am', ''); diceTejer(''); render(); $('tejer').scrollIntoView({block: 'nearest'}); }
   else if (t.id === 'a-libre') { E.modo = 'libre'; todo(); }
   else if (t.id === 'ver-pieza' || t.id === 'ver-muneco') { modo = t.id === 'ver-pieza' ? 'pieza' : 'muneco'; $('ver-pieza').setAttribute('aria-pressed', modo === 'pieza'); $('ver-muneco').setAttribute('aria-pressed', modo === 'muneco'); ver3d(); }
@@ -1018,7 +1045,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'r-drive') { guardarDrive(t); }
   else if (t.id === 'copiar') {
     if (!resultado) return;
-    const txt = `${it.nombre}${it.cantidad > 1 ? ' (×' + it.cantidad + ')' : ''}\nMedidas aproximadas: varían según si se teje más apretado o más flojo.\n${it.nota ? it.nota + '\n' : ''}` + resultado.vueltas.map(v => v.texto).join('\n');
+    const txt = `${it.nombre}${it.cantidad > 1 ? ' (×' + it.cantidad + ')' : ''}\nMedidas aproximadas: varían según si se teje más apretado o más flojo.\n${it.nota ? it.nota + '\n' : ''}${resultado.resumen.filas ? GIRA + '\n' : ''}` + resultado.vueltas.map(v => v.texto).join('\n');
     navigator.clipboard.writeText(txt).then(() => { t.textContent = '¡Copiado!'; setTimeout(() => t.textContent = 'Copiar patrón', 2000); }, () => { t.textContent = 'No se pudo copiar'; });
   }
 });
@@ -1028,6 +1055,7 @@ document.addEventListener('change', e => {
   const t = e.target, p = pieza();
   if (t.id === 'te-color') { if (editando) colEdit = t.value; else colTejer = t.value; $('te-sw').style.background = (porId[t.value] || {}).hex; revisarTexto(); return; }
   if (t.id === 'te-cerrada' || t.id === 'te-plana') { escrita(activo().key)[t.id.slice(3)] = t.checked; render(); guardar(); return; }
+  if (t.id === 'te-tiras') { escrita(activo().key).tiras = Math.max(0, Math.min(120, parseInt(t.value) || 0)); render(); hilos(); guardar(); return; }
   if (t.id.startsWith('te-') || t.id === 'pe-barra') return;
   if (t.id === 'pb4' || t.id === 'v4') { const v = parseFloat(t.value); if (v > 0) E.muestra[t.id] = v; render(); hilos(); guardar(); return; }
   if (t.id === 'cmpunto') { const v = parseFloat(t.value); E.cmPunto = v > 0 ? v : null; hilos(); guardar(); return; }

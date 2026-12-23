@@ -100,7 +100,7 @@
     return res;
   }
   function rep(x, n) { var a = []; for (var i = 0; i < n; i++) a.push(x); return a; }
-  function salen(ops) { var s = 0; ops.forEach(function (o) { s += o === 'aum' ? 2 : 1; }); return s; }
+  function salen(ops) { var s = 0; ops.forEach(function (o) { s += o === 'aum' ? 2 : o === 'aum3' ? 3 : 1; }); return s; }
   function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : 1; }); return s; }
 
   // Color de cada punto: base, franjas (vueltas completas) y manchas (puntos seguidos centrados).
@@ -165,7 +165,13 @@
   // Pieza escrita a mano, vuelta por vuelta (escrito.js). def: { nombre, vueltas:[{ops, col}], cerrada, plana }
   function desdeVueltas(def, m) {
     var vs = def.vueltas.map(function (f, k) { return { v: k + 1, n: f.col.length, ops: f.ops.slice(), col: f.col.slice(), cierre: f.col.slice() }; });
-    return terminar(vs, { nombre: def.nombre, cerrada: !!def.cerrada, forma: null }, 4 / m.pb4, 4 / m.v4, !!def.plana);
+    if (def.filas && vs.length) { // tejido en filas de ida y vuelta: la F1 va sobre cadenas; «tiras» = pd de cada tira para amarrar
+      vs[0].cad = entran(vs[0].ops) + 1;
+      var u = vs[vs.length - 1], c = u.col.slice();
+      if (def.tiras > 0) vs.push({ v: vs.length + 1, n: u.n, ops: rep('pb', u.n), col: c, cierre: c.slice(), tira: def.tiras });
+      vs.forEach(function (x) { x.fila = true; });
+    }
+    return terminar(vs, { nombre: def.nombre, cerrada: !!def.cerrada && !def.filas, forma: null, filas: !!def.filas }, 4 / m.pb4, 4 / m.v4, !!def.plana || !!def.filas);
   }
 
   function terminar(vueltas, p, anchoPunto, altoVuelta, plana) {
@@ -179,7 +185,8 @@
       pieza: p, vueltas: vueltas, anchoPunto: anchoPunto, altoVuelta: altoVuelta,
       resumen: {
         vueltas: n.length, maximo: nmax, vueltaMax: vmax,
-        anchoReal: plana ? nmax * anchoPunto / 2 : nmax * anchoPunto / Math.PI,
+        filas: !!p.filas, altoReal: n.length * altoVuelta,
+        anchoReal: p.filas ? nmax * anchoPunto : plana ? nmax * anchoPunto / 2 : nmax * anchoPunto / Math.PI,
         plana: plana, cerrada: p.cerrada, rellenar: p.cerrada ? Math.max(2, n.length - 3) : null
       }
     };
@@ -211,6 +218,7 @@
         var a = vu.col[idx], b = vu.col[idx + 1]; idx += 2;
         if (a === b) out.push({ c: a, t: 'aum' });
         else out.push({ c: '', t: 'aum (' + a.toLowerCase() + ' + ' + b.toLowerCase() + ')' });
+      } else if (op === 'aum3') { out.push({ c: vu.col[idx], t: 'aum de 3' }); idx += 3;
       } else { out.push({ c: vu.col[idx], t: op }); idx++; }
     });
     return out;
@@ -242,12 +250,19 @@
   function tramos(vu) {
     var f = fichas(vu), bloques = [];
     f.forEach(function (x) { var u = bloques[bloques.length - 1]; if (u && u.c === x.c) u.t.push(x.t); else bloques.push({ c: x.c, t: [x.t] }); });
-    return bloques.map(function (b) { return { color: b.c, texto: comprimir(b.t) }; });
+    if (vu.tira) { // última fila con las tiras para amarrar, sin cortar el hilo
+      var t = (vu.tira + 1) + ' cad y, desde la segunda cadena, ' + vu.tira + ' pd de regreso';
+      return [{ color: vu.col[0], texto: 'tiras y borde, sin cortar el hilo: ' + t + '; ' + vu.n + ' pb por el borde de arriba; ' + t + '; 1 pd en el último pb. Corta y esconde la hebra' }];
+    }
+    return bloques.map(function (b, k) {
+      var x = comprimir(b.t).replace(/(^|[^\d])1 aum de 3/g, function (_, a) { return a + '3 pb en el mismo punto'; });
+      return { color: b.c, texto: (k === 0 && vu.cad ? vu.cad + ' cad; desde la segunda cadena, ' : '') + x };
+    });
   }
   function textoVuelta(vu) {
     var t = tramos(vu).map(function (b) { return (b.color ? b.color + ' ' : '') + b.texto; }).join(' · ');
-    if (vu.v === 1) t = t.replace('6 pb', '6 pb en am');
-    return 'V' + vu.v + ' (' + vu.n + '): ' + t;
+    if (vu.v === 1 && !vu.fila) t = t.replace('6 pb', '6 pb en am');
+    return (vu.fila ? 'F' : 'V') + vu.v + ' (' + vu.n + '): ' + t;
   }
 
   // Vuelve a escribir el texto de una pieza después de cambiar colores a mano (pintura sobre el 3D).

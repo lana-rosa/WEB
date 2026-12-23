@@ -9,7 +9,7 @@ da('[1 pb, aum] ×6', 12, 18); da('pb', 18, 18); da('pb en cada punto', 18, 18);
 let r = da('BLANCO 2 pb · NEGRO 1 pb · 1 aum (negro + blanco) · BLANCO 2 pb', 6, 7); ok(r && r.col.join().replace(/LANCO|EGRO/g, '') === 'B,B,N,N,B,B,B', 'colores');
 r = da('azul índigo 6 pb', 6, 6); ok(r && r.col[0] === 'AZUL ÍNDIGO', 'color de dos palabras');
 r = da('NARANJA 150 2 pb, blanco 4 pb', 6, 6); ok(r && r.col[0] === 'NARANJA 150', 'color con código');
-mal('5 pb', 6, /falta 1 punto/); mal('8 pb', 6, /pasaste por 2/); mal('6 aum', null, /anillo/); mal('(1 pb, 1 aum ×3', 6, /paréntesis/); mal('6', 6, /qué punto/); mal('6 pa', 6, /pb, aum y dism/); mal('verde 6 pb', 6, /No entiendo/); mal('6 aum = 13', 6, /13 puntos/); mal('', 6, /Escribe/); mal('3 pb en el mismo punto', 1, /No entiendo/);
+mal('5 pb', 6, /falta 1 punto/); mal('8 pb', 6, /pasaste por 2/); mal('6 aum', null, /anillo/); mal('(1 pb, 1 aum ×3', 6, /paréntesis/); mal('6', 6, /qué punto/); mal('6 pa', 6, /pb, aum y dism/); mal('verde 6 pb', 6, /No entiendo/); mal('6 aum = 13', 6, /13 puntos/); mal('', 6, /Escribe/); mal('4 pb en el mismo punto', 6, /2 pb/);
 // ida y vuelta: lo que escribe el motor se vuelve a leer igual (formas y plantillas)
 const m = {pb4: 10, v4: 10}; let piezas = 0;
 const vuelta = (res, nom) => { piezas++; try { const l = X.leerPatron(res.vueltas.map(v => v.texto).join('\n'), 'BLANCO', n => n.toUpperCase());
@@ -18,8 +18,19 @@ const vuelta = (res, nom) => { piezas++; try { const l = X.leerPatron(res.vuelta
   const d = M.desdeVueltas({nombre: nom, vueltas: l, cerrada: res.resumen.cerrada, plana: res.resumen.plana}, m); ok(sin(d.vueltas.map(v => v.texto).join()) === sin(res.vueltas.map(v => v.texto).join()), nom + ': el texto cambia'); } catch (e) { ok(false, nom + ': ' + e.message); } };
 Object.keys(M.FORMAS).forEach(f => vuelta(M.generar({forma: f, ancho: 6, alto: 7, ancho2: 3, color: 'BLANCO', manchas: [{color: 'NEGRO', desde: 3, hasta: 9, puntos: 7, centro: 'mitad'}]}, m), f));
 ['perro', 'gato', 'oso', 'conejo'].forEach(e => PL.animalSentado(Object.assign({alto: 20, base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'}, PL.ESPECIES[e], {especie: e}), m).piezas.forEach(p => vuelta(p.res, e + ' ' + p.nombre)));
+// filas de ida y vuelta
+const f = (t, prev, n) => { try { const r = X.leerVuelta(t, prev, 'BLANCO', col, true); ok(r.n === n, t + ' da ' + r.n); } catch (e) { ok(false, t + ': ' + e.message); } };
+const fm = (t, prev, re) => { try { X.leerVuelta(t, prev, 'BLANCO', col, true); ok(false, 'debía fallar: ' + t); } catch (e) { ok(re.test(e.message), t + ' -> ' + e.message); } };
+f('2 cad; 1 pb en la segunda cadena desde la aguja', null, 1); f('7 cad, 6 pb', null, 6); f('NEGRO 7 cad; desde la 2ª cadena, 6 pb, 1 cad y gira', null, 6); f('6 pb', null, 6); f('3 pb en el mismo punto', 1, 3); f('1 cad, gira, 1 aum, 1 pb, 1 aum', 3, 5); f('(1 pb, 3 pb en el mismo punto) x2', 4, 8); f('1 dism, 2 pb, 1 dism', 6, 4);
+fm('8 cad, 6 pb', null, /7 puntos/); fm('5 pb', 6, /falta 1/);
+{ const l = X.leerPatron('F1: 7 cad; 6 pb\nF2 a F4 (6): 6 pb\nF5: BLANCO 2 pb, NEGRO 3 pb en el mismo punto, BLANCO 3 pb\nF6: 11 cad y 10 pd; 8 pb; 11 cad y 10 pd', 'BLANCO', col, true); ok(l.length === 5 && l.tiras === 10, 'patrón en filas');
+  const d = M.desdeVueltas({nombre: 'f', vueltas: l, filas: true, tiras: 10}, m), t = d.vueltas.map(v => v.texto).join('\n'), l2 = X.leerPatron(t, 'BLANCO', col, true); piezas++;
+  ok(l2.tiras === 10 && l2.map(v => v.ops + '|' + v.col).join() === l.map(v => v.ops + '|' + v.col).join(), 'ida y vuelta en filas:\n' + t); ok(Math.abs(d.resumen.anchoReal - 3.2) < 1e-9, 'ancho');
+  const g = X.geoFilas(d, c => c); ok(g.q.length === 2 * (6 * 4 + 8 * 2 + 20) && g.q.every(q => q.p.flat().every(isFinite)), 'dibujo en filas');
+  ok(g.q.find(q => q.v === 1 && q.i === 0 && q.n[2] > 0).p.every(p => p[0] > 0) && g.q.find(q => q.v === 2 && q.i === 0 && q.n[2] > 0).p.every(p => p[0] < 0), 'sentido de las filas'); }
+try { X.leerPatron('F1: 2 cad; 1 pb', 'BLANCO', col); ok(false, 'filas en redondo'); } catch (e) { ok(/en filas/.test(e.message), e.message); }
 // el patrón del perrito, pegado como sale en el documento
 const dir = path.join(__dirname, 'pedidos/perrito-vaquita'), ult = fs.readdirSync(dir).filter(f => /^perrito-20cm-v3\.\d+/.test(f)).sort((a, b) => +a.match(/v3\.(\d+)/)[1] - +b.match(/v3\.(\d+)/)[1]).pop();
-fs.readFileSync(path.join(dir, ult), 'utf8').split('<h2>').slice(1).filter(x => /<th>V1</.test(x)).forEach(x => { piezas++; const nom = x.split('</h2>')[0];
-  const t = x.slice(x.indexOf('<table>')).replace(/<\/tr>/g, '\n').replace(/<[^>]+>/g, ' '); try { const l = X.leerPatron(t, 'BLANCO', col); ok(l.length === (x.match(/<th>V/g) || []).length, nom + ': faltan vueltas'); } catch (e) { ok(false, ult + ' ' + nom + ': ' + e.message); } });
+fs.readFileSync(path.join(dir, ult), 'utf8').split('<h2>').slice(1).filter(x => /<th>[VF]1</.test(x)).forEach(x => { piezas++; const nom = x.split('</h2>')[0];
+  const t = x.slice(x.indexOf('<table>')).replace(/<\/tr>/g, '\n').replace(/<[^>]+>/g, ' '); try { const enF = /<th>F1</.test(x), l = X.leerPatron(t, 'BLANCO', col, enF); ok(l.length + (l.tiras ? 1 : 0) === (x.match(/<th>[VF]/g) || []).length && (!enF || l.tiras === 30), nom + ': faltan vueltas'); } catch (e) { ok(false, ult + ' ' + nom + ': ' + e.message); } });
 console.log(fallas ? fallas + ' fallas' : 'Todo bien (' + piezas + ' piezas leídas)'); process.exit(fallas ? 1 : 0);
