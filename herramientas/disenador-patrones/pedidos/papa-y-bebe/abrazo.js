@@ -12,8 +12,8 @@ const info=await p.evaluate(()=>{
   const o=[];for(let k=0;k<K;k++)for(let i=0;i<ns[k];i++){const a=6.2832*i/ns[k],z=6.2832*(i+1)/ns[k],p=[R[k](a),R[k](z),R[k+1](z),R[k+1](a)],m=[0,1,2].map(j=>(p[0][j]+p[2][j])/2);o.push({p,c,n:n3(su(m,R[k].c)),key,v:k+1,i})}return {o,L,K}};
  const papa=S.papa.filter(c=>c.key!=='qpapa12'),nene=S.nene.filter(c=>c.key!=='qnene12'),cp=S.papa.find(c=>c.key==='qpapa12').c,cn=S.nene.find(c=>c.key==='qnene12').c;
  // brazos del bebé: el de adentro hacia el pecho del papá, el de afuera sobre la barriga
- const b1=brazo([[.9,1.95,.2],[1.4,1.6,.8],[1.3,1.5,1.2],[.9,1.6,1.7]],[5,5,5,5,5],cn,'bb1',1.1),b2=brazo([[-.9,1.95,.2],[-1.5,1.5,.6],[-1.4,1.2,1.2],[-.8,1.3,1.6]],[5,5,5,5,5],cn,'bb2',1.1);
- const ry=8*Math.PI/180,rz=-7*Math.PI/180,T=[-3.05,4.1,2.05],g=q=>{let x=q[0]*Math.cos(rz)-q[1]*Math.sin(rz),y=q[0]*Math.sin(rz)+q[1]*Math.cos(rz),z=q[2];const x2=x*Math.cos(ry)+z*Math.sin(ry);return[x2,y,z*Math.cos(ry)-x*Math.sin(ry)]};
+ const b1=brazo([[1.05,2.3,.2],[1.65,1.95,.8],[1.5,1.8,1.4],[.95,1.85,1.75]],[6,6,6,6,6],cn,'bb1',1.1),b2=brazo([[-1.05,2.3,.2],[-1.75,1.8,.6],[-1.6,1.5,1.3],[-.9,1.55,1.75]],[6,6,6,6,6],cn,'bb2',1.1);
+ const ry=8*Math.PI/180,rz=-7*Math.PI/180,T=[-3.05,4,2.1],g=q=>{let x=q[0]*Math.cos(rz)-q[1]*Math.sin(rz),y=q[0]*Math.sin(rz)+q[1]*Math.cos(rz),z=q[2];const x2=x*Math.cos(ry)+z*Math.sin(ry);return[x2,y,z*Math.cos(ry)-x*Math.sin(ry)]};
  const be=nene.concat(b1.o,b2.o).map(c=>({...c,p:c.p.map(q=>g(q).map((v,i)=>v+T[i])),n:c.n&&g(c.n)}));
  const a1=brazo([[-1.55,5.75,.1],[-3.6,5.5,-.6],[-4.6,3.5,-.1],[-3.1,3.72,1.5]],Array(13).fill(6),cp,'pa1',1.15),a2=brazo([[1.6,5.75,.2],[2.6,5,.9],[1.3,4.3,2.5],[-1.75,4.6,2.8]],Array(13).fill(6),cp,'pa2',1.15);
  const todo=papa.concat(be,a1.o,a2.o);LRVisor3D.armar=()=>todo;const cv=document.createElement('canvas');cv.id='mio';cv.style.cssText='position:fixed;inset:0;width:900px;height:860px;z-index:99999;background:linear-gradient(#fbf0f7,#eeeefc)';document.body.append(cv);window.H=(window.LRHilo3D||window.LRHilo).crear(cv);H.mostrar([]);return [a1.L,a2.L,b1.L,b2.L]});console.log('largos cm',info.map(x=>x.toFixed(1)).join(' '));
