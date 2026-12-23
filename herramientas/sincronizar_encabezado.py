@@ -26,19 +26,19 @@ MENUS = {
                 ('Personaliza el tuyo', 'personaliza.html', 'crochet'), ('Rosina: regalos e ideas', 'universo-rosina.html', 'universo')],
     # páginas comunes (contacto, preguntas, políticas, cuenta, Revista): menú de marca con las tres casas
     'comun': [('Tienda de amigurumis', 'index.html', 'crochet'), ('Mercería', 'merceria/', 'merceria'),
-              ('Academy', 'academy/', 'academy'), ('Revista', 'revista.html', 'comun'), ('Sobre nosotras', 'sobre-nosotras.html', 'comun'), ('Rosina: regalos e ideas', 'universo-rosina.html', 'universo')],
+              ('Academy', 'academy/', 'academy'), ('Revista', 'revista.html', 'comun'), ('Rosina: regalos e ideas', 'universo-rosina.html', 'universo')],
     # Solo categorías que tienen productos en el inventario (8-oct-2026: hoy solo Lanas). Cuando se carguen Hilos, Agujas, Herrajes,
     # Accesorios o Relleno al ERP, agregar aquí su enlace (merceria/catalogo/#<categoria>-merceria) y en MOVIL['merceria'] y PIE.
     'merceria': [('Catálogo', 'merceria/catalogo/', 'merceria'), ('Paleta de colores', 'merceria/paleta-de-colores/', 'merceria'),
                  ('Tienda física', 'merceria/tienda-fisica/', 'merceria'),
                  ('Cómo comprar', 'merceria/como-comprar/', 'merceria'),
-                 ('Sobre nosotras', 'sobre-nosotras.html', 'merceria'),
-                 ('Ayuda', 'merceria/preguntas-frecuentes/', 'merceria'), ('Rosina: lanas e ideas', 'merceria/rosina/', 'universo')],
+                 # «Sobre nosotras» y «Ayuda» solo en las tres rayitas (pedido de Jennifer, 23-dic-2026)
+                 ('Rosina: lanas e ideas', 'merceria/rosina/', 'universo')],
     'agenda': [('Mi agenda', 'agenda-rosina.html', 'agenda'), ('Aprende y compra', 'agenda-rosina.html#aprende-compra', 'agenda'),
-               ('Material gratis de Rosina', 'recursos-rosina.html', 'agenda'), ('Sobre nosotras', 'sobre-nosotras.html', 'agenda')],   # sin «Ayuda» (pedido de Sara, 30-oct)
+               ('Material gratis de Rosina', 'recursos-rosina.html', 'agenda')],   # sin «Ayuda» (pedido de Sara, 30-oct)
     'academy': [('Talleres y clases', 'academy/talleres/', 'academy'),
                 ('Revista', 'revista.html?casa=academy', 'academy'),
-                ('Sobre Academy', 'academy/sobre-academy/', 'academy'), ('Sobre nosotras', 'sobre-nosotras.html', 'academy'),
+                ('Sobre Academy', 'academy/sobre-academy/', 'academy'),
                 ('Rosina: tutoriales y recursos', 'academy/rosina/', 'universo')],
 }
 
