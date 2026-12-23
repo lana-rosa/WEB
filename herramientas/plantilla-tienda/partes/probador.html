@@ -1,0 +1,139 @@
+<title>Probador de estilo</title>
+<meta name="claude:search" content="Probador para diseñar una tienda pequeña de jabones: se eligen colores, letra, forma de los botones, textos, fotos y secciones, y la tienda cambia al instante en vista de celular o computador. Al final da el texto para copiar en la configuración.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*FUENTES*/
+:root{color-scheme:light;--t:#24242b;--b:#d4d4dc;--f:#f2f2f5}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#dcdce3;color:var(--t);font:400 16px/1.45 "Hanken Grotesk",system-ui,sans-serif}
+.app{display:grid;grid-template-columns:370px minmax(0,1fr);height:100%}
+.lado{background:#fff;overflow:auto;padding:22px max(18px,env(safe-area-inset-left,0px));border-right:1px solid var(--b)}
+h1{font-size:26px;line-height:1.1;margin:0 0 6px}h2{font-size:17px;margin:26px 0 10px}p{margin:0 0 10px}
+label{display:block;font-weight:700;margin-bottom:12px}
+input[type=text],textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #9a9aa6;border-radius:8px;font:400 16px "Hanken Grotesk",sans-serif;color:var(--t);background:#fff}
+input[type=file]{display:block;width:100%;margin-top:6px;font:400 15px "Hanken Grotesk",sans-serif}
+button{font:700 15px "Hanken Grotesk",sans-serif;min-height:44px;padding:8px 14px;border:1px solid #9a9aa6;border-radius:8px;background:#fff;color:var(--t);cursor:pointer}
+button:hover{background:var(--f)}button[aria-pressed=true]{background:var(--t);color:#fff;border-color:var(--t)}
+:focus-visible{outline:3px solid #3355dd;outline-offset:2px}
+.op{display:flex;flex-wrap:wrap;gap:8px}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pal button{display:flex;flex-direction:column;gap:6px;padding:8px;text-align:left}.pal i{display:flex;height:30px;border-radius:5px;overflow:hidden;width:100%}.pal b{flex:1}
+.col{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:12px}.col label{display:flex;align-items:center;gap:10px;margin:0;font-weight:400;min-height:48px}.col input{width:44px;height:44px;flex:none;padding:0;border:0;background:none;cursor:pointer}
+.sec{list-style:none;margin:0;padding:0}.sec li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--b)}.sec label{flex:1;margin:0;font-weight:400;display:flex;gap:10px;align-items:center;min-height:46px}.sec input{width:20px;height:20px}.sec button{width:44px;padding:0;border:0}
+#aviso{background:#ffe7a8;border-radius:8px;padding:12px}
+#txt{font:14px/1.45 ui-monospace,monospace;height:190px}
+.vista{display:flex;flex-direction:column;min-width:0;min-height:0}.barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px}.barra select{min-height:44px;padding:0 10px;border:1px solid #9a9aa6;border-radius:8px;background:#fff;color:var(--t);font:700 16px "Hanken Grotesk",sans-serif}.barra span{margin-left:auto;font-size:14px}
+.marco{flex:1;min-height:0;overflow:auto;padding:0 16px 16px}
+#tienda{display:block;container-type:inline-size;background:#fff;margin:auto;overflow:clip;box-shadow:0 4px 22px rgba(0,0,0,.18)}#tienda.cel{width:390px;max-width:100%}
+#cambia{display:none}
+[hidden]{display:none!important}
+@media(max-width:900px){#cambia{display:block;position:fixed;z-index:5;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom,0px));min-height:52px;background:var(--t);color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35)}.app{padding-bottom:84px}.app:not(.ver) .vista,.app.ver .lado{display:none}html,body{height:auto}.app{display:block}.lado{border:0;padding-inline:max(16px,env(safe-area-inset-left,0px))}.marco{overflow:visible;padding-inline:max(8px,env(safe-area-inset-left,0px))}.barra span{margin:0}}
+</style>
+<div class="app">
+<div class="lado">
+<h1>Dale tu estilo a la tienda</h1>
+<p>Cambia lo que quieras y mira cómo queda. Al final copia el resultado y pégalo tú misma en tu página.</p>
+<h2>Colores</h2>
+<div class="pal" id="pal"></div><div class="col" id="col"></div>
+<p id="aviso" role="status" hidden></p>
+<h2>Letra de los títulos</h2><div class="op" id="letra"></div>
+<h2>Forma de botones y fotos</h2><div class="op" id="forma"></div>
+<h2>Textos</h2>
+<label>Nombre<input type="text" id="NOMBRE_TIENDA"></label>
+<label>Frase grande<input type="text" id="FRASE_TIENDA"></label>
+<label>Final de la frase, en color<input type="text" id="FRASE_RESALTADA"></label>
+<label>Qué vendes<textarea id="DESCRIPCION_TIENDA" rows="3"></textarea></label>
+<label>Tu historia<textarea id="SOBRE_TEXTO" rows="4"></textarea></label>
+<h2>Fotos de prueba</h2>
+<p>Solo se ven aquí, en tu pantalla. No se envían ni se guardan.</p>
+<label>Logo<input type="file" accept="image/*" id="LOGO"></label>
+<label>Portada<input type="file" accept="image/*" id="FOTO_PORTADA"></label>
+<label>Cómo los haces<input type="file" accept="image/*" id="FOTO_PROCESO"></label>
+<label>Tu foto<input type="file" accept="image/*" id="FOTO_SOBRE"></label>
+<h2>Páginas</h2><ul class="sec" id="pag"></ul>
+<h2>Partes del inicio</h2><ul class="sec" id="sec"></ul>
+<h2>Tu resultado</h2>
+<p>Toca «Copiar resultado» y guárdalo en una nota. En el paso 2 de la guía abres <b>configuracion.txt</b>, bajas hasta el final, lo pegas y guardas. No hay que borrar nada de arriba: vale lo último que pegues.</p>
+<p>Los textos de ejemplo que no cambies no salen aquí.</p>
+<textarea id="txt" readonly aria-label="Resultado para copiar"></textarea>
+<p class="op" style="margin-top:10px"><button type="button" id="copiar">Copiar resultado</button><button type="button" id="nuevo">Empezar de nuevo</button></p>
+</div>
+<div class="vista"><div class="barra op" role="group" aria-label="Tamaño"><button type="button" data-v="pc" aria-pressed="true">Computador</button><button type="button" data-v="cel" aria-pressed="false">Celular</button><select id="ver" aria-label="Página que estás viendo"></select><span>Productos, precios y opiniones son de ejemplo.</span></div>
+<div class="marco"><div id="tienda"></div></div></div>
+</div>
+<button type="button" id="cambia">Ver cómo queda</button>
+<script type="application/json" id="datos">/*DATOS*/</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('datos').textContent),$=i=>document.getElementById(i),CL='probador-estilo';
+const COL={COLOR_PRINCIPAL:'Botones',COLOR_ACENTO:'Detalles',COLOR_SUAVE:'Fondo 1',COLOR_SUAVE_2:'Fondo 2',COLOR_TEXTO:'Letra y pie'},CK=Object.keys(COL);
+const PAL={'Hierbas':['#2F6B57','#D9825B','#EEF5F0','#FBEFE6','#2B3330'],'Lavanda':['#65489B','#E0A33E','#F3EFFA','#FDF5E3','#322B3D'],'Avena y miel':['#8A4B16','#E3A93B','#FBF3E4','#F3EBDD','#3A2C20'],'Mar':['#12637F','#F08A6B','#E8F4F7','#FFF0EA','#1F3440'],'Frutos rojos':['#A3264A','#7FA36B','#FCEEF1','#F0F5EC','#3B2830'],'Carbón':['#33383D','#C98B5E','#F1F2F3','#F7EFE8','#1E2124']};
+const TX=['NOMBRE_TIENDA','FRASE_TIENDA','FRASE_RESALTADA','DESCRIPCION_TIENDA','SOBRE_TEXTO'],FO=['LOGO','FOTO_PORTADA','FOTO_PROCESO','FOTO_SOBRE'];
+const NS={confianza:'Franja de ventajas',categorias:'Categorías',destacados:'Productos destacados',proceso:'Paso a paso',encargos:'Encargos y eventos',sobre:'Tu historia',blog:'Lo nuevo del blog',opiniones:'Opiniones',preguntas:'Preguntas frecuentes',cierre:'Cierre con WhatsApp'};
+const NP={blog:'Blog',sobre:'Quiénes somos',personaliza:'Personaliza',aprende:'Aprende y glosario',precios:'Precios'},NV={inicio:'Inicio',tienda:'Tienda',...NP,articulo:'Un artículo'};let ver='inicio';
+const inicial=()=>{const e={pag:Object.keys(NP),LETRA_TITULOS:D.base.LETRA_TITULOS,FORMA:D.base.FORMA,sec:Object.keys(NS).map(s=>[s,true])};for(const k of [...CK,...TX])e[k]=D.base[k]||'';return e};
+let e=inicial(),fotos={};
+try{const g=JSON.parse(localStorage.getItem(CL));if(g&&Array.isArray(g.sec)){for(const k of [...TX])if(typeof g[k]==='string')e[k]=g[k];for(const k of CK)if(/^#[0-9A-F]{6}$/i.test(g[k]))e[k]=g[k];if(Array.isArray(g.pag))e.pag=Object.keys(NP).filter(x=>g.pag.includes(x));if(D.letras[g.LETRA_TITULOS])e.LETRA_TITULOS=g.LETRA_TITULOS;if(D.formas[g.FORMA])e.FORMA=g.FORMA;const v=g.sec.filter(x=>Array.isArray(x)&&NS[x[0]]);if(new Set(v.map(x=>x[0])).size===Object.keys(NS).length)e.sec=v}}catch(x){}
+const esc=t=>String(t).replace(/[&<>"'{]/g,c=>'&#'+c.charCodeAt(0)+';');
+const raiz=$('tienda').attachShadow({mode:'open'});
+const PR=[['Jabón de ejemplo','Jabones','$10.000'],['Otro jabón','Jabones','$12.000'],['Kit de ejemplo','Kits','$30.000'],['Regalo de ejemplo','Regalos','$25.000']];
+const foto='<div class="foto">'+D.jabon+'</div>';
+function pintar(){
+  const c={...D.base,...e},si=new Set(['ABIERTA','PEDIDOS','SIN_PAGO']);
+  for(const f of FO){c[f]='';si.add(fotos[f]?f:'SIN_'+f)}
+  if(c.FRASE_RESALTADA.trim())si.add('FRASE_RESALTADA');for(const x of ['ANUNCIOS','INSTAGRAM','FACEBOOK','TIKTOK','YOUTUBE','MAPA','MEDIOS_PAGO','ENVIOS','RECOGER'])if(c[x])si.add(x);si.add('REDES');
+  const hay=x=>e.pag.includes(x)&&(x!=='sobre'||e.SOBRE_TEXTO.trim());for(const x in NP)si.add((hay(x)?'':'SIN_')+'PAG_'+x.toUpperCase());
+  const lib=x=>!NP[x]&&x!=='articulo'||hay(x==='articulo'?'blog':x);if(!lib(ver))ver='inicio';
+  $('ver').replaceChildren(...Object.keys(NV).filter(lib).map(x=>new Option(NV[x],x,false,x===ver)));
+  const sec=e.sec.filter(s=>s[1]&&(s[0]!=='sobre'||e.SOBRE_TEXTO.trim())&&(s[0]!=='blog'||hay('blog'))).map(s=>s[0]);
+  if(sec.includes('opiniones'))si.add('VER_OPINIONES');
+  let h=D.cuerpo.replace('[[CONTENIDO]]',()=>D.paginas[ver]).replace('[[SECCIONES]]',()=>sec.map(s=>D.secciones[s]).join(''));
+  h=h.replace(/<!--CADA:(\w+)-->([^]*?)<!--FINCADA:\1-->/g,(m,k,t)=>c[k].split('|').map(x=>x.trim()).filter(Boolean).map(x=>t.replace('{{ITEM}}',()=>esc(x))).join(''));
+  for(let a='';a!==h;){a=h;h=h.replace(/<!--SI:(\w+)-->([^]*?)<!--FIN:\1-->/g,(m,k,t)=>si.has(k)?t:'')}
+  for(const f of FO)h=h.replaceAll('/img/{{'+f+'}}',()=>fotos[f]||'');
+  h=h.replace(/\{\{([A-Z_0-9]+)\}\}/g,(m,k)=>esc(c[k]||''));
+  const [rb,rc]=D.formas[e.FORMA],v={...c,TITULOS:'"T-'+e.LETRA_TITULOS+'",serif',TITULOS_PESO:D.letras[e.LETRA_TITULOS],RADIO_BOTON:rb,RADIO_CAJA:rc};
+  const css=D.css.replace('Titulos,{{TITULOS}}','{{TITULOS}}').replace(/\{\{([A-Z_0-9]+)\}\}/g,(m,k)=>v[k]);
+  raiz.innerHTML='<style>'+css+'.encabezado{position:relative}.flotante{display:none}</style><div class="cuerpo">'+h+'</div>';
+  const q=s=>raiz.querySelector(s);
+  const lista=PR.map(p=>'<article class="tarjeta"><a href="#">'+foto+'<h3>'+p[0]+'</h3></a><button type="button" class="redondo favorito" aria-label="Favorito"><svg aria-hidden="true"><use href="#i-corazon"/></svg></button><p class="precio">'+p[2]+'</p><p class="estado si">Disponible</p><button type="button" class="boton">Agregar</button></article>').join('');
+  if(q('#categorias'))q('#categorias').innerHTML=['Jabones','Kits','Regalos'].map(x=>'<a class="categoria" href="#">'+foto+x+'</a>').join('');
+  if(q('#destacados'))q('#destacados').innerHTML=lista;
+  if(q('#productos')){q('#productos').innerHTML=lista;q('#cuantos').textContent=PR.length+' productos';q('#filtros').innerHTML=['Todos','Jabones','Kits','Regalos'].map((x,n)=>'<button type="button" class="categoria" aria-pressed="'+!n+'">'+foto+x+'</button>').join('')}
+  if(q('#precios'))q('#precios').innerHTML=['Jabones','Kits','Regalos'].map(c=>'<table class="lista-precios"><caption>'+c+'</caption><tbody>'+PR.filter(p=>p[1]===c).map(p=>'<tr><td><a href="#">'+p[0]+'</a></td><td>'+p[2]+'</td></tr>').join('')+'</tbody></table>').join('');
+  const act=q('nav a[href="'+(ver==='inicio'?'/':'/'+(ver==='articulo'?'blog':ver)+'/')+'"]');if(act)act.setAttribute('aria-current','page');
+  aviso();
+  const una=t=>t.replace(/\s+/g,' ').trim();
+  $('txt').value=[...TX.filter(k=>e[k]!==(D.base[k]||'')),...CK,'LETRA_TITULOS','FORMA'].map(k=>k+' = '+una(e[k])).concat('PAGINAS = '+e.pag.join(', '),'SECCIONES = '+e.sec.filter(s=>s[1]).map(s=>s[0]).join(', ')).join('\n');
+  try{localStorage.setItem(CL,JSON.stringify(e))}catch(x){}
+}
+raiz.addEventListener('click',x=>{const a=x.target.closest('a');if(a){x.preventDefault();const r=a.getAttribute('href').split(/[?#]/)[0],n=r==='/'?'inicio':/^\/blog\/./.test(r)?'articulo':r.replace(/\//g,'');if(D.paginas[n]){ir(n);return}}if(x.target.closest('.abrir-menu'))raiz.querySelector('nav').classList.toggle('abierto')});
+raiz.addEventListener('submit',x=>x.preventDefault());
+const ir=n=>{ver=n;pintar();const m=document.querySelector('.marco');m.scrollTop=0;if(m.scrollHeight<=m.clientHeight)scrollTo(0,0)};$('ver').onchange=()=>ir($('ver').value);
+const luz=h=>{const [r,g,b]=[1,3,5].map(i=>{const x=parseInt(h.substr(i,2),16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const con=(a,b)=>{const [x,y]=[luz(a),luz(b)].sort((m,n)=>m-n);return (y+.05)/(x+.05)};
+function aviso(){const f=['#FFFFFF',e.COLOR_SUAVE,e.COLOR_SUAVE_2],m=k=>Math.min(...f.map(x=>con(e[k],x))),t=[];
+  if(m('COLOR_PRINCIPAL')<4.5)t.push('El color de los botones se lee mal. Hazlo más oscuro, o aclara los fondos.');if(m('COLOR_TEXTO')<7)t.push('La letra necesita ser más oscura.');
+  $('aviso').textContent=t.join(' ');$('aviso').hidden=!t.length}
+function opciones(id,k,lista,fn){$(id).replaceChildren(...lista.map(x=>{const b=document.createElement('button');b.type='button';b.textContent=x[0].toUpperCase()+x.slice(1).replace('clasica','clásica');if(x==='clasica')b.textContent='Clásica';fn(b,x);b.onclick=()=>{e[k]=x;controles();pintar()};b.setAttribute('aria-pressed',e[k]===x);return b}))}
+function controles(){
+  $('pal').replaceChildren(...Object.entries(PAL).map(([n,p])=>{const b=document.createElement('button');b.type='button';b.innerHTML='<i>'+p.map(x=>'<b style="background:'+x+'"></b>').join('')+'</i>';b.append(n);b.setAttribute('aria-pressed',CK.every((k,i)=>e[k].toUpperCase()===p[i]));b.onclick=()=>{CK.forEach((k,i)=>e[k]=p[i]);controles();pintar()};return b}));
+  $('col').replaceChildren(...CK.map(k=>{const l=document.createElement('label'),i=document.createElement('input');i.type='color';i.id=k;i.value=e[k];i.oninput=()=>{e[k]=i.value.toUpperCase();pintar()};l.append(i,COL[k]);return l}));
+  opciones('letra','LETRA_TITULOS',Object.keys(D.letras),(b,x)=>{b.style.fontFamily='"T-'+x+'"';b.style.fontWeight=D.letras[x]});
+  opciones('forma','FORMA',Object.keys(D.formas),(b,x)=>{b.style.borderRadius=D.formas[x][0]});
+  for(const k of TX)$(k).value=e[k];
+  $('pag').replaceChildren(...Object.keys(NP).map(k=>{const li=document.createElement('li'),l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id='p-'+k;i.checked=e.pag.includes(k);i.onchange=()=>{e.pag=Object.keys(NP).filter(x=>x===k?i.checked:e.pag.includes(x));pintar()};l.append(i,NP[k]);li.append(l);return li}));
+  $('sec').replaceChildren(...e.sec.map((s,n)=>{const li=document.createElement('li'),l=document.createElement('label'),i=document.createElement('input');i.type='checkbox';i.id='s-'+s[0];i.checked=s[1];i.onchange=()=>{s[1]=i.checked;pintar()};l.append(i,NS[s[0]]);li.append(l);
+    for(const [d,t,a] of [[-1,'↑','Subir '],[1,'↓','Bajar ']]){const b=document.createElement('button');b.type='button';b.textContent=t;b.id=s[0]+d;b.setAttribute('aria-label',a+NS[s[0]]);b.disabled=!e.sec[n+d];b.onclick=()=>{[e.sec[n],e.sec[n+d]]=[e.sec[n+d],e.sec[n]];controles();pintar();$(s[0]+d).focus()};li.append(b)}return li}));
+}
+for(const k of TX)$(k).oninput=()=>{e[k]=$(k).value;pintar()};
+for(const k of FO)$(k).onchange=()=>{const f=$(k).files[0];if(!f){delete fotos[k];return pintar()}const r=new FileReader();r.onload=()=>{fotos[k]=r.result;pintar()};r.readAsDataURL(f)};
+for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>tamano(b.dataset.v);
+// «Computador» siempre se arma a 1200 px y se encoge para caber, así se ve el diseño real de computador
+let vista='';function tamano(v){vista=v;const t=$('tienda'),caja=document.querySelector('.marco'),s=getComputedStyle(caja),w=caja.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);t.className=v;t.style.width=v==='pc'&&w<1200?'1200px':'';t.style.zoom=v==='pc'&&w>0&&w<1200?w/1200:'';document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
+const mide=new ResizeObserver(()=>tamano(vista||(innerWidth<=900?'cel':'pc')));mide.observe(document.querySelector('.marco'));
+$('copiar').onclick=async()=>{const b=$('copiar');try{await navigator.clipboard.writeText($('txt').value);b.textContent='Copiado ✓'}catch(x){$('txt').focus();$('txt').select();b.textContent='Selecciónalo y cópialo'}setTimeout(()=>b.textContent='Copiar resultado',2200)};
+$('cambia').onclick=()=>{const v=document.querySelector('.app').classList.toggle('ver');$('cambia').textContent=v?'Seguir eligiendo':'Ver cómo queda';scrollTo(0,0)};
+let seguro;$('nuevo').onclick=()=>{const b=$('nuevo');if(!seguro){b.textContent='¿Borrar tus cambios?';seguro=setTimeout(()=>{seguro=0;b.textContent='Empezar de nuevo'},3500);return}clearTimeout(seguro);seguro=0;b.textContent='Empezar de nuevo';e=inicial();fotos={};for(const k of FO)$(k).value='';controles();pintar()};
+controles();pintar();
+}
+</script>

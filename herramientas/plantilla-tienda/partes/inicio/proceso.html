@@ -1,0 +1,13 @@
+<section class="bloque tono" id="proceso">
+  <div class="dos">
+    <div class="marco"><!--SI:FOTO_PROCESO--><img src="/img/{{FOTO_PROCESO}}" alt="Cómo se hacen los jabones de {{NOMBRE_TIENDA}}" loading="lazy"><!--FIN:FOTO_PROCESO--><!--SI:SIN_FOTO_PROCESO-->[[DIBUJO:proceso]]<!--FIN:SIN_FOTO_PROCESO--></div>
+    <div><p class="antetitulo">Paso a paso</p><h2>Así llega a tus manos</h2><p>Preparamos cada pedido en {{TIEMPO_PREPARACION}}. La entrega toma {{TIEMPO_ENTREGA}}.</p></div>
+  </div>
+  <ol class="pasos">
+    <li><h3>Eliges</h3><p>Agrega lo que te guste al carrito.</p></li>
+    <!--SI:PAGO--><li><h3>Pagas</h3><p>En la página o, si prefieres, pides por WhatsApp.</p></li>
+    <li><h3>Preparamos</h3><p>Alistamos y empacamos tu pedido.</p></li><!--FIN:PAGO--><!--SI:SIN_PAGO--><li><h3>Nos escribes</h3><p>Tu pedido se abre listo en WhatsApp.</p></li>
+    <li><h3>Confirmamos</h3><p>Te decimos el envío y cómo pagar.</p></li><!--FIN:SIN_PAGO-->
+    <li><h3>Lo recibes</h3><p>Sale empacado hacia tu casa.</p></li>
+  </ol>
+</section>

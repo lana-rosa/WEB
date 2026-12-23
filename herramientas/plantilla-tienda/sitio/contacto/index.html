@@ -1,0 +1,26 @@
+<!--PAGINA {"titulo":"Contacto | {{NOMBRE_TIENDA}}","descripcion":"Escríbele a {{NOMBRE_TIENDA}} por WhatsApp o por correo. Horario, envíos y formas de pago.","ruta":"/contacto/"}-->
+<section class="bloque">
+  <p class="antetitulo">Contacto</p><h1>Escríbenos</h1>
+  <p class="entrada">Nuestro horario: {{HORARIO}}</p>
+  <div class="fichas">
+    <div><h2>WhatsApp</h2><p>Pedidos, dudas y comprobantes de pago.</p><p><a href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener">{{WHATSAPP_VISIBLE}}</a></p></div>
+    <div><h2>Correo</h2><p>Cambios, datos personales y alianzas.</p><p><a href="mailto:{{CORREO}}">{{CORREO}}</a></p></div>
+    <div><h2>Dónde estamos</h2><p>{{CIUDAD}}, Colombia</p><!--SI:MAPA--><p><a href="{{MAPA}}" target="_blank" rel="noopener">Ver en Google Maps</a></p><!--FIN:MAPA--></div>
+    <!--SI:REDES--><div><h2>Redes</h2><p>Productos nuevos y cómo los hacemos.</p><p class="fila"><!--SI:INSTAGRAM--><a href="{{INSTAGRAM}}" target="_blank" rel="noopener">Instagram</a><!--FIN:INSTAGRAM--><!--SI:FACEBOOK--><a href="{{FACEBOOK}}" target="_blank" rel="noopener">Facebook</a><!--FIN:FACEBOOK--><!--SI:TIKTOK--><a href="{{TIKTOK}}" target="_blank" rel="noopener">TikTok</a><!--FIN:TIKTOK--><!--SI:YOUTUBE--><a href="{{YOUTUBE}}" target="_blank" rel="noopener">YouTube</a><!--FIN:YOUTUBE--></p></div><!--FIN:REDES-->
+  </div>
+</section>
+<section class="bloque tinte"><div class="dos arriba">
+  <div><h2>¿Con qué te ayudamos?</h2>
+    <ul class="lista">
+      <li><strong>Comprar:</strong> elige en la <a href="/tienda/">tienda</a> y envía tu carrito.</li>
+      <!--SI:PAG_PERSONALIZA--><li><strong>Encargos y eventos:</strong> cuéntanos en <a href="/personaliza/">Personaliza</a>.</li><!--FIN:PAG_PERSONALIZA-->
+      <li><strong>Un pedido que ya hiciste:</strong> escríbenos con la fecha y a nombre de quién está.</li>
+      <li><strong>Cambios y garantía:</strong> mira las <a href="/politicas/#cambios">políticas</a>.</li>
+      <li><strong>Otras dudas:</strong> revisa las <a href="/preguntas-frecuentes/">preguntas frecuentes</a>.</li>
+    </ul></div>
+  <div><h2>Envíos y pagos</h2>
+    <p>Preparamos los pedidos en {{TIEMPO_PREPARACION}}. La entrega toma {{TIEMPO_ENTREGA}}.</p>
+    <!--SI:ENVIOS--><ul><!--CADA:ENVIOS_TEXTO--><li>{{ITEM}}</li><!--FINCADA:ENVIOS_TEXTO--></ul><!--FIN:ENVIOS-->
+    <!--SI:RECOGER--><p><strong>Recoger gratis:</strong> {{RECOGER}}.</p><!--FIN:RECOGER-->
+    <!--SI:MEDIOS_PAGO--><p><strong>Recibimos:</strong> {{MEDIOS_PAGO_TEXTO}}.</p><!--FIN:MEDIOS_PAGO--></div>
+</div></section>

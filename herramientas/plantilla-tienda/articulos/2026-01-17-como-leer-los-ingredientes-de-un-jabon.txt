@@ -1,0 +1,22 @@
+TITULO = Cómo leer los ingredientes de un jabón
+RESUMEN = Qué mirar en la etiqueta antes de comprar, sobre todo si tienes alergias.
+CATEGORIA = Ingredientes
+FOTO =
+PUBLICAR = no
+---
+La etiqueta te cuenta qué te vas a poner en la piel. No hace falta saber de química para entender lo importante.
+
+## Los nombres raros tienen una razón
+Los cosméticos usan una lista internacional de nombres, llamada INCI. Por eso puedes ver «Olea Europaea Fruit Oil» en vez de aceite de oliva. Es el mismo ingrediente, escrito de una forma que se reconoce en muchos países.
+
+## Busca primero lo que te hace daño
+Si tienes una alergia, revisa la lista completa. Fíjate también en las fragancias y los aceites esenciales: que algo sea natural no quiere decir que no pueda irritar.
+
+## Mira también
+- El peso, para comparar precios.
+- El lote y la fecha.
+- El número de la notificación sanitaria.
+- Las precauciones de uso.
+
+## Prueba en un pedacito de piel
+Si es la primera vez que lo usas, empieza por una zona pequeña. Si se irrita, enjuaga con agua y deja de usarlo. Si la molestia sigue, consulta a tu médico.

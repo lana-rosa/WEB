@@ -1,0 +1,22 @@
+<!--PAGINA {"titulo":"Producto | {{NOMBRE_TIENDA}}","descripcion":"Producto de {{NOMBRE_TIENDA}}.","ruta":"/producto/","ficha":true}-->
+<section class="bloque">
+  <div class="ficha" id="ficha"><p>Cargando…</p></div>
+</section>
+<template id="ficha-extra">
+  <ul class="promesas">
+    <li><strong>Hecho a mano</strong> en {{CIUDAD}}, Colombia</li>
+    <li><strong>Preparación:</strong> {{TIEMPO_PREPARACION}}. <strong>Entrega:</strong> {{TIEMPO_ENTREGA}}</li>
+    <!--SI:MEDIOS_PAGO--><li><strong>Recibimos:</strong> {{MEDIOS_PAGO_TEXTO}}</li><!--FIN:MEDIOS_PAGO-->
+    <li><a href="/politicas/#cambios">Cambios y garantía</a></li>
+  </ul>
+  <!--SI:PAG_PERSONALIZA--><p>¿Lo quieres para un evento o con otro diseño? <a data-personaliza href="/personaliza/">Personalízalo</a></p><!--FIN:PAG_PERSONALIZA-->
+</template>
+<section class="bloque" id="opiniones" hidden>
+  <h2>Opiniones de este producto</h2>
+  <div class="frases"></div>
+</section>
+<section class="bloque tinte" id="parecidos" hidden>
+  <h2>También te puede gustar</h2>
+  <div class="rejilla"></div>
+</section>
+<dialog id="foto-grande" aria-label="Foto ampliada"><button type="button" class="redondo" aria-label="Cerrar foto">✕</button><div></div></dialog>
