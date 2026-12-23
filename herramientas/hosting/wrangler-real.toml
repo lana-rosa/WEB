@@ -1,0 +1,20 @@
+# Sitio REAL en Cloudflare Workers (preparado el 23-dic-2026; NO se ha subido). Sin dominio ni dirección pública a propósito:
+# el dominio se conecta en el panel el día del cambio, con el sí de Jennifer (herramientas/PLAN-MUDANZA-CLOUDFLARE.md, sección 9).
+# Igual a wrangler.toml salvo el nombre y workers_dev. Si cambias uno, cambia el otro.
+name = "lanarosa-web"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+[assets]
+directory = "../../_site"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"
+run_worker_first = ["/*", "!/img/*", "!/css/*", "!/js/*", "!/fonts/*", "!/modelos3d/*"]
+
+[vars]   # datos públicos: los mismos que ya están en js/cuenta.js
+SUPABASE_URL = "https://ngjoognzvehwjtpqwrqe.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2TQ_piaHlSMHa79zjmOOXg_6bEwgkKD"
+CANONICAL_ORIGIN = "https://lanarosacrochet.com"

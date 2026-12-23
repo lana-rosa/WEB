@@ -48,3 +48,24 @@ Texto completo de la regla de GitHub; `.html` en Pages; límite gratis y uso com
 - **En el cambio real (paso 5):** al conectar el dominio al Worker nuevo hay que quitar las dos rutas de `lana-rosa-web-agentes` (si no, el código correría dos veces). No borrar ese Worker: para volver atrás se restauran las rutas junto con el DNS. El límite gratis de peticiones se gasta menos que hoy, porque imágenes, estilos y programas ya no pasan por el código.
 - **Copia subida (23-dic-2026, con el sí de Jennifer):** https://lanarosa-web-prueba.saralmunoz1301.workers.dev (noindex). Token de 30 días, solo Workers Scripts: Edit, en los secretos de GitHub. Comparada con la web: 882 direcciones iguales en estado, destino y contenido salvo `/productos`; 77 productos y carrito bien; velocidad parecida. No se probó en ella el inicio de sesión ni el pago, que dependen del dominio.
 - **Falta para el cambio real (🔴, requiere otro sí de Jennifer):** que ella vea la copia; confirmar límite gratis y uso comercial de Workers; método de verificación de Search Console; captura de los registros DNS; permisos extra del token (rutas y dominio) o hacerlo ella en el panel.
+
+## 9. Preparación del cambio real (23-dic-2026, hilo «Pasar la web a Cloudflare»; 🔴 el cambio NO está aprobado)
+**Confirmado en la documentación oficial**
+- GitHub Pages: no permitido para negocio en línea o tienda; no aparece ninguna excepción por pagar.
+- Workers gratis: 100.000 peticiones al día que pasen por el código (se reinicia a las 7:00 p. m. de Colombia); los archivos estáticos son gratis y sin límite. Plan de pago: mínimo US$5 al mes, 10 millones al mes.
+- Al pasarse del límite, lo que va por `run_worker_first` (nuestras páginas) responde con error 429 hasta el reinicio; no hay cobro automático documentado, la web deja de mostrar páginas. Hoy también existe el límite: `lana-rosa-web-agentes` recibe `/*`.
+- Medido a 390 px, peticiones al dominio por visita, hoy → después: inicio 30 → 2, tienda 46 → 1, Mercería 22 → 1, Personaliza 45 → 1, Revista 30 → 1, agenda 215 → 1. El cambio aleja el límite; no lo empeora.
+- Uso comercial: el contrato de Cloudflare no lo prohíbe en lo gratis. Sí prohíbe (2.2.1 h) procesar o recoger datos de tarjetas en un sitio con servicios gratis. Aquí la tarjeta se escribe en `checkout.wompi.co`, no en la web (`crear-pago-wompi.ts`), así que por lectura propia no aplica; **Cloudflare no lo confirma por escrito**. No poner nunca un formulario de tarjeta propio sin revisar esto. El dominio ya usa Cloudflare gratis o de pago hoy: esta condición no nace con la mudanza.
+
+**No se pudo ver desde aquí:** qué plan tiene la cuenta, cuántas peticiones al día usa y los registros DNS (sin acceso al panel). Jennifer manda capturas.
+
+**Listo:** `herramientas/hosting/wrangler-real.toml` (`lanarosa-web`, sin dirección pública; armado de prueba con `--dry-run` correcto, sin subir). Se arma con `armar_sitio.sh` **sin** `--prueba` (si no, la web real pediría a Google no aparecer).
+
+**Orden propuesto, para volver atrás en minutos**
+1. Capturas de Jennifer: DNS, Workers Routes y Metrics de `lana-rosa-web-agentes`.
+2. 🔴 Subir `lanarosa-web` (sin dominio) y añadir a `publicar-sitio.yml` un trabajo que lo suba en cada publicación: `armar_sitio.sh` y `npx wrangler@4.177.0 deploy -c wrangler-real.toml` en `herramientas/hosting`. **Sin esto, los productos que se actualizan a diario no llegarían a la web nueva.** Renovar la llave (vence hacia el 22-ene-2027).
+3. 🔴 **Etapa A:** en Workers Routes, pasar `lanarosacrochet.com/*` y `www.lanarosacrochet.com/*` de `lana-rosa-web-agentes` a `lanarosa-web`. No se toca el DNS. Volver atrás = devolver las dos rutas. Falta comprobar que las rutas sirvan bien los archivos estáticos: probar antes en un subdominio sin uso.
+4. Revisar según el paso 6 de la sección 4, con una compra real de Jennifer.
+5. 🔴 **Etapa B, dos semanas después:** cambiar las rutas por dominio propio (Custom Domain, lo que Cloudflare recomienda cuando el Worker es el origen), dejar `www` con su redirección y apagar GitHub Pages. Un CNAME existente en ese nombre impide crearlo: mirar la captura.
+
+**Copia de prueba:** subida otra vez el 23-dic desde `5fb85fb` (menú sin recuadros). Comparada con la web: 143 direcciones con el mismo estado y contenido (en `/merceria` solo cambia el cuerpo de la redirección, que nadie ve).
