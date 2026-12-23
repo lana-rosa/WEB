@@ -33,6 +33,8 @@
   Pendiente: explicación del logo, permisos de personas, revisiones de los chats por rol, 8 eventos de mercadeo y feria de Manizales 2027 (Fondo Emprender). Nuevo chat: texto en `herramientas/marketing-agenda/LEEME.md`.
 - **Marketing en LAROVA (cerrado 28-nov):** hecho: `mkt_piezas`, colores por marca, filtro Stories, estadísticas (`mkt_metricas`, `mkt_frecuencia_metricas`, vista `mkt_resultados`; aplicadas 19-nov). Pantalla en `herramientas/borradores/larova/marketing/marketing.html`. Pendiente: probar un CSV real de estadísticas (Jennifer + chat nuevo de Marketing en LAROVA) y vistas de resultados para los chats por rol; permiso por persona ya publicado por ERP Menú. Arranque en `marketing-programacion-esquema.md`.
 
+- **Plantilla de tienda (hermana de Jennifer, 23-dic):** en `herramientas/plantilla-tienda/` (guía `GUIA.md`, SQL para su propio Supabase, pago Wompi opcional probado solo con datos simulados). Es de ella y va a sus propias cuentas; no toca Lana Rosa.
+
 ## Pendiente de Jennifer
 - Google Cloud en **Producción**; prueba real de Drive (dos aparatos) y Calendar; preguntas reales a Rosina.
 - Excel de la Mercería, 34 fotos y decisiones del catálogo; roles para A4b; protección de contraseñas en Supabase.
