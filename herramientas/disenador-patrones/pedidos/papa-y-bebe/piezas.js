@@ -14,8 +14,8 @@ const D={
  ['Cuerpo','cuerpo','1: Mr 6sc\n2: 6inc (12)\n3: (1sc,1inc)*6 (18)\n4-5: 18sc\n6-8: piel claro 18sc\n9: piel claro (1sc,1dec)*6 (12)','blanco'],
  ['Pierna','piernas','1: Mr 6sc\n2: (2sc,1inc)*2 (8)\n3-4: 8sc\n5: (2sc,1dec)*2 (6)','piel claro',{par:1,aj:{x:0.12}}],
  ['Brazo','brazos','1: Mr 6sc\n2-5: 6sc','piel claro',{par:1,aj:{x:-0.1,y:0.25}}],
-['Cabeza','cabeza','1: Mr 6sc\n2: 6inc (12)\n3: (1sc,1inc)*6 (18)\n4: (1sc,1inc,1sc)*6 (24)\n5: (7sc,1inc)*3 (27)\n6: café 8sc, piel claro 11sc, café 8sc\n7: café 7sc, piel claro 13sc, café 7sc\n8: café 6sc, piel claro 15sc, café 6sc\n9: piel claro (7sc,1dec)*3 (24)\n10: piel claro (2sc,1dec)*6 (18)\n11: piel claro (1sc,1dec)*6 (12)','café',{cara:{v:7,mm:5,sep:5,tipo:'bebe'},b:'rizos',bc:'#6b4226'}],
- ['Oreja','orejas-lados','V1: 4 pb','piel claro',{par:1,b:'topito',bc:'#d4a72c',aj:{x:-0.15,y:-0.6}}]]}};
+['Cabeza','cabeza','1: Mr 6sc\n2: 6inc (12)\n3: (1sc,1inc)*6 (18)\n4: (1sc,1inc,1sc)*6 (24)\n5: café 24sc\n6: café 7sc, piel claro 10sc, café 7sc\n7-8: café 6sc, piel claro 12sc, café 6sc\n9: café 5sc, piel claro 14sc, café 5sc\n10: piel claro (2sc,1dec)*6 (18)\n11: piel claro (1sc,1dec)*6 (12)','café',{cara:{v:7,mm:5,sep:4,tipo:'bebe'},b:'rizos',bc:'#6b4226'}],
+ ['Oreja','orejas-lados','V1: 4 pb','piel claro',{par:1,b:'topito',bc:'#d4a72c',aj:{x:-0.32,y:-0.6}}]]}};
 const dl=l=>{const o=[];l.forEach(x=>o.length&&o[o.length-1][1]===x?o[o.length-1][0]++:o.push([1,x]));return o},docs={};let mal=0,nu=0;
 for(const g in D){const d=D[g],piezas=[],escritas={},ajustes={};
  for(const [nom,papel,tx,color,ex={}] of d.r){const id='q'+g+(piezas.length+10);let l;try{l=X.leerPatron(tx,idc(color),n=>{try{return idc(n)}catch(e){return null}},!!ex.ida)}catch(e){mal++;console.log('MAL',g,nom,e.message);continue}nu++;
