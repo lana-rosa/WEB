@@ -300,7 +300,7 @@
     }
     function normalF(v, t) { return normal(Math.max(0, Math.min(an.length - 2, Math.round(v))), t); }
     (detalles || []).forEach(function (d) {
-      if (d.tipo === 'ojo') { var ro = d.mm / 20; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, ro * 0.35), r: ro, color: '#151316' }); }
+      if (d.tipo === 'ojo') { var ro = d.mm / 20; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, ro * (d.hundido ? -0.4 : 0.35)), r: ro, color: '#151316' }); }
       else if (d.tipo === 'nariz') { var rn = d.mm / 26; extras.push({ tipo: 'bola', p: sobre(d.v, d.t, rn * 0.3), r: rn, color: '#1d1a1c', ancho: 1.3 }); }
       else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: d.w || 0.09, color: d.color || '#2b2729' });
       // Bordados de la cara: rubor (cachete rosado), boca y cejas (puntos [v, t] sobre la pieza, con v decimal).
@@ -352,10 +352,13 @@
     anT.forEach(function (a) { if (a.r > rT) rT = a.r; });
     var cabP = piezas.find(function (p) { return p.papel === 'cabeza-persona'; });
     var RhP = cabP ? cabP.geo.radio : 2, HhP = cabP ? cabP.geo.alto : 4, cabPY = Lpie - rT * 0.62 + Ht + HhP * 0.4;
+    var LM = raiz.LRMuneca || (typeof require === 'function' ? require('./muneca3d.js') : null), mun = LM && piezas.some(function (p) { return p.papel === 'piernas-largas'; }) ? LM.poner(piezas) : null; // muñeca de pie con ropa
+    if (mun) { cabezaY = mun.cabezaY; Rh = mun.Rh; }
     var salida = [], aparte = 0;
     piezas.forEach(function (p) {
       var g = p.geo, L = g.alto, r = g.radio, f = [];
-      switch (p.papel) {
+      var dm = mun && mun.piezas[p.key]; if (dm) { g = dm.g; L = 0; f = dm.par ? [mat(0, 0, 0, 0, 0, 0, true), mat(0, 0, 0, 0, 0, 0)] : [mat(0, 0, 0, 0, 0, 0)]; }
+      else switch (p.papel) {
         case 'cuerpo-4': f.push(mat(90 * G, 0, 0, 0, y4, z4)); break; // el comienzo es la cola y el final se cose a la cabeza
         case 'patas-4a': case 'patas-4t':
           var de = p.papel === 'patas-4a', zp = de ? z4 + L4 - r * 0.75 : z4 + r * 0.8;
@@ -439,7 +442,7 @@
           aparte += r + 1.5; f.push(mat(0, 0, 0, (radioEn(anC, Hc * 0.5) || 2) + aparte, 0, 0)); aparte += r;
       }
       // Ajuste a mano (Jennifer acomoda la pieza): subir, separar (en pares, hacia afuera) y adelante.
-      var aj = p.ajuste || {}, par = f.length === 2;
+      var aj = p.ajuste || {}, par = f.length === 2; if (dm && dm.quieta) aj = {}; // la ropa ya se bajó o subió siguiendo el cuerpo
       if (aj.r) f = f.map(function (tr0, ix) { var ar = aj.r * G * (par && ix === 0 ? -1 : 1), cr = Math.cos(ar), sr = Math.sin(ar); return function (q) { return tr0([q[0] * cr + q[2] * sr, q[1], q[2] * cr - q[0] * sr]); }; }); // girar sobre sí misma
       if (aj.g) f = f.map(function (tr0, ix) { // inclinar: gira alrededor de donde se cose (el final de la pieza)
         var piv = tr0([0, L, 0]), an0 = aj.g * G * (par && ix === 0 ? 1 : -1), cg = Math.cos(an0), sg = Math.sin(an0);
