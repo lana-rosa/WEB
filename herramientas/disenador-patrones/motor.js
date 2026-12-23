@@ -103,8 +103,8 @@
   function salen(ops) { var s = 0; ops.forEach(function (o) { s += o === 'salta' ? 0 : o === 'aum3' ? 3 : o.indexOf('aum') === 0 ? 2 : 1; }); return s; }
   // alto de cada punto comparado con el pb (aproximado)
   var ALTO = { pd: 0.45, pb: 1, mpa: 1.45, pa: 2, pad: 2.7 };
-  function altoMedio(ops) { var s = 0, n = 0; ops.forEach(function (o) { if (o === 'salta') return; var k = o === 'aum3' ? 3 : o.indexOf('aum') === 0 ? 2 : 1; n += k; s += k * (ALTO[o.replace('aum-', '')] || 1); }); return n ? s / n : 1; }
-  function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : 1; }); return s; }
+  function altoMedio(ops) { var s = 0, n = 0; ops.forEach(function (o) { if (o === 'salta' || o === 'cad') return; var k = o === 'aum3' ? 3 : o.indexOf('aum') === 0 ? 2 : 1; n += k; s += k * (ALTO[o.replace('aum-', '')] || 1); }); return n ? s / n : 1; }
+  function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : o === 'cad' ? 0 : 1; }); return s; }
 
   // Color de cada punto: base, franjas (vueltas completas) y manchas (puntos seguidos centrados).
   function colorDe(p, v, n, i) {
@@ -168,6 +168,7 @@
   // Pieza escrita a mano, vuelta por vuelta (escrito.js). def: { nombre, vueltas:[{ops, col}], cerrada, plana }
   function desdeVueltas(def, m) {
     var vs = def.vueltas.map(function (f, k) { return { v: k + 1, n: f.col.length, ops: f.ops.slice(), col: f.col.slice(), cierre: f.col.slice(), alto: altoMedio(f.ops) }; });
+    def.vueltas.forEach(function (f, k) { if (f.resto) vs[k].resto = f.resto; }); // puntos sin tejer al final de la vuelta
     if (!def.filas && def.vueltas.length && def.vueltas[0].cad) vs[0].cad = def.vueltas[0].cad; // inicio en óvalo
     if (def.filas && vs.length) { // tejido en filas de ida y vuelta: la F1 va sobre cadenas; «tiras» = pd de cada tira para amarrar
       vs[0].cad = entran(vs[0].ops) + 1;
@@ -184,12 +185,14 @@
       for (var i = 0; i < vu.n; i++) vu.cierre[i] = i + 1 < vu.n ? vu.col[i + 1] : (vueltas[k + 1] ? vueltas[k + 1].col[0] : vu.col[i]);
     });
     vueltas.forEach(function (vu) { vu.texto = textoVuelta(vu); vu.tramos = tramos(vu); });
+    // esquinas: salta puntos o agrega cadenas en la mitad (cola en zigzag); se teje como tubo aplanado
+    var esq = !p.filas && vueltas.some(function (x, k) { return x.ops && (x.ops.indexOf('cad') >= 0 || (k < vueltas.length - 1 && (x.resto || x.ops.indexOf('salta') >= 0))); }); if (esq) plana = true;
     var n = vueltas.map(function (x) { return x.n; }), nmax = Math.max.apply(null, n), vmax = n.indexOf(nmax) + 1;
     return {
       pieza: p, vueltas: vueltas, anchoPunto: anchoPunto, altoVuelta: altoVuelta,
       resumen: {
         vueltas: n.length, maximo: nmax, vueltaMax: vmax,
-        filas: !!p.filas, altoReal: vueltas.reduce(function (s, x) { return s + (x.alto || 1); }, 0) * altoVuelta, ovalo: vueltas[0] && !p.filas && vueltas[0].cad ? (vueltas[0].cad - 2) * anchoPunto : 0,
+        filas: !!p.filas, esquinas: esq, altoReal: vueltas.reduce(function (s, x) { return s + (x.alto || 1); }, 0) * altoVuelta, ovalo: vueltas[0] && !p.filas && vueltas[0].cad ? (vueltas[0].cad - 2) * anchoPunto : 0,
         anchoReal: p.filas ? nmax * anchoPunto : plana ? nmax * anchoPunto / 2 : nmax * anchoPunto / Math.PI,
         plana: plana, cerrada: p.cerrada, rellenar: p.cerrada ? Math.max(2, n.length - 3) : null
       }
@@ -262,7 +265,7 @@
     }
     return bloques.map(function (b, k) {
       var x = comprimir(b.t).replace(/(^|[^\d])1 aum de 3/g, function (_, a) { return a + '3 pb en el mismo punto'; }).replace(/(\d+) salta/g, 'salta $1');
-      return { color: b.c, texto: (k === 0 && vu.cad ? vu.cad + (vu.fila ? ' cad; desde la segunda cadena, ' : ' cad; ') : '') + x + (vu.cad && !vu.fila ? ' alrededor' : '') };
+      return { color: b.c, texto: (k === 0 && vu.cad ? vu.cad + (vu.fila ? ' cad; desde la segunda cadena, ' : ' cad; ') : '') + x + (vu.cad && !vu.fila ? ' alrededor' : '') + (vu.resto && k === bloques.length - 1 ? ', deja ' + vu.resto + ' sin tejer' : '') };
     });
   }
   function textoVuelta(vu) {

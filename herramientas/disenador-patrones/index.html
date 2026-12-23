@@ -236,6 +236,7 @@ details[open]>summary::after{content:'▴'}
           <div class="chips"><button type="button" id="te-poner">Tejer esta vuelta</button><button type="button" class="sec" id="te-quitar">Destejer la última</button><button type="button" class="sec" id="te-cancelar" hidden>Dejarla como estaba</button></div>
           <details><summary>Ayuda y final de la pieza</summary>
             <p class="nota" style="margin-top:0">Dos colores en una vuelta: escribe el color antes de los puntos, <b>blanco 3 pb, negro 2 pb, blanco 7 pb</b>. Para corregir una vuelta, tócala en la lista.</p>
+            <p class="nota">Para hacer esquinas (cola en zigzag): <b>4 pb, salta 20, 4 pb</b> angosta la pieza y <b>8 pb, 9 cad</b> la alarga. Si una vuelta no se termina, escribe al final <b>deja 4 sin tejer</b>.</p>
             <div class="campos" id="te-tiras-caja" style="margin-top:10px" hidden><label class="full" for="te-tiras">Tiras para amarrar: puntos de cada una (0 = sin tiras)<input id="te-tiras" type="number" inputmode="numeric" min="0" max="120" step="1" value="0"></label></div>
             <div class="chips" id="te-remates">
               <label class="check"><input id="te-cerrada" type="checkbox"> Se cierra al final</label>
@@ -339,7 +340,7 @@ details[open]>summary::after{content:'▴'}
         <label for="papel">¿Qué es en el muñeco?<select id="papel">
           <option value="cabeza">Cabeza</option><option value="cuerpo">Cuerpo</option><option value="hocico">Hocico</option>
           <option value="orejas-caidas">Orejas caídas (par)</option><option value="orejas-paradas">Orejas paradas (par)</option>
-          <option value="brazos">Brazos a los lados (par)</option><option value="brazos-frente">Brazos al frente (par)</option><option value="piernas">Piernas sentado (par)</option><option value="pies">Pies para pararse (par)</option><option value="cola">Cola</option>
+          <option value="brazos">Brazos a los lados (par)</option><option value="brazos-frente">Brazos al frente (par)</option><option value="piernas">Piernas sentado (par)</option><option value="pies">Pies para pararse (par)</option><option value="cola">Cola</option><option value="cola-plana">Cola plana o en zigzag (parada atrás)</option>
           <option value="otra">Otra (va aparte)</option></select></label>
         <label class="check" id="lab-cerrada" for="cerrada" style="align-self:end"><input id="cerrada" type="checkbox"> Se cierra al final</label>
       </div>
@@ -545,13 +546,13 @@ function conPintura(it) {
 }
 // Piezas escritas a mano: E.escritas[clave] = {filas:[{o:'1 pb,1 aum', c:'[[2,"id"]]'}], cerrada, plana, nueva}
 const corrido = (l, f) => { const r = []; l.forEach(x => { const u = r[r.length - 1]; if (u && u[1] === x) u[0]++; else r.push([1, x]); }); return f(r); };
-const guardaFila = (f, aId) => ({o: corrido(f.ops, r => r.map(x => x.join(' ')).join(',')), c: corrido(f.col.map(aId), JSON.stringify), ...(f.cad && !f.fila ? {k: f.cad} : {})});
-const abreFila = f => { const ops = [], col = []; f.o.split(',').forEach(x => { const [n, o] = x.split(' '); for (let i = 0; i < +n; i++) ops.push(o); }); JSON.parse(f.c).forEach(([n, id]) => { for (let i = 0; i < n; i++) col.push(id); }); return {ops, col, cad: f.k}; };
+const guardaFila = (f, aId) => ({o: corrido(f.ops, r => r.map(x => x.join(' ')).join(',')), c: corrido(f.col.map(aId), JSON.stringify), ...(f.cad && !f.fila ? {k: f.cad} : {}), ...(f.resto ? {r: f.resto} : {})});
+const abreFila = f => { const ops = [], col = []; f.o.split(',').forEach(x => { const [n, o] = x.split(' '); for (let i = 0; i < +n; i++) ops.push(o); }); JSON.parse(f.c).forEach(([n, id]) => { for (let i = 0; i < n; i++) col.push(id); }); return {ops, col, cad: f.k, resto: f.r}; };
 const escrita = k => (E.escritas || {})[k];
 function conEscrita(it) {
   const w = escrita(it.key); if (!w) return it;
   const filas = w.filas.map(abreFila), mapa = mapaDe([...new Set(filas.flatMap(f => f.col))]), ult = filas.length ? filas[filas.length - 1].col.length : 0;
-  const res = filas.length ? M.desdeVueltas({nombre: it.nombre, plana: w.plana, filas: !!w.ida, tiras: w.tiras || 0, cerrada: w.cerrada && filas.length > 2 && ult <= 12, vueltas: filas.map(f => ({ops: f.ops, cad: f.cad, col: f.col.map(etiqueta)}))}, E.muestra) : null;
+  const res = filas.length ? M.desdeVueltas({nombre: it.nombre, plana: w.plana, filas: !!w.ida, tiras: w.tiras || 0, cerrada: w.cerrada && filas.length > 2 && ult <= 12, vueltas: filas.map(f => ({ops: f.ops, cad: f.cad, resto: f.resto, col: f.col.map(etiqueta)}))}, E.muestra) : null;
   return Object.assign({}, it, {res, mapa, error: null, escrita: true});
 }
 const itemsBase = items;
@@ -672,7 +673,7 @@ function render() {
   const r = resultado, s = r.resumen, cm = x => x.toFixed(1).replace('.', ',');
   ver3d();
   $('datos').innerHTML = [
-    [s.vueltas, 'vueltas'], [s.maximo, 'puntos en la vuelta más ancha'], [cm(s.anchoReal) + ' cm', s.filas ? 'de ancho' : s.plana ? 'de ancho (aplanada)' : 'de ancho (rellena)'], ...(s.filas ? [[cm(s.altoReal) + ' cm', 'de alto']] : [])
+    [s.vueltas, 'vueltas'], [s.maximo, 'puntos en la vuelta más ancha'], [cm(s.anchoReal) + ' cm', s.filas ? 'de ancho' : s.plana ? 'de ancho (aplanada)' : 'de ancho (rellena)'], ...(s.filas || s.esquinas ? [[cm(s.altoReal) + ' cm', 'de alto']] : [])
   ].map(([a, b]) => `<div class="dato"><b>${a}</b><span>${b}</span></div>`).join('');
   $('consejo').textContent = `Mide con la regla en la V${s.vueltaMax}: unos ${cm(s.anchoReal)} cm de ancho. Las medidas son aproximadas; si te da distinto, ajusta tu muestra en el menú.`
     + (s.cerrada ? ` Rellena antes de la V${s.rellenar} y cierra al final.` : s.filas ? ' ' + GIRA : ' Queda abierta para coser; deja una hebra larga.');
@@ -730,7 +731,7 @@ const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franja
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
 function listaVer() {
   return (modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
-    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}))
+    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles)}))
     .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l);
 }
 // Pata trasera que empieza por la punta del pie y queda abierta: la punta va adelante y el empeine arriba
@@ -815,7 +816,7 @@ const buscaHilo = nombre => {
 };
 const filasDe = k => escrita(k).filas;
 const puntosDe = f => abreFila(f).col.length;
-const antesDe = (k, v) => v > 1 ? puntosDe(filasDe(k)[v - 2]) : null; // puntos de la vuelta anterior a la V v
+const antesDe = (k, v) => v > 1 ? puntosDe(filasDe(k)[v - 2]) + (filasDe(k)[v - 2].r || 0) : null; // puntos de la vuelta anterior a la V v
 function tejer(it) {
   const puede = !enDino(); if (!puede || !escrita(it.key)) { escribiendo = false; }
   if (!escribiendo) pegando = false;
@@ -835,7 +836,7 @@ function tejer(it) {
     : b(`Pareja: ${prev} pb`, prev + ' pb') + [3, 6].filter(k => k <= prev).map(k => b(`+${k} (quedan ${prev + k})`, '+' + k)).join('') + (prev > 6 ? b(`Todo aumentos (${prev * 2})`, prev + ' aum') : '')
       + [3, 6].filter(k => k * 2 <= prev && prev - k >= 5).map(k => b(`−${k} (quedan ${prev - k})`, '-' + k)).join('');
   const cSel = editando ? colEdit || colTejer : colTejer;
-  $('te-color').innerHTML = opcionesColor(cSel); $('te-sw').style.background = (porId[cSel] || {}).hex || '#ccc';
+  $('te-color').innerHTML = opcionesColor(cSel); setTimeout(paletas); $('te-sw').style.background = (porId[cSel] || {}).hex || '#ccc';
   $('te-veces').closest('label').hidden = !!editando; $('te-poner').textContent = editando ? `Cambiar la V${v}` : 'Tejer esta vuelta';
   $('te-quitar').hidden = !!editando || !total; $('te-cancelar').hidden = !editando;
   $('te-remates').hidden = !!w.ida; $('te-tiras-caja').hidden = !w.ida || !total; $('te-tiras').value = w.tiras || 0;
@@ -878,7 +879,7 @@ function ponerVuelta(txt) {
   for (let i = 0; i < veces; i++) {
     const v = filas.length + nuevas.length + 1; let f; try { f = leeVuelta(txt, prev, color, (v % 2) * 0.5); } catch (e) { diceTejer((veces > 1 ? `En la V${v}: ` : '') + e.message, 'mal'); return; }
     if (filas.length + nuevas.length >= 400) { diceTejer('La pieza ya tiene 400 vueltas.', 'mal'); return; }
-    nuevas.push(guardaFila(f, igualId)); prev = f.n;
+    nuevas.push(guardaFila(f, igualId)); prev = f.n + (f.resto || 0);
   }
   filas.push(...nuevas); colTejer = color; terminarPuesta(k, `Tejida la V${filas.length}: ${nTxt(prev)}.`);
 }

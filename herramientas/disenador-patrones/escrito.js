@@ -5,17 +5,18 @@
    buscar(nombre) -> identificador del color, o null. Navegador: window.LREscrito; node: module.exports. */
 (function (raiz) {
   'use strict';
-  var OPS = { pb: 'pb', sc: 'pb', aum: 'aum', aumento: 'aum', aumentos: 'aum', aumtres: 'aum3', inc: 'aum', mpa: 'mpa', hdc: 'mpa', pa: 'pa', dc: 'pa', pad: 'pad', tr: 'pad', pd: 'pd', aummpa: 'aum-mpa', aumpa: 'aum-pa', aumpad: 'aum-pad', salta: 'salta', dism: 'dism', dim: 'dism', disminucion: 'dism', disminuciones: 'dism', dec: 'dism' };
-  var OTROS = { mp: 1, cad: 1, corr: 1, ch: 1 };
+  var OPS = { pb: 'pb', sc: 'pb', aum: 'aum', aumento: 'aum', aumentos: 'aum', aumtres: 'aum3', inc: 'aum', mpa: 'mpa', hdc: 'mpa', pa: 'pa', dc: 'pa', pad: 'pad', tr: 'pad', pd: 'pd', aummpa: 'aum-mpa', aumpa: 'aum-pa', aumpad: 'aum-pad', salta: 'salta', deja: 'deja', cad: 'cad', cadena: 'cad', cadenas: 'cad', dism: 'dism', dim: 'dism', disminucion: 'dism', disminuciones: 'dism', dec: 'dism' };
+  var OTROS = { mp: 1, corr: 1, ch: 1 };
   var sinTilde = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
   // Patrones en inglés (abreviaturas de Estados Unidos) -> las nuestras
   var INGLES = /\b\d*(?:sc|hdc|inc|incdc|inctr|invdec|dec|sl st|rnds?|rows?|rounds?)\b/i;
   var CAB_ING = /^\s*(?:(\d+)\s*(?:(?:[-–—]|to)\s*(\d+)\s*)?(?:rows?|rnds?|rounds?)|(?:rows?|rnds?|rounds?)\s*(\d+)\s*(?:(?:[-–—]|to)\s*(\d+))?)\s*[:.]?\s*/i;
   function deIngles(t) {
-    return t.replace(/(\d)(sc|hdc|dc|tr|sl|inc|invdec|dec|ch)/gi, '$1 $2').replace(/,?\s*\d+\s*sc\s*\(\s*extra[^)]*\)/gi, ' ').replace(/\(\s*images?[^)]*\)/gi, ' ')
+    return t.replace(/\bon (?:the )?\d+(?:st|nd|rd|th) st(?:itch(?:es)?)?\b/gi, ' ').replace(/\band (?:single )?crochet\b/gi, ' ').replace(/(\d)(sc|hdc|dc|tr|sl|inc|invdec|dec|ch)/gi, '$1 $2').replace(/,?\s*\d+\s*sc\s*\(\s*extra[^)]*\)/gi, ' ').replace(/\(\s*images?[^)]*\)/gi, ' ')
       .replace(/\((?![^)]*\b(?:sc|hdc|dc|tr|sl|inc\w*|invdec|dec)\b)[^)]*[a-z][^)]*\)/gi, ' ') // «(nose)» y otras notas
       .replace(/\bsc in each(?: sc| st(?:itch)?)?(?: around)?/gi, 'pb').replace(/\bin (?:a |the )?(?:magic|amigurumi) (?:circle|ring)|\b(?:in|into) mr\b/gi, ' ')
-      .replace(/\bskip (\d+)(?: st(?:itche)?s?)?/gi, '$1 salta')
+      .replace(/\bch (\d+)\b/gi, '$1 cad').replace(/(\d) ch\b/gi, '$1 cad')
+      .replace(/\bskip (\d+)(?: st(?:itch(?:es)?|s)?)?/gi, 'salta $1,')
       .replace(/\brepeat (\d+) times?/gi, ' x $1').replace(/\)\s*\*?\s*(\d+)\s*t(?:imes)?\b/gi, ') x $1')
       .replace(/\binc\s*tr\b/gi, 'aumpad').replace(/\binc\s*hdc\b/gi, 'aummpa').replace(/\binc\s*dc\b/gi, 'aumpa').replace(/\binvdec\b/gi, 'dism')
       .replace(/\bsl(?: ?st)?\b/gi, 'pd').replace(/\bsts?\b/gi, ' ');
@@ -28,7 +29,7 @@
       if (!soloCab(lineas[i]) || !soloCab(lineas[i + 1] || '')) { out.push(lineas[i++]); continue; }
       var cabs = [], g = []; while (i < lineas.length && soloCab(lineas[i])) cabs.push(lineas[i++]);
       while (i < lineas.length && cabs.length && !CAB_ING.test(lineas[i])) {
-        var l = lineas[i++]; if (!g.length && !/^\(?\s*\d*\s*(?:sc|hdc|dc|tr|sl|inc|invdec|dec)/i.test(l)) { out.push(l); continue; }
+        var l = lineas[i++]; if (!g.length && !/^\(?\s*\d*\s*(?:skip|sc|hdc|dc|tr|sl|inc|invdec|dec)/i.test(l)) { out.push(l); continue; }
         g.push(l); if (/\(\d+\)(?:\s*,?\s*sl)?\.?$/i.test(l)) { out.push(cabs.shift() + ' ' + g.join(' ')); g = []; }
       }
       out = out.concat(cabs.map(function (c) { return c + ' '; }));
@@ -37,7 +38,7 @@
   }
   function mismoPunto(_, n) { if (n === '2') return ' 1 aum '; if (n === '3') return ' 1 aumtres '; throw new Error('En un mismo punto puedo dibujar 2 pb (1 aum) o 3 pb.'); }
   function limpiar(t) {
-    return sinTilde(String(t).toLowerCase()).replace(/puntos? bajos?/g, 'pb').replace(/(\d+)\s*pb en (?:el|un) mismo punto/g, mismoPunto).replace(/\baum(?:entos?)? de 3\b/g, ' aumtres ').replace(/\baum(?:entos?)? de (mpa|pad|pa)\b/g, ' aum$1 ').replace(/\bsalta(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?/g, ' $1 salta ').replace(/[×*]/g, ' x ').replace(/puntos? bajos?|p\.\s?b\./g, 'pb')
+    return sinTilde(String(t).toLowerCase()).replace(/puntos? bajos?/g, 'pb').replace(/(\d+)\s*pb en (?:el|un) mismo punto/g, mismoPunto).replace(/\baum(?:entos?)? de 3\b/g, ' aumtres ').replace(/\baum(?:entos?)? de (mpa|pad|pa)\b/g, ' aum$1 ').replace(/\bsalta(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?/g, ' $1 salta ').replace(/\bdeja(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?(?:\s*sin tejer)?/g, ' $1 deja ').replace(/[×*]/g, ' x ').replace(/puntos? bajos?|p\.\s?b\./g, 'pb')
       .replace(/\ben (un |el )?(anillo magico|anillo|am)\b/g, ' ').replace(/\ben (cada punto|toda la vuelta|toda volta)\b/g, ' ')
       .replace(/\)\s*(\d+)\s*veces\b/g, ') x $1').replace(/\b(repetir|repite|veces)\b/g, ' ').replace(/(\d)([a-z])/g, '$1 $2').replace(/\bx(\d)/g, 'x $1').replace(/\[/g, '(').replace(/\]/g, ')');
   }
@@ -61,8 +62,9 @@
       .replace(/\b(?:gira(?:r)?(?: el tejido)?|de regreso|y)\b/g, ' ');
     return { cad: cad, t: t };
   }
-  function leerVuelta(texto, prev, color, buscar, filas) {
-    var enc = encabezado(String(texto)), sc = filas ? sinCadenas(enc.resto, prev == null) : null; if (sc) enc.resto = sc.t;
+  function leerVuelta(texto, prev, color, buscar, filas, op6) { // op6: { salta: puntos que se saltan antes, parcial: puede quedar parte de la vuelta sin tejer }
+    op6 = op6 || {}; var enc = encabezado(String(texto)); if (op6.salta) enc.resto = 'salta ' + op6.salta + ', ' + enc.resto;
+    var sc = filas ? sinCadenas(enc.resto, prev == null) : null; if (sc) enc.resto = sc.t;
     // óvalo: «5 cad; 10 pb alrededor» teje por los dos lados de la cadena
     var ov = !filas && prev == null && /(\d+)\s*cad(?:enas?)?\b/i.exec(enc.resto);
     if (ov) {
@@ -113,7 +115,7 @@
       }
       return out;
     }
-    var arbol = lista(false), ops = [], col = [], act = color, usa = 0, ptos = arbol.filter(function (x) { return !x.c; });
+    var arbol = lista(false), ops = [], col = [], act = color, usa = 0, resto = 0, ptos = arbol.filter(function (x) { return !x.c; });
     if (ptos.length === 1 && ptos[0].op === 'pb' && ptos[0].solo && ptos[0].k === 1 && prev) ptos[0].k = prev; // «pb» solo = toda la vuelta
     (function correr(l) {
       l.forEach(function (x) {
@@ -122,7 +124,10 @@
         else if (x.g) for (i = 0; i < x.k; i++) correr(x.g);
         else for (i = 0; i < x.k; i++) {
           if (ops.length > 1000) throw new Error('Son demasiados puntos.');
-          ops.push(x.op); usa += x.op === 'dism' ? 2 : 1;
+          if (x.op === 'deja') { resto++; usa++; continue; }
+          if (resto) throw new Error('«Deja sin tejer» va al final de la vuelta.');
+          if (x.op === 'cad') { if (filas) throw new Error('En las filas las cadenas solo van al comienzo.'); if (x.k === 1) continue; } // «1 cad» para subir no cuenta
+          ops.push(x.op); usa += x.op === 'dism' ? 2 : x.op === 'cad' ? 0 : 1;
           if (x.op === 'salta') ; else if (x.op === 'aum3') col.push(act, act, act); else if (x.op.indexOf('aum') === 0) col.push(x.dos ? x.dos[0] : act, x.dos ? x.dos[1] : act); else col.push(act);
         }
       });
@@ -134,11 +139,14 @@
       if (ops.some(function (o) { return o !== 'pb'; })) throw new Error('La V1 es el anillo mágico: solo lleva pb, por ejemplo 6 pb.');
       if (ops.length < 3) throw new Error('El anillo mágico necesita al menos 3 pb.');
     } else if (usa < prev && enc.fin && enc.total === col.length) { for (var q0 = usa; q0 < prev; q0++) ops.push('salta'); // última vuelta: el resto queda sin tejer
+    } else if (usa < prev && op6.parcial && enc.total === col.length) { resto = prev - usa; // la vuelta siguiente salta esos puntos
     } else if (usa < prev) throw new Error('Te ' + (prev - usa === 1 ? 'falta 1 punto' : 'faltan ' + (prev - usa) + ' puntos') + ' por tejer: la vuelta anterior tiene ' + prev + ' y aquí usas ' + usa + '.');
     else if (usa > prev) throw new Error('Te ' + (usa - prev === 1 ? 'pasaste por 1 punto' : 'pasaste por ' + (usa - prev) + ' puntos') + ': la vuelta anterior tiene ' + prev + ' y aquí usas ' + usa + '.');
     if (col.length > 400) throw new Error('Quedan más de 400 puntos en la vuelta.');
     if (enc.total != null && enc.total !== col.length) throw new Error('Está escrito que quedan ' + enc.total + ' puntos, pero la cuenta da ' + col.length + '.');
-    return { ops: ops, col: col, n: col.length };
+    if (resto && filas) throw new Error('En las filas no se dejan puntos sin tejer.');
+    var sale = { ops: ops, col: col, n: col.length }; if (resto) sale.resto = resto;
+    return sale;
   }
   function leerPatron(texto, color, buscar, filas) {
     var bloques = [], out = [], cadIni = 0, tinte = null;
@@ -148,28 +156,30 @@
       if (!l.trim()) return;
       var ch = /^(?:ch\s*(\d+)|(\d+)\s*(?:ch|cad))\s*[.;,]?$/i.exec(l.trim()), cc = colorEn(l);
       if (ch && !bloques.length) { cadIni = +(ch[1] || ch[2]); return; }
-      if (cc && !/\d\s*(?:pb|sc)/i.test(l)) { if (bloques.length) bloques[bloques.length - 1].luego = cc; else tinte = cc; return; } var e = encabezado(l);
+      if (cc && !/\d\s*(?:pb|sc)/i.test(l)) { var sk = /(?:skip|salta)\s*(\d+)/i.exec(l), ub = bloques[bloques.length - 1]; if (ub) { ub.luego = cc; if (sk) ub.salta = +sk[1]; } else tinte = cc; return; } var e = encabezado(l);
       if (e.desde != null) bloques.push({ e: e, l: [l] }); else if (bloques.length) bloques[bloques.length - 1].l.push(l);
     });
     if (!bloques.length) throw new Error('No encontré vueltas. Cada una empieza con V y su número, por ejemplo: V1 (6): 6 pb');
     var conF = /^\s*f/i.test(bloques[0].l[0]);
     if (conF && !filas) throw new Error('Este patrón va en filas (F1, F2…). Pégalo en una «Pieza en filas».');
     out.tiras = 0;
-    bloques.forEach(function (b) {
+    var saltar = 0;
+    bloques.forEach(function (b, nb) {
+      var sig = bloques[nb + 1], parcial = !filas && (b.salta || (sig && /^\W*(?:skip|salta)/i.test(encabezado(sig.l.join(' ')).resto)));
       var nom = 'V' + b.e.desde, todo = b.l.join(' '), ti = filas && out.length && /(\d+)\s*cad/i.exec(todo);
       if (ti && +ti[1] > 1 && /\d\s*pd\b/i.test(todo)) { out.tiras = Math.min(120, +ti[1] - 1); return; } // la última fila con las tiras para amarrar
       if (out.tiras) throw new Error('Después de las tiras no puede haber más filas.');
       if (b.e.desde !== out.length + 1) throw new Error(b.e.desde <= out.length ? 'La ' + nom + ' está repetida. Pega una sola pieza a la vez.' : 'Después de la V' + out.length + ' sigue la V' + (out.length + 1) + ', pero encontré la ' + nom + '.');
       if (b.e.hasta < b.e.desde || b.e.hasta > 400) throw new Error('Revisa los números de vuelta de la ' + nom + '.');
       for (var v = b.e.desde; v <= b.e.hasta; v++) {
-        var prev = out.length ? out[out.length - 1].n : null, r = null, err = null;
+        var prev = out.length ? out[out.length - 1].n + (out[out.length - 1].resto || 0) : null, r = null, err = null;
         for (var k = 1; k <= Math.min(6, b.l.length) && !r; k++) { // una vuelta larga puede venir partida en varios renglones
-          try { r = leerVuelta((v === 1 && cadIni && !filas ? 'V1: ' + cadIni + ' cad; ' + deIngles(b.l.slice(0, k).join(' ').replace(CAB_ING, '')) : b.l.slice(0, k).join(' ')), prev, tinte || color, buscar, filas); } catch (e) { err = err || e; }
+          try { r = leerVuelta((v === 1 && cadIni && !filas ? 'V1: ' + cadIni + ' cad; ' + deIngles(b.l.slice(0, k).join(' ').replace(CAB_ING, '')) : b.l.slice(0, k).join(' ')), prev, tinte || color, buscar, filas, { salta: saltar, parcial: parcial && v === b.e.hasta }); } catch (e) { err = err || e; }
         }
-        if (!r && out.length && /\bskip\b|\d\s*ch\b|chain|\d\s*cad/i.test(todo)) throw new Error('V' + v + ': esta vuelta salta puntos o agrega cadenas en la mitad (una pieza con esquinas). Todavía no sé dibujarla.');
         if (!r) throw new Error('V' + v + ': ' + err.message);
-        out.push(r);
+        out.push(r); saltar = 0;
       }
+      if (b.salta) saltar = b.salta;
       if (b.luego) tinte = b.luego;
     });
     return out;
@@ -204,10 +214,57 @@
       });
     });
     an.push({ r: prev * w / 2, y: y });
-    var se = Math.sin(0.7), co = Math.cos(0.7); // recostada hacia atrás: así le da la luz y se ven los colores
-    q.forEach(function (c) { c.p = c.p.map(function (a) { return [a[0], a[1] * co + a[2] * se, a[2] * co - a[1] * se]; }); c.n = [0, c.n[2] * se, c.n[2] * co]; });
+    recostar(q);
     return { q: q, extras: [], alto: y, radio: mx, anillos: an, zonas: null, detalles: null };
   }
-  var api = { geoFilas: geoFilas, leerVuelta: leerVuelta, leerPatron: leerPatron };
+  function recostar(q) { // hacia atrás: así le da la luz y se ven los colores
+    var se = Math.sin(0.7), co = Math.cos(0.7);
+    q.forEach(function (c) { c.p = c.p.map(function (a) { return [a[0], a[1] * co + a[2] * se, a[2] * co - a[1] * se]; }); c.n = [0, c.n[2] * se, c.n[2] * co]; });
+  }
+  // Pieza con esquinas (cola en zigzag): un tubo aplanado de dos capas. Cada punto recuerda en qué lugar de la capa
+  // quedó; saltar puntos angosta el tubo por ese lado y las cadenas lo alargan hacia donde iba el tejido.
+  function geoEsquinas(res, hexDe, parada) {
+    var w = res.anchoPunto, h = res.altoVuelta, g = Math.min(w, h) * 0.62, q = [], aro = [], filas = [], n0 = res.vueltas[0].n, i;
+    function tramo(p, dir, lado, k, l) { // k puntos: la mitad de ida por una capa y la mitad de regreso por la otra
+      var m = k / 2, x = function (s) { return p + dir * (s <= m ? s : k - s); };
+      for (var j = 0; j < k; j++) l.push({ a: x(j), b: x(j + 1), ba: x(j), bb: x(j + 1), l: j + 0.5 < m ? lado : -lado });
+    }
+    tramo(0, 1, 1, n0, aro); filas.push(aro);
+    for (var k = 1; k < res.vueltas.length; k++) {
+      var vu = res.vueltas[k], nue = [], pos = 0, forma = false;
+      for (i = 0; i < vu.ops.length; i++) {
+        var op = vu.ops[i], s = aro[Math.min(pos, aro.length - 1)], t;
+        if (op === 'salta') pos++;
+        else if (op === 'cad') {
+          var cu = 1; while (vu.ops[i + 1] === 'cad') { cu++; i++; }
+          t = nue.length ? nue[nue.length - 1] : aro[aro.length - 1]; // salen por la orilla más cercana, hacia afuera (con cuentas impares el tejido puede ir medio punto pasado de la orilla)
+          var eo = borde(aro), sd = t.b - eo[0] < eo[1] - t.b ? -1 : 1; tramo(sd < 0 ? eo[0] : eo[1], sd, sd, cu, nue);
+        } else if (op === 'dism') { t = aro[Math.min(pos + 1, aro.length - 1)]; nue.push({ a: s.a, b: t.b, ba: s.a, bb: t.b, l: s.l }); pos += 2; forma = true; }
+        else {
+          var c = op === 'aum3' ? 3 : op.indexOf('aum') === 0 ? 2 : 1; if (c > 1) forma = true;
+          for (var j = 0; j < c; j++) { var u0 = s.a + (s.b - s.a) * j / c, u1 = s.a + (s.b - s.a) * (j + 1) / c; nue.push({ a: u0, b: u1, ba: u0, bb: u1, l: s.l }); }
+          pos++;
+        }
+      }
+      if (forma) { var e = borde(nue), me = (e[0] + e[1]) / 2, z = nue.length / 2 / Math.max(e[1] - e[0], 0.5); nue.forEach(function (o) { o.a = me + (o.a - me) * z; o.b = me + (o.b - me) * z; }); }
+      filas.push(nue); aro = aro.slice(pos).concat(nue);
+    }
+    function borde(l) { var a = Infinity, b = -Infinity; l.forEach(function (o) { a = Math.min(a, o.a, o.b); b = Math.max(b, o.a, o.b); }); return [a, b]; }
+    var ext = filas.map(borde), fin = ext[ext.length - 1], cx = (fin[0] + fin[1]) / 2, y = 0, an = [{ r: 0, y: 0 }], rad = 0;
+    function grueso(x, k) { // separación entre las dos capas en el borde de abajo de la vuelta k: cero en las orillas y donde se cose
+      if (k <= 0 || k >= ext.length) return 0;
+      var d = Math.min(x - ext[k - 1][0], ext[k - 1][1] - x, x - ext[k][0], ext[k][1] - x); return g * Math.sqrt(Math.max(0, Math.min(1, d / 1.5)));
+    }
+    filas.forEach(function (l, k) {
+      var al = h * (res.vueltas[k].alto || 1), v = res.vueltas[k];
+      l.forEach(function (o, i) {
+        q.push({ p: [[(o.ba - cx) * w, y, o.l * grueso(o.ba, k)], [(o.bb - cx) * w, y, o.l * grueso(o.bb, k)], [(o.b - cx) * w, y + al, o.l * grueso(o.b, k + 1)], [(o.a - cx) * w, y + al, o.l * grueso(o.a, k + 1)]], c: hexDe(v.col[i]), n: [0, 0, o.l], v: v.v, i: i });
+      });
+      y += al; an.push({ r: (ext[k][1] - ext[k][0]) * w / 2, y: y }); rad = Math.max(rad, (ext[k][1] - ext[k][0]) * w / 2);
+    });
+    if (!parada) recostar(q);
+    return { q: q, extras: [], alto: y, radio: rad, anillos: an, zonas: null, detalles: null };
+  }
+  var api = { geoEsquinas: geoEsquinas, geoFilas: geoFilas, leerVuelta: leerVuelta, leerPatron: leerPatron };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LREscrito = api;
 })(this);

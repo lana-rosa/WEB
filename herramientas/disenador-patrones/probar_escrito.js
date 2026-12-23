@@ -22,6 +22,18 @@ Object.keys(M.FORMAS).forEach(f => vuelta(M.generar({forma: f, ancho: 6, alto: 7
 { const l = X.leerPatron('Leg\n1 row\n2 row\n3 — 4 rows\n5 row\nWith black yarn, 2 mm hook\n6Sc in magic circle (6)\n6INC (12)\nConnect white yarn\nSc in each Sc around (12)\n(2Sc, INVDEC) repeat 3\ntimes (9), Sl\nImage 3', 'BLANCO', n => ({black: 'NEGRO', white: 'BLANCO'})[n] || null);
   ok(l.map(v => v.n).join() === '6,12,12,12,9' && l.map(v => v.col[0][0]).join('') === 'NNBBB', 'inglés: ' + l.map(v => v.n + v.col[0][0]));
   const o = X.leerPatron('Ch5\n1 rnd: Sc in the second stitch, 2Sc, 3Sc in the next stitch, 4Sc (10)\n2 rnd: 3 sc, incdc, (inc)*2t, 1 hdc, 3 sc = 13 sc', 'BLANCO', col); ok(o[0].cad === 5 && o[1].n === 13, 'óvalo en inglés'); }
+// piezas con esquinas: saltar puntos, agregar cadenas y dejar puntos sin tejer (pieza inventada para la prueba)
+{ const t = 'V1: 9 cad; 16 pb alrededor\nV2 a V3: 16 pb\nV4: 3 pb, salta 10, 3 pb\nV5: 6 pb, 6 cad\nV6: 12 pb\nV7: salta 6, NEGRO 6 pb\nV8: NEGRO 3 pb, 6 cad, 3 pb\nV9: NEGRO 9 pb, deja 3 sin tejer\nV10: salta 6, NEGRO 6 pb';
+  const l = X.leerPatron(t, 'BLANCO', col), d = M.desdeVueltas({nombre: 'z', vueltas: l}, m); piezas++;
+  ok(l.map(v => v.n).join() === '16,16,16,6,12,12,6,12,9,6' && d.resumen.esquinas && d.resumen.plana, 'esquinas: ' + l.map(v => v.n));
+  const l2 = X.leerPatron(d.vueltas.map(v => v.texto).join('\n'), 'BLANCO', col); ok(JSON.stringify(l2.map(v => [v.ops, v.col, v.resto])) === JSON.stringify(l.map(v => [v.ops, v.col, v.resto])), 'ida y vuelta con esquinas');
+  const g = X.geoEsquinas(d, c => c, true), an = v => { const x = g.q.filter(q => q.v === v).flatMap(q => [q.p[2][0], q.p[3][0]]); return [Math.min(...x), Math.max(...x)].map(a => Math.round(a / d.anchoPunto * 2) / 2).join(); };
+  ok(g.q.length === l.reduce((s, v) => s + v.n, 0) && g.q.every(q => q.p.flat().every(isFinite)), 'dibujo con esquinas');
+  ok([3, 4, 5, 7, 8, 10].map(an).join('|') === '4.5,12.5|4.5,7.5|1.5,7.5|1.5,4.5|-1.5,4.5|-1.5,1.5', 'cada tramo en su lugar: ' + [3, 4, 5, 7, 8, 10].map(an).join('|'));
+  { const o = M.desdeVueltas({nombre: 'z', vueltas: X.leerPatron('V1: 16 pb\nV2: 3 pb, salta 10, 3 pb\nV3: 6 pb, 7 cad\nV4: 13 pb\nV5: salta 7, 6 pb\nV6: 3 pb, 6 cad, 3 pb\nV7: 12 pb', 'BLANCO', col)}, m), x = X.geoEsquinas(o, c => c, true).q.filter(q => q.v > 4), anc = v => { const y = x.filter(q => q.v === v).flatMap(q => [q.p[2][0], q.p[3][0]]); return [Math.min(...y), Math.max(...y)]; };
+    ok(Math.abs(anc(7)[0] - anc(5)[0] + 3 * o.anchoPunto) < 0.01 && Math.abs(anc(7)[1] - anc(5)[1]) < 0.01, 'con cuentas impares el escalón sigue para el mismo lado'); }
+  const e = X.leerPatron('Ch9\n1 row\n2 row\n3 row\n4 row\n5 row\nSc in the second stitch, 15Sc (16)\n3Sc (Image 1), skip 10 stitches and\ncrochet 1Sc on the 11th stitch, 2Sc (6)\n6Sc, 6Ch (12)\n9Sc (9)\nskip 6 stitches and crochet 1Sc on the 7th stitch, 5Sc (6)', 'BLANCO', col); ok(e.map(v => v.n + (v.resto ? '+' + v.resto : '')).join() === '16,6,12,9+3,6', 'esquinas en inglés: ' + e.map(v => v.n));
+  mal('6 pb, deja 2, 1 pb', 9, /al final/); mal('9 pb', 12, /faltan 3/); }
 // filas de ida y vuelta
 const f = (t, prev, n) => { try { const r = X.leerVuelta(t, prev, 'BLANCO', col, true); ok(r.n === n, t + ' da ' + r.n); } catch (e) { ok(false, t + ': ' + e.message); } };
 const fm = (t, prev, re) => { try { X.leerVuelta(t, prev, 'BLANCO', col, true); ok(false, 'debía fallar: ' + t); } catch (e) { ok(re.test(e.message), t + ' -> ' + e.message); } };

@@ -233,6 +233,10 @@
         case 'cola-bolita':
           var yb = Hc * 0.16, rbol = radioEn(anC, yb) * 0.92;
           f.push(mat(-90 * G, 0, 0, 0, yb, -(rbol + L * 0.25))); break;
+        case 'cola-plana': // parada detrás: la última vuelta se cose abajo en la espalda y el comienzo queda arriba
+          var ycp = Hc * 0.13, ac = 8 * G, az = 194 * G, zcp = 0, yq; // recostada sobre la espalda sin hundirse, inclinada hacia un lado
+          for (yq = ycp; yq < Hc * 0.95; yq += 0.2) zcp = Math.max(zcp, radioEn(anC, yq) - (yq - ycp) * Math.tan(ac));
+          f.push(mat(ac, 0, az, L * Math.cos(ac) * Math.sin(az), ycp - L * Math.cos(ac) * Math.cos(az), -zcp - L * Math.sin(ac))); break;
         case 'cola':
           var yc = Hc * 0.2, rcol = radioEn(anC, yc) * 0.9;
           f.push(mat(110 * G, 0, 0, 0, yc + 0.34 * L, -(rcol + 0.94 * L))); break;
