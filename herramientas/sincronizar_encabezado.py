@@ -26,19 +26,19 @@ MENUS = {
                 ('Personaliza el tuyo', 'personaliza.html', 'crochet'), ('Rosina: regalos e ideas', 'universo-rosina.html', 'universo')],
     # páginas comunes (contacto, preguntas, políticas, cuenta, Revista): menú de marca con las tres casas
     'comun': [('Tienda de amigurumis', 'index.html', 'crochet'), ('Mercería', 'merceria/', 'merceria'),
-              ('Academy', 'academy/', 'academy'), ('Revista', 'revista.html', 'comun'), ('Sobre nosotras', 'sobre-nosotras.html', 'comun'), ('Rosina: regalos e ideas', 'universo-rosina.html', 'universo')],
+              ('Academy', 'academy/', 'academy'), ('Revista', 'revista.html', 'comun'), ('Rosina: regalos e ideas', 'universo-rosina.html', 'universo')],
     # Solo categorías que tienen productos en el inventario (8-oct-2026: hoy solo Lanas). Cuando se carguen Hilos, Agujas, Herrajes,
     # Accesorios o Relleno al ERP, agregar aquí su enlace (merceria/catalogo/#<categoria>-merceria) y en MOVIL['merceria'] y PIE.
     'merceria': [('Catálogo', 'merceria/catalogo/', 'merceria'), ('Paleta de colores', 'merceria/paleta-de-colores/', 'merceria'),
                  ('Tienda física', 'merceria/tienda-fisica/', 'merceria'),
                  ('Cómo comprar', 'merceria/como-comprar/', 'merceria'),
-                 ('Sobre nosotras', 'sobre-nosotras.html', 'merceria'),
-                 ('Ayuda', 'merceria/preguntas-frecuentes/', 'merceria'), ('Rosina: lanas e ideas', 'merceria/rosina/', 'universo')],
+                 # «Sobre nosotras» y «Ayuda» solo en las tres rayitas (pedido de Jennifer, 23-dic-2026)
+                 ('Rosina: lanas e ideas', 'merceria/rosina/', 'universo')],
     'agenda': [('Mi agenda', 'agenda-rosina.html', 'agenda'), ('Aprende y compra', 'agenda-rosina.html#aprende-compra', 'agenda'),
-               ('Material gratis de Rosina', 'recursos-rosina.html', 'agenda'), ('Sobre nosotras', 'sobre-nosotras.html', 'agenda')],   # sin «Ayuda» (pedido de Sara, 30-oct)
+               ('Material gratis de Rosina', 'recursos-rosina.html', 'agenda')],   # sin «Ayuda» (pedido de Sara, 30-oct)
     'academy': [('Talleres y clases', 'academy/talleres/', 'academy'),
                 ('Revista', 'revista.html?casa=academy', 'academy'),
-                ('Sobre Academy', 'academy/sobre-academy/', 'academy'), ('Sobre nosotras', 'sobre-nosotras.html', 'academy'),
+                ('Sobre Academy', 'academy/sobre-academy/', 'academy'),
                 ('Rosina: tutoriales y recursos', 'academy/rosina/', 'universo')],
 }
 
@@ -100,7 +100,7 @@ MOVIL = {
     <a href="tienda.html#llaveros">Llaveros</a>
     <a href="tienda.html#macetas">Macetas y flores</a>
     <p class="grupo-nav">Personalizados</p>
-    <a href="personaliza.html" class="nav-destacado">✨ Personaliza el tuyo</a>
+    <a href="personaliza.html">✨ Personaliza el tuyo</a>
     <a href="index.html#historias">Historias que tejimos</a>
     <p class="grupo-nav">Rosina</p>
     <a href="universo-rosina.html">🐑 Rosina: regalos e ideas</a>
@@ -254,6 +254,23 @@ def _encabezado(casa):
 {movil}
 '''
 
+def marcar_actual(html, rel):
+    """Resalta en el menú (el de arriba y el de las tres rayitas) solo la página en la que está la persona (pedido de Jennifer, 23-dic-2026).
+    aria-current="page" si es esa misma página; "true" si está dentro (un producto → Tienda, un artículo → Revista).
+    En las páginas comunes, js/casa-menu.js hace lo mismo cuando cambia el menú por el de otra casa: si se cambia una regla aquí, cambiarla allá."""
+    aqui = '/' + (rel[:-len('index.html')] if rel.endswith('index.html') else rel)
+    if aqui.startswith('/productos/'): aqui, valor = '/tienda.html', 'true'
+    elif aqui.startswith('/revista/'): aqui, valor = '/revista.html', 'true'
+    else: valor = 'page'
+    def enlace(m):
+        h = m.group(1).split('?')[0]
+        h = '/' if h == '/index.html' else h
+        return m.group(0) + (f' aria-current="{valor}"' if h == aqui else '')
+    zona = lambda m: re.sub(r'<a href="([^"]*)"', enlace, m.group(0))
+    html = re.sub(r'<ul class="nav-principal">.*?</ul>', zona, html, count=1, flags=re.S)
+    return re.sub(r'<nav class="nav-movil-panel".*?</nav>', zona, html, count=1, flags=re.S)
+
+
 def encabezado(pagina):
     """Menú de la página. Las páginas comunes (Revista, preguntas frecuentes, contacto, políticas, cuenta, gracias) salen con el de la Tienda y
     js/casa-menu.js lo cambia por el de la casa de la que viene la persona (?casa= o la última casa visitada); así el menú no cambia dentro de una casa."""
@@ -265,7 +282,7 @@ def encabezado(pagina):
         return ('<!-- CASAS:INICIO (generado por herramientas/sincronizar_encabezado.py) -->\n<script>try{sessionStorage.setItem("lrCasa","' + casa + '");var k=JSON.parse(localStorage.getItem("lrConsent")||"null");if(k&&k.f)localStorage.setItem("lrCasa","' + casa + '")}catch(e){}</script>\n'
                 + _encabezado(casa) + '<!-- CASAS:FIN -->')
     return ('<!-- CASAS:INICIO (generado por herramientas/sincronizar_encabezado.py) -->\n<div id="encabezado-casa" style="display:contents">\n'
-            + _encabezado('crochet') + '</div>\n<script src="/js/casa-menu.js?v=5"></script>\n<!-- CASAS:FIN -->')
+            + _encabezado('crochet') + '</div>\n<script src="/js/casa-menu.js?v=6"></script>\n<!-- CASAS:FIN -->')
 
 
 # Casa Agenda en páginas comunes (E24, 4-nov-2026): sin botones de arriba ni engranaje; las tres rayitas muestran solo lo de «Mi cuenta».
@@ -303,6 +320,10 @@ def js_casa_menu():
             '  cont.innerHTML = B[c];\n'
             '  window.lrCasaActiva = c;\n'
             + AGENDA_COMUN_JS +
+            '  // Solo se resalta la página en la que está la persona (igual que marcar_actual en el generador)\n'
+            '  var aqui = location.pathname.replace(/index\\.html$/, ""), dentro = /^\\/revista\\//.test(aqui);\n'
+            '  if (dentro) aqui = "/revista.html"; else if (aqui !== "/" && !/\\/$|\\.html$/.test(aqui)) aqui += ".html";\n'
+            '  Array.prototype.forEach.call(cont.querySelectorAll(".nav-principal a, #nav-movil-panel a"), function (x) { if ((x.getAttribute("href") || "").split("?")[0] === aqui) x.setAttribute("aria-current", dentro ? "true" : "page"); });\n'
             '  var m = document.querySelector("main[id]"), a = cont.querySelector(".saltar-contenido");\n'
             '  if (m && a) a.setAttribute("href", "#" + m.id);\n'
             '  document.documentElement.setAttribute("data-casa", c);\n'
@@ -491,13 +512,13 @@ def main():
             continue  # 404 y la redirección merceria.html no llevan menú
         s = open(f, encoding='utf-8').read()
         if '<!-- CASAS:INICIO' in s:
-            s = re.sub(r'<!-- CASAS:INICIO.*?<!-- CASAS:FIN -->', lambda m: absolutas(encabezado(n)), s, flags=re.S)
+            s = re.sub(r'<!-- CASAS:INICIO.*?<!-- CASAS:FIN -->', lambda m: marcar_actual(absolutas(encabezado(n)), rel), s, flags=re.S)
         else:
             a = s.find('<header class="encabezado"')
             b = s.find('</nav>', s.find('id="nav-movil-panel"')) + len('</nav>')
             if a < 0 or b < 10:
                 print('sin encabezado:', n); continue
-            s = s[:a] + absolutas(encabezado(n)) + s[b:]
+            s = s[:a] + marcar_actual(absolutas(encabezado(n)), rel) + s[b:]
         bloque = f'<!-- PIE:INICIO (generado) -->\n{absolutas(pie_casa(modelo, CASA_DE.get(n) or "crochet", n))}\n<!-- PIE:FIN -->'
         if '<!-- PIE:INICIO' in s:
             s = re.sub(r'<!-- PIE:INICIO.*?<!-- PIE:FIN -->', lambda m: bloque, s, flags=re.S)
