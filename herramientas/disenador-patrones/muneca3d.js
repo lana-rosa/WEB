@@ -229,6 +229,8 @@
         V = vueltas(p); if (V.length === 1 && V[0].n < 6) V = [Object.assign({}, V[0], { n: V[0].n * 2, col: V[0].col.reduce(function (l, c) { return l.concat([c, c]); }, []) })]; // orejita de 3 o 4 puntos altos: redonda
         t = tapa(V, 0.35, 0, true); var otras = x.piezas.filter(function (q) { return q.papel === 'orejas-lados'; }), j = otras.indexOf(p), R0 = tapa(vueltas(otras[0]), 0.35, 0).R;
         t.g.q = t.g.q.map(function (c) { return Object.assign({}, c, { p: c.p.map(function (q) { return [q[0] * 1.18, -q[1], q[2] * 0.82]; }), n: [c.n[0], -c.n[1], c.n[2]] }); });
+        if (p.bordado === 'arete') { var ao = []; for (var io = 0; io <= 14; io++) ao.push([0.2 * Math.sin(TAU * io / 14), -0.16, -t.R * 0.8 + 0.2 * Math.cos(TAU * io / 14)]); t.g.extras = [{ tipo: 'curva', w: 0.12, color: p.bordadoColor || '#b9bcc2', n: [0, -1, 0], pts: ao }]; }
+        if (p.bordado === 'topito') t.g.extras = [{ tipo: 'bola', p: [0, -0.12, -t.R * 0.7], r: 0.09, color: p.bordadoColor || '#d4a72c' }];
         return { g: t.g, f: par(function (s) { return M(-90 * G, 0, s * -12 * G, s * (x.Rh * 0.92 + R0 * (x.postura === 'lado' && s < 0 ? 0.2 : 0.95)), x.cabezaY + x.Hh * 0.13, 0.25 + j * 0.16, s < 0); }) };
       case 'hocico': if (!(p.ovalo > 0)) return null;
         V = vueltas(p); t = tapa(V, 0.5, p.ovalo / 2); var hy = x.Hh * (p.ovalo > 2 ? 0.29 : 0.17); var oL = p.ovalo / 2, rr = t.R, ex = [], ca = p.cara || {};
