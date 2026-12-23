@@ -33,7 +33,7 @@
     var L = [
       ['Cabeza', 'cabeza', [['piel', cab]], { cara: { v: c.ojo[0], mm: c.ojo[1], sep: c.ojo[2], tipo: pelo === 'corto' ? 'muneco' : 'muneca' } }],
       ['Cuerpo (se teje sobre las dos piernas)', 'cuerpo', tronco, {}],
-      ['Brazo', 'brazos', brazo, { par: 1 }],
+      ['Brazo', 'brazos', brazo, { par: 1, aj: { y: 0.8 } }],
       ['Pierna con zapato', 'piernas-largas', pie, { par: 1 }],
       ['Peluca', 'peluca', [['pelo', anillo(c.pel)]], { mechas: mechas }]
     ];
@@ -53,14 +53,14 @@
     var armado = [
       'Teje las dos piernas. La primera va con el zapato: empieza en cadeneta y se teje por los dos lados. Rellena firme los pies.',
       'Une las piernas: la V1 del cuerpo tiene ' + c.tr + ' pb: ' + c.pie[5] + ' de cada pierna' + (c.tr > 2 * c.pie[5] ? ' y ' + (c.tr - 2 * c.pie[5]) / 2 + ' cadenetas entre las dos, por delante y por detrás' : '') + '. Rellena mientras subes.',
-      'Brazos: con poquito relleno, cosidos a los lados del cuerpo entre la V' + (vc - 2) + ' y la V' + (vc - 1) + '.',
+      'Brazos: con poquito relleno, cosidos a los lados del cuerpo entre la V' + (vc - 2) + ' y la V' + (vc - 1) + (ropa === 'pantalon' ? '.' : ', por encima de la costura de la falda.'),
       'Ojos de ' + c.ojo[1] + ' mm entre la V' + (c.ojo[0] - 1) + ' y la V' + c.ojo[0] + ' de la cabeza, con ' + c.ojo[2] + ' puntos entre los dos. Ponlos antes de cerrar el relleno. Si es para un niño menor de 3 años, bórdalos.',
       'Cose la cabeza al cuello rellenándolo muy firme, para que no se vaya de lado.',
-      'Peluca: después de la última vuelta (' + c.pel + ' pb) teje los mechones seguidos por el borde: ' + mechon.join('; ') + (pelo === 'crespo' ? '. De regreso alterna 1 pb y 1 aumento para que se enrosque' : '. De regreso, 1 pb en cada cadeneta desde la segunda') + '. Los cortos son el flequillo y van al frente.',
+      'Peluca: después de la última vuelta (' + c.pel + ' pb) teje los mechones seguidos por el borde: ' + mechon.join('; ') + (pelo === 'crespo' ? '. De regreso alterna 1 pb y 1 aumento para que se enrosque' : '. De regreso, 1 pb en cada cadeneta desde la segunda') + '. Después de cada mechón haz 1 pd en el punto siguiente. Los cortos son el flequillo: van al frente, uno en cada punto. En los largos salta ' + (c.pel - mechas.reduce(function (n, z) { return n + parseInt(z, 10); }, 0)) + ' puntos repartidos para completar la vuelta.',
       'Cose la peluca por el borde con el flequillo encima de los ojos y asegura los mechones largos con unas puntadas.'
     ];
     if (pelo === 'corto') armado.push('Orejas: una a cada lado, a la altura de los ojos.');
-    if (ropa !== 'pantalon') armado.push((ropa === 'falda' ? 'Falda' : 'Falda del vestido') + ': se teje aparte desde la cintura y se cose alrededor del cuerpo, donde cambia el color.');
+    if (ropa !== 'pantalon') armado.push((ropa === 'falda' ? 'Falda' : 'Falda del vestido') + ': se teje aparte desde la cintura y se cose alrededor del cuerpo, en la V' + (ropa === 'falda' ? vc - 4 : vc - 3) + ', antes de coser los brazos.');
     armado.push('Borda la boca, las cejas' + (pelo === 'corto' ? '' : ', las pestañas') + ' y un poquito de rubor.', 'Medidas aproximadas: cambian si se teje más apretado o más flojo. Todavía no se ha tejido: haz primero la cabeza y mide.');
     return { piezas: piezas, escritas: escritas, ajustes: ajustes, armado: armado, alto: alto, titulo: 'Persona, cabello ' + PELOS[pelo].toLowerCase() + ', ' + ROPAS[ropa] + ', ' + alto + ' cm' };
   }

@@ -1,13 +1,13 @@
 /* «Arma tu muñeco»: el cliente sube su foto, ve al lado cómo quedaría tejido, lo gira y lo pide (23-dic-2026).
    La foto NO sale del aparato: aquí mismo se leen sus colores y se buscan los hilos más parecidos. Nadie más la recibe.
-   Uso en la página:  <div id="arma-tu-muneco"></div>  y  <script src="/js/arma-muneco/arma-muneco.js?v=3" defer></script>
+   Uso en la página:  <div id="arma-tu-muneco"></div>  y  <script src="/js/arma-muneco/arma-muneco.js?v=4" defer></script>
    No hay 3D en vivo ni cuentas de tejido: son fotos ya dibujadas desde 36 lados (hornear.js) que aquí se tiñen
    con el color del hilo. Las imágenes se cargan solo cuando el bloque se acerca a la pantalla. */
 (function () {
   'use strict';
   var raiz = document.getElementById('arma-tu-muneco');
   if (!raiz) return;
-  var V = '?v=3', BASE = raiz.dataset.base || '/img/arma-muneco/'; // data-base solo para la página de prueba
+  var V = '?v=4', BASE = raiz.dataset.base || '/img/arma-muneco/'; // data-base solo para la página de prueba
   var HILOS = [ // hilo de macramé Miratex (el que usamos para tejer los personalizados)
     ['blanco', '#FBFAF6'], ['piel claro', '#F3D2B8'], ['beige rosado', '#E6C3B4'], ['camel', '#C1915E'], ['café claro', '#A9774F'], ['café caramelo', '#9B5E2E'], ['café', '#6F4A33'],
     ['gris claro', '#C9C9CC'], ['negro', '#232023'], ['amarillo', '#F5D130'], ['amarillo mostaza', '#C99A1E'], ['naranja', '#F08A24'], ['naranja caramelo', '#D9822B'],
