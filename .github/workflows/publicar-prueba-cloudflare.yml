@@ -1,0 +1,35 @@
+name: Copia de prueba en Cloudflare
+
+# Sube una COPIA DE PRUEBA del sitio a una dirección *.workers.dev. Solo a mano («Run workflow»).
+# No toca lanarosacrochet.com, ni el dominio, ni la publicación de GitHub Pages. Google no la indexa (noindex).
+# Plan: herramientas/PLAN-MUDANZA-CLOUDFLARE.md. Necesita los secretos CLOUDFLARE_API_TOKEN y CLOUDFLARE_ACCOUNT_ID.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: copia-prueba-cloudflare
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: ¿Está la llave?
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID"; exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Armar el sitio con las mismas exclusiones
+        run: herramientas/hosting/armar_sitio.sh --prueba
+      - name: Subir la copia
+        working-directory: herramientas/hosting
+        run: npx --yes wrangler@4.177.0 deploy

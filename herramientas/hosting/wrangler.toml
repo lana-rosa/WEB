@@ -1,0 +1,19 @@
+# Copia de PRUEBA del sitio en Cloudflare Workers. No está conectada a lanarosacrochet.com.
+name = "lanarosa-web-prueba"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "../../_site"
+binding = "ASSETS"
+html_handling = "none"        # /tienda.html se sirve tal cual, sin redirigir a /tienda
+not_found_handling = "none"   # lo que no existe pasa a worker.js
+# las páginas pasan por el código; lo pesado (imágenes, estilos, programas) va directo y no gasta el límite del plan
+run_worker_first = ["/*", "!/img/*", "!/css/*", "!/js/*", "!/fonts/*", "!/modelos3d/*"]
+
+[vars]   # datos públicos: los mismos que ya están en js/cuenta.js
+SUPABASE_URL = "https://ngjoognzvehwjtpqwrqe.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_2TQ_piaHlSMHa79zjmOOXg_6bEwgkKD"
+CANONICAL_ORIGIN = "https://lanarosacrochet.com"
