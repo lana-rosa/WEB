@@ -28,6 +28,14 @@ begin
   perform pg_temp.ok('un rechazo tardío no quita lo pagado', pg_temp.pagar(ref,'w0','DECLINED',4800000) = 'sin cambios' and ((pg_temp.ped(ref)).pago='pagado'));
   perform pg_temp.ok('un segundo pago deja alerta', pg_temp.pagar(ref,'w2','APPROVED',4800000) = 'otro pago' and ((pg_temp.ped(ref)).alerta ~ 'w2'));
 
+  perform pg_temp.ok('aviso: sale una vez con lo comprado', public.tomar_aviso(ref) @> '{"total":48000,"productos":["2 × Uno"],"prueba":false}');
+  perform pg_temp.ok('aviso: no sale dos veces seguidas', public.tomar_aviso(ref) is null);
+  update public.pedidos set aviso_intento = now() - interval '11 minutes' where referencia = ref;
+  perform pg_temp.ok('aviso: si falló, se reintenta, sin datos personales', public.tomar_aviso(ref)::text !~* 'ana|calle|3000000000');
+  perform public.aviso_enviado(ref); update public.pedidos set aviso_intento = now() - interval '1 day' where referencia = ref;
+  perform pg_temp.ok('aviso: enviado, no vuelve a salir', public.tomar_aviso(ref) is null);
+  perform pg_temp.ok('aviso: sin pagar no sale', public.tomar_aviso(pg_temp.pedir('{"productos":[{"slug":"dos","cantidad":1}],"total_visto":23000}')->>'referencia') is null);
+
   update public.productos set existencias = 2 where slug='uno';
   r := pg_temp.pedir('{}'); ref2 := r->>'referencia'; update public.productos set existencias = 1 where slug='uno';
   perform pg_temp.ok('si no alcanza, queda pagado con alerta y en cero', pg_temp.pagar(ref2,'w3','APPROVED',4800000) = 'pagado' and pg_temp.hay('uno') = 0 and ((pg_temp.ped(ref2)).alerta ~ 'Uno'));
@@ -46,7 +54,7 @@ begin
   perform pg_temp.ok('frena los intentos repetidos', r->>'error' ~ 'intentos');
 
   foreach rol in array array['anon','authenticated'] loop
-    foreach q in array array['select * from public.pedidos','select * from public.pedido_productos','select * from public.por_preparar','select public.crear_pedido(''{}'')','select public.consultar_pedido(''x'')','select public.registrar_pago(''x'',''x'',''APPROVED'',1,''COP'',''x'',false)','update public.pedidos set pago=''pagado''','update public.productos set precio=1'] loop
+    foreach q in array array['select * from public.pedidos','select * from public.pedido_productos','select * from public.por_preparar','select public.crear_pedido(''{}'')','select public.consultar_pedido(''x'')','select public.registrar_pago(''x'',''x'',''APPROVED'',1,''COP'',''x'',false)','select public.tomar_aviso(''x'')','select public.aviso_enviado(''x'')','update public.pedidos set pago=''pagado''','update public.productos set precio=1'] loop
       dio := false; execute 'set local role ' || rol;
       begin execute q; exception when insufficient_privilege then dio := true; end;
       reset role; perform pg_temp.ok(rol || ' no puede: ' || q, dio);
