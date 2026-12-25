@@ -100,8 +100,11 @@
     return res;
   }
   function rep(x, n) { var a = []; for (var i = 0; i < n; i++) a.push(x); return a; }
-  function salen(ops) { var s = 0; ops.forEach(function (o) { s += o === 'aum' ? 2 : 1; }); return s; }
-  function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : 1; }); return s; }
+  function salen(ops) { var s = 0; ops.forEach(function (o) { s += o === 'salta' ? 0 : o === 'aum3' ? 3 : o.indexOf('aum') === 0 ? 2 : 1; }); return s; }
+  // alto de cada punto comparado con el pb (aproximado)
+  var ALTO = { pd: 0.45, pb: 1, mpa: 1.45, pa: 2, pad: 2.7 };
+  function altoMedio(ops) { var s = 0, n = 0; ops.forEach(function (o) { if (o === 'salta' || o === 'cad') return; var k = o === 'aum3' ? 3 : o.indexOf('aum') === 0 ? 2 : 1; n += k; s += k * (ALTO[o.replace('aum-', '')] || 1); }); return n ? s / n : 1; }
+  function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : o === 'dism3' ? 3 : o === 'cad' ? 0 : 1; }); return s; }
 
   // Color de cada punto: base, franjas (vueltas completas) y manchas (puntos seguidos centrados).
   function colorDe(p, v, n, i) {
@@ -162,18 +165,35 @@
     return terminar(vueltas, { nombre: def.nombre, cerrada: !!def.cerrada, forma: null }, w, h, !!def.plana);
   }
 
+  // Pieza escrita a mano, vuelta por vuelta (escrito.js). def: { nombre, vueltas:[{ops, col}], cerrada, plana }
+  function desdeVueltas(def, m) {
+    var vs = def.vueltas.map(function (f, k) { return { v: k + 1, n: f.col.length, ops: f.ops.slice(), col: f.col.slice(), cierre: f.col.slice(), alto: altoMedio(f.ops) }; });
+    def.vueltas.forEach(function (f, k) { if (f.resto) vs[k].resto = f.resto; }); // puntos sin tejer al final de la vuelta
+    if (!def.filas && def.vueltas.length && def.vueltas[0].cad) vs[0].cad = def.vueltas[0].cad; // inicio en óvalo
+    if (def.filas && vs.length) { // tejido en filas de ida y vuelta: la F1 va sobre cadenas; «tiras» = pd de cada tira para amarrar
+      vs[0].cad = entran(vs[0].ops) + 1;
+      var u = vs[vs.length - 1], c = u.col.slice();
+      if (def.tiras > 0) vs.push({ v: vs.length + 1, n: u.n, ops: rep('pb', u.n), col: c, cierre: c.slice(), tira: def.tiras });
+      vs.forEach(function (x) { x.fila = true; });
+    }
+    return terminar(vs, { nombre: def.nombre, cerrada: !!def.cerrada && !def.filas, forma: null, filas: !!def.filas }, 4 / m.pb4, 4 / m.v4, !!def.plana || !!def.filas);
+  }
+
   function terminar(vueltas, p, anchoPunto, altoVuelta, plana) {
     // cada punto se cierra con el color del punto que sigue (el último, con el primero de la vuelta siguiente)
     vueltas.forEach(function (vu, k) {
       for (var i = 0; i < vu.n; i++) vu.cierre[i] = i + 1 < vu.n ? vu.col[i + 1] : (vueltas[k + 1] ? vueltas[k + 1].col[0] : vu.col[i]);
     });
     vueltas.forEach(function (vu) { vu.texto = textoVuelta(vu); vu.tramos = tramos(vu); });
+    // esquinas: salta puntos o agrega cadenas en la mitad (cola en zigzag); se teje como tubo aplanado
+    var esq = !p.filas && vueltas.some(function (x, k) { return x.ops && (x.ops.indexOf('cad') >= 0 || (k < vueltas.length - 1 && (x.resto || x.ops.indexOf('salta') >= 0))); }); if (esq) plana = true;
     var n = vueltas.map(function (x) { return x.n; }), nmax = Math.max.apply(null, n), vmax = n.indexOf(nmax) + 1;
     return {
       pieza: p, vueltas: vueltas, anchoPunto: anchoPunto, altoVuelta: altoVuelta,
       resumen: {
         vueltas: n.length, maximo: nmax, vueltaMax: vmax,
-        anchoReal: plana ? nmax * anchoPunto / 2 : nmax * anchoPunto / Math.PI,
+        filas: !!p.filas, esquinas: esq, altoReal: vueltas.reduce(function (s, x) { return s + (x.alto || 1); }, 0) * altoVuelta, ovalo: vueltas[0] && !p.filas && vueltas[0].cad ? (vueltas[0].cad - 2) * anchoPunto : 0,
+        anchoReal: p.filas ? nmax * anchoPunto : plana ? nmax * anchoPunto / 2 : nmax * anchoPunto / Math.PI,
         plana: plana, cerrada: p.cerrada, rellenar: p.cerrada ? Math.max(2, n.length - 3) : null
       }
     };
@@ -201,10 +221,14 @@
   function fichas(vu) {
     var out = [], idx = 0;
     vu.ops.forEach(function (op) {
-      if (op === 'aum') {
+      if (op === 'salta') out.push({ c: vu.col[Math.max(0, idx - 1)] || '', t: 'salta' });
+      else if (op.indexOf('aum-') === 0) { out.push({ c: vu.col[idx], t: 'aum de ' + op.slice(4) }); idx += 2; }
+      else if (op === 'aum') {
         var a = vu.col[idx], b = vu.col[idx + 1]; idx += 2;
         if (a === b) out.push({ c: a, t: 'aum' });
         else out.push({ c: '', t: 'aum (' + a.toLowerCase() + ' + ' + b.toLowerCase() + ')' });
+      } else if (op === 'aum3') { out.push({ c: vu.col[idx], t: 'aum de 3' }); idx += 3;
+      } else if (op === 'dism3') { out.push({ c: vu.col[idx], t: 'dism de 3' }); idx++;
       } else { out.push({ c: vu.col[idx], t: op }); idx++; }
     });
     return out;
@@ -236,16 +260,23 @@
   function tramos(vu) {
     var f = fichas(vu), bloques = [];
     f.forEach(function (x) { var u = bloques[bloques.length - 1]; if (u && u.c === x.c) u.t.push(x.t); else bloques.push({ c: x.c, t: [x.t] }); });
-    return bloques.map(function (b) { return { color: b.c, texto: comprimir(b.t) }; });
+    if (vu.tira) { // última fila con las tiras para amarrar, sin cortar el hilo
+      var t = (vu.tira + 1) + ' cad y, desde la segunda cadena, ' + vu.tira + ' pd de regreso';
+      return [{ color: vu.col[0], texto: 'tiras y borde, sin cortar el hilo: ' + t + '; ' + vu.n + ' pb por el borde de arriba; ' + t + '; 1 pd en el último pb. Corta y esconde la hebra' }];
+    }
+    return bloques.map(function (b, k) {
+      var x = comprimir(b.t).replace(/(^|[^\d])1 aum de 3/g, function (_, a) { return a + '3 pb en el mismo punto'; }).replace(/(\d+) salta/g, 'salta $1');
+      return { color: b.c, texto: (k === 0 && vu.cad ? vu.cad + (vu.fila ? ' cad; desde la segunda cadena, ' : ' cad; ') : '') + x + (vu.cad && !vu.fila ? ' alrededor' : '') + (vu.resto && k === bloques.length - 1 ? ', deja ' + vu.resto + ' sin tejer' : '') };
+    });
   }
   function textoVuelta(vu) {
     var t = tramos(vu).map(function (b) { return (b.color ? b.color + ' ' : '') + b.texto; }).join(' · ');
-    if (vu.v === 1) t = t.replace('6 pb', '6 pb en am');
-    return 'V' + vu.v + ' (' + vu.n + '): ' + t;
+    if (vu.v === 1 && !vu.fila && !vu.cad) t = t.replace(/(\d+) pb/, '$1 pb en am');
+    return (vu.fila ? 'F' : 'V') + vu.v + ' (' + vu.n + '): ' + t;
   }
 
   // Vuelve a escribir el texto de una pieza después de cambiar colores a mano (pintura sobre el 3D).
   function retexto(res) { return terminar(res.vueltas, res.pieza, res.anchoPunto, res.altoVuelta, res.resumen.plana); }
-  var api = { FORMAS: FORMAS, generar: generar, desdeCuentas: desdeCuentas, retexto: retexto, perfil: perfil, operaciones: operaciones, operacionesVentana: operacionesVentana };
+  var api = { FORMAS: FORMAS, generar: generar, desdeCuentas: desdeCuentas, desdeVueltas: desdeVueltas, retexto: retexto, perfil: perfil, operaciones: operaciones, operacionesVentana: operacionesVentana };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRMotor = api;
 })(this);

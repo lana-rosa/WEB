@@ -24,7 +24,7 @@
     var r = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
     r.setPixelRatio(Math.min(2, raiz.devicePixelRatio || 1));
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-    r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 0.95;
+    r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
     var escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 0.1, 500), grupo = new THREE.Group();
     escena.add(grupo);
     escena.add(new THREE.HemisphereLight(0xfff6f0, 0xc9a3b5, 0.75));
@@ -44,7 +44,7 @@
       // 1) fondo entre puntos: la superficie, más oscura
       var pos = [], col = [], cc = new THREE.Color();
       quads.forEach(function (q) {
-        cc.set(q.c).convertSRGBToLinear(); cc.multiplyScalar(0.35);
+        cc.set(q.c).convertSRGBToLinear(); cc.multiplyScalar(0.62);
         [0, 1, 2, 0, 2, 3].forEach(function (k) { pos.push(q.p[k][0], q.p[k][1], q.p[k][2]); col.push(cc.r, cc.g, cc.b); });
       });
       var gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gf.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); gf.computeVertexNormals();
@@ -67,7 +67,7 @@
           var ang = 0.42, dir = W.clone().multiplyScalar(Math.cos(ang)).add(U.clone().multiplyScalar(s * Math.sin(ang))).normalize();
           var lado = new THREE.Vector3().crossVectors(N, dir).normalize();
           var cen = c.clone().add(U.clone().multiplyScalar(s * w * 0.17)).add(N.clone().multiplyScalar(t * 0.16));
-          m.makeBasis(lado.multiplyScalar(w * 0.23), dir.multiplyScalar(h * 0.62), N.clone().multiplyScalar(t * 0.3));
+          m.makeBasis(lado.multiplyScalar(w * 0.27), dir.multiplyScalar(h * 0.62), N.clone().multiplyScalar(t * 0.3));
           m.setPosition(cen); inst.setMatrixAt(k, m);
           col2.set(q.c).convertSRGBToLinear(); var ruido = 0.93 + 0.1 * (((q.v * 73856093) ^ (q.i * 19349663 + s)) % 100) / 100; col2.multiplyScalar(ruido); inst.setColorAt(k, col2); k++;
         });
@@ -80,15 +80,20 @@
           b.position.copy(V(x.p[0])); b.scale.set(x.r * (x.ancho || 1), x.r, x.r * (x.prof || 1)); b.castShadow = true; grupo.add(b);
         } else if ((x.tipo === 'curva' && !x.sombra) || x.tipo === 'linea') {
           var pts = x.p.map(V); if (pts.length < 2) return;
-          var tubo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, (x.w || 0.07) * 0.5, 6, false);
+          var tubo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length > 40 ? pts.length * 2 : 16, (x.w || 0.07) * 0.5, 6, false);
           grupo.add(new THREE.Mesh(tubo, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.9 })));
+        } else if (x.tipo === 'rubor' && x.solido) { // disco tejido o fieltro: plano, mate y pegado a la pieza
+          var ds = new THREE.Mesh(esfera, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.95 }));
+          ds.position.copy(V(x.p[0])); ds.lookAt(V(x.p[0]).add(V(x.n))); ds.scale.set(x.r, x.r, x.r * 0.3); grupo.add(ds);
         } else if (x.tipo === 'rubor') {
           var d = new THREE.Mesh(new THREE.CircleGeometry(x.r, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), transparent: true, opacity: 0.45, depthWrite: false }));
           d.position.copy(V(x.p[0])); d.lookAt(V(x.p[0]).add(V(x.n))); grupo.add(d);
         }
       });
       // encuadre: el piso bajo los pies
-      var caja = new THREE.Box3().setFromObject(grupo); caja.getCenter(centro);
+      grupo.position.set(0, 0, 0); grupo.updateMatrixWorld(true); // medir desde cero: si no, el muñeco siguiente queda corrido
+      var caja = new THREE.Box3(); grupo.children.forEach(function (h) { if (!h.isInstancedMesh) caja.expandByObject(h); }); if (caja.isEmpty()) caja.setFromObject(grupo); // las argollas repetidas se miden mal: valen las demás
+      caja.getCenter(centro);
       grupo.position.set(-centro.x, -caja.min.y, -centro.z);
       var tam = new THREE.Vector3(); caja.getSize(tam); radio = Math.max(tam.x, tam.y, tam.z) * 0.62 + 0.5;
       centro.set(0, tam.y / 2, 0);

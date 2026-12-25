@@ -1,0 +1,11 @@
+#!/bin/bash
+# Deja listas las carpetas que se suben a las páginas privadas. Uso: bash en-linea/preparar.sh <carpeta de salida>
+# Las páginas en línea llevan todavía el dinosaurio ANTERIOR a la v15 (Jennifer no ha aprobado la v15): por eso se aplica el parche.
+# Cuando la apruebe: borrar dinosaurio-anterior.patch y subir los archivos del repositorio tal cual.
+set -e
+A="$(cd "$(dirname "$0")/.." && pwd)"; O="${1:?falta la carpeta de salida}"; mkdir -p "$O/disenador/vendor" "$O/feria/vendor"; O="$(cd "$O" && pwd)"
+for f in index.html motor.js escrito.js plantilla.js visor3d.js muneca3d.js persona-lr.js hilo3d.js vista3d.js catalogo.js vendor/three.min.js; do cp "$A/$f" "$O/disenador/$f"; done
+P="$A/en-linea/dinosaurio-anterior.patch"; [ -f "$P" ] && (cd "$O/disenador" && patch -s -p1 --no-backup-if-mismatch < "$P")
+for f in motor.js plantilla.js visor3d.js hilo3d.js vista3d.js catalogo.js vendor/three.min.js; do cp "$O/disenador/$f" "$O/feria/$f"; done
+cp "$A/feria.html" "$O/feria/index.html"
+echo "Listo: $O/disenador y $O/feria"
