@@ -222,6 +222,8 @@ Libro digital interactivo para niños de 6 a 8 años en `/aventuras-de-rosina/` 
 ---
 
 ## Aventura de Rosina — próximos pasos (17-oct-2026)
+- [ ] **Novela visual «Rosina y la granja tejida» (25-dic-2026, chat propio):** etapa 1 lista (`herramientas/aventuras-de-rosina/NOVELA-VISUAL.md` y muestra privada); **falta el sí de Jennifer** para la etapa 2 (dibujos de los personajes y capítulo 1 completo, sin publicar). Antes de lanzar: experta en crochet (cuentas, renacuajo, edad), abogada (nombre, parecidos, términos de uso comercial de imágenes con IA) y permiso de Jennifer para gastar créditos en audios.
+- [ ] 🔴 **Privacidad de la aventura actual (hallado 25-dic-2026):** guarda en el aparato la respuesta de «reflexión» y `aventuras-de-rosina/privacidad.html` no la menciona. Agregarla a la política (abogada) o dejar de guardarla; decide Jennifer.
 - [ ] Nudo inicial y cadeneta: reemplazar los SVG provisionales por la hoja de pasos de ChatGPT y/o un video corto grabado con el celular (prompts y guía en `herramientas/aventuras-de-rosina/ilustraciones/PROMPTS-NUDOS-Y-VIDEO.md`; el reproductor ya trae botones de velocidad Lento / Despacio / Normal).
 - [ ] Música de fondo: es una cajita de música original generada por `herramientas/aventuras-de-rosina/audio/generar_musica.py`; Sara decide si la deja o prefiere otra.
 - [ ] Misiones 4 a 8 del cuento (hoy solo «Próximamente» en el mapa): La casa de los colores, El jardín de Pipo, El regalo de Bruno, El desafío de Rosina, La fiesta del Bosque Tejido. Definir con Sara qué enseña cada una y pasar cada contenido por la experta antes de habilitarla.
