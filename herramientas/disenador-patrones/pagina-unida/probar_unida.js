@@ -32,6 +32,7 @@ const { chromium } = require('playwright'), [, , URL0, OUT, cel] = process.argv;
     console.log((await texto()).match(/Colores: [^.]*/g).join(' | ')); await foto('7-foto-pareja'); await ancho('foto pareja'); ok(/Te envío la foto/.test(await texto()), 'menciona la foto'); }
   if (process.env.PER) {
     await p.click('[data-quien="persona"]'); await p.click('[data-muneco="vestido"]'); await p.setInputFiles('#am-archivo', process.env.PER); await listo(); console.log((await texto()).match(/Colores: [^.]*/)[0]); await foto('8-foto'); await ancho('foto');
+    { const lee = async () => (await texto()).match(/Colores: [^.]*/)[0], pon = v => p.evaluate(v => { const r = document.getElementById('am-oval'); r.value = v; r.dispatchEvent(new Event('input')); r.dispatchEvent(new Event('change')); }, v), c0 = await lee(); for (const v of [80, 125, 100]) { await pon(v); await p.waitForTimeout(60); ok(await lee() === c0, 'los colores se mantienen con el óvalo en ' + v); } }
     const t = await texto(); await p.click('[data-parte="zapatos"]'); await p.evaluate(() => scrollTo(0, 0)); const c = await p.locator('#am-foto').boundingBox(); await p.mouse.click(c.x + c.width / 2, c.y + c.height - 8); await p.waitForTimeout(80); ok(await texto() !== t, 'tocar la foto cambia el color');
     await p.click('#am-yo'); await listo(); ok(await p.locator('#am-lado-foto').isHidden() && !/Te envío la foto/.test(await texto()), 'soltar la foto');
   }
