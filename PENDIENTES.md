@@ -392,6 +392,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] Autorización verificable del representante para fotos de menores: no existe; la política dice que se exigirá antes de habilitar ese uso. **Propuesta lista para la abogada (14-dic): `herramientas/legal/VERIFICACION-REPRESENTANTE-FOTOS-MENORES.md`; la lleva el chat 6. Mientras tanto no se habilita en ningún lado; ojo: el formulario de Personaliza no avisa que no se aceptan fotos de menores (Jennifer, 14-dic: NO poner el aviso en Personaliza por ahora; lo decide la abogada).
 
 ## 🌐 Sitio, SEO y Revista (proyecto «Web Lana Rosa» desde el 23-dic-2026)
+- [ ] (25-dic) Otros mensajes de WhatsApp de la web llevan emoji (💕 🐑 🧶) y pueden salir como «�» en WhatsApp de computador; quitar con el sí de Jennifer (los de agenda y Rosina los ve su chat).
 
 - [ ] **De otros chats, para no perderlo:** producto «Amigurumi personalizado 10 cm» ($65.000) para pagar en línea (Tienda y Mercería; el 23-dic no está en la tienda) y unir Aprende con Academy (chat 7).
 
