@@ -28,7 +28,7 @@
     var marcas = [O.cara && 'parches color ' + c(O.dos) + ' alrededor de los ojos con una franja color ' + c(O.base) + ' en la mitad de la frente', O.lomo && 'espalda color ' + c(O.dos), O.pintas && 'pintas pequeñas color ' + c(O.dos) + ' repartidas por el cuerpo'].filter(Boolean);
     return 'Un ' + an + ' sentado y de frente, de unos ' + O.alto + ' cm, color ' + c(O.base) + (marcas.length ? ', con ' + marcas.join('; ') : ', de un solo color') + '. '
       + 'Cabeza redonda, cuello y cuerpo alargado que se ensancha abajo en forma de pera. Dos patas delanteras rectas y juntas al frente, apoyadas en el piso; dos patas traseras redondas a los lados, con las uñitas bordadas. '
-      + orejas.charAt(0).toUpperCase() + orejas.slice(1) + ', color ' + c(O.orejasColor === 'dos' ? O.dos : O.base) + '. '
+      + orejas.charAt(0).toUpperCase() + orejas.slice(1) + ', color ' + c(O.orejasColor === 'base' ? O.base : O.dos) + '. '
       + hocico.charAt(0).toUpperCase() + hocico.slice(1) + ', con nariz negra grande y brillante y boca bordada con hilo delgado. Dos ojos negros redondos y brillantes, arriba y separados.';
   }
   function crear(d) {
