@@ -180,6 +180,7 @@ Dime en máximo 8 líneas en qué vamos y pregúntame si ya terminé la muestra 
 - **Reglas:** la traducción de un patrón comprado sale sin el logo, con el nombre de la autora y «para uso propio». Si diseña otra persona, dice «Diseñado por ___» y «Elaborado en la aplicación de Lana Rosa Crochet». Lo que falta sale «Pendiente».
 - **Prueba:** `bash en-linea/preparar.sh <salida>` y `node probar_ficha.js <salida>/disenador <fotos> [cel]` (Claude simulado; con PDF=, TRAD=, MIO=1, FOTO=, CORTA= prueba otros casos). **Falta probar la traducción con el Claude de la página.**
 - **Al subir:** antes, declarar `downloads` y `assets` además de lo que ya tiene la página (db, mcp, sample con imágenes, user). Subir `index.html`, los tres `.js` nuevos y los cuatro de `vendor/`.
+- **Muestra (25-dic):** la ficha de un patrón subido tiene su propio campo «Muestra» (`FICHA=` en la prueba lo llena). Conejo con overol: 6 pb × 4,5 vueltas en 4 cm; alto calculado con esa muestra, sin orejas: 22 a 23 cm (cabeza 9,7 + cuerpo y patas 12,9). Sin medir en el muñeco tejido; aguja pendiente. Se tomó la muestra «chenille» como la de lana Chelín: falta que Jennifer confirme que es la misma.
 
 ## Bitácora
 - 19-dic-2026: chat creado; archivo, índice y sección de `PENDIENTES.md`. Primera pregunta a Jennifer: su muestra habitual (lana, aguja, puntos en 10 cm). Faltan: abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas), plan de la etapa 1 y su sí.
