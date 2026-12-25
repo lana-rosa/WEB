@@ -1,7 +1,7 @@
 # Rosina y la granja tejida — historia completa de la novela visual
 
-> Etapa 1 (25-dic-2026, encargo de Jennifer). **Borrador: nada de esto está en la página.** Falta el sí de Jennifer, la validación de la experta en crochet y la revisión de la abogada.
-> Muestra jugable: `herramientas/aventuras-de-rosina/muestra-novela/index.html` (capítulo 1 abreviado). El nombre «Rosina y la granja tejida» es provisional.
+> 25-dic-2026. Jennifer aprobó la historia; el capítulo 1 completo espera su visto bueno. **Borrador: nada de esto está en la página.** Falta la validación de la experta en crochet y la revisión de la abogada.
+> Muestra jugable: `herramientas/aventuras-de-rosina/muestra-novela/` (capítulo 1 completo; se arma con `armar.py`). El nombre «Rosina y la granja tejida» es provisional.
 
 ## La idea en pocas líneas
 Rosina llega con el jugador a una granja donde todo es de lana, pero nadie canta ni corre: los animalitos pequeños **todavía no han sido tejidos**. Cada mamá de la granja pide ayuda, el jugador aprende una puntada y con ella nace un hijo tejido. En el nido de la gallina hay, desde el primer día, un huevito dormido. Al final, con todo lo aprendido, el jugador teje al animalito que vive adentro.
@@ -42,7 +42,8 @@ Rosina llega con el jugador a una granja donde todo es de lana, pero nadie canta
 
 **Preguntas de tejido.**
 1. «¿Qué hago ahora para tejer la primera cadeneta?» **✔ Paso el hilo por encima del gancho.** / Saco el gancho del bucle → «Si lo saco, el bucle se suelta. ¡Probemos otra idea!» / Corto el hilo → «Todavía necesitamos el hilo largo. Y las tijeras las usa una persona adulta.»
-2. «Hay 5 V y un bucle en el gancho. ¿Cuántas cadenetas tejimos?» **✔ 5** / 6 → «Casi: contaste también el bucle del gancho, que no se cuenta.» / 4 → «Pasemos el dedo por cada V, una por una.»
+2. «Hay 5 V y un bucle en el gancho. ¿Cuántas cadenetas tejimos?» **✔ 5** / 6 → «Casi: contaste también el bucle del gancho, que no se cuenta.» / 7 → «Pasemos el dedo por cada V, una por una.»
+3. «La cadeneta de Luna quedó muy apretada y el gancho no entra. ¿Qué puede hacer?» **✔ Dejar el hilo un poquito más flojo al jalar** / Jalar con más fuerza / Apretar el nudo (ya tiene audio).
 
 **Nace Espiral:** cadeneta de unas 20, enrollada como caracol. Un adulto la pega sobre un círculo de cartón; ojos y pico se dibujan. Versión corta: 11 cadenetas.
 **Cierre.** Nidia canta por primera vez. En el nido queda un huevito dormido.
@@ -146,8 +147,8 @@ Aparece la foto de la granja llena; al tocar cada animalito se vuelve a su capí
 ## Para la abogada
 - [ ] Nombre «Rosina y la granja tejida» y nombres de personajes (búsqueda en la SIC).
 - [ ] Parecidos: revisar los dibujos finales con otras granjas y animales infantiles conocidos. En esta revisión no se hizo una búsqueda formal.
-- [ ] Imágenes hechas con IA: verificar términos de uso comercial antes de publicar (siguen pendientes los de ChatGPT y Gemini). **En la muestra, Nidia, el pollito, el huevito y los fondos son dibujos hechos en código, sin generador de imágenes; Rosina y el gancho son los que ya existían.**
+- [ ] Imágenes hechas con IA: verificar términos de uso comercial antes de publicar (siguen pendientes los de ChatGPT y Gemini). **Los personajes de la granja, sus hijos y los fondos son dibujos hechos en código, sin generador de imágenes; Rosina, Luna, el gancho y la foto del nudo son los que ya existían.**
 - [ ] Seguridad: relleno, hebras y piezas pequeñas; aviso de acompañamiento adulto.
 
 ## Etapas
-1. Historia y muestra (esta). 2. Con el sí de Jennifer: dibujos de los personajes y capítulo 1 completo, sin publicar. 3. Experta y abogada. 4. Capítulos 2 a 6 y audios. 5. Pruebas con familias, sin recoger datos. 6. Sí final de Jennifer y lanzamiento.
+1. Historia y muestra (aprobada). 2. Dibujos de los personajes y capítulo 1 completo, sin publicar (hecho, espera el sí de Jennifer). 3. Experta y abogada. 4. Capítulos 2 a 6 y audios. 5. Pruebas con familias, sin recoger datos. 6. Sí final de Jennifer y lanzamiento.

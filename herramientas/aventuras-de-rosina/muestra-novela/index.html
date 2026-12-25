@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rosina y la granja tejida</title>
-<meta name="claude:search" content="Muestra jugable de una novela visual infantil sobre crochet. Rosina, una ovejita, llega a una granja de lana sin animalitos y conoce a Nidia, una gallina con el nido vacío. Se avanza tocando el diálogo, se responden preguntas con opciones y se teje una cadeneta que se vuelve un pollito. Ilustración plana en colores suaves.">
+<meta name="claude:search" content="Novela visual infantil sobre crochet, primer capítulo completo en borrador. Rosina, una ovejita, y Nidia, una gallina con el nido vacío, conversan con quien juega; se responden preguntas con opciones, se aprende la cadeneta paso a paso y se arma un pollito tejido. Incluye una página con los personajes de la granja. Ilustración plana en colores suaves.">
 <style>
 @font-face{font-family:DynaPuff;src:url(fuentes/dynapuff.woff2) format("woff2");font-weight:400 700;font-display:swap}
 @font-face{font-family:"Hanken Grotesk";src:url(fuentes/hanken.woff2) format("woff2");font-weight:400 800;font-display:swap}
@@ -27,13 +27,13 @@ header div{display:flex;gap:8px}
 .fig.chico{position:absolute;bottom:20px;left:8%;height:min(38%,170px);z-index:1}
 .fig.chico.der{left:auto;right:8%}
 .fig.huevo{height:min(52%,235px)}
-@media(max-width:600px){#escena{gap:0}.fig:not(:only-child):not(.chico){flex:0 0 auto;margin-inline:-5%}.fig.chico{left:2%;height:32%}.fig.chico.der{right:2%}.solo-der{margin-left:28%!important}.fig.huevo{height:36%}#escena.dos-fig .fig{flex:0 0 52%;height:74%;margin:0}#escena.dos-fig img{width:100%;object-fit:cover}#escena.dos-fig svg{width:100%}}
+@media(max-width:600px){#escena{gap:0}.fig:not(:only-child):not(.chico){flex:0 0 auto;margin-inline:-5%}.fig.chico{left:2%;height:32%}.fig.chico.der{right:2%}.solo-der{margin-left:28%!important}.fig.huevo{height:36%}#escena.dos-fig .fig{flex:0 0 52%;height:74%;margin:0}#escena.dos-fig img{width:100%;height:min(100%,72vw);object-fit:cover}#escena.dos-fig img[src^=luna]{object-fit:contain}#escena.dos-fig svg{width:100%}}
 .labor{width:min(94%,620px);align-self:center;background:var(--papel);border-radius:28px;padding:10px;border:4px dashed #f3a6cf}
 .labor svg{display:block;width:100%;height:auto}
 #panel{position:relative;z-index:2;padding:0 16px 18px}
 #caja{position:relative;max-width:820px;margin:auto;background:var(--papel);border-radius:26px;padding:30px 22px 18px;box-shadow:0 7px 0 #00000026}
 #nombre{position:absolute;top:-20px;left:22px;font:600 19px/1 DynaPuff,sans-serif;color:#fff;background:var(--fucsia);padding:11px 18px;border-radius:20px}
-#nombre.nidia{background:#9c452b}
+#nombre.nidia{background:#9c452b}#nombre.luna{background:#6d56a8}
 #texto{margin:0;font-size:20px;line-height:1.42;max-width:62ch;min-height:2.8em;padding-right:52px;outline:0}
 #oir{position:absolute;top:14px;right:14px;background:var(--rosa)}
 #acciones{display:grid;gap:10px;margin-top:14px}
@@ -42,7 +42,8 @@ header div{display:flex;gap:8px}
 #acciones .sigue{justify-self:end;text-align:center;background:var(--fucsia);border-color:var(--fucsia);color:#fff;font:600 19px/1.1 DynaPuff,sans-serif;padding-inline:26px}
 #acciones .sigue:hover{background:var(--fucsia-osc)}
 #acciones .atras{border-color:transparent;background:none;color:var(--fucsia-osc);padding-inline:8px}
-#acciones.fila{display:flex;justify-content:space-between;align-items:center}
+#acciones.fila{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center}
+#acciones.fila button{white-space:nowrap}#acciones.fila .sigue{margin-left:auto}
 @media(min-width:760px){#acciones.tres{grid-template-columns:repeat(3,minmax(0,1fr))}#acciones.dos{grid-template-columns:repeat(2,minmax(0,1fr))}#acciones.tres button,#acciones.dos button{text-align:center}}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:no-preference){
@@ -52,168 +53,65 @@ header div{display:flex;gap:8px}
 @keyframes respira{50%{transform:scaleY(1.015)}}
 @keyframes salta{50%{transform:translateY(-10px)}}
 @keyframes entra{from{opacity:0;transform:translateY(16px)}}}
+#juego.alto{height:auto;min-height:100%}
+#juego.final .fig{height:min(40vh,320px)}
+#juego.alto #escena{height:auto;padding-block:8px 34px}
+[data-vista=portada] #escena,[data-vista=portada] #panel,[data-vista=elenco] #escena,[data-vista=elenco] #panel{display:none}
+[data-vista=portada] #prog,[data-vista=elenco] #prog{visibility:hidden}
+#juego[data-vista=portada],#juego[data-vista=elenco]{height:auto;min-height:100%;grid-template-rows:auto 1fr}
+#prog{flex:1;max-width:340px;height:16px;border-radius:8px;background:var(--papel);overflow:hidden;border:3px solid var(--papel)}
+#prog i{display:block;height:100%;border-radius:5px;background:var(--fucsia);width:0}
+.redondo[aria-pressed=true]{background:var(--fucsia);color:#fff}
+.labor h2{font:600 22px/1.2 DynaPuff,sans-serif;color:var(--fucsia-osc);margin:4px 8px 8px;text-align:center}
+.labor .dib{max-height:44vh}
+#texto.chico{font-size:19px}
+details{margin-top:10px;font-size:17px}summary{cursor:pointer;font-weight:700;color:var(--fucsia-osc);min-height:44px;display:flex;align-items:center}
+details p{margin:0 0 6px;max-width:66ch}
+.lista{display:grid;gap:8px;margin:0;padding:6px;border:0}
+.lista label{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 12px;border-radius:16px;background:var(--rosa);font-weight:600;cursor:pointer}
+.lista input{width:26px;height:26px;flex:none;accent-color:var(--fucsia)}
+#pagina{position:relative;z-index:1}[data-vista=juego] #pagina{display:none}
+.portada{display:grid;align-content:end;justify-items:center;height:100%;text-align:center;padding:0 16px 28px;gap:16px}
+.portada .duo{display:flex;align-items:flex-end;justify-content:center;height:clamp(250px,46vh,430px);width:100%;max-width:760px}
+.portada .duo>*{height:100%;width:50%;object-fit:contain;object-position:bottom}
+.portada .duo svg{height:88%}
+.portada .placa{background:var(--papel);border-radius:28px;padding:22px 24px;max-width:640px;width:100%;box-shadow:0 7px 0 #00000026}
+.portada h2{font:600 clamp(30px,7vw,46px)/1.08 DynaPuff,sans-serif;color:var(--fucsia);margin:0 0 8px}
+.portada p{margin:0 0 16px;font-size:19px}
+.botones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.gordo{min-height:56px;padding:10px 26px;border-radius:22px;border:3px solid var(--fucsia);background:var(--fucsia);color:#fff;font:600 19px/1.1 DynaPuff,sans-serif}
+.gordo:hover{background:var(--fucsia-osc)}.gordo.claro{background:#fff;color:var(--fucsia-osc)}.gordo.claro:hover{background:var(--rosa)}
+.elenco{max-width:1080px;margin:auto;padding:8px 16px 32px}
+.elenco h2{font:600 clamp(28px,6vw,40px)/1.1 DynaPuff,sans-serif;color:var(--fucsia-osc);margin:0 0 16px;background:var(--papel);display:inline-block;padding:12px 22px;border-radius:26px}
+.elenco ul{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.elenco li{background:var(--papel);border-radius:26px;padding:16px}
+.elenco .par{display:flex;align-items:flex-end;height:210px;gap:6px}
+.elenco .par>:first-child{height:100%;flex:0 0 60%}.elenco .par>:last-child{height:46%;flex:1}
+.elenco h3{font:600 22px/1.2 DynaPuff,sans-serif;color:var(--fucsia);margin:10px 0 2px}.elenco li p{margin:0}
+.caps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));font-size:17px}
+.caps li{padding:8px 14px;border-radius:14px;background:#f1ecef}.caps li:first-child{background:var(--fucsia);color:#fff;font-weight:700}
+@media(max-width:600px){header h1{display:none}#prog{max-width:none}#juego.final .fig{height:250px!important}}
+.salta>*{animation:brinco .7s ease-out 2!important}
+@keyframes brinco{40%{transform:translateY(-34px) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.salta>*{animation:none!important}}
 </style>
 </head>
 <body>
-<main id="juego">
+<main id="juego" data-vista="portada">
 <svg id="fondo" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
-<header><h1>Rosina y la granja tejida</h1><div>
-<button class="redondo" id="reinicia" aria-label="Empezar otra vez"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 3.5V8h4.5"/></svg></button></div></header>
+<header><h1>Rosina y la granja tejida</h1><div id="prog" role="progressbar" aria-label="Avance del capítulo" aria-valuemin="0" aria-valuemax="100"><i></i></div><div>
+<button class="redondo" id="musica" aria-pressed="false" aria-label="Música"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button>
+<button class="redondo" id="reinicia" aria-label="Volver a la portada"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M6 9.500V20h12V9.500M10 20v-6h4v6"/></svg></button></div></header>
+<div id="pagina"></div>
 <div id="escena"></div>
 <div id="panel"><section id="caja" aria-label="Diálogo">
 <div id="nombre"></div>
-<button class="redondo" id="oir" aria-label="Escuchar" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
+<button class="redondo" id="oir" aria-label="Escuchar" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button>
 <p id="texto" tabindex="-1"></p>
+<div id="extra"></div>
 <div id="acciones"></div>
 </section></div>
 </main>
-<script>
-{
-const $=i=>document.getElementById(i);
-const L='#7a4a3e'; // línea de los dibujos
-
-/* ---------- dibujos ---------- */
-const puntadas=(id,c,o=.5)=>`<pattern id="${id}" width="18" height="15" patternUnits="userSpaceOnUse"><path d="M2 2l7 9 7-9" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity="${o}"/></pattern>`;
-const eslabon=(x,y,a,b,s=1,g=0)=>{const d='M11-14L0 0L11 14';return `<g transform="translate(${x} ${y}) rotate(${g}) scale(${s})" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="${a}" stroke-width="12"/><path d="${d}" stroke="${b}" stroke-width="8"/></g>`};
-
-const gallina=(feliz)=>{
-  const ojo=x=>feliz?`<path d="M${x-13} 122q13-17 26 0" fill="none" stroke="#2b1a1c" stroke-width="6" stroke-linecap="round"/>`
-   :`<ellipse cx="${x}" cy="121" rx="12" ry="15" fill="#2b1a1c"/><circle cx="${x+4}" cy="116" r="4.500" fill="#fff"/><circle cx="${x-4}" cy="127" r="2.500" fill="#fff"/>`;
-  const cejas=feliz?'':`<path d="M108 99q12-13 27-14M212 99q-12-13-27-14" fill="none" stroke="${L}" stroke-width="5" stroke-linecap="round"/><path d="M213 141c7 11 9 15 9 20a9 9 0 0 1-18 0c0-5 2-9 9-20z" fill="#9fd8f7" stroke="#4c9cc9" stroke-width="3"/>`;
-  const alaI=feliz?'M70 214C34 196 14 164 16 134c30 2 66 26 78 54z':'M76 196C44 214 34 258 48 294c26-8 48-34 50-66z';
-  const alaD=feliz?'M250 214c36-18 56-50 54-80-30 2-66 26-78 54z':'M244 196c32 18 42 62 28 98-26-8-48-34-50-66z';
-  return `<svg viewBox="0 0 320 370" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Nidia, la gallina tejida, ${feliz?'feliz':'triste'}"><defs>${puntadas('pc','#d9785a',.42)}${puntadas('pb','#e8c9a4',.8)}${puntadas('pm','#4fa98a',.6)}</defs>
-  <ellipse cx="160" cy="360" rx="104" ry="9" fill="#0002"/>
-  <g stroke="${L}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-  <path d="M236 250c26-34 62-38 70-26 2 12-12 20-20 22 14 4 18 16 10 24-10 8-40 10-58 2z" fill="#e58a68"/>
-  <path d="M128 326v22m-18 6 18-10 18 10M192 326v22m-18 6 18-10 18 10" fill="none" stroke="#c97a1c" stroke-width="9"/>
-  <path d="M126 58c-16-22 4-38 18-22 0-26 30-26 32-2 16-14 34 4 18 24z" fill="#cc1786"/>
-  <path d="M160 46c48 0 76 34 78 78 2 34 34 62 34 122 0 58-48 90-112 90S48 304 48 246c0-60 32-88 34-122 2-44 30-78 78-78z" fill="#f4a98c"/></g>
-  <path d="M160 46c48 0 76 34 78 78 2 34 34 62 34 122 0 58-48 90-112 90S48 304 48 246c0-60 32-88 34-122 2-44 30-78 78-78z" fill="url(#pc)"/>
-  <ellipse cx="160" cy="268" rx="66" ry="58" fill="#fff1dc"/><ellipse cx="160" cy="268" rx="66" ry="58" fill="url(#pb)"/>
-  <g stroke="${L}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-  <path d="${alaI}" fill="#ec8f6e"/><path d="${alaD}" fill="#ec8f6e"/>
-  <path d="M88 172c40 26 104 26 144 0 8 8 10 18 8 26-44 28-116 28-160 0-2-8 0-18 8-26z" fill="#9adbc0"/>
-  <path d="M196 206c14 12 26 34 24 54l-16-6-10 14c-10-16-12-40-10-58z" fill="#9adbc0"/></g>
-  <path d="M88 172c40 26 104 26 144 0 8 8 10 18 8 26-44 28-116 28-160 0-2-8 0-18 8-26z" fill="url(#pm)"/>
-  ${ojo(122)}${ojo(198)}${cejas}
-  <ellipse cx="103" cy="146" rx="13" ry="9" fill="#f07c86" opacity=".6"/><ellipse cx="217" cy="146" rx="13" ry="9" fill="#f07c86" opacity="${feliz?.6:0}"/>
-  ${feliz?`<path d="M142 136q18-14 36 0l-18 12z" fill="#ffc044" stroke="${L}" stroke-width="4" stroke-linejoin="round"/><path d="M147 141q13 26 26 0l-13 8z" fill="#c9405f" stroke="${L}" stroke-width="4" stroke-linejoin="round"/>`
-   :`<path d="M142 142q18-18 36 0l-18 18z" fill="#ffc044" stroke="${L}" stroke-width="4" stroke-linejoin="round"/><path d="M147 143q13-7 26 0" fill="none" stroke="${L}" stroke-width="3"/>`}
-  </svg>`};
-
-/* pollito de cadeneta: una sola cadeneta enrollada en espiral */
-const pollito=()=>{
-  let s='',a=0,r=10;const pts=[];
-  while(r<66){pts.push([110+r*Math.cos(a),112+r*Math.sin(a),a*180/Math.PI+90]);a+=13.5/r;r=10+a*3.5}
-  pts.reverse().forEach(p=>s+=eslabon(p[0],p[1],'#d99a00','#ffd95a',.6,p[2]));
-  return `<svg viewBox="0 0 220 220" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Un pollito hecho con una cadeneta enrollada"><ellipse cx="110" cy="208" rx="56" ry="7" fill="#0002"/>
-  <path d="M90 182v18m-12 5 12-7 12 7M130 182v18m-12 5 12-7 12 7" fill="none" stroke="#e07f12" stroke-width="7" stroke-linecap="round"/>
-  <path d="M104 40c-10-18 0-28 6-14 4-18 18-12 10 12" fill="#ffd95a" stroke="#d99a00" stroke-width="4" stroke-linejoin="round"/><circle cx="110" cy="112" r="68" fill="#f3bd2b"/>${s}
-  <circle cx="84" cy="100" r="9" fill="#2b1a1c"/><circle cx="87" cy="96" r="3" fill="#fff"/><circle cx="136" cy="100" r="9" fill="#2b1a1c"/><circle cx="139" cy="96" r="3" fill="#fff"/>
-  <path d="M97 112h26l-13 15z" fill="#ff9238" stroke="${L}" stroke-width="3.500" stroke-linejoin="round"/><circle cx="70" cy="118" r="8" fill="#f07c86" opacity=".7"/><circle cx="150" cy="118" r="8" fill="#f07c86" opacity=".7"/></svg>`};
-
-const labor=n=>{
-  const paso=46,fin=300;let s='';
-  for(let i=0;i<n;i++){const x=fin-(n-i)*paso;s+=eslabon(x,92,'#d99a00','#ffd95a',1.7)+`<text x="${x+10}" y="152" text-anchor="middle" font-size="22" font-weight="800" fill="#8a5a00">${i+1}</text>`}
-  const x0=fin-n*paso;
-  return `<svg viewBox="0 0 560 180" role="img" aria-label="${n?`Una cadeneta de ${n}, y un bucle en el gancho`:'El nudo inicial con un bucle en el gancho'}">
-  <path d="M${x0-6} 92q-22 2-26 24t-16 34" fill="none" stroke="#d99a00" stroke-width="13" stroke-linecap="round"/><path d="M${x0-6} 92q-22 2-26 24t-16 34" fill="none" stroke="#ffd95a" stroke-width="9" stroke-linecap="round"/>
-  ${n?'':'<circle cx="298" cy="92" r="13" fill="#ffd95a" stroke="#d99a00" stroke-width="3"/>'}
-  ${s}<path d="M318 112Q360 160 450 152T560 160" fill="none" stroke="#d99a00" stroke-width="13"/><path d="M318 112Q360 160 450 152T560 160" fill="none" stroke="#ffd95a" stroke-width="9"/>
-  <image href="implementos/gancho.webp" x="296" y="68" width="250" height="46" preserveAspectRatio="none"/>
-  <ellipse cx="322" cy="92" rx="15" ry="27" fill="none" stroke="#d99a00" stroke-width="12"/><ellipse cx="322" cy="92" rx="15" ry="27" fill="none" stroke="#ffd95a" stroke-width="8"/>
-  <text x="322" y="40" text-anchor="middle" font-size="19" font-weight="700" fill="#3a2a2e">bucle del gancho</text></svg>`};
-
-const nube=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 40c-26 0-26-34 0-34C8-22 48-22 58 2c26-10 46 38 10 38z" fill="#fff"/>`;
-const cerca=(y,c,d)=>{let s='';for(let x=-10;x<1220;x+=74)s+=`<rect x="${x}" y="${y-54}" width="22" height="104" rx="11" fill="${c}" stroke="${d}" stroke-width="4"/>`;return `<path d="M0 ${y-22}H1200M0 ${y+14}H1200" stroke="${d}" stroke-width="19"/><path d="M0 ${y-22}H1200M0 ${y+14}H1200" stroke="${c}" stroke-width="12"/>${s}`};
-const flor=(x,y,c)=>`<g transform="translate(${x} ${y})"><path d="M0 0v34" stroke="#4d8f55" stroke-width="6" stroke-linecap="round"/>${[0,72,144,216,288].map(g=>`<circle r="10" cy="-11" transform="rotate(${g})" fill="${c}"/>`).join('')}<circle r="7" fill="#ffd95a"/></g>`;
-const nido=(x,y,s)=>{let t='';for(let f=0;f<4;f++)for(let i=0;i<11-f;i++)t+=`<path d="M${-150+f*14+i*30} ${f*20}q15 16 30 0" fill="none" stroke="${f%2?'#e3b06b':'#c98d47'}" stroke-width="15" stroke-linecap="round"/>`;return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="14" cy="-4" rx="168" ry="30" fill="#8d5c2b"/><ellipse cx="14" cy="-2" rx="140" ry="19" fill="#6d441d"/>${t}</g>`};
-const FONDOS={
-granja:()=>`<defs><linearGradient id="ci" x2="0" y2="1"><stop stop-color="#a9dcf3"/><stop offset="1" stop-color="#fdeedd"/></linearGradient>${puntadas('pv','#6fae70',.45)}${puntadas('pv2','#8cc487',.5)}</defs>
- <rect width="1200" height="900" fill="url(#ci)"/><circle cx="960" cy="170" r="62" fill="#ffe08a"/>${nube(200,150,1.4)}${nube(690,110,1.1)}
- <path d="M0 430Q240 300 520 400T1200 340V900H0z" fill="#bfe0b0"/>
- <path d="M0 500Q300 400 640 480T1200 450V900H0z" fill="#a4d19c"/><path d="M0 500Q300 400 640 480T1200 450V900H0z" fill="url(#pv2)"/>
- <g transform="translate(600 392)"><path d="M150 40c60 10 70 70 150 60" fill="none" stroke="#e0679f" stroke-width="12" stroke-linecap="round"/><circle r="152" fill="#f49ac4" stroke="#b8407c" stroke-width="6"/><g fill="none" stroke="#d9629f" stroke-width="9" stroke-linecap="round"><path d="M-138-50Q-20-150 118-88M-148 0Q-20-110 142-40M-146 44Q-10-60 150 14M-60-136Q40-40 60 136M-104-108Q-6-10 8 148M-10-148Q90-60 108 100"/></g><path d="M-56 152V44a56 56 0 0 1 112 0v108z" fill="#8a5a3a" stroke="#5e3a22" stroke-width="6"/><path d="M0-12V152M-56 70H56" stroke="#5e3a22" stroke-width="5"/><circle cy="-66" r="30" fill="#fff3d6" stroke="#5e3a22" stroke-width="6"/><path d="M0-96v60M-30-66h60" stroke="#5e3a22" stroke-width="5"/></g>
- ${cerca(560,'#fff6ea','#cda98a')}
- <path d="M0 590Q400 550 800 590T1200 580V900H0z" fill="#8dc48a"/><path d="M0 590Q400 550 800 590T1200 580V900H0z" fill="url(#pv)"/>${flor(120,650,'#fff')}${flor(400,690,'#f49ac4')}${flor(850,680,'#fff')}${flor(1080,650,'#c9b6f2')}${flor(250,760,'#c9b6f2')}${flor(980,770,'#f49ac4')}`,
-nido:()=>{let t='';for(let x=0;x<1200;x+=100)t+=`<path d="M${x} 0V620" stroke="#dfae80" stroke-width="5"/>`;return `<rect width="1200" height="900" fill="#f0c79c"/>${t}
- <path d="M0 60H1200" stroke="#b97b4c" stroke-width="34"/><g><rect x="485" y="120" width="230" height="210" rx="115" fill="#bfe6f5" stroke="#b97b4c" stroke-width="16"/><path d="M492 280q100-60 216 0v-6a108 50 0 0 1-108 50 108 50 0 0 1-108-44z" fill="#a4d19c"/><path d="M600 120v210M485 225h230" stroke="#b97b4c" stroke-width="10"/></g>
- <path d="M440 260 760 260 1010 620H190z" fill="#fff3cf" opacity=".5"/>
- <rect y="600" width="1200" height="300" fill="#c98f5f"/><path d="M0 604H1200" stroke="#9d6a40" stroke-width="8"/>
- <g fill="none" stroke="#eac06f" stroke-width="8" stroke-linecap="round"><path d="M120 660l60 14M210 690l50-16M960 670l66 10M1050 700l40-18M560 720l56 8"/></g>`},
-mesa:()=>{let t='';for(let x=0;x<1200;x+=75)t+=`<circle cx="${x+37}" cy="600" r="38" fill="#fff"/>`;return `<rect width="1200" height="900" fill="#e4dcfb"/><g fill="#d3c8f5">${[...Array(40)].map((_,i)=>`<circle cx="${60+i%10*120+(i/10&1)*60}" cy="${70+(i/10|0)*120}" r="9"/>`).join('')}</g>
- <rect y="560" width="1200" height="340" fill="#f49ac4"/>${t}`}
-};
-
-/* ---------- la historia ---------- */
-const R=(p,c='')=>`<div class="fig ${c}"><img src="rosina/${p}.webp" alt="Rosina, la ovejita"></div>`;
-const G=(f,c='solo-der')=>`<div class="fig ${c}">${gallina(f)}</div>`;
-const N=()=>`<div class="fig chico"><svg viewBox="-170 -40 380 130" role="img" aria-label="Un nido vacío">${nido(0,0,1)}</svg></div>`;
-const huevo=()=>`<svg viewBox="-170 -150 470 245" role="img" aria-label="Un huevito dormido en el nido y el pollito al lado"><defs>${puntadas('ph','#d3a7e6',.7)}</defs><g transform="translate(14 -58)"><path d="M0-82c38 0 56 50 56 84a56 56 0 0 1-112 0c0-34 18-84 56-84z" fill="#f3e6fb" stroke="${L}" stroke-width="5"/><path d="M0-82c38 0 56 50 56 84a56 56 0 0 1-112 0c0-34 18-84 56-84z" fill="url(#ph)"/><path d="M-30 0q9 9 18 0M12 0q9 9 18 0" fill="none" stroke="#2b1a1c" stroke-width="5" stroke-linecap="round"/></g>${nido(0,0,1)}<g transform="translate(172 -40) scale(.62)">${pollito().replace('<svg','<svg width="220" height="220"')}</g></svg>`;
-const T=n=>`<div class="labor">${labor(n)}</div>`;
-const H=[
-{f:'granja',q:'Rosina',a:()=>R('saludo'),t:'¡Hola! Soy Rosina. ¡Qué bueno que llegaste! Esta es la Granja Tejida. Aquí todo está hecho de lana.'},
-{f:'granja',q:'Rosina',a:()=>R('sorpresa'),t:'Pero escucha… ¡qué silencio! No se oye ni un «pío». ¡La granja no tiene animalitos!'},
-{f:'granja',q:'Rosina',a:()=>R('pensando'),t:'¿Qué hacemos primero?',o:[
- ['Mirar dentro del granero','¡Buena idea! Entremos despacito.'],
- ['Llamar con voz suave','«¿Hay alguien?»… ¡Oí un suspiro en el granero! Entremos despacito.']]},
-{f:'nido',q:'Nidia',a:()=>N()+G(0),t:'Ay… hola. Soy Nidia, la gallina. Perdona que hoy no cante.'},
-{f:'nido',q:'Nidia',a:()=>N()+G(0),t:'Hice este nido con mucho cariño. Pero mis pollitos todavía no están tejidos, y el nido sigue vacío.'},
-{f:'nido',q:'Rosina',a:()=>R('triste')+G(0,''),t:'Nidia está triste. ¿Qué le dices tú?',o:[
- ['Estoy aquí contigo.','Gracias. Con compañía, la tristeza pesa menos.','Nidia'],
- ['¿Qué necesitas, Nidia?','Qué linda pregunta. Necesito a alguien que me ayude a tejer.','Nidia'],
- ['¿Tejemos tus pollitos?','¿De verdad? ¡Ay, se me esponjan las plumas!','Nidia']]},
-{f:'mesa',q:'Rosina',a:()=>T(0),t:'¡Vamos a tejer! Un pollito puede empezar con una cadeneta. Mira: ya hice el nudo inicial y hay un bucle en el gancho.'},
-{f:'mesa',q:'Rosina',a:()=>T(0),t:'¿Qué hago ahora para tejer la primera cadeneta?',o:[
- ['Paso el hilo por encima del gancho','¡Eso es! Después lo tomo con la curva del gancho y lo paso por el bucle.'],
- ['Saco el gancho del bucle','Mmm, si lo saco, el bucle se suelta. ¡Qué bueno que lo pensamos! Probemos otra idea.',,1],
- ['Corto el hilo','Todavía necesitamos el hilo largo. Y las tijeras las usa una persona adulta. ¡Probemos otra idea!',,1]]},
-{f:'mesa',q:'Rosina',teje:5},
-{f:'mesa',q:'Rosina',a:()=>T(5),t:'¡Cinco cadenetas! El bucle del gancho no se cuenta. Ahora seguimos tejiendo y enrollamos la cadeneta como un caracol…'},
-{f:'nido',q:'Nidia',a:()=>G(1,'')+`<div class="fig chico der">${pollito()}</div>`,t:'¡Pío, pío! ¡Mi primer pollito! Lo tejiste tú, puntada a puntada. ¡Hoy sí voy a cantar!'},
-{f:'nido',q:'Rosina',a:()=>R('celebra')+`<div class="fig chico der huevo">${huevo()}</div>`,t:'La granja ya no está en silencio. Pero mira: en el nido quedó un huevito dormido… ¿Quién vivirá ahí? Continuará.',fin:1}
-];
-
-/* ---------- el juego ---------- */
-let e={i:0,r:-1,n:0},frase='',voz=null,fondo='',arte='';
-const boton=(t,fn,c='')=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.onclick=fn;$('acciones').append(b);return b};
-function pinta(enfoca){
-  const p=H[e.i],op=p.o&&e.r>=0?p.o[e.r]:null;
-  if(fondo!==p.f){fondo=p.f;$('fondo').innerHTML=FONDOS[p.f]()}
-  const html=p.teje?T(e.n):p.a();
-  if(html!==arte){arte=html;$('escena').innerHTML=html;$('escena').className=html.split('class="fig "').length>2?'dos-fig':''}
-  const quien=op&&op[2]||p.q;
-  $('nombre').textContent=quien;$('nombre').className=quien==='Nidia'?'nidia':'';
-  frase=op?op[1]:p.teje?(e.n?`¡${['Una','Dos','Tres','Cuatro','Cinco'][e.n-1]}! `+(e.n<p.teje?'Hilo por encima, y lo paso por el bucle.':'¡Lo lograste!'):'¡Ahora tú! Teje cinco cadenetas para Nidia, una puntada a la vez.'):p.t;
-  $('texto').textContent=frase;
-  const A=$('acciones');A.innerHTML='';A.className='';
-  if(p.o&&!op){A.className=p.o.length===3?'tres':'dos';p.o.forEach((o,k)=>boton(o[0],()=>{e.r=k;pinta(1)}));}
-  else{
-    A.className='fila';
-    if(e.i)boton('Volver',()=>{if(e.r>=0)e.r=-1;else{e.i--;e.r=-1}e.n=0;pinta(1)},'atras');else A.append(document.createElement('span'));
-    if(op&&op[3])boton('Probar otra vez',()=>{e.r=-1;pinta(1)},'sigue');
-    else if(p.teje&&e.n<p.teje)boton('Tejer una cadeneta',()=>{e.n++;pinta(1);const b=$('acciones').querySelector('.sigue');b&&b.focus()},'sigue');
-    else if(p.fin)boton('Jugar otra vez',inicio,'sigue');
-    else boton('Seguir',()=>{e.i++;e.r=-1;e.n=0;pinta(1)},'sigue');
-  }
-  if(enfoca){calla();$('texto').focus({preventScroll:true})}
-}
-function inicio(){e={i:0,r:-1,n:0};pinta(1)}
-$('reinicia').onclick=inicio;
-
-/* Escuchar: solo con una voz en español del propio aparato (en la versión final va la voz de Rosina) */
-const S=window.speechSynthesis;
-function calla(){try{S&&S.cancel()}catch(x){}}
-function buscaVoz(){try{voz=S.getVoices().filter(v=>/^es/i.test(v.lang)&&v.localService).sort((a,b)=>/CO|MX|US|419/.test(b.lang)-/CO|MX|US|419/.test(a.lang))[0]||null}catch(x){}$('oir').hidden=!voz}
-if(S){buscaVoz();S.addEventListener&&S.addEventListener('voiceschanged',buscaVoz)}
-$('oir').onclick=()=>{calla();const u=new SpeechSynthesisUtterance(frase.replace(/[«»]/g,''));u.voice=voz;u.lang=voz.lang;u.rate=.9;u.pitch=1.1;S.speak(u)};
-
-const arranca=d=>{if(d&&H[d.i])e={i:d.i,r:d.r,n:d.n};pinta()};
-const h=window.claude&&window.claude.hot;
-h&&h.snapshot&&h.snapshot(()=>e);
-h&&h.ready?h.ready(arranca):arranca(h&&h.data);
-}
-</script>
+<script type="module" src="js/juego.js"></script>
 </body>
 </html>
