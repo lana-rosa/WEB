@@ -49,5 +49,5 @@
 
 - **Diseño de patrones (25-dic-2026; pasa a un proyecto de Claude):** `diseno-patrones.md` («Estado al 25-dic» y «Texto de arranque para el proyecto»). Diseñador privado v69, modo feria y «Arma tu muñeco» con foto del cliente, en pruebas; nada público. Los patrones comprados sí se usan para tejer y aprender (22-dic), sin subir su texto.
   25-dic: cuaderno de técnicas v2 y fichas v4 en Excel; base cabezona propia v1 (`propios/base-cabezona/`) entregada para tejer, sin probar. Ficha, PDF y traductor construidos, sin subir (esperan su sí).
-  Esperan a Jennifer: muestra del pie, dinosaurio v15, perrito v3.14, papá y bebé v4, carpeta de patrones de su computador (otro chat).
+  Esperan a Jennifer: subir plantillas y 12 cabellos a «Tu amigurumi en 3D» (probado, 25-dic), muestra del pie, dinosaurio v15, perrito v3.14, papá y bebé v4, carpeta de patrones de su computador (otro chat).
   25-dic: estudiados tres patrones propios de animales (cuaderno v3, fichas v5); esperan sus respuestas sobre las cuentas dudosas.

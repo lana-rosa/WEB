@@ -8,4 +8,6 @@ for f in index.html motor.js escrito.js plantilla.js visor3d.js muneca3d.js pers
 P="$A/en-linea/dinosaurio-anterior.patch"; [ -f "$P" ] && (cd "$O/disenador" && patch -s -p1 --no-backup-if-mismatch < "$P")
 for f in motor.js plantilla.js visor3d.js hilo3d.js vista3d.js catalogo.js vendor/three.min.js; do cp "$O/disenador/$f" "$O/feria/$f"; done
 cp "$A/feria.html" "$O/feria/index.html"
+for f in escrito.js persona-lr.js plantillas-lr.js muneca3d.js muneco-lr.js; do cp "$A/$f" "$O/feria/$f"; done
+cp "$A/propios/base-cabezona/cabezona.js" "$O/feria/cabezona.js"; mkdir -p "$O/feria/mini"; cp "$A"/mini/*.webp "$O/feria/mini/"
 echo "Listo: $O/disenador y $O/feria"
