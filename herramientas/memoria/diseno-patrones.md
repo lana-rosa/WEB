@@ -17,6 +17,8 @@
 - **Otros cinco (23-dic):** disminuir 3 en 1 junto a aumentos marca el hocico; una hoja plana se teje en redondo sin relleno, con la punta clara de otro color; una media bola con hueco deja ver otra tejida debajo; un disco con vueltas sin aumentos al final hace borde de caparazón; panza en filas cosida al frente; cabeza de perro que empieza en el hocico.
 - **Muñecas de bolsillo (23-dic, 13 cm en hilo delgado):** la cabeza empieza por el cuello con un tubito que se mete hacia adentro, y el cuello largo del cuerpo entra ahí (la cabeza queda firme y sin costura a la vista); 44 a 46 puntos en la parte más ancha y 10 vueltas rectas; ojos a 8 puntos que quedan a 5 al jalarlos; bota con suela en óvalo y vuelta en hebra trasera para marcar el borde; pestañas de bota, puño y cuello salen de las hebras delanteras libres; vestido tejido de lado en filas con pb arriba y mpa abajo para que abra; peluca de base pequeña y mechones cosidos de lado sobre la frente.
 
+- **Proporciones de 10 muñecas (25-dic; puntos en la parte más ancha, conteo aproximado):** de bolsillo (11 a 14 cm): cuerpo 61 % de la cabeza, brazo 21 %, pierna 24 %, piernas 28 % de las vueltas. Estilizadas (20 cm o más): cuerpo 79 %, brazo 16 %, pierna 33 %, piernas 42 % de las vueltas. Falda: 1,8 y 2,5 veces el cuerpo. Entre ojos: cerca de una sexta parte de la cabeza. Son punto de partida; falta confirmarlas tejiendo.
+
 ## Cómo diseña Jennifer: reglas fijas (leer ANTES de escribirle cualquier patrón)
 Se actualiza cada vez que ella corrige algo. Es lo que «aprendí» de ella.
 1. **Muestra habitual:** hilo de macramé Miratex, aguja de 2,5 mm, **25 pb × 25 vueltas en 10 cm** (10 × 10 en 4 cm, contado por ella). Con otro hilo, pedirle que cuente cuántos puntos caben en 4 cm.
