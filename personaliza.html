@@ -761,7 +761,7 @@ selectTamano.addEventListener('change', () => {
     if (!ciudad.value.trim()) { ciudad.setCustomValidity('Escribe tu ciudad'); ciudad.reportValidity(); return; }
     const [a, m, d] = fecha.value.split('-').map(Number);
     const cuando = new Date(a, m - 1, d).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
-    const mensaje = `Hola Lana Rosa, quiero un pedido personalizado y necesito saber si llega a tiempo.\nCiudad: ${ciudad.value.trim()}\nLo necesito para el ${cuando}.`;
+    const mensaje = `Hola Lana Rosa. Quiero un pedido personalizado y necesito saber si llega a tiempo.\nCiudad: ${ciudad.value.trim()}\nLo necesito para el ${cuando}.`;
     window.open('https://wa.me/573205072801?text=' + encodeURIComponent(mensaje), '_blank', 'noopener');
     dialogo.close();
   });
