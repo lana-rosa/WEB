@@ -181,7 +181,7 @@
       try {
         var faltan = (f.original || []).filter(function (p) { return f.pendientes.indexOf(p.n) >= 0; }), g = f.conFotos ? T.trozos(faltan.map(function (p) { return { n: p.n, texto: ' '.repeat(2400) }; })) : T.trozos(faltan), total = f.original.length;
         while (g.length) {
-          var a = g.shift(); avisa((f.tipo === 'subida' ? 'Ordenando' : 'Traduciendo') + ' la página ' + a[0].n + ' de ' + total + '…'); var op = { modelTier: 'default', cache: false };
+          var a = g.shift(); avisa((f.tipo === 'subida' ? 'Ordenando' : 'Traduciendo') + ' la página ' + (f.original.indexOf(a[0]) + 1 || a[0].n) + ' de ' + total + '…'); var op = { modelTier: 'default', cache: false };
           if (f.conFotos) { var d = await elPdf(); if (!d) throw { code: 'sin_pdf' }; op.images = []; for (var i = 0; i < a.length; i++) op.images.push(d.fotos ? d.fotos[a[i].n - 1] : await T.imagen(d, a[i].n, 1400)); }
           var previo = f.texto || '', r = await s(T.pedido(a, previo, f.conFotos, f.tipo === 'subida'), op);
           if (id !== Fid) return; // abrió otro diseño: lo que falta queda pendiente
@@ -193,17 +193,43 @@
     }
     var ERR = { sin_claude: 'Desde aquí la página no puede usar Claude. Ábrela en claude.ai con tu cuenta.', not_granted: 'No diste permiso para usar Claude. Sin eso no se puede traducir.', consent_denied: 'No diste permiso para usar Claude. Sin eso no se puede traducir.', rate_limited: 'Por ahora se acabó el cupo de tu cuenta de Claude. Lo traducido quedó guardado: espera un rato y toca «Seguir».', sin_pdf: 'El PDF original no está en este aparato. Ábrelo en el aparato donde lo subiste.' };
     var error = function (e) { return e && (ERR[e.code] || (!e.code && e.message)) || 'La traducción se detuvo. Lo que ya está quedó guardado: toca «Seguir».'; };
+    // Al escoger el PDF se lee una sola vez y se pregunta qué páginas traducir: cada página gasta cupo
+    var LEE = null, autoNombre = '';
+    var esPdf = function (f) { return /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name); };
+    function leePdf(f) {
+      if (LEE && LEE.f === f) return LEE.va; var di = function (t) { if (LEE && LEE.f === f) $('tr-dice').textContent = t; };
+      LEE = { f: f }; LEE.va = (async function () {
+        di('Leyendo el PDF…'); var d; try { d = await T.abrir(new Uint8Array(await f.arrayBuffer())); } catch (e) { throw new Error(e && e.name === 'PasswordException' ? 'Ese PDF tiene clave. Quítasela y vuelve a subirlo.' : 'No pude abrir ese PDF. Prueba subiendo fotos de las hojas.'); }
+        var o = await T.leer(d, function (n, t) { di('Leyendo la página ' + n + ' de ' + t + '…'); }); di(''); return { d: d, original: o };
+      })(); return LEE.va;
+    }
+    function cajaPaginas() {
+      var c = $('tr-paginas'); if (c) return c; c = document.createElement('div'); c.id = 'tr-paginas'; c.className = 'full'; c.hidden = true; $('tr-archivo').closest('label').after(c); return c;
+    }
+    async function escogioArchivo() {
+      var c = cajaPaginas(), f = [].slice.call($('tr-archivo').files || []).find(esPdf); c.hidden = true; c.innerHTML = ''; if (!f) { LEE = null; $('tr-dice').textContent = ''; return; }
+      var x; try { x = await leePdf(f); } catch (e) { if (LEE && LEE.f === f) $('tr-dice').textContent = e.message; return; }
+      if (!LEE || LEE.f !== f || x.original.length < 2) return; var l = T.patrones(x.original), t = x.original.length;
+      c.innerHTML = (l.length ? '<label for="tr-cual">Este PDF trae ' + l.length + ' patrones. ¿Cuál?<select id="tr-cual">' + l.map(function (q) { return '<option value="' + q.de + ' a ' + q.a + '">' + esc(q.nombre) + ' (páginas ' + q.de + ' a ' + q.a + ')</option>'; }).join('') + '<option value="">Otras páginas</option></select></label>' : '')
+        + '<label for="tr-pags">Páginas (el PDF tiene ' + t + ')<input id="tr-pags" type="text" maxlength="60" autocomplete="off" placeholder="Todas. Por ejemplo: 2 a 11"></label>';
+      c.hidden = false; if (l.length) escogioPatron(l[0]);
+      if (l.length) $('tr-cual').addEventListener('change', function () { escogioPatron(l[this.selectedIndex]); });
+    }
+    function escogioPatron(q) { var n = $('tr-nombre'); $('tr-dice').textContent = ''; $('tr-pags').value = q ? q.de + ' a ' + q.a : ''; if (!q) $('tr-pags').focus(); if (!n.value.trim() || n.value === autoNombre) n.value = autoNombre = q ? q.nombre.slice(0, 60) : ''; }
     async function empezar() {
       var fs = [].slice.call($('tr-archivo').files || []), txt = $('tr-texto').value.trim(), di = function (t) { $('tr-dice').textContent = t; }, b = $('tr-ir'); if (!fs.length && !txt) { di('Escoge un PDF, unas fotos o pega el texto.'); return; }
       b.disabled = true; var original, conFotos = false, guardaPdf = null, d = null;
       try {
         if (!ctx.sample()) throw { code: 'sin_claude' };
         if (fs.length) {
-          var wd = fs.find(function (f) { return /\.docx$/i.test(f.name); }), pdf = !wd && fs.find(function (f) { return /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name); });
+          var wd = fs.find(function (f) { return /\.docx$/i.test(f.name); }), pdf = !wd && fs.find(esPdf);
           if (wd) { di('Leyendo el Word…'); var tx = await T.word(await wd.arrayBuffer()), ls = tx.split('\n'); original = []; while (ls.length) { var q = []; while (ls.length && q.join('\n').length < 2500) q.push(ls.shift()); original.push({ n: original.length + 1, texto: q.join('\n') }); } }
           else if (fs.some(function (f) { return /\.doc$/i.test(f.name); })) throw new Error('Ese Word es de los antiguos (.doc). Ábrelo y guárdalo como .docx o como PDF.');
-          else if (pdf) { di('Leyendo el PDF…'); guardaPdf = pdf; try { d = await T.abrir(new Uint8Array(await pdf.arrayBuffer())); } catch (e) { throw new Error(e && e.name === 'PasswordException' ? 'Ese PDF tiene clave. Quítasela y vuelve a subirlo.' : 'No pude abrir ese PDF. Prueba subiendo fotos de las hojas.'); }
-            original = await T.leer(d, function (n, t) { di('Leyendo la página ' + n + ' de ' + t + '…'); }); conFotos = original.reduce(function (a, p) { return a + p.texto.length; }, 0) / original.length < 60; }
+          else if (pdf) {
+            guardaPdf = pdf; var le = await leePdf(pdf); d = le.d; var pg = $('tr-pags'), cu = T.cuales(pg ? pg.value : '', le.original.length);
+            if (!cu) { pg.focus(); throw new Error('Revisa las páginas: el PDF tiene ' + le.original.length + '. Escríbelas así: 2 a 11'); }
+            original = le.original.filter(function (p) { return cu.indexOf(p.n) >= 0; }); conFotos = original.reduce(function (a, p) { return a + p.texto.length; }, 0) / original.length < 60;
+          }
           else { conFotos = true; var ft = []; for (var i = 0; i < fs.length; i++) ft.push(await achicar(fs[i])); d = { fotos: ft }; guardaPdf = d; original = ft.map(function (_, n) { return { n: n + 1, texto: '' }; }); }
           if (conFotos && !(await ctx.conImagenes())) throw new Error('Ese patrón viene como imagen y desde aquí no se pueden leer imágenes.');
         } else original = [{ n: 1, texto: txt.slice(0, 60000) }];
@@ -216,7 +242,7 @@
         await traducir(di); if (Fid !== id) return; var n = pasar3D(true); $('dlg-traducir').close(); limpiarDialogo(); dibujar(); avisa(n);
       } catch (e) { di(error(e)); if (F && F.tipo !== 'propia' && F.texto && F.pendientes && F.pendientes.length) { $('dlg-traducir').close(); limpiarDialogo(); dibujar(); $('fi-dice').textContent = error(e); } } finally { b.disabled = false; }
     }
-    function limpiarDialogo() { ['tr-archivo', 'tr-texto', 'tr-nombre', 'tr-autora0'].forEach(function (i) { $(i).value = ''; }); $('tr-dice').textContent = ''; }
+    function limpiarDialogo() { ['tr-archivo', 'tr-texto', 'tr-nombre', 'tr-autora0'].forEach(function (i) { $(i).value = ''; }); LEE = null; autoNombre = ''; cajaPaginas().hidden = true; cajaPaginas().innerHTML = ''; $('tr-dice').textContent = ''; }
     // Crea en el diseño las piezas que se entienden completas. Solo cambia las que vienen de la traducción.
     function pasar3D(primera) { var r = T.piezas(F.texto || '', ctx.blanco(), ctx.buscaHilo); if (r.si.length || !primera) ctx.ponerPiezas(r.si); return r; }
     function avisa(r) { $('fi-dice').textContent = (r.si.length ? 'En el 3D: ' + r.si.map(function (x) { return x.nombre; }).join(', ') + '.' : 'Ninguna pieza se pudo pasar al 3D.') + (r.no.length ? ' Quedaron solo en el texto: ' + r.no.join(', ') + '.' : ''); }
@@ -231,7 +257,7 @@
       finally { b.disabled = false; b.textContent = antes; }
     }
 
-    document.addEventListener('change', function (e) { if (e.target.name === 'tr-de') { $('tr-lab-autora').hidden = $('tr-mio').checked; $('tr-ir').textContent = $('tr-mio').checked ? 'Subir mi patrón' : 'Traducir'; } });
+    document.addEventListener('change', function (e) { if (e.target.id === 'tr-archivo') { escogioArchivo(); return; } if (e.target.name === 'tr-de') { $('tr-lab-autora').hidden = $('tr-mio').checked; $('tr-ir').textContent = $('tr-mio').checked ? 'Subir mi patrón' : 'Traducir'; } });
     document.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t) return;
       if (t.id === 'h-traducir') { $('dlg-traducir').showModal(); return; }

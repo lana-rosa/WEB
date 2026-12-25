@@ -174,12 +174,13 @@ PARA EMPEZAR
 Dime en máximo 8 líneas en qué vamos y pregúntame si ya terminé la muestra del pie.
 ```
 
-## Ficha, PDF y traductor (25-dic-2026, versión de prueba, SIN subir al diseñador)
+## Ficha, PDF y traductor (25-dic-2026, EN el diseñador; última versión 1798225249-77f7)
 - **Qué hace:** «Subir o traducir un patrón» (PDF, Word, fotos o texto; de otra diseñadora o propio) y la pestaña «Ficha y PDF» en cada diseño. Archivos: `traductor.js` (pedido a Claude, lectura, revisión de cuentas), `pdf-patron.js` (los PDF), `ficha.js` (pantalla y guardado). `vendor/pdf-base.js` (letras y logo) sale de `en-linea/generar_base_pdf.py`.
 - **Dónde guarda:** lo largo va en `data/users/<id>/lists/fichas/<diseño>`, aparte de los diseños. El PDF original queda solo en el aparato; las fotos, en el aparato y en los archivos de la página.
 - **Reglas:** la traducción de un patrón comprado sale sin el logo, con el nombre de la autora y «para uso propio». Si diseña otra persona, dice «Diseñado por ___» y «Elaborado en la aplicación de Lana Rosa Crochet». Lo que falta sale «Pendiente».
 - **Prueba:** `bash en-linea/preparar.sh <salida>` y `node probar_ficha.js <salida>/disenador <fotos> [cel]` (Claude simulado; con PDF=, TRAD=, MIO=1, FOTO=, CORTA= prueba otros casos). **Falta probar la traducción con el Claude de la página.**
-- **Al subir:** antes, declarar `downloads` y `assets` además de lo que ya tiene la página (db, mcp, sample con imágenes, user). Subir `index.html`, los tres `.js` nuevos y los cuatro de `vendor/`.
+- **Subido el 25-dic con el sí de Jennifer:** la página ya declara `downloads` y `assets` además de db, mcp, sample con imágenes y user; los 41 documentos guardados quedaron idénticos antes y después. Al subir `index.html` se le pone alrededor el encabezado `<!doctype html>…<body>` y el cierre que trae la versión en línea (el archivo del repositorio no los tiene); los archivos se suben desde `/home/user`, no desde `/tmp`. Para probar: `Little-Heart-Ball-prueba.pdf` (patrón corto propio, en inglés).
+- **PDF con varios patrones (25-dic):** `patrones()` en `traductor.js` los separa por la página de materiales o abreviaturas que se repite (portada = la página anterior) y `ficha.js` pregunta cuál traducir y qué páginas; solo se envían esas. Se prueba con `CUAL=0 PDF=…`. Visto con un PDF comprado de 51 páginas y 5 patrones; los otros nueve PDF de Jennifer salen como uno solo.
 - **Muestra (25-dic):** la ficha de un patrón subido tiene su propio campo «Muestra» (`FICHA=` en la prueba lo llena). Conejo con overol: 6 pb × 4,5 vueltas en 4 cm; alto calculado con esa muestra, sin orejas: 22 a 23 cm (cabeza 9,7 + cuerpo y patas 12,9). Sin medir en el muñeco tejido; aguja pendiente. Se tomó la muestra «chenille» como la de lana Chelín: falta que Jennifer confirme que es la misma.
 
 ## Imágenes de Canva más parecidas al patrón (25-dic-2026, pruebas; páginas sin cambios)
