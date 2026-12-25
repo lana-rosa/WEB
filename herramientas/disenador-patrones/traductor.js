@@ -19,7 +19,7 @@
     '@@N  → al empezar cada página, con el número que trae el original.',
     '## Título  → al empezar una sección o pieza (Materiales, Abreviaturas, Cabeza, Cuerpo, Armado…). Si se tejen varias iguales, el número va entre paréntesis: ## Brazo (2).',
     'Color: rojo  → cada vez que cambia el hilo; solo el nombre del color, en una o dos palabras (para «flesh» escribe «piel»). La instrucción de unir o cortar el hilo va aparte, en otra línea.',
-    'V1 (6): 6 pb en am  → una línea por vuelta: V y su número, el total de puntos entre paréntesis y los puntos. Usa F en vez de V si se teje en filas de ida y vuelta.',
+    'V1 (6): 6 pb en am  → una línea por vuelta: V y su número, el total de puntos entre paréntesis y los puntos. Usa F en vez de V si se teje en filas de ida y vuelta. «Row» en una pieza que empieza con anillo mágico o se teje en redondo es V.',
     'V9 a V16 (48): 48 pb  → vueltas repetidas. «Sc in each Sc around (48)» se escribe «48 pb».',
     'V3 (18): (1 pb, 1 aum) ×6  → repeticiones, siempre con ×.',
     'V29 (36): en HT: (5 pb, 1 dism) ×6  → solo hebra trasera (BLO); «en HD:» para solo hebra delantera (FLO).',
@@ -168,6 +168,30 @@
   async function leer(doc, avance) {
     var r = []; for (var n = 1; n <= doc.numPages; n++) { var p = await doc.getPage(n), t = await p.getTextContent(); r.push({ n: n, texto: renglones(t.items) }); if (avance) avance(n, doc.numPages); } return r;
   }
+  // Título con las letras separadas («B e a r P o t»): las palabras se reconocen por la mayúscula
+  function junta(l) {
+    var p = l.trim().split(/\s+/); if (p.length < 5 || p.filter(function (x) { return x.length === 1; }).length < p.length * 0.7) return l.trim();
+    return p.join('').replace(/([a-záéíóúñ])([A-ZÁÉÍÓÚÑ])/g, '$1 $2').replace(/([a-z]{3})(of|with|and)(the)?(?= )/g, function (_, a, b, c) { return a + ' ' + b + (c ? ' ' + c : ''); });
+  }
+  // PDF con varios patrones: cada uno repite su página de materiales o abreviaturas. [{nombre, de, a}], o [] si trae uno solo
+  function patrones(paginas) {
+    var ini = [], cuenta = /\(\s*\d{1,3}\s*\)/;
+    paginas.forEach(function (p, i) {
+      if (!/^\s*(abbreviations?|materials?|abreviaturas|materiales)\b/im.test(p.texto) || (ini.length && i - ini[ini.length - 1] < 4)) return;
+      var x = paginas[i - 1]; ini.push(x && x.texto.trim() && !cuenta.test(x.texto) && !/congratulations|thank you for (?:buying|purchas)/i.test(x.texto) ? i - 1 : i); // la portada va justo antes
+    });
+    if (ini.length < 2) return [];
+    return ini.map(function (i, k) {
+      var n = []; paginas[i].texto.split('\n').some(function (l) { l = junta(l); if (!l) return false; if (n.length === 2 || l.length > 40 || /pattern|patr[oó]n|abbrev|abrev|material/i.test(l)) return true; n.push(l); return false; });
+      return { nombre: n.join(' ') || 'Patrón ' + (k + 1), de: paginas[i].n, a: k + 1 < ini.length ? paginas[ini[k + 1] - 1].n : paginas[paginas.length - 1].n };
+    });
+  }
+  // «2 a 11, 14» -> [2, …, 11, 14]. Vacío = todas; null = no se entiende
+  function cuales(t, total) {
+    var r = [], mal = false; t = String(t || '').trim(); if (!t) { for (var i = 1; i <= total; i++) r.push(i); return r; }
+    t.split(/\s*(?:,|;|\sy\s)\s*/).forEach(function (x) { var m = /^(\d+)(?:\s*(?:a|-|–)\s*(\d+))?$/i.exec(x.trim()); if (!m) { mal = true; return; } var a = +m[1], b = +(m[2] || a); if (a < 1 || b > total || b < a) { mal = true; return; } for (; a <= b; a++) if (r.indexOf(a) < 0) r.push(a); });
+    return mal || !r.length ? null : r.sort(function (a, b) { return a - b; });
+  }
   // Word: los números de las vueltas suelen ser lista automática y no están en el texto; hay que contarlos
   async function word(buf) {
     var dv = new DataView(buf), n = buf.byteLength, i = n - 22, z = {}; while (i >= 0 && dv.getUint32(i, true) !== 0x06054b50) i--; if (i < 0) throw new Error('No pude abrir ese Word.');
@@ -189,6 +213,6 @@
     await p.render({ canvasContext: c.getContext('2d'), viewport: vp, background: '#fff' }).promise; return new Promise(function (si) { c.toBlob(si, 'image/jpeg', 0.82); });
   }
 
-  var api = { trozos: trozos, pedido: pedido, limpia: limpia, revisa: revisa, faltantes: faltantes, piezas: piezas, abrir: abrir, leer: leer, imagen: imagen, word: word, cargar: cargar, renglones: renglones };
+  var api = { trozos: trozos, pedido: pedido, limpia: limpia, revisa: revisa, faltantes: faltantes, piezas: piezas, abrir: abrir, leer: leer, patrones: patrones, cuales: cuales, imagen: imagen, word: word, cargar: cargar, renglones: renglones };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRTraductor = api;
 })(typeof window !== 'undefined' ? window : this);
