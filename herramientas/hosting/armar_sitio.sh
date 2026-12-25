@@ -10,5 +10,7 @@ for interno in herramientas PENDIENTES.md CLAUDE.md .git .github .tmp; do
   if [ -e "_site/$interno" ]; then echo "ERROR: _site/$interno no debería publicarse"; exit 1; fi
 done
 test -f _site/index.html && test -f _site/404.html
-if [ "${1:-}" = "--prueba" ]; then printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > _site/_headers; fi
+# El navegador guarda 4 horas las imágenes, estilos y programas, igual que hoy en lanarosacrochet.com; las páginas se revisan siempre
+for c in img css js fonts modelos3d; do printf '/%s/*\n  ! Cache-Control\n  Cache-Control: public, max-age=14400\n' "$c"; done > _site/_headers
+if [ "${1:-}" = "--prueba" ]; then printf '/*\n  X-Robots-Tag: noindex, nofollow\n' >> _site/_headers; fi
 echo "Archivos: $(find _site -type f | wc -l) · tamaño: $(du -sh _site | cut -f1)"
