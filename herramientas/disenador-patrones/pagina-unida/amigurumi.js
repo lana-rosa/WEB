@@ -212,7 +212,7 @@
     }
     lienzo.classList.toggle('am-par', par); raiz.querySelector('.am').classList.toggle('am-con-par', par); carga.hidden = true;
   }
-  var PISO = 440;
+  var PISO = 462;
   function pedir() { if (!aviso) aviso = requestAnimationFrame(function () { aviso = 0; dibujar(); }); }
   function mover(n) { lado = ((lado + n) % N + N) % N; pedir(); }
   function mostrar() {

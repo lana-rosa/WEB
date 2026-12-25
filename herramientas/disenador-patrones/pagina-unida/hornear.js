@@ -45,14 +45,14 @@ cambia('caja.getCenter(centro);', 'if (raiz.CAJA) caja.set(new THREE.Vector3().f
         const pz = LRMuneco.piezas({ plantilla: id, peinado: m ? m[2] : pl.pelo, alto: cab ? 11 : 15, pelo: PELO, zonas }, x => x), todas = LRVisor3D.armar(pz);
         const esPelo = f => String(f.c).toLowerCase() === PELO || (!cab && f.tipo === 'curva' && CEJAS.includes(f.c)); // cejas y pestañas van con el cabello, como en el patrón
         const cabeza = cab ? null : pz.filter(x => x.papel === 'cabeza')[0].key;
-        window.CAJA = cab ? [[-4.2, 0, -4.2], [4.2, 12.4, 4.2]] : [[-5.5, 0, -5.5], [5.5, 17.4, 5.5]];
+        window.CAJA = cab ? [[-4.2, 0, -4.2], [4.2, 12.4, 4.2]] : [[-5.5, 0, -5.5], [5.5, 18.8, 5.5]];
         window.CA = todas.filter(f => esPelo(f) === !!m); window.FONDO = !m;
         if (m) window.TAPA = todas.filter(f => !f.tipo && !esPelo(f) && (cab ? f.c === hexDe(0) : f.key === cabeza)); // la cabeza tapa el pelo de atrás
         window.ZO = m ? [PELO] : pl.zonas.map((z, i) => hexDe(i));
         const usa = new Set(CA.map(f => f.c)), falta = ZO.filter(z => !usa.has(z)); if (falta.length) throw Error(k + ': zona sin usar ' + falta);
       }
       if (!window.V) { window.V = LRHilo3D.crear(document.getElementById('c')); V.interno.r.toneMappingExposure = 0.95; }
-      const zq = AN.includes(k) ? 0.96 : 1.17; V.zoom(zq / (window.ZQ || 1)); window.ZQ = zq; // las muñecas dejan más aire alrededor
+      const zq = AN.includes(k) ? 0.96 : 1.12; V.zoom(zq / (window.ZQ || 1)); window.ZQ = zq; // las muñecas dejan más aire alrededor
       return ZO.length;
     }, { k, AN });
     const prof = !AN.includes(k), hojas = await p.evaluate(({ n, prof, LADO, N, HOJAS }) => {
