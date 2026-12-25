@@ -254,6 +254,7 @@
       an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });
       aplast = 0.55;
     }
+    if (res.resumen.adentro && raiz.LRArmado && an.length > res.resumen.adentro + 2) an = raiz.LRArmado.plegar(an, res.altoVuelta, res.resumen.adentro); // maceta: el comienzo se empuja hacia adentro
     // «aplanar»: pieza que se aplana y se cierra uniendo los dos lados (patas del perrito): el final queda plano y cerrado
     var aplanar = (detalles || []).some(function (d) { return d.tipo === 'aplanar'; }), kA = Math.floor(an.length * 0.72);
     function apl(k) { if (!aplanar || k == null || k < kA) return aplast; return aplast * (1 - 0.92 * Math.min(1, (k - kA) / Math.max(1, an.length - 1 - kA))); }
@@ -309,7 +310,7 @@
       else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sale || (d.sombra ? 0.07 : 0.03)); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color || '#3b2a31', sombra: !!d.sombra });
     });
     var zonas = (detalles || []).filter(function (d) { return d.tipo === 'zonas'; })[0] || null;
-    return { q: q, extras: extras, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an, zonas: zonas, detalles: detalles || null };
+    return { q: q, extras: extras, adentro: res.resumen.adentro || 0, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an, zonas: zonas, detalles: detalles || null };
   }
 
   // Radio de una pieza a cierta altura local.
@@ -336,7 +337,8 @@
   function armar(piezas) {
     if (piezas.length === 1 && piezas[0].caras) return piezas[0].caras; // diseño que ya viene armado (base cabezona)
     if (piezas.some(function (p) { return p.papel === 'dino-cuerpo' || p.papel === 'dino-cabezacuerpo'; })) return armarDino(piezas);
-    var c4 = piezas.find(function (p) { return p.papel === 'cuerpo-4'; }), cuerpo = c4 || piezas.find(function (p) { return p.papel === 'cuerpo'; });
+    var c4 = piezas.find(function (p) { return p.papel === 'cuerpo-4'; }), cuerpo = c4 || piezas.find(function (p) { return p.papel === 'cuerpo'; }) || piezas.find(function (p) { return /^cabeza-entera/.test(p.papel); });
+    var AR = raiz.LRArmado || null; // piezas cosidas donde dice un patrón subido (armado.js)
     var cabeza = piezas.find(function (p) { return p.papel === 'cabeza' || p.papel === 'cabeza-hocico'; });
     var horizontal = cabeza && cabeza.papel === 'cabeza-hocico', Lh = cabeza ? cabeza.geo.alto : 4;
     var Hc = cuerpo ? cuerpo.geo.alto : 0, anC = cuerpo ? cuerpo.geo.anillos : [{ r: 2, y: 0 }];
@@ -367,6 +369,7 @@
       if (p.puas && LM && p.papel !== 'mitad-atras') p = Object.assign({}, p, { geo: LM.puas(p.geo) });
       var g = p.geo, L = g.alto, r = g.radio, f = [];
       var dm = mun && mun.piezas[p.key]; if (dm) { g = dm.g; L = 0; f = dm.par ? [mat(0, 0, 0, 0, 0, 0, true), mat(0, 0, 0, 0, 0, 0)] : [mat(0, 0, 0, 0, 0, 0)]; }
+      else if (AR && (mx = AR.colocar(p, piezas, { cabezaY: cabezaY, Hh: Hh }))) { g = mx.g; f = mx.f; }
       else if (LM && LM.pieza && (!mun || /^(orejas-lados|chupo|gorro-largo)$/.test(p.papel)) && (mx = LM.pieza(p, { mat: mat, radioEn: radioEn, base: bm, piezas: piezas, cabezaY: cabezaY, cab: cabeza, Hh: Hh, Rh: Rh, Hc: Hc, anC: anC, postura: postura }))) { g = mx.g; f = mx.f; }
       else switch (p.papel) {
         case 'cuerpo-4': f.push(mat(90 * G, 0, 0, 0, y4, z4)); break; // el comienzo es la cola y el final se cose a la cabeza

@@ -101,7 +101,7 @@
         + '<h3>Ficha técnica</h3><div class="campos">' + c('disenador', 'Diseñado por', { full: 1, p: 'Tu nombre o el de tu marca' }) + c('alto', 'Alto (cm)', { p: 'Mídelo ya tejido' }) + c('ancho', 'Ancho (cm)')
         + '<label for="fi-nivel">Nivel<select id="fi-nivel" data-fi="nivel">' + ['', 'Principiante', 'Intermedio', 'Avanzado'].map(function (n) { return '<option value="' + n + '"' + (n === valor('nivel') ? ' selected' : '') + '>' + (n || 'Escoge') + '</option>'; }).join('') + '</select></label>' + c('aguja', 'Aguja', { p: '2,5 mm' }) + (F.tipo === 'subida' ? c('muestra', 'Muestra', { full: 1, p: '10 pb y 10 vueltas en 4 cm' }) : '') + c('tiempo', 'Tiempo real', { full: 1, p: 'Por ejemplo: 6 horas tejiendo y 2 cosiendo' })
         + (F.tipo === 'subida' ? '' : '<label class="check full"><input type="checkbox" data-fi="tejido"' + (F.tejido ? ' checked' : '') + '> Ya lo tejí y las cuentas salieron bien</label>')
-        + a('materiales', 'Otros materiales (uno por renglón)', 'Ojos de seguridad de 9 mm\nRelleno\nAguja lanera') + a('caracteristicas', 'Características (una por renglón)', 'Se para solo\nCabeza y cuerpo en una sola pieza') + a('armado', 'Armado (un paso por renglón)', 'Pon los ojos entre la V15 y la V16, con 8 puntos entre los dos', 5) + a('observaciones', 'Observaciones (una por renglón)', 'Para menores de 3 años, borda los ojos') + '</div>' + (F.tipo === 'subida' ? '<h3>El patrón</h3><div class="chips"><button type="button" class="sec min" id="fi-3d">Pasar las piezas al 3D</button></div>' + revision() : '') + '<p class="nota" id="fi-guardado" role="status"></p>';
+        + a('materiales', 'Otros materiales (uno por renglón)', 'Ojos de seguridad de 9 mm\nRelleno\nAguja lanera') + a('caracteristicas', 'Características (una por renglón)', 'Se para solo\nCabeza y cuerpo en una sola pieza') + a('armado', 'Armado (un paso por renglón)', 'Pon los ojos entre la V15 y la V16, con 8 puntos entre los dos', 5) + a('observaciones', 'Observaciones (una por renglón)', 'Para menores de 3 años, borda los ojos') + '</div>' + (F.tipo === 'subida' ? '<h3>El patrón</h3><div class="chips"><button type="button" class="sec min" id="fi-3d">Armar en 3D otra vez</button></div>' + como3D() + revision() : '') + '<p class="nota" id="fi-guardado" role="status"></p>';
       diceFaltan(); ponerMarcos(); if (F.tipo === 'subida') trasRevision(arriba);
     }
     function ponerMarcos() { $('v-ficha').querySelectorAll('[data-marco]').forEach(async function (m) { var k = m.dataset.marco, r = /^extra:/.test(k) ? (F.fotos.extra || [])[+k.slice(6)] : k === 'extra' ? null : F.fotos[k]; if (!r) return; var u = await urlFoto(r); if (u) { m.style.backgroundImage = 'url("' + u + '")'; m.classList.add('con'); } else m.append('No está en este aparato'); }); }
@@ -144,7 +144,7 @@
     // ---------- traducción ----------
     function pintaTrad() {
       var arriba = raiz.scrollY;
-      $('v-ficha').innerHTML = '<div class="fi-cab"><h2>Traducción</h2><div class="chips"><button type="button" id="fi-pdf"' + (F.texto ? '' : ' disabled') + '>Descargar PDF</button><button type="button" class="sec" id="fi-3d">Pasar las piezas al 3D</button></div></div><p class="nota" id="fi-dice" role="status"></p>'
+      $('v-ficha').innerHTML = '<div class="fi-cab"><h2>Traducción</h2><div class="chips"><button type="button" id="fi-pdf"' + (F.texto ? '' : ' disabled') + '>Descargar PDF</button>' + (F.tres && F.tres.p.length ? '<button type="button" id="fi-ver3d">Ver el muñeco en 3D</button>' : '') + '<button type="button" class="sec" id="fi-3d">Armar en 3D otra vez</button></div></div><p class="nota" id="fi-dice" role="status"></p>' + como3D()
         + '<div class="campos tr-campos"><label for="tr-autora">Autora del original<input id="tr-autora" type="text" maxlength="80" value="' + esc(F.autora || '') + '" placeholder="Pendiente"></label></div>' + revision() + '<p class="nota" id="fi-guardado" role="status"></p>';
       trasRevision(arriba);
     }
@@ -239,13 +239,27 @@
         if (tG) await guardaYa(); var mio = $('tr-mio').checked, id = ctx.nuevo(mio ? { titulo: nombre, subida: true } : { titulo: nombre, traduccion: true });
         turno++; F = { tipo: mio ? 'subida' : 'traduccion', texto: '', original: original, pendientes: utiles.map(function (p) { return p.n; }), conFotos: conFotos, autora: mio ? '' : $('tr-autora0').value.trim(), fotos: {}, actualizado: Date.now() }; Fid = id; doc = d; docId = id; editando = null;
         if (guardaPdf) local('p:' + id, guardaPdf).catch(function () {}); await guardaYa(); ctx.guardar();
-        await traducir(di); if (Fid !== id) return; var n = pasar3D(true); $('dlg-traducir').close(); limpiarDialogo(); dibujar(); avisa(n);
+        await traducir(di); if (Fid !== id) return; di('Armando el muñeco en 3D…'); var n = await pasar3D(true); if (Fid !== id) return; $('dlg-traducir').close(); limpiarDialogo(); dibujar(); avisa(n);
       } catch (e) { di(error(e)); if (F && F.tipo !== 'propia' && F.texto && F.pendientes && F.pendientes.length) { $('dlg-traducir').close(); limpiarDialogo(); dibujar(); $('fi-dice').textContent = error(e); } } finally { b.disabled = false; }
     }
     function limpiarDialogo() { ['tr-archivo', 'tr-texto', 'tr-nombre', 'tr-autora0'].forEach(function (i) { $(i).value = ''; }); LEE = null; autoNombre = ''; cajaPaginas().hidden = true; cajaPaginas().innerHTML = ''; $('tr-dice').textContent = ''; }
-    // Crea en el diseño las piezas que se entienden completas. Solo cambia las que vienen de la traducción.
-    function pasar3D(primera) { var r = T.piezas(F.texto || '', ctx.blanco(), ctx.buscaHilo); if (r.si.length || !primera) ctx.ponerPiezas(r.si); return r; }
-    function avisa(r) { $('fi-dice').textContent = (r.si.length ? 'En el 3D: ' + r.si.map(function (x) { return x.nombre; }).join(', ') + '.' : 'Ninguna pieza se pudo pasar al 3D.') + (r.no.length ? ' Quedaron solo en el texto: ' + r.no.join(', ') + '.' : ''); }
+    // Arma el muñeco con el texto: qué piezas hay y dónde va cada una (armado.js). Reemplaza las piezas del 3D de este diseño.
+    var AR = raiz.LRArmado;
+    async function pasar3D(primera) {
+      var id = Fid, txt = F.texto || '', r = AR.leer(txt, ctx.blanco(), function (c) { return ctx.buscaColor(c, txt); }), s = ctx.sample(), mu = AR.muestra(F.muestra || '') || AR.muestra(txt) || (F.tipo === 'subida' && /chel[ií]n|chenille/i.test(txt + ' ' + (F.materiales || '')) ? [6, 4.5] : null), dudas = r.piezas.some(function (x) { return x.origen !== 'patron'; });
+      if (s && dudas && r.piezas.length > 1) try { // Claude relee el armado; si no se puede, queda lo que se leyó aquí
+        var j = await s(AR.pedido(txt.slice(0, 30000), r), { modelTier: 'default', cache: false }); if (id !== Fid) return null; AR.mezclar(r, JSON.parse(/\{[\s\S]*\}/.exec(j.text)[0]), txt);
+      } catch (e) { if (id !== Fid) return null; r.aviso = 'Claude no pudo revisar el armado: quedó con lo que se leyó del texto.'; }
+      if (mu) ctx.muestra(mu[0], mu[1]);
+      F.tres = { p: r.piezas.map(function (x) { return [x.nombre + (x.cantidad > 1 ? ' ×' + x.cantidad : ''), x.notas.length ? 'parte' : x.origen, AR.dice(x)]; }), no: r.no.map(function (x) { return [x.nombre, x.por]; }), aviso: [r.aviso, /^\s*Color\s*:/im.test(txt) ? 'Los colores son los hilos más parecidos de la línea escogida.' : 'El patrón no dice los colores: por eso sale blanco. Cámbialos en «Forma y color».', r.ojos && !r.ojos.mm && !r.ojos.tipo ? 'El patrón no dice el tamaño de los ojos.' : ''].filter(Boolean).join(' ') };
+      if (r.piezas.length || !primera) ctx.ponerPiezas(r.piezas, r); guarda(); return r;
+    }
+    var MARCA = { patron: ['✓', 'como dice el patrón'], parte: ['≈', 'revísala'], calculo: ['≈', 'lugar calculado'], aparte: ['○', 'va aparte'] };
+    function como3D() {
+      var t = F.tres; if (!t) return ''; return '<details class="tres" id="fi-tres" open><summary>Cómo quedó en 3D</summary>' + (t.p.length ? '<ul>' + t.p.map(function (x) { var m = MARCA[x[1]] || MARCA.calculo; return '<li class="' + esc(x[1]) + '"><span aria-hidden="true">' + m[0] + '</span><div><b>' + esc(x[0]) + '</b> <small>' + m[1] + '</small><br>' + esc(x[2]) + '</div></li>'; }).join('') + t.no.map(function (x) { return '<li class="no"><span aria-hidden="true">✕</span><div><b>' + esc(x[0]) + '</b> <small>no está en el 3D</small><br>' + esc(x[1]) + '</div></li>'; }).join('') + '</ul>' : '<p class="nota">Ninguna pieza se pudo pasar al 3D.</p>')
+        + '<p class="nota">' + (t.aviso ? esc(t.aviso) + ' ' : '') + 'Para mover una pieza, abre el 3D y usa «Acomodar una pieza». El 3D es una guía: el tamaño sale de la muestra de este diseño.</p></details>';
+    }
+    function avisa(r) { if (!r) return; $('fi-dice').textContent = r.piezas.length ? 'El muñeco quedó armado en 3D con ' + r.piezas.length + (r.piezas.length === 1 ? ' pieza.' : ' piezas.') + (r.no.length ? ' No se pudieron pasar: ' + r.no.map(function (x) { return x.nombre; }).join(', ') + '.' : '') : 'Ninguna pieza se pudo pasar al 3D.'; }
 
     async function descargar(b) {
       var antes = b.textContent, nombre = (ctx.E().titulo || 'Patrón').replace(/[\\/:*?"<>|]+/g, ' ').trim(); b.disabled = true; b.textContent = 'Armando el PDF…'; $('fi-dice').textContent = '';
@@ -267,7 +281,8 @@
       if (t.id === 'fi-pdf') descargar(t);
       else if (t.dataset.quitafoto) { var k = t.dataset.quitafoto; if (/^extra:/.test(k)) F.fotos.extra.splice(+k.slice(6), 1); else delete F.fotos[k]; guarda(); dibujar(); }
       else if (t.dataset.l) { editando = +t.dataset.l; dibujar(); }
-      else if (t.id === 'fi-3d') { if (t.dataset.ok) { delete t.dataset.ok; avisa(pasar3D()); t.textContent = 'Pasar las piezas al 3D'; } else { t.dataset.ok = 1; t.textContent = 'Sí, cambiar las piezas del 3D'; $('fi-dice').textContent = 'Las piezas del 3D se vuelven a hacer con el texto de aquí. Se pierde lo que les hayas cambiado allá.'; setTimeout(function () { delete t.dataset.ok; t.textContent = 'Pasar las piezas al 3D'; }, 6000); } }
+      else if (t.id === 'fi-3d') { if (t.dataset.ok) { delete t.dataset.ok; t.disabled = true; $('fi-dice').textContent = 'Armando el muñeco en 3D…'; pasar3D().then(function (r) { if (r) { dibujar(); avisa(r); } }); } else { t.dataset.ok = 1; t.textContent = 'Sí, cambiar las piezas del 3D'; $('fi-dice').textContent = 'Las piezas del 3D se vuelven a hacer con el texto de aquí. Se pierde lo que les hayas cambiado allá.'; setTimeout(function () { delete t.dataset.ok; t.textContent = 'Armar en 3D otra vez'; }, 6000); } }
+      else if (t.id === 'fi-ver3d') ctx.ver3d();
       else if (t.id === 'tr-seguir') { t.disabled = true; traducir(function (x) { $('fi-dice').textContent = x; }).then(function () { dibujar(); }, function (er) { dibujar(); $('fi-dice').textContent = error(er); }); }
     });
     $('v-ficha').addEventListener('focusout', function (e) { if (e.target.dataset.edita != null && editando != null) { cierraEdicion(e.target); setTimeout(function () { if (editando == null && !($('v-ficha').contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) dibujar(); }, 180); } });
