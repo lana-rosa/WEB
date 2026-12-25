@@ -1,0 +1,24 @@
+TITULO = Cómo hacer que tu jabón artesanal dure más
+RESUMEN = Cinco costumbres sencillas para que tu jabón no se deshaga en la ducha.
+CATEGORIA = Cuidados
+FOTO =
+PUBLICAR = no
+---
+Un jabón hecho a mano se ablanda si se queda mojado. La buena noticia es que cuidarlo toma muy poco.
+
+## Déjalo secar entre un uso y otro
+Usa una jabonera con huecos, para que el agua escurra. Si el jabón queda sobre un charco, se gasta aunque nadie lo use.
+
+## Aléjalo del chorro
+Ponlo en un lugar de la ducha donde no le caiga agua todo el tiempo.
+
+## Haz más espuma con menos jabón
+Una esponja o una bolsita de tela ayudan a sacar espuma sin gastar tanto.
+
+## Si es grande, pártelo
+Usa un pedazo y guarda el resto seco. Así solo se moja lo que estás usando.
+
+## Guarda bien los que no has abierto
+- En un lugar seco y ventilado.
+- Lejos del sol, que puede cambiar el color y el aroma.
+- Con su etiqueta, para tener a mano los ingredientes y el lote.

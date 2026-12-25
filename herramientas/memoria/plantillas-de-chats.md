@@ -48,9 +48,7 @@ Tema: Base de datos y pagos. Lee CLAUDE.md, herramientas/memoria/estado-actual.m
 ```
 
 ## 6. Sitio, SEO y Revista
-```
-Tema: Sitio, SEO y Revista. Lee CLAUDE.md, herramientas/memoria/estado-actual.md y herramientas/memoria/sitio-seo-revista-cookies.md. Trabaja solo en este tema. Al terminar, agrega una nota de 3 a 5 líneas al archivo del tema y actualiza estado-actual.md. Tarea: [escribe aquí lo que necesitas]
-```
+Desde el 23-dic-2026 se maneja en el proyecto de Claude «Web Lana Rosa». El texto para el primer chat está en `sitio-seo-revista-cookies.md`, al final, en «Texto de arranque». Los chats del proyecto no pueden escribirle al orquestador: lo de otras áreas lo pega Jennifer.
 
 ## 7. Universo de Rosina y Academy
 ```

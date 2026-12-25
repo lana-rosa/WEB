@@ -1,0 +1,13 @@
+<!--PAGINA {"titulo":"{{NOMBRE_TIENDA}} | {{FRASE_TIENDA}}","descripcion":"{{DESCRIPCION_TIENDA}}","ruta":"/"}-->
+<section class="bloque heroe"><div class="dos">
+  <div>
+    <p class="antetitulo">{{NOMBRE_TIENDA}}</p>
+    <h1>{{FRASE_TIENDA}}<!--SI:FRASE_RESALTADA--> <span>{{FRASE_RESALTADA}}</span><!--FIN:FRASE_RESALTADA--></h1>
+    <p class="entrada">{{DESCRIPCION_TIENDA}}</p>
+    <p class="fila"><a class="boton" href="/tienda/">Ver los productos</a><a class="flecha" href="https://wa.me/{{WHATSAPP}}" target="_blank" rel="noopener">Escribir por WhatsApp</a></p>
+  </div>
+  <div class="marco"><!--SI:FOTO_PORTADA--><img src="/img/{{FOTO_PORTADA}}" alt="Productos de {{NOMBRE_TIENDA}}" fetchpriority="high"><!--FIN:FOTO_PORTADA--><!--SI:SIN_FOTO_PORTADA-->[[DIBUJO:portada]]<!--FIN:SIN_FOTO_PORTADA--></div>
+</div></section>
+<div class="secciones">
+[[SECCIONES]]
+</div>

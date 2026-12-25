@@ -1,6 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
+// v90 (25-dic-2026; pedido de Jennifer): recordatorio de precios: el precio de cada amigurumi es por cada muñeco.
 // v89 (14-dic-2026; aviso «Datos delicados de tus clientas» ya publicado): GUIA_AGENDA explica ese aviso en «Medidas y gustos». Incluye la v88 (íconos del menú de secciones). Desplegada (Supabase v92, 16-dic-2026; solo cambia este comentario respecto a lo desplegado).
 // v88 (14-dic-2026; Jennifer dio el sí; va dentro de la v89, desplegada): GUIA_AGENDA describe los íconos nuevos del menú de secciones.
 // v87 (24-nov-2026; Jennifer dio el sí): GUIA_AGENDA conoce Mi brújula (rueda, metas SMART, Ikigai y carta de fin de año), Mis hábitos y agua, la pausa guiada, los ciclos de tejido y la matriz de Eisenhower, y que Bienestar es de la membresía tras los 7 días de prueba. Desplegada (Supabase v87, 24-nov-2026; solo cambia este comentario respecto a lo desplegado).
@@ -207,6 +208,9 @@ const RECORDATORIO_SEGURIDAD = `\nRECORDATORIO FINAL (seguridad infantil, obliga
 
 const RECORDATORIO_AGENDA = `\nRECORDATORIO (agenda): la persona está DENTRO de la Agenda para tejedoras. Interpreta sus preguntas como sobre la agenda (por ejemplo «pedidos», «colores», «copias», «hojas», «WhatsApp», «clientas» se refieren a las hojas y botones de la agenda), y respóndelas con la GUÍA DE LA AGENDA y con pasos cortos. Solo habla de comprar en la tienda o la mercería si lo pide claramente. Si la guía no lo dice, no lo inventes: sugiere el tutorial 🧭 o el WhatsApp.`;
 
+// Precio por muñeco (25-dic-2026, pedido de Jennifer): va al final, como los demás recordatorios.
+const RECORDATORIO_PRECIO = `\nRECORDATORIO (precios de amigurumis): cada precio es POR CADA MUÑECO, no por el pedido completo. Siempre que des precios o tamaños de amigurumis, escribe «por cada muñeco». Si piden una pareja, una familia o varios muñecos, aclara que se suma el precio de cada uno (una pareja son dos muñecos). Si invitas a empezar el pedido, di «¿Quieres que comencemos?».`;
+
 // Idioma de la agenda (selector ES/EN/PT): va al FINAL del prompt para que lo cumpla aunque el conocimiento y la guía estén en español.
 const RECORDATORIO_IDIOMA: Record<string, string> = {
   en: `\nLANGUAGE (mandatory): the person uses the planner in ENGLISH. Answer ALWAYS in English, with the same warm, short style. The GUIDE and the knowledge are written in Spanish, and the planner screens the person sees are already translated: translate the names of buttons, tabs and pages naturally and, the first time, add the Spanish name in parentheses. Never translate what the person wrote in their own planner. Prices and the WhatsApp number do not change. The policies, the membership payment and the cloud backup authorization are only in Spanish: say so if asked.`,
@@ -287,7 +291,7 @@ Deno.serve(async (req) => {
       system: [
         { type: "text", text: REGLAS + "\n" + REGLAS_TARJETAS + "\n" + ROLES[casa] },
         { type: "text", text: "CONOCIMIENTO PÚBLICO (texto de las páginas del sitio):\n" + saber + "\n\n" + cat.texto, cache_control: { type: "ephemeral" } },
-        { type: "text", text: RECORDATORIO_TARJETAS + RECORDATORIO_SEGURIDAD + (casa === "agenda" ? RECORDATORIO_AGENDA : "") + (idioma !== "es" ? RECORDATORIO_IDIOMA[idioma] : "") },
+        { type: "text", text: RECORDATORIO_TARJETAS + RECORDATORIO_PRECIO + RECORDATORIO_SEGURIDAD + (casa === "agenda" ? RECORDATORIO_AGENDA : "") + (idioma !== "es" ? RECORDATORIO_IDIOMA[idioma] : "") },
       ],
       messages: mensajes,
     }),

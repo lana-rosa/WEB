@@ -34,7 +34,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="preload" href="/fonts/hanken-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fuentes.css?v=3">
 
-<link rel="stylesheet" href="/css/comun.css?v=59">
+<link rel="stylesheet" href="/css/comun.css?v=61">
 <link rel="stylesheet" href="/css/animaciones.css?v=4">
 <link rel="stylesheet" href="/css/universo.css?v=20">
 <style>
@@ -198,6 +198,22 @@ form.tarjeta { background: var(--blanco); border-radius: var(--radio-suave); pad
 .boton-ir-form { display: inline-block; margin-top: 14px; background: var(--rosa-boton); color: var(--sobre-principal); text-decoration: none; padding: 12px 26px; border-radius: 999px; font-weight: 700; }
 .boton-ir-form:hover { background: var(--rosa-boton-hover); }
 #form-personalizado { scroll-margin-top: 110px; }
+.franja-llega { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; background: var(--rosa-suave); border-radius: var(--radio-suave); padding: 18px 22px; margin: 0 0 18px; }
+.franja-llega > div { flex: 1 1 260px; }
+.franja-llega h2 { font-size: 1.15rem; margin: 0 0 4px; }
+.franja-llega p { margin: 0; font-size: 0.92rem; color: var(--tinta-suave); }
+.enlace-llega { background: none; border: none; padding: 0; min-height: 44px; font: inherit; font-weight: 700; color: var(--rosa-texto); cursor: pointer; }
+.boton-llega { display: block; min-height: 44px; background: var(--rosa-boton); color: var(--sobre-principal); border: none; border-radius: 999px; padding: 10px 20px; font-family: var(--fuente-cuerpo); font-weight: 700; font-size: 0.92rem; line-height: 1.25; cursor: pointer; }
+.boton-llega:hover { background: var(--rosa-boton-hover); }
+@media (max-width: 520px) { .boton-llega { width: 100%; } }
+.dialogo-llega { box-sizing: border-box; width: min(420px, calc(100% - 32px)); border: none; border-radius: var(--radio-suave); padding: 24px; box-shadow: var(--sombra-suave); color: var(--tinta); background: var(--blanco); }
+.dialogo-llega::backdrop { background: rgba(58,42,46,0.55); }
+.dialogo-llega h2 { margin: 0 36px 8px 0; }
+.dialogo-llega p { margin: 0 0 16px; font-size: 0.9rem; color: var(--tinta-suave); }
+.dialogo-llega .campo { margin-bottom: 14px; }
+.dialogo-llega .boton-enviar { font-family: var(--fuente-cuerpo); }
+.dialogo-llega .campo input { box-sizing: border-box; min-height: 48px; }
+.dialogo-llega .cerrar-llega { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: none; border-radius: 50%; background: var(--rosa-suave); color: var(--rosa-texto); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 #pide-el-tuyo { scroll-margin-top: 100px; }
 .titulo-formulario { text-align: center; margin: 36px 0 16px; }
 .titulo-formulario h2 { color: var(--rosa-texto); font-size: clamp(1.6rem, 3.2vw, 2.2rem); margin: 0 0 6px; }
@@ -295,7 +311,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <li class="g-tienda"><a href="/tienda.html#peluches">Peluches</a></li>
         <li class="g-tienda"><a href="/tienda.html#llaveros">Llaveros</a></li>
         <li class="g-tienda"><a href="/tienda.html#macetas">Flores y macetas</a></li>
-        <li class="g-tienda"><a href="/personaliza.html">Personaliza el tuyo</a></li>
+        <li class="g-tienda"><a href="/personaliza.html" aria-current="page">Personaliza el tuyo</a></li>
         <li class="g-universo"><a href="/universo-rosina.html">Rosina: regalos e ideas</a></li>
       </ul>
     </nav>
@@ -323,7 +339,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a href="/tienda.html#llaveros">Llaveros</a>
     <a href="/tienda.html#macetas">Macetas y flores</a>
     <p class="grupo-nav">Personalizados</p>
-    <a href="/personaliza.html" class="nav-destacado">✨ Personaliza el tuyo</a>
+    <a href="/personaliza.html" aria-current="page">✨ Personaliza el tuyo</a>
     <a href="/#historias">Historias que tejimos</a>
     <p class="grupo-nav">Rosina</p>
     <a href="/universo-rosina.html">🐑 Rosina: regalos e ideas</a>
@@ -382,6 +398,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       </div>
     </section>
   </div>
+  <div class="franja-llega">
+    <div><h2>¿Lo necesitas para una fecha?</h2><p>Dinos tu ciudad y el día, y te respondemos si tu personalizado alcanza a llegar.</p></div>
+    <button type="button" class="boton-llega" data-abrir-llega aria-haspopup="dialog">Consultar si llega a tiempo</button>
+  </div>
   <p class="enlace-resenas"><span aria-hidden="true" style="color:#B45309;letter-spacing:2px">★★★★★</span> Opiniones de 5 estrellas en Google · <a href="https://share.google/0JoGMBgdPvaKHMRCu" target="_blank" rel="noopener">Ver reseñas →</a></p>
   <p class="enlace-resenas">Tenemos 10 años de experiencia tejiendo, en Villamaría junto a Manizales. <a href="/sobre-nosotras.html#reconocimientos">Ver formación y reconocimientos →</a></p>
   <h2 class="titulo-proceso">Así funciona</h2>
@@ -395,8 +415,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   <div class="respuestas-rapidas">
     <details><summary><span aria-hidden="true">🧸</span><h2>¿Qué puedo pedir?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>Personas, mascotas, parejas, personajes, llaveros, peluches, flores y más. Si lo puedes imaginar, lo podemos tejer.</p></details>
-    <details><summary><span aria-hidden="true">💰</span><h2>¿Cuánto cuesta?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p><strong>Desde:</strong> amigurumis $65.000 · peluches $35.000 · llaveros $12.000. <strong>Precio base de 10, 13, 15 y 20 cm:</strong> $65.000 · $85.000 · $95.000 · $115.000 (con detalles como los de la imagen de muestra). Si necesita más detalle, te lo confirmamos antes de empezar y cobramos solo la diferencia.</p></details>
-    <details><summary><span aria-hidden="true">🕒</span><h2>¿Cuánto tarda?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>La elaboración toma <strong>8 días hábiles</strong> y se despacha el siguiente día hábil; después, la entrega depende de la transportadora. Si tu diseño lleva mucho detalle o son varias unidades, te confirmamos el tiempo al aprobar la cotización.</p></details>
+    <details><summary><span aria-hidden="true">💰</span><h2>¿Cuánto cuesta?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p><strong>Desde:</strong> amigurumis $65.000 · peluches $35.000 · llaveros $12.000. <strong>Precio base por cada muñeco, de 10, 13, 15 y 20 cm:</strong> $65.000 · $85.000 · $95.000 · $115.000 (con detalles como los de la imagen de muestra). Una pareja son dos muñecos, así que se suma el precio de cada uno. Si necesita más detalle, te lo confirmamos antes de empezar y cobramos solo la diferencia.</p></details>
+    <details><summary><span aria-hidden="true">🕒</span><h2>¿Cuánto tarda?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>La elaboración toma <strong>8 días hábiles</strong> y se despacha el siguiente día hábil; después, la entrega depende de la transportadora. Si tu diseño lleva mucho detalle o son varias unidades, te confirmamos el tiempo al aprobar la cotización.<br><button type="button" class="enlace-llega" data-abrir-llega aria-haspopup="dialog">Consultar si llega a tiempo →</button></p></details>
     <details><summary><span aria-hidden="true">📸</span><h2>¿Qué debo enviar?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>Fotos claras (de frente, con buena luz y mostrando la ropa y los accesorios importantes) y los detalles que no pueden faltar, o la descripción de lo que quieres.</p></details>
     <details><summary><span aria-hidden="true">📝</span><h2>¿Cómo hago el pedido?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>Llena el formulario y te enviamos la cotización, o escríbenos por <a href="https://wa.me/573205072801?text=Hola%20Lana%20Rosa%20%F0%9F%92%95%20Quiero%20cotizar%20un%20amigurumi%20personalizado." target="_blank" rel="noopener">WhatsApp</a>.</p></details>
     <details><summary><span aria-hidden="true">📦</span><h2>¿Hacen envíos?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>A toda Colombia: Villamaría $8.000, Manizales $13.000 y otras ciudades $18.000. La cotización no incluye gastos de envío. Ya han viajado amigurumis nuestros a Bogotá, Medellín, Barranquilla, Tunja, Melgar, Pácora y Casanare, y también a España, Chile y Estados Unidos.</p></details>
@@ -405,7 +425,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
 
   <details class="det-tamanos"><summary>📏 Ver tamaños de referencia (13, 15 y 20 cm)</summary>
-  <p class="nota-tamanos">Precio base de una pieza con detalles como los de la imagen de muestra; si quieres más detalle, se cotiza aparte. También tejemos de 10 cm ($65.000), llaveros y peluches.</p>
+  <p class="nota-tamanos">Precio base por cada muñeco, con detalles como los de la imagen de muestra; si quieres más detalle, se cotiza aparte. También tejemos de 10 cm ($65.000), llaveros y peluches.</p>
   <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; margin:16px 0 28px;" class="galeria-tamanos-personalizado" data-ampliar>
     <div style="text-align:center;">
       <img src="/img/personalizado-13cm.webp" alt="Ejemplo de amigurumi personalizado de 13 cm" style="width:100%; border-radius:14px; margin-bottom:8px; aspect-ratio:4/5; object-fit:cover;" loading="lazy" decoding="async" width="500" height="625">
@@ -536,6 +556,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </ul>
   </details>
 
+  <dialog class="dialogo-llega" id="dialogo-llega" aria-labelledby="titulo-llega">
+    <button type="button" class="cerrar-llega" id="cerrar-llega" aria-label="Cerrar">×</button>
+    <h2 id="titulo-llega">¿Llega a tiempo?</h2>
+    <p>La elaboración toma <strong>8 días hábiles</strong> y se despacha el siguiente día hábil; después, la entrega depende de la transportadora. Cuéntanos a dónde va y para cuándo lo necesitas.</p>
+    <form id="form-llega">
+      <div class="campo"><label for="llega-ciudad">Ciudad</label><input type="text" id="llega-ciudad" required maxlength="60" autocomplete="address-level2"></div>
+      <div class="campo"><label for="llega-fecha">Fecha en que lo necesitas</label><input type="date" id="llega-fecha" required></div>
+      <button type="submit" class="boton-enviar">Preguntar por WhatsApp</button>
+    </form>
+  </dialog>
 </main>
 
 <!-- PIE:INICIO (generado) -->
@@ -712,6 +742,30 @@ selectTamano.addEventListener('change', () => {
   inputTamanoOtro.style.display = selectTamano.value === 'Otro' ? 'block' : 'none';
   if (selectTamano.value !== 'Otro') inputTamanoOtro.value = '';
 });
+
+// «Consultar si llega a tiempo» (para cualquier personalizado): abre WhatsApp con la ciudad y la fecha ya escritas
+(function () {
+  const dialogo = document.getElementById('dialogo-llega');
+  const ciudad = document.getElementById('llega-ciudad');
+  const fecha = document.getElementById('llega-fecha');
+  document.querySelectorAll('[data-abrir-llega]').forEach((b) => b.addEventListener('click', () => {
+    const hoy = new Date();
+    fecha.min = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    dialogo.showModal();
+  }));
+  document.getElementById('cerrar-llega').addEventListener('click', () => dialogo.close());
+  dialogo.addEventListener('click', (e) => { if (e.target === dialogo) dialogo.close(); });
+  ciudad.addEventListener('input', () => ciudad.setCustomValidity(''));
+  document.getElementById('form-llega').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!ciudad.value.trim()) { ciudad.setCustomValidity('Escribe tu ciudad'); ciudad.reportValidity(); return; }
+    const [a, m, d] = fecha.value.split('-').map(Number);
+    const cuando = new Date(a, m - 1, d).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
+    const mensaje = `Hola Lana Rosa. Quiero un pedido personalizado y necesito saber si llega a tiempo.\nCiudad: ${ciudad.value.trim()}\nLo necesito para el ${cuando}.`;
+    window.open('https://wa.me/573205072801?text=' + encodeURIComponent(mensaje), '_blank', 'noopener');
+    dialogo.close();
+  });
+})();
 
 // Amigurumis personalizados de la tienda (13, 15 y 20 cm): se piden con el formulario y se pagan en línea con Wompi.
 // Nombre exacto del producto en el ERP: «Amigurumi personalizado N cm» (ver tienda.html, datosPersonalizado).

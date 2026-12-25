@@ -406,3 +406,16 @@ html body .nav-movil-panel button.grupo-boton { background: transparent; border-
 html body .nav-movil-panel button.grupo-boton:first-of-type { margin: 0; }
 /* Títulos en negrita y gris oscuro, sin el color de la casa (pedido de Jennifer, 19-nov-2026). */
 html body .nav-movil-panel button.grupo-boton { color: var(--tinta); font-weight: 800; text-transform: none; letter-spacing: 0; font-size: 1rem; }
+
+/* Menú de arriba con los nombres sueltos, sin recuadros (pedido de Jennifer, 23-dic-2026): letra gris oscuro y solo la página en la que está
+   la persona va con el color de su casa y una raya debajo. La marca aria-current la ponen sincronizar_encabezado.py y js/casa-menu.js. */
+html:not([data-casa="agenda"]) .nav-principal li[class*="g-"] a { background: none; color: var(--tinta); box-shadow: none; }
+html:not([data-casa="agenda"]) .nav-principal li[class*="g-"] a:hover,
+html:not([data-casa="agenda"]) .nav-principal li[class*="g-"] a:focus-visible { background: none; color: var(--rosa-texto); }
+html:not([data-casa="agenda"]) .nav-principal li[class*="g-"] a[aria-current] { background: linear-gradient(var(--rosa-principal), var(--rosa-principal)) 0 calc(100% + 5px) / 100% 2.5px no-repeat content-box border-box; color: var(--rosa-texto); font-weight: 700; }
+html body .nav-movil-panel a[aria-current] { background: var(--casa-t2); color: var(--rosa-texto); font-weight: 700; box-shadow: inset 4px 0 0 var(--rosa-principal); }
+
+/* Mercería y Academy en tonos más claros, mismos violeta y azul (opción 1 elegida por Jennifer, 23-dic-2026). La Agenda y la Tienda no cambian.
+   Contraste comprobado: letra blanca sobre botón ≥ 4,5 y títulos sobre los fondos ≥ 6. */
+html[data-casa="merceria"] { --tinte: #F8F4FF; --casa-t1: #F8F4FF; --casa-t2: #F1EAFF; --rosa-principal: #8E62E8; --rosa-medio: #CFBBF8; --rosa-suave: #F8F4FF; --rosa-hover: #6D3BD1; --rosa-rgb: 142, 98, 232; --rosa-texto: #5B2FC0; --rosa-boton: #8450E8; --rosa-boton-hover: #6D3BD1; }
+html[data-casa="academy"] { --tinte: #F4F8FF; --casa-t1: #F4F8FF; --casa-t2: #E8F1FF; --rosa-principal: #4A90EA; --rosa-medio: #B4D2FA; --rosa-suave: #F4F8FF; --rosa-hover: #1F62C4; --rosa-rgb: 74, 144, 234; --rosa-texto: #1C57AD; --rosa-boton: #2C72D8; --rosa-boton-hover: #1F62C4; }

@@ -1,0 +1,20 @@
+<!--PAGINA {"titulo":"Tienda | {{NOMBRE_TIENDA}}","descripcion":"Productos y precios de {{NOMBRE_TIENDA}}. Arma tu pedido en la página.","ruta":"/tienda/"}-->
+<section class="bloque">
+  <div><p class="antetitulo">Tienda</p><h1>Hechos a mano, listos para llevar</h1></div>
+  <div class="categorias" id="filtros" role="group" aria-label="Categorías"></div>
+  <div class="controles">
+    <label>Buscar<input type="search" id="buscar" placeholder="Nombre o ingrediente" autocomplete="off"></label>
+    <label>Ordenar<select id="ordenar"><option value="">Recomendados</option><option value="menor">Menor precio</option><option value="mayor">Mayor precio</option></select></label>
+  </div>
+  <details class="mas-filtros" id="mas-filtros"><summary>Más filtros</summary>
+    <div class="controles tres">
+      <label>Precio desde<input type="number" id="desde" min="0" step="1000" inputmode="numeric" placeholder="$0"></label>
+      <label>Precio hasta<input type="number" id="hasta" min="0" step="1000" inputmode="numeric" placeholder="Sin límite"></label>
+      <label class="casilla"><input type="checkbox" id="disponibles"><span>Solo disponibles</span></label>
+      <label class="casilla"><input type="checkbox" id="favoritos"><span>Solo mis favoritos</span></label>
+    </div>
+  </details>
+  <p class="fila"><span id="cuantos" role="status"></span><button type="button" class="como-enlace" id="quitar-filtros" hidden>Quitar filtros</button></p>
+  <div class="rejilla" id="productos"><p>Cargando…</p></div>
+  <noscript><p>Para ver los productos activa JavaScript o escríbenos por <a href="https://wa.me/{{WHATSAPP}}">WhatsApp</a>.</p></noscript>
+</section>

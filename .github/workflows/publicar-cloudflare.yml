@@ -1,0 +1,45 @@
+name: Sitio real en Cloudflare
+
+# Desde el 25-dic-2026 lanarosacrochet.com SALE DE AQUÍ: sube el sitio a Cloudflare como «lanarosa-web», que tiene las rutas del dominio.
+# SI ESTE FLUJO FALLA, LOS CAMBIOS NO LLEGAN A LA WEB (queda la versión anterior). Llave: vence hacia el 22-ene-2027.
+# Corre después de cada publicación en GitHub Pages (respaldo durante dos semanas), o a mano con «Run workflow».
+# Plan y vuelta atrás: herramientas/PLAN-MUDANZA-CLOUDFLARE.md, secciones 9 a 11.
+on:
+  workflow_run:
+    workflows: ["Publicar el sitio", "Actualizar fichas de producto", "Activar textos de tienda abierta"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sitio-cloudflare
+  cancel-in-progress: false
+
+jobs:
+  subir:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: ¿Está la llave?
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID"; exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Armar el sitio (sin herramientas ni notas internas)
+        run: herramientas/hosting/armar_sitio.sh
+      - name: Subir a Cloudflare
+        working-directory: herramientas/hosting
+        run: npx --yes wrangler@4.177.0 deploy -c wrangler-real.toml

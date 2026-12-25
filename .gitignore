@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 # capturas de pruebas que se guardan por error con una ruta tipo «http://localhost:8765/…»
 http:/
+
+# copia de prueba en Cloudflare (herramientas/hosting/)
+/_site/
+.wrangler/

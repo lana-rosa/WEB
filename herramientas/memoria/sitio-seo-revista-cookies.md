@@ -79,3 +79,49 @@
 - **Fichas completas (22-dic-2026, #1065):** `/productos/` tiene todo lo de la ficha de `tienda.html` y se compra en la misma página. Estilos `css/pagina-producto.css`, lógica `js/pagina-producto.js` (subir `V_CSS`/`V_JS` en `generar_fichas.py` al cambiarlos); usa los ids `modal-boton-carrito`, `modal-nombre` y `modal-foto-principal` porque los escucha `js/carrito-agregado.js`. **Todo cambio en la ficha de la tienda hay que llevarlo también a estas páginas.** Nombre visible sin medida; la dirección la conserva. Aviso de personajes nuevo (texto de Jennifer: «Esta pieza artesanal está inspirada en … Es una interpretación artística independiente, no es un producto oficial.») en `generar_fichas.py` y `tienda.html`; `js/rosina-chat.js` y `js/universo/regalar.js` siguen con otro texto (chat de Universo).
 
 - **Textos y títulos de 74 productos (22-dic-2026, #1086 y #1089):** nombres y descripciones de Jennifer en `herramientas/personajes/textos-productos-22-dic-2026.json`; títulos y resúmenes para Google de los 43 que no son de personajes en `herramientas/fichas-google.json` (por id; si una medida ya no está en el inventario, `generar_fichas.py` usa el texto automático y avisa con «OJO»). La base se reconoce por su nombre: `/^Base (para amigurumi|ajustable para amigurumis)/` en `tienda.html` y en el generador.
+
+- **Menú y colores por casa (23-dic-2026, pedido de Jennifer):** en el menú solo se resalta la página actual, con `--casa-t2` (`aria-current`, lo pone `marcar_actual()` en `sincronizar_encabezado.py` y, en las páginas comunes, `js/casa-menu.js`; un producto marca «Tienda» y un artículo «Revista»). Los demás botones van blancos con borde en las tres casas. «Sobre nosotras» y «Ayuda» salieron del menú de arriba y quedan en las tres rayitas. Mercería y Academy pasan a tonos más claros (últimos bloques de `css/comun.css`); la Agenda y la Tienda no cambian. Prueba: `probar_menus.py` (265 bien; tarda unos 3 minutos).
+- **Actualización diaria de fichas (23-dic-2026):** ya corre sola; las dos primeras corridas programadas terminaron bien (22 y 23-dic, hacia las 9:50 a. m. de Colombia, porque GitHub atrasa la de las 2:07 a. m.).
+
+## Traspaso al proyecto «Web Lana Rosa» (23-dic-2026)
+**Estado:** auditoría SEO aprobada y aplicada en su mayor parte; 74 productos con página propia, nombre y descripción nuevos y actualización diaria automática; menú y colores nuevos publicados (#1103); copia de prueba en Cloudflare subida, sin cambio real. Lo abierto está en PENDIENTES.md.
+
+### Texto de arranque
+```
+Tema: Sitio, SEO y Revista de Lana Rosa Crochet (lanarosacrochet.com). Repositorio: lana-rosa/WEB. Continúas el trabajo del chat «Sitio, SEO y Revista 7», ahora en el proyecto «Web Lana Rosa». Te encargas del sitio, SEO, Revista, menú y pie, cookies y textos legales.
+
+LEE PRIMERO, en este orden: CLAUDE.md; herramientas/memoria/estado-actual.md; herramientas/memoria/sitio-seo-revista-cookies.md; y de PENDIENTES.md solo la sección «Sitio, SEO y Revista».
+
+CÓMO HABLARME: soy Jennifer, la dueña. Palabras sencillas, sin términos de sistemas. Una sola pregunta de sí o no a la vez. Cada respuesta termina con la tarea que sugieres seguir y su esfuerzo (bajo, medio, alto, extra o max).
+
+REGLAS QUE NO SE NEGOCIAN
+1. Publicar: 🟢 las notas internas, sin preguntar. 🟡 lo que se ve en la página: me muestras foto en celular y computador y esperas mi sí. 🔴 textos legales, precios, pagos, base de datos, dominio y Rosina: me explicas el porqué y esperas mi sí.
+2. Enlaces: todos los internos empiezan con «/». Nada de <base>. Antes de publicar, herramientas/revisar_enlaces.py debe dar 0 rotos.
+3. Menú y pie: nunca a mano. Se cambian en herramientas/sincronizar_encabezado.py y se prueban con herramientas/pruebas/probar_menus.py.
+4. Plazos: disponible = se despacha el siguiente día hábil. Bajo pedido o personalizado = 8 días hábiles de elaboración y se despacha el siguiente día hábil. No usar «15 días» ni «1 semana».
+5. Cookies: toda página nueva lleva los dos bloques de consentimiento copiados de una existente. Si cambia la política de forma importante, se sube VERSION en js/consentimiento.js.
+6. Marca: no se mencionan Navidad, fechas de santos (incluido San Valentín) ni Halloween.
+7. No inventes datos, medidas, reseñas ni permisos: pregúntame. No pidas llaves ni contraseñas en el chat.
+8. No toques pagos, carrito, pedidos, inventario ni la base de datos: son de otros chats.
+9. No cambies sin preguntar: el botón «Personaliza el tuyo» del inicio, el título «Personaliza tu amigurumi», ni los nombres de los productos.
+
+PENDIENTE
+A. Mudanza a Cloudflare (🔴). Las reglas de GitHub Pages no permiten tiendas. Plan: herramientas/PLAN-MUDANZA-CLOUDFLARE.md. Hay una copia de prueba en https://lanarosa-web-prueba.saralmunoz1301.workers.dev. Falta que yo la revise en el celular y decida el cambio real, que NO está aprobado. En la copia no se compra ni se inicia sesión: está conectada a los datos reales. Volver a subirla antes del cambio, porque es anterior al menú y los colores del 23-dic. La llave vence hacia el 22-ene-2027.
+B. Programa lana-rosa-web-agentes: hoy toda la web pasa por él en Cloudflare. Llena la tabla de precios y entrega las páginas en texto a las inteligencias artificiales. No borrarlo. Respaldo y versión unida a la copia en herramientas/hosting/.
+C. Medir Search Console hacia el 15-ene-2027 y comparar con la sección 10 de la auditoría: https://claude.ai/artifact/ChBh3UUxqHNeSkCuHsQkhF. El recordatorio estaba en el chat «Sitio 7», que se archiva: programa uno aquí.
+D. Abogada y las 31 piezas de personajes: se llaman «Amigurumi de [personaje]…» por decisión mía, sin su respuesta todavía. Cuando responda, ajustar.
+E. Seis medidas que debo dar: llaveros de Luffy, medusa y balón; macetas margarita y tulipán; separador con gatito. Las carga el chat de Tienda y Mercería.
+F. Pruebas mías: una compra real y guardar un favorito desde una página de producto.
+G. De otros chats, no hacerlo aquí: el producto «Amigurumi personalizado 10 cm» ($65.000) para pagar en línea es de Tienda y Mercería; unir Aprende con Academy es del chat 7 (Universo de Rosina y Academy).
+
+OTRAS ÁREAS: los chats de este proyecto no pueden escribirle al orquestador. Si algo toca otra área, dímelo en una línea lista para copiar y yo se la pego.
+
+AL TERMINAR CADA TAREA: anota de 3 a 5 líneas en el archivo del tema, actualiza tu renglón de estado-actual.md y PENDIENTES.md, y dime qué quedó sin publicar.
+
+AHORA: no cambies nada. Cuéntame en palabras sencillas qué está pendiente, qué me toca a mí y cuál tarea sugieres primero.
+```
+- **Menú de arriba sin recuadros (23-dic-2026, pedido y sí de Jennifer con fotos):** nombres sueltos en gris; la página actual va con el color de su casa y una raya debajo. Reemplaza los botones con borde del #1103. Está en `css/comun.css` (v61, bloque «Menú de arriba con los nombres sueltos»); el HTML del menú no cambió. No se ve en celular (tres rayitas) ni en la agenda, que no tiene menú horizontal visible. Prueba: `probar_menus.py` (265 bien) y las 139 direcciones del mapa y páginas comunes a 1280 px. La copia de prueba de Cloudflare queda sin este cambio: volver a subirla antes del cambio real.
+- **Revista, 23-dic-2026:** publicado «Cuánto cobrar por un amigurumi» (`cuanto-cobrar-amigurumi`, serie «Tejer para vender» n.º 3, Academy), con el sí de Jennifer tras ver las fotos. La cuenta del ejemplo se comprobó en la calculadora de Rosina ($79.000). `texto()` de `generar_revista.py` ya no deja un espacio antes de la coma en los resúmenes de las tarjetas. No quedan borradores en `herramientas/revista/borradores/`.
+- **Personaliza, «por cada muñeco» (25-dic-2026; publicado con el sí de Jennifer):** dos textos de precio en `personaliza.html`. Fotos en `/mnt/project-files/por-muneco/`.
+- **Personaliza, «Consultar si llega a tiempo» (25-dic-2026; publicado con el sí de Jennifer):** franja para todos los personalizados bajo las galerías (`.franja-llega`) y enlace en «¿Cuánto tarda?» (ambos con `data-abrir-llega`; antes estaba solo bajo los novios); la ventana pide ciudad y fecha y abre WhatsApp con el mensaje escrito. No promete fechas: repite la regla de plazos (si cambia, cambiar también el texto de `#dialogo-llega`). Idea tomada de un correo de una agencia; no se le respondió. Prueba: tocar el botón, llenar y revisar el mensaje. Fotos en `/mnt/project-files/consultar-llega/`.
+- **WhatsApp y emojis (25-dic-2026):** en el WhatsApp de computador de Jennifer el 💕 del mensaje salió como «�»; se quitó de este mensaje con su sí. Los demás mensajes de WhatsApp con emoji siguen igual (pendiente de que ella decida). No poner emojis en mensajes nuevos de WhatsApp.

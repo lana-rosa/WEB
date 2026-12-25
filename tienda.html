@@ -50,7 +50,7 @@ window.__rpcLR = {};
 <link rel="stylesheet" href="/css/fuentes.css?v=3">
 
 
-<link rel="stylesheet" href="/css/comun.css?v=59">
+<link rel="stylesheet" href="/css/comun.css?v=61">
 <link rel="stylesheet" href="/css/animaciones.css?v=4">
 <style>
 :root {
@@ -443,7 +443,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a href="/" class="logo"><img src="/img/logo-lana-rosa-360.webp" alt="Lana Rosa Crochet" class="logo-img" width="360" height="230"><span class="texto-logo">Inicio</span></a>
     <nav aria-label="Navegación principal">
       <ul class="nav-principal">
-        <li class="g-tienda grupo-inicio"><a href="/tienda.html">Tienda</a></li>
+        <li class="g-tienda grupo-inicio"><a href="/tienda.html" aria-current="page">Tienda</a></li>
         <li class="g-tienda"><a href="/tienda.html#amigurumis">Amigurumis</a></li>
         <li class="g-tienda"><a href="/tienda.html#peluches">Peluches</a></li>
         <li class="g-tienda"><a href="/tienda.html#llaveros">Llaveros</a></li>
@@ -470,13 +470,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a href="/">Inicio</a>
     <a href="/cuenta.html"><svg class="ico-linea" width="1.1em" height="1.1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-.2em"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg> Mi cuenta</a>
     <p class="grupo-nav">Tienda</p>
-    <a href="/tienda.html">Todo el catálogo</a>
+    <a href="/tienda.html" aria-current="page">Todo el catálogo</a>
     <a href="/tienda.html#amigurumis">Amigurumis</a>
     <a href="/tienda.html#peluches">Peluches</a>
     <a href="/tienda.html#llaveros">Llaveros</a>
     <a href="/tienda.html#macetas">Macetas y flores</a>
     <p class="grupo-nav">Personalizados</p>
-    <a href="/personaliza.html" class="nav-destacado">✨ Personaliza el tuyo</a>
+    <a href="/personaliza.html">✨ Personaliza el tuyo</a>
     <a href="/#historias">Historias que tejimos</a>
     <p class="grupo-nav">Rosina</p>
     <a href="/universo-rosina.html">🐑 Rosina: regalos e ideas</a>
@@ -980,6 +980,7 @@ document.addEventListener('DOMContentLoaded', function () {
       window.PERSONAJE_DE = {};   // id → nombre del personaje (dato aparte del nombre del producto, 21-dic-2026)
       filas.forEach(function (x) { if (x.personaje) window.PERSONAJE_DE[x.id] = x.personaje; });
       window.PRODUCTOS_PERSONAJE = new Set(filas.map(function (x) { return x.id; }));
+      if (window.pintarPersonajeModal) window.pintarPersonajeModal();   // la ficha se abrió antes de llegar esta lista
     });
     const { data, error } = await rpcTienda('obtener_tienda_web');
     if (error) throw error;
@@ -1479,6 +1480,8 @@ var RESENAS_POR_PRODUCTO = {};
     var esFiguraPublica = IDS_FIGURA_PUBLICA.indexOf(id) !== -1;
     if (!avisoPj.dataset.textoPersonaje) avisoPj.dataset.textoPersonaje = avisoPj.textContent;
     // Aviso de personaje con el nombre del personaje tomado del nombre del producto («… inspirado en X»), sin la franquicia entre paréntesis; texto de Jennifer, 21-dic-2026.
+    // Función aparte: si la lista de personajes llega con la ficha ya abierta (internet lento), se vuelve a pintar.
+    window.pintarPersonajeModal = function () {
     var mPj = /inspirad[oa] en (.+)$/i.exec(producto.nombre || '');
     var pjNombre = (window.PERSONAJE_DE || {})[id] || (mPj ? mPj[1].replace(/\s*\([^)]*\)\s*$/, '').trim() : '');
     var inspEl = document.getElementById('modal-inspirado');
@@ -1487,6 +1490,8 @@ var RESENAS_POR_PRODUCTO = {};
     var textoPj = pjNombre ? 'Esta pieza artesanal está inspirada en ' + pjNombre + ' y ha sido elaborada completamente a mano mediante la técnica de crochet. Cada pieza es única y puede presentar pequeñas variaciones propias de su proceso de elaboración artesanal. Es una interpretación artística independiente, no es un producto oficial.' : avisoPj.dataset.textoPersonaje;
     avisoPj.textContent = esFiguraPublica ? 'Pieza artesanal tejida a mano, inspirada en una figura pública. Es una creación artesanal independiente y no corresponde a un producto oficial.' : textoPj;
     avisoPj.hidden = !(esFiguraPublica || (window.PRODUCTOS_PERSONAJE && window.PRODUCTOS_PERSONAJE.has(id)));
+    };
+    window.pintarPersonajeModal();
     var persFicha = window.datosPersonalizado({ id: id, nombre: producto.nombre });
     document.getElementById('modal-fila-compra').hidden = !!persFicha;
     document.getElementById('modal-boton-comprar').hidden = !!persFicha;
