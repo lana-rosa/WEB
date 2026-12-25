@@ -1,5 +1,5 @@
-# Sitio REAL en Cloudflare Workers (lo sube solo .github/workflows/publicar-cloudflare.yml). Sin dominio ni dirección pública a propósito:
-# el dominio se conecta en el panel el día del cambio, con el sí de Jennifer (herramientas/PLAN-MUDANZA-CLOUDFLARE.md, sección 9).
+# Sitio REAL en Cloudflare Workers: lanarosacrochet.com sale de aquí desde el 25-dic-2026. Lo sube solo .github/workflows/publicar-cloudflare.yml.
+# Las rutas del dominio se manejan en el panel (Domains de «lanarosa-web»); no se escriben aquí: la llave no tiene permiso para tocarlas.
 # Igual a wrangler.toml salvo el nombre y workers_dev. Si cambias uno, cambia el otro.
 name = "lanarosa-web"
 main = "worker.js"
