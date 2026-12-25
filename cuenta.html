@@ -1170,7 +1170,7 @@ function pintarPedidos() {
       txt.append(nodo('div', 'pequeno', '🧾 Factura electrónica: ' + comp.facturas.map((f) => (f.prefijo || '') + (f.numero || '')).join(', ')));
     } else if (comp && comp.recibo) {
       const fa = nodo('a', 'pt-btn', 'Pedir factura electrónica');
-      fa.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola Lana Rosa 💕 Quiero la factura electrónica de mi pedido ' + comp.recibo + '. Mis datos: nombre completo, documento (CC o NIT) y correo: ');
+      fa.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola Lana Rosa. Quiero la factura electrónica de mi pedido ' + comp.recibo + '. Mis datos: nombre completo, documento (CC o NIT) y correo: ');
       fa.target = '_blank'; fa.rel = 'noopener'; botones.append(fa);
     }
     if (verificado) { const b = nodo('button', 'pt-btn', 'Dejar una reseña'); b.type = 'button'; b.addEventListener('click', () => { irSeccion('resenas'); window.scrollTo({ top: 0, behavior: 'smooth' }); }); botones.append(b); }
