@@ -174,6 +174,13 @@ PARA EMPEZAR
 Dime en máximo 8 líneas en qué vamos y pregúntame si ya terminé la muestra del pie.
 ```
 
+## Ficha, PDF y traductor (25-dic-2026, versión de prueba, SIN subir al diseñador)
+- **Qué hace:** «Subir o traducir un patrón» (PDF, Word, fotos o texto; de otra diseñadora o propio) y la pestaña «Ficha y PDF» en cada diseño. Archivos: `traductor.js` (pedido a Claude, lectura, revisión de cuentas), `pdf-patron.js` (los PDF), `ficha.js` (pantalla y guardado). `vendor/pdf-base.js` (letras y logo) sale de `en-linea/generar_base_pdf.py`.
+- **Dónde guarda:** lo largo va en `data/users/<id>/lists/fichas/<diseño>`, aparte de los diseños. El PDF original queda solo en el aparato; las fotos, en el aparato y en los archivos de la página.
+- **Reglas:** la traducción de un patrón comprado sale sin el logo, con el nombre de la autora y «para uso propio». Si diseña otra persona, dice «Diseñado por ___» y «Elaborado en la aplicación de Lana Rosa Crochet». Lo que falta sale «Pendiente».
+- **Prueba:** `bash en-linea/preparar.sh <salida>` y `node probar_ficha.js <salida>/disenador <fotos> [cel]` (Claude simulado; con PDF=, TRAD=, MIO=1, FOTO=, CORTA= prueba otros casos). **Falta probar la traducción con el Claude de la página.**
+- **Al subir:** antes, declarar `downloads` y `assets` además de lo que ya tiene la página (db, mcp, sample con imágenes, user). Subir `index.html`, los tres `.js` nuevos y los cuatro de `vendor/`.
+
 ## Bitácora
 - 19-dic-2026: chat creado; archivo, índice y sección de `PENDIENTES.md`. Primera pregunta a Jennifer: su muestra habitual (lana, aguja, puntos en 10 cm). Faltan: abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas), plan de la etapa 1 y su sí.
 - 19-dic-2026: Jennifer respondió su muestra habitual: **hilo de macramé Miratex y aguja de 2,5 mm** (puntos en 10 cm: aún sin medir). Pidió ayuda para su perrito blanco y negro (pañoleta rosada) hecho con un patrón COMPRADO: se le dieron en el chat los cambios de color de la cabeza, solo para su uso personal. El patrón ajeno no se guardó en ningún archivo ni herramienta. Método reutilizable para el motor: seguir el ángulo de cada punto vuelta a vuelta para ubicar el centro de la cara; las manchas son bloques de puntos seguidos centrados ahí (lista blanca en la frente y blanco en el mentón).

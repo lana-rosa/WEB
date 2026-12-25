@@ -1,5 +1,5 @@
 <title>Diseñador de patrones</title>
-<meta name="claude:search" content="Diseñador de patrones de amigurumi en crochet. Abre en Mis diseños, una biblioteca con una miniatura 3D de cada muñeco, buscador, copias y notas. Al entrar a un diseño, a un lado se ve el modelo 3D construyéndose y al otro se escribe o se pega el patrón, vuelta por vuelta o en filas, con la cuenta de puntos revisada. Tiene forma y color, cálculo de hilo, plantillas de animal, persona y dinosaurio, y marca en qué vuelta vas.">
+<meta name="claude:search" content="Diseñador de patrones de amigurumi en crochet. Abre en Mis diseños, una biblioteca con una miniatura 3D de cada muñeco, buscador, copias y notas. Al entrar a un diseño, a un lado se ve el modelo 3D construyéndose y al otro se escribe o se pega el patrón, vuelta por vuelta o en filas, con la cuenta de puntos revisada. Tiene forma y color, cálculo de hilo, plantillas de animal, persona y dinosaurio, y marca en qué vuelta vas. También traduce patrones al español y arma un PDF con ficha técnica y fotos.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500;600&family=Hanken+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
@@ -214,6 +214,23 @@ main.grid{gap:0;padding:0;max-width:none}
  .tabs button[aria-selected=true]{background:var(--bg);box-shadow:var(--sombra)}
  #aviso{bottom:28px}
 }
+/* === Ficha, PDF y traducción (25-dic-2026) === */
+.fi-cab{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}.fi-cab h2{margin:0}
+#v-ficha h3{font-size:18px;margin:22px 0 8px}#v-ficha textarea,#dlg-traducir textarea{font:inherit;width:100%}
+.fi-fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px}.fi-foto{display:grid;gap:4px;align-content:start;justify-items:center;text-align:center}.fi-foto small{overflow-wrap:anywhere;line-height:1.25}
+.fi-marco{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:1/1;border:2px dashed var(--linea);border-radius:16px;background:var(--rosa3) center/cover no-repeat;color:var(--sub);cursor:pointer;font-size:14px;overflow:hidden}.fi-marco.con{border-style:solid}.fi-marco input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;width:100%;height:100%}.fi-marco:focus-within{outline:3px solid var(--rosa);outline-offset:2px}
+.nota.mal,.tr-res .mal{color:light-dark(#b3261e,#ffb4ab)}
+.tr-res{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:700;margin:6px 0}.tr-res .ok{color:light-dark(#1f7a48,#7fd6a3)}.tr-res .duda{color:light-dark(#8a5a00,#f0c36a)}
+.tr-falta{background:var(--lila);border-radius:14px;padding:12px 14px;margin:10px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.tr-campos{margin:10px 0 4px}.tr-pag{border-top:2px solid var(--linea);padding:14px 0}.trabajo details.tr-orig{border:0;margin:0 0 8px;padding:0}.tr-num{font-size:14px;color:var(--sub);margin:0 0 6px}
+.tr-hoja{border:1px solid var(--linea);border-radius:12px;overflow:auto;max-height:70vh;background:#fff}.tr-hoja img{display:block;width:100%}.tr-hoja pre{margin:0;padding:12px;font:14px/1.5 'Hanken Grotesk',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;color:#2b2228}
+.tr-l{display:block;width:100%;text-align:left;background:none;color:var(--ink);font-weight:400;border-radius:10px;padding:8px 10px;min-height:40px;line-height:1.45;overflow-wrap:anywhere}.tr-l:hover{background:var(--rosa3)}.tr-l b{color:light-dark(#c2337f,#f48dbd)}.tr-l i{font-style:normal;color:var(--sub);margin:0 4px}.tr-l small{display:block;font-weight:600;margin-top:2px}
+.tr-l.seccion{font:600 19px 'DynaPuff','Hanken Grotesk',sans-serif;color:light-dark(#c2337f,#f48dbd);margin-top:6px}.tr-l.mal{background:light-dark(#fdeceb,#4a2020);box-shadow:inset 4px 0 0 #c5221f}.tr-l.duda{background:light-dark(#fff6df,#3f3216);box-shadow:inset 4px 0 0 #d99a1c}
+.tr-edita{border-color:var(--rosa)!important}.tr-aviso{background:light-dark(#fff6df,#3f3216);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:15px}
+#dlg-traducir{border:0;border-radius:22px;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink);padding:18px 20px 22px}#dlg-traducir::backdrop{background:#0006}#dlg-traducir .menu-tit{display:flex;justify-content:space-between;align-items:center;gap:10px}#dlg-traducir h2{margin:0}
+#dlg-traducir .campos{margin:12px 0}#dlg-traducir input[type=file]{border:0;padding:8px 0;max-width:100%;width:100%}
+@media(max-width:899px){body.en-ficha .ver3d{display:none}}
+@media(min-width:900px){body.en-ficha.traducido .ver3d{display:none}body.en-ficha.traducido main.grid{grid-template-columns:minmax(0,1fr)}body.en-ficha.traducido .trabajo{border:0;width:100%;max-width:1240px;margin:0 auto}.tr-pag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px}.tr-orig summary{pointer-events:none;list-style:none}.tr-orig summary::after{display:none}}
 </style>
 
 <header class="barra-top"><div class="wrap">
@@ -250,13 +267,27 @@ main.grid{gap:0;padding:0;max-width:none}
   <section class="portada"><div class="wrap">
     <h2>Mis diseños</h2>
     <p>Escribe o pega un patrón y mira cómo se arma en 3D. Todo se guarda solo.</p>
-    <div class="empezar"><button type="button" id="h-nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo diseño</button><button type="button" class="sec" id="h-seguir" hidden></button></div>
+    <div class="empezar"><button type="button" id="h-nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo diseño</button><button type="button" class="sec" id="h-traducir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M8.500 4v2M11 6c-1 4-4 7-7 8M6 9c1 2 3 4 5.500 5M12 20l4-9 4 9M13.500 17h5"/></svg>Subir o traducir un patrón</button><button type="button" class="sec" id="h-seguir" hidden></button></div>
   </div></section>
   <section class="wrap estante">
     <div class="busca"><h3 id="h-cuantos">Guardados</h3><input id="h-buscar" type="search" placeholder="Buscar por nombre o nota" aria-label="Buscar un diseño" hidden></div>
     <div class="tarjetas" id="tarjetas"></div>
   </section>
 </div>
+<dialog id="dlg-traducir" aria-label="Subir o traducir un patrón">
+  <div class="menu-tit"><h2>Subir un patrón</h2><button type="button" class="sec min" id="tr-cerrar">Cerrar</button></div>
+  <p class="nota" style="margin-top:0">Sube el PDF, el Word o fotos de las hojas, o pega el texto. Claude lo ordena en español con tus abreviaturas y aquí se revisa la cuenta de cada vuelta. Usa el cupo de tu cuenta de Claude. Queda solo en tu cuenta.</p>
+  <label class="check"><input type="radio" name="tr-de" id="tr-otro" checked> Es de otra diseñadora: traducirlo para mí</label>
+  <label class="check"><input type="radio" name="tr-de" id="tr-mio"> Es mío: sacar el PDF con mi marca, ficha y fotos</label>
+  <div class="campos">
+    <label class="full" for="tr-archivo">PDF, Word o fotos<input id="tr-archivo" type="file" accept="application/pdf,.docx,.doc,image/*" multiple></label>
+    <label class="full" for="tr-texto">O pega el texto<textarea id="tr-texto" rows="3" placeholder="Rnd 1: 6 sc in MR (6)"></textarea></label>
+    <label class="full" for="tr-nombre">Nombre<input id="tr-nombre" type="text" maxlength="60" autocomplete="off" placeholder="Si lo dejas vacío, el del archivo"></label>
+    <label class="full" for="tr-autora0" id="tr-lab-autora">Autora del patrón<input id="tr-autora0" type="text" maxlength="80" autocomplete="off"></label>
+  </div>
+  <button type="button" id="tr-ir">Traducir</button>
+  <p class="nota" id="tr-dice" role="status"></p>
+</dialog>
 <div id="aviso" role="status" hidden><span></span><button type="button" class="min">Deshacer</button></div>
 
 <main class="wrap grid solo-taller">
@@ -317,6 +348,7 @@ main.grid{gap:0;padding:0;max-width:none}
       <button type="button" role="tab" id="tab-patron" data-ir="patron" aria-controls="v-patron" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h2M5 12h2M5 18h2M10 6h9M10 12h9M10 18h9"/></svg>Patrón</button>
       <button type="button" role="tab" id="tab-forma" data-ir="forma" aria-controls="v-forma" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.6 0 2-1.2 1.4-2.3-.7-1.300.1-2.700 1.600-2.700H17a4 4 0 0 0 4-4c0-5-4-9-9-9zM7.500 12h.01M9.500 7.800h.01M14.500 7.800h.01"/></svg>Forma y color</button>
       <button type="button" role="tab" id="tab-hilos" data-ir="hilos" aria-controls="v-hilos" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5 8c4 1 8 5 9 12M9 4c5 1 9 5 11 9M3.500 13c3 .5 5.500 3 6 7"/></svg>Hilos</button>
+      <button type="button" role="tab" id="tab-ficha" data-ir="ficha" aria-controls="v-ficha" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg>Ficha y PDF</button>
     </div>
     <div class="chips piezas" id="chips"></div>
 
@@ -498,6 +530,7 @@ main.grid{gap:0;padding:0;max-width:none}
       </details>
     </div>
 
+    <div id="v-ficha" role="tabpanel" aria-labelledby="tab-ficha" hidden></div>
     <div id="v-muestra" hidden>
       <h2>Mi muestra y mi hilo</h2>
       <div class="campos">
@@ -547,6 +580,9 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="hilo3d.js"></script>
 <script src="vista3d.js"></script>
 <script src="plantilla.js"></script>
+<script src="traductor.js"></script>
+<script src="pdf-patron.js"></script>
+<script src="ficha.js"></script>
 <script>
 {
 const M = window.LRMotor;
@@ -887,18 +923,23 @@ function vocabulario() {
 const oscuro = h => { const [r, g, b] = rgb(h); return (r * 299 + g * 587 + b * 114) / 1000 < 140; };
 const anchoPunto = () => 4 / E.muestra.pb4;
 const cmPunto = () => E.cmPunto || Math.round(anchoPunto() * 4.75 * 10) / 10;
-function hilos() {
+function cuentaHilos() { // [{id, h, m, cuanto}] de más a menos usado
   const cuenta = {};
   items().forEach(it => {
     if (!it.res) return;
     it.res.vueltas.forEach(v => v.col.forEach(c => { const id = it.mapa[c]; if (id) cuenta[id] = (cuenta[id] || 0) + it.cantidad; }));
     it.res.vueltas.forEach(v => { const id = v.tira && it.mapa[v.col[0]]; if (id) cuenta[id] += 3 * v.tira * it.cantidad; }); // dos tiras: cadena más pd
   });
-  $('cmpunto').value = cmPunto();
-  $('hilos').innerHTML = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([id, pts]) => {
+  return Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([id, pts]) => {
     const h = porId[id] || {}, m = pts * cmPunto() / 100 * 1.15;
     const g = h.mg ? m / h.mg : null, uni = parseFloat(String(h.pres).match(/(\d+)\s*g/)?.[1] || h.pres) || null;
     const cuanto = g && uni ? `${Math.max(1, Math.ceil(g / uni))} ${uni >= 500 ? 'cono' : 'ovillo'}${Math.ceil(g / uni) > 1 ? 's' : ''} · ${Math.ceil(g)} g` : `${Math.ceil(m)} m`;
+    return {id, h, m, g, cuanto};
+  });
+}
+function hilos() {
+  $('cmpunto').value = cmPunto();
+  $('hilos').innerHTML = cuentaHilos().map(({h, m, g, cuanto}) => {
     return `<div class="hilo"><span class="sw" style="background:${h.hex}"></span><span><b>${esc(h.nombre.charAt(0).toUpperCase() + h.nombre.slice(1))} · ${esc(h.codigo)}</b><small>${esc(h.linea)} (${esc(h.marca)}) · ${h.estado === 'pedido' ? 'pedido a ' + esc(h.marca) : 'aún no comprado'}${g ? ' · unos ' + Math.ceil(m) + ' m' : ''}</small></span><b class="cant">${cuanto}</b></div>`;
   }).join('') || '<p class="nota">Agrega una pieza para ver los hilos.</p>';
 }
@@ -919,7 +960,7 @@ const sucios = new Set(); let enviando = false, tMini = null, abierta = null;
 function vacio() { const m = E && E.muestra || {pb4: 10, v4: 10}; return {muestra: {pb4: m.pb4, v4: m.v4}, linea: E && E.linea || LINEA0, piezas: [], activa: 0, progreso: {}, modo: 'libre', disenoId: 'd-' + nuevaId(), titulo: ''}; }
 function anotar() { // pasa el diseño abierto a la biblioteca
   if (!E.disenoId) E.disenoId = 'd-' + nuevaId();
-  const v = BIB[E.disenoId] || {}, tipo = enDino() ? 'Dinosaurio' : enPersona() ? 'Persona' : enPlantilla() ? 'Animal' : '';
+  const v = BIB[E.disenoId] || {}, tipo = E.traduccion ? 'Traducción' : E.subida ? 'Patrón propio' : enDino() ? 'Dinosaurio' : enPersona() ? 'Persona' : enPlantilla() ? 'Animal' : '';
   BIB[E.disenoId] = {titulo: E.titulo || '', nota: v.nota || '', mini: v.mini || '', actualizado: E.actualizado, dice: tipo || E.piezas.length + (E.piezas.length === 1 ? ' pieza' : ' piezas'), datos: JSON.stringify(E)};
   sucios.add(E.disenoId); guardaBib(); clearTimeout(tMini); tMini = setTimeout(miniatura, 900);
 }
@@ -961,9 +1002,10 @@ function abrirDiseno(k) {
   const v = BIB[k]; if (!v) return; let d; try { d = JSON.parse(v.datos); } catch (e) { return; }
   E = d; E.disenoId = k; E.titulo = v.titulo; E.progreso = E.progreso || {}; if (!E.linea || !deLinea(E.linea).length) E.linea = LINEA0; arreglaPiezas(); cacheP = {k: null, v: null}; chipVisto = null;
   $('chips').innerHTML = ''; $('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4; $('linea').value = E.linea; cerrarEscribir();
-  ponerModo(enPlantilla() || E.piezas.length > 1 ? 'muneco' : 'pieza'); visor.vista(-0.45, 0.12); irTaller(); verVista('patron');
+  ponerModo(enPlantilla() || E.piezas.length > 1 ? 'muneco' : 'pieza'); visor.vista(-0.45, 0.12); irTaller(); verVista(E.traduccion || E.subida ? 'ficha' : 'patron');
   try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} pintar();
 }
+const conFichaDe = (datos, k) => { try { return JSON.stringify(Object.assign(JSON.parse(datos), {fichaDe: k})); } catch (e) { return datos; } }; // la copia arranca con la ficha del original
 let tAviso = null;
 function aviso(t, volver) { const a = $('aviso'); a.firstChild.textContent = t; a.hidden = false; a.lastChild.onclick = () => { a.hidden = true; volver(); }; clearTimeout(tAviso); tAviso = setTimeout(() => { a.hidden = true; }, 8000); }
 function cambiaFicha(k, x) { BIB[k] = Object.assign({}, BIB[k], x, {actualizado: Date.now()}); if (k === E.disenoId && 'titulo' in x) E.titulo = x.titulo; sucios.add(k); guardaBib(); subir(); }
@@ -973,7 +1015,7 @@ $('casa').addEventListener('click', e => {
   else if (t.id === 'h-seguir') { const l = vivos()[0]; if (l) abrirDiseno(l[0]); }
   else if (d.abre) abrirDiseno(d.abre);
   else if (d.mas) { abierta = abierta === d.mas ? null : d.mas; casa(); }
-  else if (d.copia) { const v = BIB[d.copia], k = 'd-' + nuevaId(); BIB[k] = Object.assign({}, v, {titulo: nombreDe(v) + ' (copia)', actualizado: Date.now()}); sucios.add(k); guardaBib(); subir(); abierta = null; casa(); }
+  else if (d.copia) { const v = BIB[d.copia], k = 'd-' + nuevaId(); BIB[k] = Object.assign({}, v, {titulo: nombreDe(v) + ' (copia)', actualizado: Date.now(), datos: conFichaDe(v.datos, d.copia)}); sucios.add(k); guardaBib(); subir(); abierta = null; casa(); }
   else if (d.fuera) { const k = d.fuera, v = BIB[k]; BIB[k] = {borrado: true, titulo: v.titulo, actualizado: Date.now()}; sucios.add(k); guardaBib(); subir(); abierta = null; casa(); aviso(`Borraste «${nombreDe(v)}».`, () => { BIB[k] = Object.assign({}, v, {actualizado: Date.now()}); sucios.add(k); guardaBib(); subir(); casa(); }); }
 });
 $('casa').addEventListener('change', e => { const d = e.target.dataset; if (d.nom) cambiaFicha(d.nom, {titulo: e.target.value.trim()}); else if (d.nota) cambiaFicha(d.nota, {nota: e.target.value.trim()}); else return; setTimeout(casa, 250); });
@@ -1156,9 +1198,10 @@ function terminarPuesta(k, dice) {
 // Pestañas y pantallas del menú
 function verVista(v) {
   if (v !== 'patron' && escribiendo) { cerrarEscribir(); todo(); }
-  vista = v; const tab = ['patron', 'forma', 'hilos'];
+  vista = v; const tab = ['patron', 'forma', 'hilos', 'ficha'];
   tab.concat(['muestra', 'foto', 'pedido', 'real']).forEach(x => { $('v-' + x).hidden = x !== v; });
   tab.forEach(x => $('tab-' + x).setAttribute('aria-selected', x === v)); $('volver').hidden = tab.includes(v);
+  document.body.classList.toggle('en-ficha', v === 'ficha'); $('chips').hidden = v === 'ficha'; if (v === 'ficha') FICHA.mostrar(); else document.body.classList.remove('traducido');
   window.scrollTo(0, 0);
 }
 // Mirar «Escribir» sin cambiar nada no convierte la pieza: al salir vuelve a su forma y a lo que tenía pintado
@@ -1242,13 +1285,51 @@ async function rosinaPropone(btn) {
   } finally { btn.disabled = false; }
 }
 function todo() { pintar(); guardar(); }
+// ---------- ficha, PDF y traducción (ficha.js) ----------
+let nubeFichas = null, assets = null;
+(async () => { try { assets = await window.claude?.use?.('assets'); } catch (e) { assets = null; } })();
+let lienzoPdf = null, visorPdf = null;
+// Dibujo 3D para el PDF: una pieza (su clave) o el muñeco armado (null), en un lienzo aparte
+function dibujoPdf(key) {
+  if (!visorPdf) { const d = document.createElement('div'); d.style.cssText = 'position:fixed;left:-3000px;top:0;width:640px;height:640px'; d.setAttribute('aria-hidden', 'true'); lienzoPdf = document.createElement('canvas'); lienzoPdf.style.cssText = 'width:640px;height:640px;display:block'; d.append(lienzoPdf); document.body.append(d); visorPdf = window.LRVisor3D.crear(lienzoPdf); }
+  const antes = [modo, E.activa, E.activaP]; let l;
+  if (key == null) modo = 'muneco'; else { modo = 'pieza'; const i = items().findIndex(it => it.key === key); if (enPlantilla()) E.activaP = i; else E.activa = i; }
+  try { l = listaVer(); } finally { [modo, E.activa, E.activaP] = antes; }
+  if (!l.length) return null; visorPdf.vista(-0.35, 0.12); visorPdf.mostrar(l);
+  const o = document.createElement('canvas'), x = o.getContext('2d', {willReadFrequently: true}), W = o.width = lienzoPdf.width, H = o.height = lienzoPdf.height; x.drawImage(lienzoPdf, 0, 0);
+  const p = x.getImageData(0, 0, W, H).data; let a = W, b = 0, c = H, d = 0; // se recorta lo vacío
+  for (let j = 0; j < H; j += 2) for (let i = 0; i < W; i += 2) if (p[(j * W + i) * 4 + 3] > 12) { if (i < a) a = i; if (i > b) b = i; if (j < c) c = j; if (j > d) d = j; }
+  if (b <= a || d <= c) return null; const r = document.createElement('canvas'), m = 10; r.width = b - a + 2 * m; r.height = d - c + 2 * m; const y = r.getContext('2d'); y.fillStyle = '#fff'; y.fillRect(0, 0, r.width, r.height); y.drawImage(o, a, c, b - a, d - c, m, m, b - a, d - c);
+  return {src: r.toDataURL('image/jpeg', 0.9), w: r.width, h: r.height};
+}
+const FICHA = window.LRFicha.iniciar({
+  E: () => E, items: () => items(), guardar, nube: () => nubeLista ? nubeFichas : null, assets: () => assets, sample: () => sample,
+  conImagenes: async () => { try { return !!(await sample.limits()).images; } catch (e) { return false; } },
+  descargas: async () => { try { return await window.claude?.use?.('downloads'); } catch (e) { return null; } },
+  dibujo: dibujoPdf, buscaHilo, blanco: () => hiloDe('blanco', E.linea), hex: (it, c) => hexMapa(it.mapa)(c),
+  hexDe: n => { const id = buscaHilo(n) || buscaHilo(String(n).split(' ')[0]); return id ? porId[id].hex : '#cccccc'; },
+  linea: () => { const h = deLinea(E.linea)[0] || {}; return (h.linea || '') + (h.marca ? ' (' + h.marca + ')' : ''); },
+  aguja: () => E.linea === LINEA0 ? '2,5 mm' : '', alto: () => { const o = enPlantilla(); return o && o.alto ? String(o.alto) : ''; },
+  armado: () => (enPlantilla() ? plantillaRes().armado : E.armado) || [],
+  hilos: () => cuentaHilos().map(({h, m, cuanto}) => ({hex: h.hex || '#cccccc', nombre: h.nombre.charAt(0).toUpperCase() + h.nombre.slice(1) + ' · ' + h.codigo, cuanto: cuanto + (/ m$/.test(cuanto) ? '' : ' · unos ' + Math.ceil(m) + ' m')})),
+  nuevo: x => { E = Object.assign(vacio(), x); ponerPiezas([]); cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = ''; escribiendo = pegando = false; ponerModo('pieza'); irTaller(); pintar(); verVista('ficha'); return E.disenoId; },
+  ponerPiezas: l => { ponerPiezas(l); $('chips').innerHTML = ''; chipVisto = null; ponerModo(E.piezas.length > 1 ? 'muneco' : 'pieza'); todo(); }
+});
+// Piezas que vienen de una traducción: [{nombre, cantidad, ida, filas}]. Sin ninguna queda una pieza vacía para escribir.
+function ponerPiezas(l) {
+  E.modo = 'libre'; E.piezas = []; E.escritas = {}; E.pintura = {}; E.progreso = {}; E.ajustes = {}; E.activa = 0;
+  (l.length ? l : [{nombre: 'Pieza 1', cantidad: 1, filas: []}]).forEach(x => {
+    const q = {id: nuevaId(), nombre: x.nombre, forma: 'bola', ancho: 6, alto: 6, color: x.filas.length ? x.filas[0].col[0] : hiloDe('blanco', E.linea), cantidad: x.cantidad, cerrada: false, franjas: [], manchas: []}; q.papel = adivinar(q);
+    E.piezas.push(q); E.escritas[q.id] = {filas: x.filas.map(f => guardaFila(f, igualId)), cerrada: !x.ida && x.filas.length > 0 && x.filas[x.filas.length - 1].n <= 6, plana: false, nueva: true, ...(x.ida ? {ida: true} : {})};
+  });
+}
 // Conexión con la cuenta: trae lo último guardado (de cualquier aparato) sin pisar cambios más nuevos.
 (async () => {
   try {
     const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
     const uid = db && user ? await user.id() : null;
     if (!uid) { estadoNube('local'); return; }
-    nube = db.collection('data/users/' + uid);
+    nube = db.collection('data/users/' + uid); nubeFichas = db.collection('data/users/' + uid + '/lists/fichas');
     const espera = setTimeout(() => { if (!nubeLista) estadoNube('local'); }, 10000);
     nube.onSnapshot(snap => {
       if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
