@@ -8,7 +8,7 @@
   if (!N) return;
   var URL_RPC = 'https://ngjoognzvehwjtpqwrqe.supabase.co/rest/v1/rpc/obtener_merceria_web';
   var LLAVE = 'sb_publishable_2TQ_piaHlSMHa79zjmOOXg_6bEwgkKD';
-  var WA = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola, quiero información sobre materiales de la Mercería Lana Rosa 🧶');
+  var WA = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola, quiero información sobre materiales de la Mercería Lana Rosa');
 
   function pesos(x) { return '$' + Math.round(Number(x) || 0).toLocaleString('es-CO'); }
   var promesa = null;

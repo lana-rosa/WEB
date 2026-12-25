@@ -109,7 +109,7 @@
     var acc = el('div', 'rr-ck-acc no-imprimir');
     var faltan = el('a', 'boton-primario'); faltan.target = '_blank'; faltan.rel = 'noopener'; faltan.hidden = true;
     var kit = el('a', 'boton-secundario', 'Quiero el kit completo de principiante'); kit.target = '_blank'; kit.rel = 'noopener';
-    kit.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola! Vengo de mi Agenda para tejedoras 🐑 Quiero el kit completo de principiante para tejer mi primer amigurumi (hilo, aguja, relleno, ojos de seguridad, aguja lanera y marcador). ¿Qué precio tiene?');
+    kit.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola! Vengo de mi Agenda para tejedoras. Quiero el kit completo de principiante para tejer mi primer amigurumi (hilo, aguja, relleno, ojos de seguridad, aguja lanera y marcador). ¿Qué precio tiene?');
     var borrarCk = el('button', 'boton-secundario', 'Desmarcar todo'); borrarCk.type = 'button';
     borrarCk.addEventListener('click', function () { ck.querySelectorAll('input[data-ck]').forEach(function (c) { c.checked = false; }); marcadas = {}; guardarCk(); pintarCk(); });
     acc.appendChild(faltan); acc.appendChild(kit); acc.appendChild(borrarCk); ck.appendChild(acc);
@@ -119,7 +119,7 @@
       prog.textContent = listas === todas.length ? '¡Tienes todo! Ya puedes empezar tu primer amigurumi 🎉' : 'Llevas ' + listas + ' de ' + todas.length + ' listos';
       ck.querySelectorAll('.rr-ck-grupo').forEach(function (g, k) { if (k > 1) return; g.querySelectorAll('input[data-ck]').forEach(function (c) { if (!c.checked) falta.push(c.closest('label').querySelector('strong').textContent.replace(/[.:]$/, '')); }); });
       faltan.hidden = !falta.length;
-      if (falta.length) { faltan.textContent = 'Pedir lo que me falta (' + falta.length + ')'; faltan.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola! Vengo de mi Agenda para tejedoras 🐑 Estoy preparando mi primer amigurumi y me falta:\n' + falta.map(function (n) { return '• ' + n; }).join('\n') + '\n¿Me ayudan con esto?'); }
+      if (falta.length) { faltan.textContent = 'Pedir lo que me falta (' + falta.length + ')'; faltan.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola! Vengo de mi Agenda para tejedoras. Estoy preparando mi primer amigurumi y me falta:\n' + falta.map(function (n) { return '• ' + n; }).join('\n') + '\n¿Me ayudan con esto?'); }
     }
     pintarCk();
   }

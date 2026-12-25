@@ -243,7 +243,7 @@ export async function iniciarRegalar(raiz) {
       .forEach((s) => { if (s) resultados.append(s); });
     const cierre = nodo('div', 'ur-cierre');
     const p1 = nodo('p'); p1.append('¿No ves lo que imaginas? ');
-    const l1 = nodo('a', null, 'Cuéntanos tu idea'); l1.href = '/personaliza.html#form-personalizado'; const l2 = nodo('a', null, 'escríbenos por WhatsApp'); l2.href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent('Hola Lana Rosa 💕 Estoy buscando un regalo.'); l2.target = '_blank'; l2.rel = 'noopener';
+    const l1 = nodo('a', null, 'Cuéntanos tu idea'); l1.href = '/personaliza.html#form-personalizado'; const l2 = nodo('a', null, 'escríbenos por WhatsApp'); l2.href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent('Hola Lana Rosa, Estoy buscando un regalo.'); l2.target = '_blank'; l2.rel = 'noopener';
     p1.append(l1, ' o ', l2, '.'); cierre.append(p1); resultados.append(cierre);
     resumen.textContent = total ? (r.disponibles.length + ' disponibles ya y ' + r.encargo.length + ' por encargo. Todos los productos se pueden personalizar.') : 'Sin resultados con esos filtros.';
     actualizarListas();
@@ -266,7 +266,7 @@ export async function iniciarRegalar(raiz) {
 function pintarError(raiz) {
   const d = nodo('div', 'ur-vacio');
   d.append(nodo('p', null, 'No pude cargar los productos ahora.'));
-  const a = nodo('a', null, 'Escríbenos por WhatsApp y te ayudamos a elegir'); a.href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent('Hola Lana Rosa 💕 Estoy buscando un regalo.'); a.target = '_blank'; a.rel = 'noopener';
+  const a = nodo('a', null, 'Escríbenos por WhatsApp y te ayudamos a elegir'); a.href = 'https://wa.me/' + CONFIG.WHATSAPP + '?text=' + encodeURIComponent('Hola Lana Rosa, Estoy buscando un regalo.'); a.target = '_blank'; a.rel = 'noopener';
   const p = nodo('p'); p.append(a, ' o ', Object.assign(nodo('a', null, 'mira toda la tienda'), { href: '/tienda.html' }), '.');
   d.append(p); raiz.replaceChildren(d);
 }
