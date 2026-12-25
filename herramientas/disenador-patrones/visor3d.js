@@ -334,6 +334,7 @@
   function tiene(g, tipo) { return (g.detalles || []).some(function (d) { return d.tipo === tipo; }); }
   // Arma el muñeco: cada pieza tiene un papel (cuerpo, cabeza, orejas...).
   function armar(piezas) {
+    if (piezas.length === 1 && piezas[0].caras) return piezas[0].caras; // diseño que ya viene armado (base cabezona)
     if (piezas.some(function (p) { return p.papel === 'dino-cuerpo' || p.papel === 'dino-cabezacuerpo'; })) return armarDino(piezas);
     var c4 = piezas.find(function (p) { return p.papel === 'cuerpo-4'; }), cuerpo = c4 || piezas.find(function (p) { return p.papel === 'cuerpo'; });
     var cabeza = piezas.find(function (p) { return p.papel === 'cabeza' || p.papel === 'cabeza-hocico'; });

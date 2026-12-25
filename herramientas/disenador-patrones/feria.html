@@ -36,6 +36,14 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px}
 #lienzo-foto{display:block;width:100%;border-radius:16px;margin-top:10px;cursor:crosshair;touch-action:none}
 .escena{background:radial-gradient(circle at 50% 38%,#fff,var(--rosa2) 75%);border-radius:24px;padding:10px;position:relative}
 #lienzo,.lienzo-hilo{width:100%;height:min(70vh,560px);display:block;touch-action:none;cursor:grab}
+.escoge{margin-top:16px}
+.escoge h2{margin:14px 0 6px}
+.tira{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.tira button{flex:none;width:112px;min-height:0;padding:6px 6px 8px;border-radius:18px;background:#fff;color:var(--ink);border:2px solid var(--linea);display:grid;gap:4px;justify-items:center;align-content:start;font-size:14px;line-height:1.2;scroll-snap-align:start}
+.tira img{width:96px;height:96px;border-radius:12px;background:var(--rosa3);display:block}
+.tira button[aria-pressed="true"]{border-color:var(--rosa);background:var(--rosa2)}
+.tira button:disabled{opacity:.4;cursor:default}
+@media(min-width:900px){.tira{flex-wrap:wrap;overflow:visible}}
 .sello{position:absolute;left:16px;top:14px;background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;color:var(--rosa);box-shadow:0 2px 10px #e74e9622}
 .fila{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
 .nota{font-size:14px;color:var(--sub);margin:8px 0 0}
@@ -82,15 +90,11 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       <details style="margin-top:16px">
         <summary>Ajustar a mano (para quien atiende)</summary>
         <div class="campos" id="campos-persona" hidden>
-          <label for="p-alto">Tamaño<select id="p-alto"><option value="15">15 cm</option><option value="20">20 cm</option><option value="25">25 cm</option><option value="30">30 cm</option></select></label>
-          <label for="p-peinado">Pelo<select id="p-peinado"><option value="corto">Corto</option><option value="largo">Largo</option></select></label>
-          <label for="p-ropa">Ropa de abajo<select id="p-ropa"><option value="pantalon">Pantalón</option><option value="falda">Falda</option><option value="vestido">Vestido largo</option></select></label>
-          <label for="p-manga">Mangas<select id="p-manga"><option value="corta">Cortas</option><option value="larga">Largas</option></select></label>
-          <label class="full" for="p-piel">Piel<span class="conColor"><span class="sw" id="sw-p-piel"></span><select id="p-piel"></select></span></label>
-          <label class="full" for="p-pelo">Pelo<span class="conColor"><span class="sw" id="sw-p-pelo"></span><select id="p-pelo"></select></span></label>
-          <label class="full" for="p-camisa">Camisa o vestido<span class="conColor"><span class="sw" id="sw-p-camisa"></span><select id="p-camisa"></select></span></label>
-          <label class="full" for="p-abajo">Pantalón o falda<span class="conColor"><span class="sw" id="sw-p-abajo"></span><select id="p-abajo"></select></span></label>
-          <label class="full" for="p-zapatos">Zapatos<span class="conColor"><span class="sw" id="sw-p-zapatos"></span><select id="p-zapatos"></select></span></label>
+          <label for="p-alto">Tamaño<select id="p-alto"></select></label>
+          <label for="p-peinado" class="solo-sencilla">Pelo<select id="p-peinado"><option value="corto">Corto</option><option value="largo">Largo</option></select></label>
+          <label for="p-ropa" class="solo-sencilla">Ropa de abajo<select id="p-ropa"><option value="pantalon">Pantalón</option><option value="falda">Falda</option><option value="vestido">Vestido largo</option></select></label>
+          <label for="p-manga" class="solo-sencilla">Mangas<select id="p-manga"><option value="corta">Cortas</option><option value="larga">Largas</option></select></label>
+          <div class="campos full" id="p-colores"></div>
         </div>
         <div class="campos" id="campos-perro">
           <label for="t-especie">Animal<select id="t-especie"><option value="perro">Perro</option><option value="gato">Gato</option><option value="oso">Oso</option><option value="conejo">Conejo</option></select></label>
@@ -130,6 +134,13 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
       <button type="button" class="sec" id="frente">De frente</button>
       <button type="button" class="sec" id="modo3d" hidden>Ver liviano</button>
     </div>
+    <div class="escoge" id="escoge" hidden>
+      <h2 id="t-plantillas">Escoge el muñeco</h2>
+      <div class="tira" id="plantillas" role="group" aria-labelledby="t-plantillas"></div>
+      <div id="zona-cabellos"><h2 id="t-cabellos">Escoge el cabello</h2>
+      <div class="tira" id="cabellos" role="group" aria-labelledby="t-cabellos"></div>
+      <p class="nota" id="nota-cabello" hidden>Con gorro, boina o lazo grande no caben los recogidos que van arriba de la cabeza.</p></div>
+    </div>
     <p class="nota" style="text-align:center">Imagen de referencia: el amigurumi se teje a mano y puede variar un poco. Antes de despachar te enviamos una foto del muñeco terminado para tu aprobación.</p>
     <div class="fila"><a class="boton wa" id="pedir" href="https://wa.me/573205072801">Lo quiero: pedir por WhatsApp</a></div>
     <p class="nota" style="text-align:center">WhatsApp de pedidos: 320 507 2801</p>
@@ -138,14 +149,20 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 
 <script src="catalogo.js"></script>
 <script src="motor.js"></script>
+<script src="escrito.js"></script>
+<script src="persona-lr.js"></script>
+<script src="plantillas-lr.js"></script>
 <script src="vendor/three.min.js"></script>
+<script src="muneca3d.js"></script>
 <script src="visor3d.js"></script>
+<script src="cabezona.js"></script>
+<script src="muneco-lr.js"></script>
 <script src="hilo3d.js"></script>
 <script src="vista3d.js"></script>
 <script src="plantilla.js"></script>
 <script>
 {
-const M = window.LRMotor, PL = window.LRPlantillas, CAT = window.LRCatalogo || [];
+const M = window.LRMotor, MU = window.LRMuneco, PL = window.LRPlantillas, CAT = window.LRCatalogo || [];
 const LINEA = 'Miratex|Hilo Macramé';
 const porId = Object.fromEntries(CAT.map(h => [h.id, h]));
 const deLinea = () => CAT.filter(h => h.marca + '|' + h.linea === LINEA).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
@@ -160,6 +177,24 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;',
 const O = {alto: 20, hocico: 'medio', orejas: 'caidas', base: hiloDe('blanco'), dos: hiloDe('negro'), cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'};
 const P = {alto: 20, peinado: 'corto', ropa: 'pantalon', manga: 'corta', piel: hiloDe('piel claro'), pelo: hiloDe('café'), camisa: hiloDe('blanco'), abajo: hiloDe('azul índigo'), zapatos: hiloDe('negro')};
 const COL_P = ['piel', 'pelo', 'camisa', 'abajo', 'zapatos'];
+// Muñecas de Lana Rosa: P.plantilla dice cuál («sencilla» es la persona de antes, de 15 a 30 cm). P.zonas: { clave: hilo }.
+// P.fijos: lo que ya escogió la persona o salió de la foto (piel y pelo) y no debe cambiar al pasar a otra plantilla.
+const SENCILLA = {id: 'sencilla', t: 'Sencilla', tam: [15, 20, 25, 30], sin: [], zonas: [['piel', 'Piel'], ['camisa', 'Camisa o vestido'], ['abajo', 'Pantalón o falda'], ['zapatos', 'Zapatos']]};
+const PLANTILLAS = MU.PLANTILLAS.concat(SENCILLA), planDe = p => PLANTILLAS.find(x => x.id === p.plantilla) || SENCILLA;
+const hiloNom = n => (deLinea().find(h => h.nombre.toLowerCase() === n.toLowerCase()) || deLinea()[0]).id;
+const hexId = id => (porId[id] || {}).hex || '#cccccc';
+function ponPlantilla(p, id) {
+  const q = PLANTILLAS.find(x => x.id === id), f = p.fijos = p.fijos || {}; if (!q) return;
+  p.plantilla = id; if (!q.tam.includes(p.alto)) p.alto = q.tam.includes(15) ? 15 : q.tam[0];
+  if (q === SENCILLA) { p.peinado = ['corto', 'melena'].includes(p.peinado) ? 'corto' : 'largo'; if (p.zonas) p.piel = p.zonas.piel; return; }
+  const antes = p.zonas || {}; p.zonas = {}; q.zonas.forEach(([k, , n]) => p.zonas[k] = hiloNom(n));
+  if (f.piel) p.zonas.piel = antes.piel || p.piel; if (!f.pelo) p.pelo = hiloNom(q.colorPelo);
+  if (!f.peinado || q.sin.includes(p.peinado)) p.peinado = q.pelo;
+}
+const colorZona = (p, k) => k === 'pelo' || planDe(p) === SENCILLA ? p[k] : p.zonas[k];
+function ponColor(p, k, id) { if (k === 'pelo' || planDe(p) === SENCILLA) p[k] = id; else p.zonas[k] = id; if (k === 'piel' || k === 'pelo') { p[k] = id; (p.fijos = p.fijos || {})[k] = true; } }
+const zonasDe = p => [...planDe(p).zonas.slice(0, 1), ['pelo', 'Cabello'], ...planDe(p).zonas.slice(1)];
+ponPlantilla(P, 'vestido');
 let tipo = 'perro';
 const muestra = {pb4: 10, v4: 10};
 const visor = window.LRVista3D.crear($('lienzo'));
@@ -173,16 +208,30 @@ const clon = x => JSON.parse(JSON.stringify(x));
 const copia = () => ({tipo, O: clon(O), P: clon(P)});
 function cargar(f) { tipo = f.tipo; Object.keys(O).forEach(k => delete O[k]); Object.assign(O, clon(f.O)); Object.keys(P).forEach(k => delete P[k]); Object.assign(P, clon(f.P)); }
 function geomDe(t, o, p) {
+  if (t === 'persona' && planDe(p) !== SENCILLA) return MU.piezas(p, hexId);
   const persona = t === 'persona', et = {}; COL_P.forEach(c => et[c] = etiqueta(p[c]));
   const r = persona ? PL.personaDePie(Object.assign({}, p, et), muestra) : PL.perritoSentado(Object.assign({}, o, {base: etiqueta(o.base), dos: etiqueta(o.dos)}), muestra);
   const mapa = {}; (persona ? COL_P.map(c => p[c]) : [o.base, o.dos]).forEach(id => mapa[etiqueta(id)] = (porId[id] || {}).hex || '#cccccc');
   const hexDe = c => mapa[c] || '#cccccc';
   return r.piezas.map(pz => ({key: pz.parte, papel: pz.papel, geo: window.LRVisor3D.cuadritos(pz.res, hexDe, pz.detalles)}));
 }
+const PEINADO = {corto: 'corto', melena: 'a los hombros', largo: 'largo', crespo: 'crespo a los hombros', rizado: 'largo y rizado', lado: 'con la raya al lado', cola: 'en cola de caballo', coletas: 'en dos coletas', trenza: 'en una trenza', trenzas: 'en dos trenzas', mono: 'en moño recogido', monitos: 'en dos moñitos'};
+const minus = t => t.charAt(0).toLowerCase() + t.slice(1);
+const coloresDe = p => planDe(p).zonas.map(([k, t]) => minus(t) + ': ' + nombre(p.zonas[k]).toLowerCase()).join(', ');
+const comoEs = p => `modelo «${planDe(p).t}» de unos ${p.alto} cm, cabello ${PEINADO[p.peinado]} color ${nombre(p.pelo).toLowerCase()} (${coloresDe(p)})`;
 const ANIMAL = {perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'};
 function textoDe(t, o, p) {
+  if (t === 'persona' && planDe(p) !== SENCILLA) return 'muñeco ' + comoEs(p);
   if (t === 'persona') { const ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[p.ropa]; return `una persona de unos ${p.alto} cm, pelo ${p.peinado} ${nombre(p.pelo).toLowerCase()}, camisa ${nombre(p.camisa).toLowerCase()} y ${ropa} ${nombre(p.abajo).toLowerCase()}`; }
   return `${ANIMAL[o.especie] || 'animalito'} sentado de unos ${o.alto} cm, ${nombre(o.base).toLowerCase()} con manchas ${nombre(o.dos).toLowerCase()}`;
+}
+// Tarjetas de plantillas y cabellos: se crean una vez y después solo cambia cuál está escogida
+function pintarTiras() {
+  const tira = (id, lista, dato) => { const t = $(id); if (!t.children.length) t.innerHTML = lista.map(([k, n, img]) => `<button type="button" data-${dato}="${k}"><img src="mini/${img}.webp" alt="" width="96" height="96" loading="lazy">${esc(n)}</button>`).join(''); };
+  tira('plantillas', PLANTILLAS.map(q => [q.id, q.t, 'p-' + q.id]), 'plantilla'); tira('cabellos', Object.entries(MU.PELOS).map(([k, n]) => [k, n, 'c-' + k]), 'cabello');
+  const q = planDe(P); $('zona-cabellos').hidden = q === SENCILLA; $('nota-cabello').hidden = !q.sin.length;
+  document.querySelectorAll('#plantillas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.plantilla === q.id));
+  document.querySelectorAll('#cabellos button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.cabello === P.peinado); b.disabled = q.sin.includes(b.dataset.cabello); });
 }
 function dibujar() {
   const persona = tipo === 'persona';
@@ -195,8 +244,14 @@ function dibujar() {
   ['cara', 'lomo', 'pintas'].forEach(k => $('t-' + k).checked = !!O[k]);
   $('t-base').innerHTML = opciones(O.base); $('t-dos').innerHTML = opciones(O.dos);
   $('sw-base').style.background = porId[O.base].hex; $('sw-dos').style.background = porId[O.dos].hex;
-  ['alto', 'peinado', 'ropa', 'manga'].forEach(k => $('p-' + k).value = String(P[k]));
-  COL_P.forEach(c => { $('p-' + c).innerHTML = opciones(P[c]); $('sw-p-' + c).style.background = porId[P[c]].hex; });
+  const plan = planDe(P), sencilla = plan === SENCILLA;
+  $('p-alto').innerHTML = plan.tam.map(n => `<option value="${n}">${n} cm</option>`).join(''); $('p-alto').value = String(P.alto); $('p-alto').disabled = plan.tam.length < 2;
+  if (sencilla) ['peinado', 'ropa', 'manga'].forEach(k => $('p-' + k).value = String(P[k]));
+  document.querySelectorAll('.solo-sencilla').forEach(x => x.hidden = !sencilla);
+  const foco = document.activeElement && document.activeElement.id;
+  $('p-colores').innerHTML = zonasDe(P).map(([k, t], i) => `<label class="full" for="c-${i}">${esc(t)}<span class="conColor"><span class="sw" style="background:${hexId(colorZona(P, k))}"></span><select id="c-${i}" data-zona="${esc(k)}">${opciones(colorZona(P, k))}</select></span></label>`).join('');
+  if (/^c-\d+$/.test(foco || '') && $(foco)) $(foco).focus({preventScroll: true});
+  $('escoge').hidden = !persona; if (persona) pintarTiras();
   $('campos-persona').hidden = !persona; $('campos-perro').hidden = persona;
   const modo = pareja ? 'pareja' : (persona ? 'persona' : 'perro');
   ['persona', 'perro', 'pareja'].forEach(m => { $('tipo-' + m).setAttribute('aria-pressed', modo === m); $('tipo-' + m).className = modo === m ? '' : 'sec'; });
@@ -208,7 +263,7 @@ function dibujar() {
   $('sello').textContent = pareja ? (altoYo === altoOtra ? 'Unos ' + altoYo + ' cm cada uno' : 'Unos ' + (sel === 0 ? altoYo + ' y ' + altoOtra : altoOtra + ' y ' + altoYo) + ' cm') : 'Unos ' + altoYo + ' cm';
   const ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];
   const dos = pareja ? [sel === 0 ? textoDe(tipo, O, P) : textoDe(otraF.tipo, otraF.O, otraF.P), sel === 1 ? textoDe(tipo, O, P) : textoDe(otraF.tipo, otraF.O, otraF.P)] : null;
-  const msg = pareja ? `Hola, Lana Rosa. Vi en la feria cómo quedaría nuestra pareja en amigurumi y la quiero: 1) ${dos[0]}; 2) ${dos[1]}.` : persona
+  const msg = pareja ? `Hola, Lana Rosa. Vi en la feria cómo quedaría nuestra pareja en amigurumi y la quiero: 1) ${dos[0]}; 2) ${dos[1]}.` : persona && !sencilla ? `Hola, Lana Rosa. Vi en la feria cómo quedaría en amigurumi y lo quiero: muñeco ${comoEs(P)}.` : persona
     ? `Hola, Lana Rosa. Vi en la feria cómo quedaría en amigurumi y lo quiero: muñeco de una persona de unos ${P.alto} cm, pelo ${P.peinado} ${nombre(P.pelo).toLowerCase()}, camisa ${nombre(P.camisa).toLowerCase()} y ${ropa} ${nombre(P.abajo).toLowerCase()}.`
     : `Hola, Lana Rosa. Vi en la feria cómo quedaría mi mascota en amigurumi y lo quiero: ${{perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'}[O.especie] || 'animalito'} sentado de unos ${O.alto} cm, ${nombre(O.base).toLowerCase()} con manchas ${nombre(O.dos).toLowerCase()}.`;
   $('pedir').href = 'https://wa.me/573205072801?text=' + encodeURIComponent(msg);
@@ -234,7 +289,7 @@ $('lienzo-foto').addEventListener('pointerdown', e => {
   for (let k = 0; k < d.length; k += 4) { R += d[k]; G += d[k + 1]; B += d[k + 2]; }
   const n = d.length / 4, hx = '#' + [R, G, B].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('');
   const h = parecido(hx)[0];
-  const usos = tipo === 'persona' ? [['piel', 'Piel'], ['pelo', 'Pelo'], ['camisa', 'Camisa'], ['abajo', 'Abajo'], ['zapatos', 'Zapatos']] : [['base', 'Principal'], ['dos', 'Manchas']];
+  const usos = tipo === 'persona' ? zonasDe(P) : [['base', 'Principal'], ['dos', 'Manchas']];
   $('color-foto').innerHTML = `<span style="flex-wrap:wrap"><span class="sw" style="background:${h.hex}"></span>${esc(nombre(h.id))} ` + usos.map(([k, t]) => `<button type="button" class="sec" data-usar="${k}" data-id="${esc(h.id)}" style="min-height:36px;padding:4px 12px">${t}</button>`).join('') + '</span>';
 });
 
@@ -247,7 +302,7 @@ async function crear(btn) {
   const hilos = deLinea().map(h => h.nombre + ' ' + h.hex).join('; ');
   const pedido = 'Eres Rosina, de Lana Rosa Crochet. Mira la foto y propone cómo tejerla como amigurumi. Primero decide el tipo: "persona" (una persona) o "animal" (una mascota o animal de cuatro patas). Si en la foto hay DOS protagonistas (una pareja, una persona con su mascota o dos mascotas), responde {"pareja": true, "figuras": [figura de la izquierda, figura de la derecha], "nota", "detalles"}, con cada figura en el formato de abajo. '
     + 'Responde SOLO un JSON con: tipo ("persona" o "perro"), nota (una frase alegre y corta en español de Colombia, sin precios ni promesas), detalles (máximo 40 palabras en español que describan lo que hace especial a esta persona o mascota para tejerlo: peinado, accesorios, gafas, collar, forma de las manchas, expresión; sin nombres ni datos personales). '
-    + 'Si es persona agrega: piel, pelo, camisa, abajo, zapatos (colores en hex #rrggbb), peinado ("corto" o "largo"), ropa ("pantalon", "falda" o "vestido"), manga ("corta" o "larga"). '
+    + 'Si es persona agrega: piel, pelo, camisa, abajo, zapatos (colores en hex #rrggbb), peinado (el más parecido: "corto", "melena" (liso a los hombros), "largo", "crespo" (rizado a los hombros), "rizado" (rizado largo), "lado" (raya al lado), "cola" (cola de caballo), "coletas", "trenza", "trenzas", "mono" (moño recogido) o "monitos" (dos moñitos)), ropa ("pantalon", "falda" o "vestido"), manga ("corta" o "larga"). '
     + 'Si es animal agrega: especie ("perro", "gato", "oso" o "conejo"; elige el más parecido), hocico ("muycorto", "corto", "medio" o "largo"), orejas ("caidas", "paradas", "gato", "redondas" o "largas"), cola ("normal", "larga" o "bolita"), base y dos (colores del pelo y de las manchas, hex), cara (antifaz con línea clara en la frente, true/false), lomo (espalda del color de manchas, true/false), pintas (true/false), orejasColor y colaColor ("dos" o "base") (colaColor también puede ser "punta": color principal con la punta del color de las manchas). '
     + 'Hilos disponibles: ' + hilos;
   try {
@@ -256,9 +311,9 @@ async function crear(btn) {
     const aplicar = r => {
     if (r.tipo === 'persona') {
       tipo = 'persona';
-      COL_P.forEach(c => { const id = hilo(r[c]); if (id) P[c] = id; });
-      if (['corto', 'largo'].includes(r.peinado)) P.peinado = r.peinado;
-      if (['pantalon', 'falda', 'vestido'].includes(r.ropa)) P.ropa = r.ropa;
+      if (['pantalon', 'falda', 'vestido'].includes(r.ropa)) { P.ropa = r.ropa; ponPlantilla(P, r.ropa); } else if (P.plantilla === 'sencilla') ponPlantilla(P, 'vestido');
+      COL_P.forEach(c => { const id = hilo(r[c]); if (id && (c === 'pelo' || c in P.zonas)) ponColor(P, c, id); });
+      if (Object.keys(MU.PELOS).includes(r.peinado) && !planDe(P).sin.includes(r.peinado)) { P.peinado = r.peinado; P.fijos.peinado = true; }
       if (['corta', 'larga'].includes(r.manga)) P.manga = r.manga;
     } else {
       tipo = 'perro';
@@ -294,7 +349,8 @@ function descripcion() {
   const fondo = ' Está sobre una mesa de madera clara, con fondo rosado suave desenfocado y luz natural suave. Sin textos, sin letras ni logos.';
   const sujetoDe = (tipo, O, P) => {
   let sujeto;
-  if (tipo === 'persona') {
+  if (tipo === 'persona' && planDe(P) !== SENCILLA) sujeto = 'Muñeco de una persona de pie, ' + comoEs(P).replace(/^modelo «[^»]*» /, '') + '.';
+  else if (tipo === 'persona') {
     const ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];
     sujeto = `Muñeco de una persona de pie, de unos ${P.alto} cm: piel color ${col(P.piel)}, pelo ${P.peinado} color ${col(P.pelo)}, camisa ${col(P.camisa)} de manga ${P.manga}` + (P.ropa === 'vestido' ? `, vestido largo ${col(P.camisa)}` : `, ${ropa} ${col(P.abajo)}`) + `, zapatos ${col(P.zapatos)}.`;
   } else {
@@ -361,12 +417,14 @@ document.addEventListener('click', e => {
   if (t.id === 'crear') crear(t);
   else if (t.id === 'foto-real' || t.id === 'real-otra') fotoReal();
   else if (t.id === 'real-cerrar') { $('real').hidden = true; $('real-zona').innerHTML = ''; }
-  else if (t.dataset.usar) { (tipo === 'persona' ? P : O)[t.dataset.usar] = t.dataset.id; dibujar(); }
+  else if (t.dataset.usar) { if (tipo === 'persona') ponColor(P, t.dataset.usar, t.dataset.id); else O[t.dataset.usar] = t.dataset.id; dibujar(); }
+  else if (t.dataset.plantilla) { ponPlantilla(P, t.dataset.plantilla); $('color-foto').innerHTML = ''; dibujar(); }
+  else if (t.dataset.cabello) { P.peinado = t.dataset.cabello; (P.fijos = P.fijos || {}).peinado = true; dibujar(); }
   else if (t.id === 'tipo-persona' || t.id === 'tipo-perro') { pareja = false; tipo = t.id === 'tipo-persona' ? 'persona' : 'perro'; $('color-foto').innerHTML = ''; dibujar(); }
   else if (t.id === 'tipo-pareja') {
     if (!pareja) { // la 2.ª empieza como persona con otros colores, para que se distingan
       const yo = copia(), otra = copia(); otra.tipo = 'persona';
-      Object.assign(otra.P, {peinado: yo.tipo === 'persona' && yo.P.peinado === 'largo' ? 'corto' : 'largo', ropa: yo.tipo === 'persona' && yo.P.ropa === 'falda' ? 'pantalon' : 'falda', pelo: hiloDe('negro'), camisa: hiloDe('rosa'), abajo: hiloDe('azul índigo')});
+      otra.P.fijos = {}; ponPlantilla(otra.P, yo.tipo === 'persona' && yo.P.plantilla === 'pantalon' ? 'falda' : 'pantalon'); otra.P.pelo = hiloDe('negro');
       figs = [yo, otra]; sel = 0; pareja = true;
     }
     $('color-foto').innerHTML = ''; dibujar();
@@ -381,6 +439,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const t = e.target;
+  if (t.dataset.zona) { ponColor(P, t.dataset.zona, t.value); dibujar(); return; }
   if (t.id && t.id.startsWith('p-')) { const k = t.id.slice(2); P[k] = k === 'alto' ? parseInt(t.value, 10) : t.value; dibujar(); return; }
   if (!t.id || !t.id.startsWith('t-')) return;
   const k = t.id.slice(2);

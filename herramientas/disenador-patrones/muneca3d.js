@@ -164,6 +164,11 @@
     });
     de('chongo').forEach(function (p) { // moño recogido: bolita sobre la coronilla, un poco hacia atrás
       var V = vueltas(p), y = 0, A = [{ r: 0.02, y: 0 }]; V.forEach(function (v, k) { var r = v.P / TAU, d = r - A[k].r; y += Math.sqrt(Math.max(v.h * v.h * 0.15, v.h * v.h - d * d)); A.push({ r: r, y: y }); });
+      if (p.cantidad === 2) { // dos moñitos: uno a cada lado de la coronilla, inclinados hacia afuera
+        var ic = 0.72, R0 = Rh + 0.05, cen = [Math.sin(ic) * R0, cabezaY + Math.cos(ic) * R0]; // punto de costura
+        out[p.key] = { par: true, g: malla(V, function (k, t) { var a = TAU * (t - 0.5), u = y - A[k].y, l = A[k].r * Math.sin(a); return [cen[0] + l * Math.cos(ic) + u * Math.sin(ic), cen[1] - l * Math.sin(ic) + u * Math.cos(ic), A[k].r * Math.cos(a) - Rh * 0.1]; }, function () { return [cen[0] + y / 2 * Math.sin(ic), cen[1] + y / 2 * Math.cos(ic), -Rh * 0.1]; }) };
+        return;
+      }
       out[p.key] = { g: malla(V, function (k, t) { var a = TAU * (t - 0.5); return [A[k].r * Math.sin(a), top + 0.1 + y - A[k].y, A[k].r * Math.cos(a) - Rh * 0.2]; }, function (k) { return [0, top + 0.1 + y / 2, -Rh * 0.2]; }) };
     });
     de('bolso').forEach(function (p) { // bolsito cruzado: va sobre la cadera y la tira pasa por el hombro del otro lado
