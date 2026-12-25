@@ -5,7 +5,7 @@
 # OJO modo feria: feria.html ya trae plantillas y 12 cabellos que NO están en línea (en pausa hasta que pase la feria; falta el sí de Jennifer).
 set -e
 A="$(cd "$(dirname "$0")/.." && pwd)"; O="${1:?falta la carpeta de salida}"; mkdir -p "$O/disenador/vendor" "$O/feria/vendor"; O="$(cd "$O" && pwd)"
-for f in index.html motor.js escrito.js plantilla.js visor3d.js muneca3d.js persona-lr.js plantillas-lr.js hilo3d.js vista3d.js catalogo.js traductor.js pdf-patron.js ficha.js canva-texto.js vendor/three.min.js vendor/jspdf.umd.min.js vendor/pdf-base.js vendor/pdf.min.js vendor/pdf.worker.min.js; do cp "$A/$f" "$O/disenador/$f"; done
+for f in index.html motor.js escrito.js plantilla.js visor3d.js muneca3d.js persona-lr.js plantillas-lr.js hilo3d.js vista3d.js catalogo.js traductor.js armado.js pdf-patron.js ficha.js canva-texto.js vendor/three.min.js vendor/jspdf.umd.min.js vendor/pdf-base.js vendor/pdf.min.js vendor/pdf.worker.min.js; do cp "$A/$f" "$O/disenador/$f"; done
 P="$A/en-linea/dinosaurio-anterior.patch"; [ -f "$P" ] && (cd "$O/disenador" && patch -s -p1 --no-backup-if-mismatch < "$P")
 for f in motor.js plantilla.js visor3d.js hilo3d.js vista3d.js catalogo.js vendor/three.min.js; do cp "$O/disenador/$f" "$O/feria/$f"; done
 cp "$A/feria.html" "$O/feria/index.html"
