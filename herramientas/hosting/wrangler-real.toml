@@ -1,4 +1,4 @@
-# Sitio REAL en Cloudflare Workers (preparado el 23-dic-2026; NO se ha subido). Sin dominio ni dirección pública a propósito:
+# Sitio REAL en Cloudflare Workers (lo sube solo .github/workflows/publicar-cloudflare.yml). Sin dominio ni dirección pública a propósito:
 # el dominio se conecta en el panel el día del cambio, con el sí de Jennifer (herramientas/PLAN-MUDANZA-CLOUDFLARE.md, sección 9).
 # Igual a wrangler.toml salvo el nombre y workers_dev. Si cambias uno, cambia el otro.
 name = "lanarosa-web"

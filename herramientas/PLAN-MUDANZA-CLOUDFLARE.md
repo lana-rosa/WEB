@@ -86,3 +86,9 @@ Texto completo de la regla de GitHub; `.html` en Pages; límite gratis y uso com
   - Etapa B: antes, exportar el DNS (botón Export: guarda los valores completos). Vuelta atrás: quitar el dominio propio, volver a crear los 4 A y el CNAME de www con proxy y devolver las rutas; solo sirve mientras GitHub Pages siga publicado.
   - La verificación de Google está por DNS (TXT): la mudanza no la afecta.
   - Falta ver Workers Routes completo (puede haber otras rutas además de las dos conocidas).
+
+## 10. Ensayo (25-dic-2026; sí de Jennifer SOLO para el ensayo, no para el cambio real)
+- `.github/workflows/publicar-cloudflare.yml` sube `lanarosa-web` después de cada publicación del sitio (también tras la actualización diaria de productos). Sin dominio ni dirección pública. Si falla, no afecta la web. Usa la llave que vence hacia el 22-ene-2027: renovarla antes.
+- `worker.js` pide a Google no mostrar ninguna dirección distinta de `lanarosacrochet.com` (probado en local con los dos nombres).
+- **Pasos de Jennifer en el panel (guiados):** 1) DNS → Add record: tipo A, nombre `ensayo`, contenido `192.0.2.0`, proxy encendido. 2) Workers Routes → Add route: `ensayo.lanarosacrochet.com/*` → `lanarosa-web`. Nada más se toca.
+- Después: comparar todas las direcciones con la web, revisar imágenes, estilos y sonidos, 390 y 1280 px, y devolver una ruta de prueba para ensayar la vuelta atrás. No comprar ni iniciar sesión ahí (datos reales). Al final, borrar la ruta y el registro `ensayo`.
