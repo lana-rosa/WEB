@@ -29,3 +29,4 @@ Al orquestador solo si toca ERP/CRM/SO o la base, hay choque con otro chat, o te
 No tocar politicas.html ni textos legales (chat 6). Antes de empezar y de cada commit: git fetch origin main y git merge origin/main. Pruebas del tema: probar_regalar.py, probar_rosina_chat.py, probar_rosina_casas.py (servidor con python3 -m http.server 8765).
 Primera tarea: la lista «Claude (chat 7)» del resumen al día.
 ```
+- **Precio por muñeco (25-dic-2026, pedido de Jennifer; SIN publicar, espera su sí):** `RECORDATORIO_PRECIO` en `herramientas/rosina-web/index.ts` (rama `claude/project-thread-tdi1b7`). Falta: desplegar `rosina-web` y probar preguntando por una pareja en el chat real.
