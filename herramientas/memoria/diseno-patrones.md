@@ -182,6 +182,12 @@ Dime en máximo 8 líneas en qué vamos y pregúntame si ya terminé la muestra 
 - **Al subir:** antes, declarar `downloads` y `assets` además de lo que ya tiene la página (db, mcp, sample con imágenes, user). Subir `index.html`, los tres `.js` nuevos y los cuatro de `vendor/`.
 - **Muestra (25-dic):** la ficha de un patrón subido tiene su propio campo «Muestra» (`FICHA=` en la prueba lo llena). Conejo con overol: 6 pb × 4,5 vueltas en 4 cm; alto calculado con esa muestra, sin orejas: 22 a 23 cm (cabeza 9,7 + cuerpo y patas 12,9). Sin medir en el muñeco tejido; aguja pendiente. Se tomó la muestra «chenille» como la de lana Chelín: falta que Jennifer confirme que es la misma.
 
+## Imágenes de Canva más parecidas al patrón (25-dic-2026, pruebas; páginas sin cambios)
+- **Hoy:** `descripcionReal()` (diseñador) y `descripcion()` (feria) mandan solo texto genérico («algodón», «cara con boquita»); Canva inventa piernas, peinado y ropa.
+- **Probado con la base cabezona** (`/mnt/project-files/canva-pruebas/`): texto detallado (hilo, filas, forma exacta, «no tiene…») mejora mucho; con el 3D como referencia (`generate-image` + `imageReferences`) queda casi igual al 3D. Sigue siendo interpretación, nada tejido.
+- **Límite:** la referencia exige subir la imagen a Canva; desde el chat se puede (`create-upload-url`; `www.canva.com` ya permitido en el entorno). Desde la página se cree que no (no puede enviar a sitios externos; sin probar).
+- **Falta:** su sí para que el botón escriba el texto detallado desde las cuentas del patrón.
+
 ## Bitácora
 - 19-dic-2026: chat creado; archivo, índice y sección de `PENDIENTES.md`. Primera pregunta a Jennifer: su muestra habitual (lana, aguja, puntos en 10 cm). Faltan: abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas), plan de la etapa 1 y su sí.
 - 19-dic-2026: Jennifer respondió su muestra habitual: **hilo de macramé Miratex y aguja de 2,5 mm** (puntos en 10 cm: aún sin medir). Pidió ayuda para su perrito blanco y negro (pañoleta rosada) hecho con un patrón COMPRADO: se le dieron en el chat los cambios de color de la cabeza, solo para su uso personal. El patrón ajeno no se guardó en ningún archivo ni herramienta. Método reutilizable para el motor: seguir el ángulo de cada punto vuelta a vuelta para ubicar el centro de la cara; las manchas son bloques de puntos seguidos centrados ahí (lista blanca en la frente y blanco en el mentón).
