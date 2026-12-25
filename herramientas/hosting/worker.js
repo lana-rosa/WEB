@@ -59,9 +59,13 @@ export default {
     const r = await agentes.fetch(request, { ASSETS: env.ASSETS, SUPABASE_URL: env.SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY: env.SUPABASE_PUBLISHABLE_KEY, CANONICAL_ORIGIN: env.CANONICAL_ORIGIN, ORIGEN }, ctx);
     // Cloudflare no dice que el texto está en UTF-8 (GitHub Pages sí): sin esto, un .txt puede verse con las tildes dañadas
     const tipo = r.headers.get('Content-Type') || '';
-    if (!/^(text\/|application\/xml|application\/json)/i.test(tipo) || /charset/i.test(tipo)) return r;
+    const faltaUtf8 = /^(text\/|application\/xml|application\/json)/i.test(tipo) && !/charset/i.test(tipo);
+    // En cualquier dirección que no sea la oficial (ensayo, prueba) se pide a Google que no la muestre
+    const ensayo = new URL(request.url).hostname !== new URL(env.CANONICAL_ORIGIN).hostname;
+    if (!faltaUtf8 && !ensayo) return r;
     const con = new Response(r.body, r);
-    con.headers.set('Content-Type', tipo + '; charset=utf-8');
+    if (faltaUtf8) con.headers.set('Content-Type', tipo + '; charset=utf-8');
+    if (ensayo) con.headers.set('X-Robots-Tag', 'noindex, nofollow');
     return con;
   },
 };
