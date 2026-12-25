@@ -21,7 +21,7 @@
   var MANCHAS = [['uno', 'Un color', 'un color'], ['dos', 'Orejas y cola de otro color', 'orejas y cola de otro color'], ['manchas', 'Con manchas', 'con manchas']];
   var MUN = {}; LISTA.munecos.forEach(function (m) { MUN[m.id] = m; });
   function figura(clase, muneco) {
-    var f = { clase: clase, animal: LISTA.animales[0], manchas: 'manchas', muneco: muneco, tam: '15', tamA: '15', col: {}, fijo: {}, x: 250, y: 250, z: 1 }; ponMuneco(f, muneco); return f;
+    var f = { clase: clase, animal: LISTA.animales[0], manchas: 'manchas', muneco: muneco, tam: '15', tamA: '15', col: {}, fijo: {}, x: 250, y: 250, z: 1, o: 1 }; ponMuneco(f, muneco); return f;
   }
   function ponMuneco(f, id) { // cada muñeco llega con su cabello y su tamaño, salvo lo que la persona ya escogió
     var m = MUN[id]; f.muneco = id; if (!f.fijo.peinado || !sirve(m, f.peinado)) { f.peinado = m.pelo; f.fijo.peinado = false; } if (!f.fijo.pelo) f.pelo = m.colorPelo;
@@ -62,7 +62,7 @@
     '@media(min-width:900px){.am-vista{position:sticky;top:16px}}' +
     '.am-dos{display:flex}.am-dos>div{flex:1 1 0;min-width:0;position:relative}.am-dos>div[hidden],.am-rot[hidden],.am-acomoda[hidden]{display:none}.am-rot{margin:0;text-align:center;font-weight:700;padding:8px 4px 4px;font-size:.95rem}' +
     '.am-foto{display:block;width:calc(100% - 12px);aspect-ratio:1;margin:0 0 0 12px;border-radius:14px;background:#fff;touch-action:none;cursor:grab}.am-foto:focus-visible{outline:3px solid #2b2228;outline-offset:2px}.am-con-foto .am-lienzo{width:100%}' +
-    '.am-acomoda{padding:6px 14px 0;font-size:.9rem;text-align:center}.am-acomoda p{margin:0 0 4px}.am-acomoda label{display:flex;gap:10px;align-items:center;justify-content:center}.am-acomoda input{flex:0 1 240px;min-height:32px;accent-color:var(--rosa-boton,#C2185B)}' +
+    '.am-acomoda{padding:6px 14px 0;font-size:.9rem;text-align:center}.am-acomoda p{margin:0 0 4px}.am-acomoda label{display:flex;gap:10px;align-items:center;justify-content:center}.am-ajustes{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;max-width:520px;margin:0 auto}.am-ajustes label{display:block!important;font-size:.88rem}.am-acomoda input{width:100%;min-height:32px;accent-color:var(--rosa-boton,#C2185B)}' +
     '.am-subir{position:relative;cursor:pointer;display:block;text-align:center}.am-subir input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.am-subir:focus-within{outline:3px solid #2b2228;outline-offset:2px}.am-sube .am-aviso{margin:8px 0 18px}';
   css.textContent += '.am-lienzo.am-par{aspect-ratio:38/25;width:min(100%,94vh,700px)}@media(max-width:899px){.am-lienzo.am-par{width:min(100%,55vh)}}.am-con-foto .am-par{width:100%}.am-con-par .am-lado-m{flex:1.52 1 0!important}' +
     '.am-cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}.am-carta{border:2px solid var(--rosa-suave,#FBE4EF);background:#fff;color:inherit;border-radius:16px;padding:6px 4px 8px;font:inherit;font-size:.88rem;line-height:1.2;cursor:pointer;text-align:center}.am-carta img{display:block;width:72px;height:72px;margin:0 auto 4px;object-fit:contain}' +
@@ -73,7 +73,7 @@
 
   raiz.innerHTML = '<div class="am"><div class="am-vista"><div class="am-dos"><div class="am-lado-foto" id="am-lado-foto" hidden><p class="am-rot">Tu foto</p><canvas class="am-foto" id="am-foto" width="500" height="500" tabindex="0" role="img" aria-label="Tu foto. Arrástrala para acomodarla."></canvas></div><div class="am-lado-m"><p class="am-rot" id="am-rot">Un ejemplo</p><canvas class="am-lienzo" id="am-lienzo" role="img" tabindex="0" aria-label="Tu muñeco"></canvas>' +
     '<div class="am-carga" id="am-carga">Preparando tu muñeco…</div></div></div>' +
-    '<div class="am-acomoda" id="am-acomoda" hidden><p id="am-guia"></p><label>Acercar <input type="range" id="am-zoom" min="100" max="500" value="100"></label></div>' +
+    '<div class="am-acomoda" id="am-acomoda" hidden><p id="am-guia"></p><div class="am-ajustes"><label>Acercar la foto <input type="range" id="am-zoom" min="100" max="500" value="100"></label><label><span id="am-oval-t">Tamaño del óvalo</span> <input type="range" id="am-oval" min="45" max="175" value="100"></label></div></div>' +
     '<div class="am-ctrl"><button type="button" class="am-sec" id="am-girar">Girar</button><button type="button" class="am-sec" id="am-frente">De frente</button><button type="button" class="am-sec" id="am-lado">De lado</button><button type="button" class="am-sec" id="am-atras">Por detrás</button></div></div>' +
     '<div class="am-der"><div id="am-quien"></div><div><h3>2. ¿Cómo empezamos?</h3><div class="am-entradas"><label class="am-entrada" id="am-con-foto"><b>Con mi foto</b><span id="am-foto-txt">Sacamos los colores de tu foto</span><input type="file" accept="image/*" id="am-archivo"></label><button type="button" class="am-entrada" id="am-yo"><b>Armarlo yo</b><span>Escoges cada parte a tu gusto</span></button></div>' +
     '<p class="am-aviso" id="am-privado">Tu foto se queda en tu celular o computador: solo la usamos aquí para escoger los colores. No la guardamos ni se la enviamos a nadie.</p></div><div class="am-op" id="am-op"></div></div></div>';
@@ -142,9 +142,9 @@
     else if (k === 'manchas') { f.manchas = d.manchas; f.fijo.manchas = true; }
     else if (k === 'tam') f[f.clase === 'persona' ? 'tam' : 'tamA'] = d.tam;
     else if (k === 'parte') { f.zona = d.parte; pintarOpciones(); enfocar(k, d[k]); return; }
-    else if (k === 'hilo') { pinta(f, f.zona, d.hilo); f.fijo[clave(f, f.zona)] = true; }
+    else if (k === 'hilo') { pinta(f, f.zona, d.hilo); f.fijo[clave(f, f.zona)] = true; punto(f, null); }
     else return;
-    if (relee && foto) { zoom.value = F().z * 100; textoGuia(); visibles().forEach(coloresDe); pintarFoto(); }
+    if (relee && foto) { zoom.value = F().z * 100; oval.value = F().o * 100; textoGuia(); visibles().forEach(coloresDe); pintarFoto(); }
     pintarOpciones(); mostrar(); if (k) enfocar(k, d[k]);
   });
   function enfocar(k, v) { var x = [].filter.call(der.querySelectorAll('[data-' + k + ']'), function (e) { return e.dataset[k] === v; })[0]; if (x) x.focus({ preventScroll: true }); } // al repintar no se pierde el lugar con teclado
@@ -230,12 +230,12 @@
   bg.addEventListener('click', function () { girar(!girando); });
   [['am-frente', 0], ['am-lado', 32], ['am-atras', 18]].forEach(function (b) { document.getElementById(b[0]).addEventListener('click', function () { girar(false); lado = b[1]; pedir(); }); });
   // ---------- la foto: se queda en este aparato; de aquí solo salen los nombres de los hilos ----------
-  var fc = document.getElementById('am-foto'), fx = fc.getContext('2d', { willReadFrequently: true }), zoom = document.getElementById('am-zoom'), guia = document.getElementById('am-guia');
+  var fc = document.getElementById('am-foto'), fx = fc.getContext('2d', { willReadFrequently: true }), zoom = document.getElementById('am-zoom'), oval = document.getElementById('am-oval'), guia = document.getElementById('am-guia');
   var NATURAL = { piel: ['piel claro', 'beige rosado', 'camel', 'café claro', 'café caramelo', 'café'], pelo: ['negro', 'café', 'café caramelo', 'café claro', 'camel', 'amarillo mostaza', 'naranja caramelo', 'vino rojizo', 'gris claro', 'blanco'] };
   NATURAL.base = NATURAL.dos = NATURAL.pelo.concat('piel claro');
-  // dónde se lee cada color, en el cuadro de 500: la guía le pide a la persona acomodar la cara
-  var MIRA = { persona: { cx: 250, cy: 205, rx: 82, ry: 108, piel: [[-38, 30], [38, 30], [0, 12]], ropa: [[-45, 190], [0, 200], [45, 190]] },
-    mascota: { cx: 250, cy: 205, rx: 108, ry: 108, base: [[0, 165], [-25, 175], [25, 175]], dos: [[-108, 0], [108, 0], [-100, 30], [100, 30]] } };
+  // el óvalo (persona) o el círculo (mascota), en el cuadro de 500; f.o es el tamaño que le da la persona
+  var MIRA = { persona: { cx: 250, cy: 200, rx: 104, ry: 136 }, mascota: { cx: 250, cy: 200, rx: 126, ry: 126 } };
+  function mira(f) { var m = MIRA[f.clase]; return { cx: m.cx, cy: m.cy, rx: m.rx * f.o, ry: m.ry * f.o }; }
   function lab(h) { var c = (typeof h === 'string' ? rgb(h) : h).map(function (v) { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
     var f = [0.4124 * c[0] + 0.3576 * c[1] + 0.1805 * c[2], 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], 0.0193 * c[0] + 0.1192 * c[1] + 0.9505 * c[2]].map(function (v, i) { v /= [0.9505, 1, 1.089][i]; return v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116; });
     return [116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])]; }
@@ -245,55 +245,78 @@
     if (!foto) return; var f = de || F(), k = 500 / Math.min(foto.width, foto.height) * f.z, w = foto.width * k, h = foto.height * k;
     f.x = Math.min(w / 2, Math.max(500 - w / 2, f.x)); f.y = Math.min(h / 2, Math.max(500 - h / 2, f.y));
     fx.clearRect(0, 0, 500, 500); fx.drawImage(foto, f.x - w / 2, f.y - h / 2, w, h); if (limpia) return;
-    var m = MIRA[f.clase]; fx.lineWidth = 7; fx.strokeStyle = 'rgba(0,0,0,.35)'; fx.setLineDash([]); fx.beginPath(); fx.ellipse(m.cx, m.cy, m.rx, m.ry, 0, 0, 7); fx.stroke();
-    fx.lineWidth = 4; fx.strokeStyle = '#fff'; fx.setLineDash([16, 10]); fx.stroke();
+    var m = mira(f); fx.lineWidth = 7; fx.strokeStyle = 'rgba(0,0,0,.35)'; fx.setLineDash([]); fx.beginPath(); fx.ellipse(m.cx, m.cy, m.rx, m.ry, 0, 0, 7); fx.stroke();
+    fx.lineWidth = 4; fx.strokeStyle = '#fff'; fx.setLineDash([16, 10]); fx.stroke(); fx.setLineDash([]);
+    (f.puntos || []).forEach(function (p) { fx.beginPath(); fx.arc(p.x, p.y, 15, 0, 7); fx.fillStyle = 'rgb(' + p.c.join(',') + ')'; fx.fill(); fx.lineWidth = 9; fx.strokeStyle = 'rgba(0,0,0,.45)'; fx.stroke(); fx.lineWidth = 5; fx.strokeStyle = '#fff'; fx.stroke(); }); // de dónde salió cada color
   }
   function leer(pts) { // color del medio de varios cuadritos: un brillo o una sombra no lo dañan
     var a = [[], [], []]; pts.forEach(function (p) { var d = fx.getImageData(Math.max(0, Math.min(488, p[0] - 6)), Math.max(0, Math.min(488, p[1] - 6)), 12, 12).data; for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 200) for (var c = 0; c < 3; c++) a[c].push(d[i + c]); });
     return a[0].length ? a.map(function (v) { v.sort(function (x, y) { return x - y; }); return v[v.length >> 1]; }) : null;
   }
-  // El cabello no se lee en un punto: arriba de la frente están el brillo, la frente y el fondo. Se mira toda la franja alrededor del óvalo,
-  // se quita lo que se parece a la piel o al fondo y se toma el tono de base, que es el oscuro, no el del brillo.
-  function leerPelo(m, piel) {
-    var im = fx.getImageData(0, 0, 500, 500).data, P = [], tono = function (x, y) { var i = (Math.round(y) * 500 + Math.round(x)) * 4; return im[i + 3] > 200 ? [im[i], im[i + 1], im[i + 2]] : null; };
-    for (var a = 170; a <= 370; a += 4) for (var k = 1.06; k <= 1.3; k += 0.03) { // de una sien a la otra, pasando por arriba
-      var x = m.cx + m.rx * k * Math.cos(a * Math.PI / 180), y = m.cy + m.ry * k * Math.sin(a * Math.PI / 180), c = x >= 0 && x < 500 && y >= 0 && y < 500 && tono(x, y); if (c) P.push({ c: c, l: lab(c) });
+  // Los colores se leen en zonas amplias y no en un punto: así cambian poco si el óvalo queda corrido o de otro tamaño.
+  function muestras() { var im = fx.getImageData(0, 0, 500, 500).data; return function (x, y) { x = Math.round(x); y = Math.round(y); var i = (y * 500 + x) * 4; return x >= 0 && x < 500 && y >= 0 && y < 500 && im[i + 3] > 200 ? { x: x, y: y, c: [im[i], im[i + 1], im[i + 2]], l: lab([im[i], im[i + 1], im[i + 2]]) } : null; }; }
+  function medio(l, de, a) { // el tono del medio entre los puntos que van del «de» al «a» de oscuro a claro, y el punto de la foto que mejor lo muestra
+    if (!l.length) return null; l = l.slice().sort(function (u, v) { return u.l[0] - v.l[0]; }).slice(Math.floor(l.length * de), Math.max(1, Math.ceil(l.length * a)));
+    var c = [0, 1, 2].map(function (i) { var v = l.map(function (p) { return p.c[i]; }).sort(function (u, w) { return u - w; }); return v[v.length >> 1]; }), q = lab(c), mejor = l[0]; l.forEach(function (p) { if (dista(p.l, q) < dista(mejor.l, q)) mejor = p; });
+    return { c: c, x: mejor.x, y: mejor.y };
+  }
+  function sin(l, f) { var q = l.filter(function (p) { return !f(p); }); return q.length > l.length * 0.12 ? q : l; }
+  function leerPersona(m) {
+    var en = muestras(), P = [], C = [], R = [], x, y, a, k, p;
+    for (y = -0.2; y <= 0.5; y += 0.05) for (x = -0.45; x <= 0.45; x += 0.05) if ((p = en(m.cx + x * m.rx, m.cy + y * m.ry))) P.push(p);
+    var piel = medio(P, 0.35, 0.9), pl = piel && lab(piel.c), esPiel = function (q) { return pl && dista(q.l, pl) < 13; };
+    var fondo = [[14, 14], [486, 14], [14, 90], [486, 90], [14, 50], [486, 50]].map(function (q) { return leer([q]); }).filter(Boolean).map(lab), esFondo = function (q) { return fondo.some(function (f) { return dista(q.l, f) < 9; }); };
+    for (a = 180; a <= 360; a += 4) { // de sien a sien, de la cara hacia afuera: el cabello es lo primero que deja de ser piel
+      var van = [], co = Math.cos(a * Math.PI / 180), se = Math.sin(a * Math.PI / 180);
+      for (k = 0.5; k <= 1.5 && van.length < 9; k += 0.025) { p = en(m.cx + m.rx * k * co, m.cy + m.ry * k * se); if (!p) break; if (!esPiel(p)) van.push(p); else if (van.length < 4) van = []; else break; } // si la piel vuelve enseguida, eran los ojos o las cejas
+      if (van.length >= 4) C = C.concat(van.slice(1));
     }
-    if (!P.length) return null;
-    var fondo = [[14, 14], [486, 14], [14, 90], [486, 90]].map(function (p) { return leer([p]); }).filter(Boolean).map(lab), pl = piel && lab(piel), quita = function (l, f) { var q = l.filter(function (p) { return !f(p); }); return q.length > l.length * 0.15 ? q : l; };
-    var Q = quita(P, function (p) { return pl && dista(p.l, pl) < 13; }); Q = quita(Q, function (p) { return fondo.some(function (f) { return dista(p.l, f) < 9; }); });
-    Q.sort(function (u, v) { return u.l[0] - v.l[0]; }); Q = Q.slice(Math.floor(Q.length * 0.1), Math.max(1, Math.ceil(Q.length * 0.55)));
-    return [0, 1, 2].map(function (i) { var v = Q.map(function (p) { return p.c[i]; }).sort(function (u, w) { return u - w; }); return v[v.length >> 1]; });
+    var pelo = medio(sin(C, esFondo), 0.1, 0.55); // sin la parte clara, que es el brillo
+    for (y = m.cy + m.ry * 1.38; y <= Math.min(494, m.cy + m.ry * 2.6); y += 5) for (x = -0.75; x <= 0.75; x += 0.06) if ((p = en(m.cx + x * m.rx, y))) R.push(p);
+    // ropa: lo de abajo que no es cuello (piel, también en sombra), cabello largo ni fondo; si no se ve ropa, se deja el color que estaba
+    var pe = pelo && lab(pelo.c), n = R.length, cuello = function (q) { return pl && Math.hypot((q.l[0] - pl[0]) * 0.22, q.l[1] - pl[1], q.l[2] - pl[2]) < 11 && q.l[0] < pl[0] + 8; };
+    R = R.filter(function (q) { return !cuello(q) && !esFondo(q); }); if (pe) R = sin(R, function (q) { return dista(q.l, pe) < 10; });
+    return { piel: piel, pelo: pelo, ropa: R.length > Math.max(8, n * 0.12) ? medio(R, 0.2, 0.8) : null };
+  }
+  function leerMascota(m) {
+    var en = muestras(), B = [], O = [], x, y, k, p;
+    for (y = 1.35; y <= 1.8; y += 0.05) for (x = -0.35; x <= 0.35; x += 0.05) if ((p = en(m.cx + x * m.rx, Math.min(492, m.cy + y * m.ry)))) B.push(p);
+    for (k = -1; k < 2; k += 2) for (x = 0.86; x <= 1.08; x += 0.04) for (y = -0.12; y <= 0.4; y += 0.04) if ((p = en(m.cx + k * x * m.rx, m.cy + y * m.ry))) O.push(p);
+    return { base: medio(B, 0.2, 0.8), dos: medio(O, 0.2, 0.8) };
   }
   function ropaDe(f) { var zs = MUN[f.muneco].zonas, a = zs.filter(function (z) { return /^(abrigo|chaqueta)/i.test(z[1]); })[0]; return (a || zs[1])[0]; } // la prenda que más se ve
   function coloresDe(f) {
     if (!foto || (E.quien === 'pareja' && !f.puesta)) return; // en una pareja se espera a que acomode cada cara: antes, el óvalo cae en el fondo
-    pintarFoto(true, f); var per = f.clase === 'persona', m = MIRA[f.clase], v = {};
-    (per ? ['piel', 'pelo', 'ropa'] : ['base', 'dos']).forEach(function (z) { v[z] = z === 'pelo' ? leerPelo(m, v.piel) : leer(m[z].map(function (p) { return [m.cx + p[0], m.cy + p[1]]; })); var zz = z === 'ropa' ? ropaDe(f) : z; if (v[z] && !f.fijo[clave(f, zz)]) pinta(f, zz, hiloParecido(v[z], z)); });
-    if (!per && v.base && v.dos && !f.fijo.manchas) f.manchas = color(f, 'base') === color(f, 'dos') || dista(lab(v.base), lab(v.dos)) < 16 ? 'uno' : 'dos';
+    f.puntos = null; pintarFoto(true, f); var per = f.clase === 'persona', v = per ? leerPersona(mira(f)) : leerMascota(mira(f));
+    Object.keys(v).forEach(function (z) { var zz = z === 'ropa' ? ropaDe(f) : z; if (!v[z]) return; if (!f.fijo[clave(f, zz)]) pinta(f, zz, hiloParecido(v[z].c, z)); });
+    f.puntos = Object.keys(v).filter(function (z) { return v[z] && !f.fijo[clave(f, z === 'ropa' ? ropaDe(f) : z)]; }).map(function (z) { return Object.assign({ z: z === 'ropa' ? ropaDe(f) : z }, v[z]); });
+    if (!per && v.base && v.dos && !f.fijo.manchas) f.manchas = color(f, 'base') === color(f, 'dos') || dista(lab(v.base.c), lab(v.dos.c)) < 16 ? 'uno' : 'dos';
   }
+  function punto(f, p) { if (!foto) return; f.puntos = (f.puntos || []).filter(function (q) { return q.z !== f.zona; }).concat(p || []); pintarFoto(); } // el color escogido a mano quita o mueve su punto
   function coloresDeFoto(ev) { if (!foto) return; if (ev) F().puesta = true; coloresDe(F()); pintarFoto(); pintarOpciones(); mostrar(); }
-  function textoGuia() { var q = E.quien === 'pareja' ? ' del muñeco ' + (E.act + 1) : ''; guia.textContent = F().clase === 'persona' ? 'Mueve la foto hasta que la cara' + q + ' llene el óvalo.' : 'Mueve la foto hasta que la cabeza' + q + ' llene el círculo.'; }
+  function textoGuia() { var q = E.quien === 'pareja' ? ' del muñeco ' + (E.act + 1) : ''; var per = F().clase === 'persona'; guia.innerHTML = (per ? 'Mueve la foto y ajusta el óvalo hasta que rodee la cara' : 'Mueve la foto y ajusta el círculo hasta que rodee la cabeza') + q + '. <b>Los puntos</b> muestran de dónde sale cada color.'; document.getElementById('am-oval-t').textContent = per ? 'Tamaño del óvalo' : 'Tamaño del círculo'; }
   function verFoto(si) { raiz.querySelector('.am').classList.toggle('am-con-foto', si); ['am-lado-foto', 'am-acomoda'].forEach(function (i) { document.getElementById(i).hidden = !si; }); }
   function quitarFoto() { if (!foto) return; foto = null; fx.clearRect(0, 0, 500, 500); verFoto(false); } // «Armarlo yo» conserva los colores ya escogidos y suelta la foto
   document.getElementById('am-archivo').addEventListener('change', function () {
     var a = this.files && this.files[0], yo = this; if (!a) return; var u = URL.createObjectURL(a), im = new Image(), pv = document.getElementById('am-privado');
     im.onload = function () { URL.revokeObjectURL(u); yo.value = '';
       var k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); // copia liviana
-      foto = c; E.modo = 'foto'; E.act = 0; E.figs.forEach(function (f, i) { f.x = E.quien === 'pareja' ? 250 + (i ? -0.2 : 0.2) * 500 * c.width / Math.min(c.width, c.height) : 250; f.y = 250; f.z = 1; f.puesta = false; Object.keys(f.fijo).forEach(function (q) { if (q !== 'peinado') delete f.fijo[q]; }); }); zoom.value = 100; verFoto(true); textoGuia(); coloresDeFoto();
+      foto = c; E.modo = 'foto'; E.act = 0; E.figs.forEach(function (f, i) { f.x = E.quien === 'pareja' ? 250 + (i ? -0.2 : 0.2) * 500 * c.width / Math.min(c.width, c.height) : 250; f.y = 250; f.z = 1; f.o = 1; f.puntos = null; f.puesta = false; Object.keys(f.fijo).forEach(function (q) { if (q !== 'peinado') delete f.fijo[q]; }); }); zoom.value = 100; oval.value = 100; verFoto(true); textoGuia(); coloresDeFoto();
       if (innerWidth < 900) raiz.scrollIntoView({ block: 'start' }); };
     im.onerror = function () { URL.revokeObjectURL(u); yo.value = ''; pv.hidden = false; pv.textContent = 'No pudimos abrir esa foto. Prueba con otra en formato JPG o PNG.'; };
     im.src = u;
   });
-  zoom.addEventListener('input', function () { if (!foto) return; var f = F(), z = zoom.value / 100, r = z / f.z; f.x = 250 + (f.x - 250) * r; f.y = 205 + (f.y - 205) * r; f.z = z; pintarFoto(); });
+  zoom.addEventListener('input', function () { if (!foto) return; var f = F(), z = zoom.value / 100, r = z / f.z; f.x = 250 + (f.x - 250) * r; f.y = 200 + (f.y - 200) * r; f.z = z; f.puntos = null; pintarFoto(); });
   zoom.addEventListener('change', coloresDeFoto);
+  oval.addEventListener('input', function () { if (!foto) return; F().o = oval.value / 100; F().puntos = null; pintarFoto(); });
+  oval.addEventListener('change', coloresDeFoto);
   var ft = null;
   fc.addEventListener('pointerdown', function (e) { if (!foto) return; ft = { x: e.clientX, y: e.clientY, fx: F().x, fy: F().y, m: false }; try { fc.setPointerCapture(e.pointerId); } catch (x) {} });
-  fc.addEventListener('pointermove', function (e) { if (!ft) return; var k = 500 / fc.clientWidth, dx = (e.clientX - ft.x) * k, dy = (e.clientY - ft.y) * k; if (Math.hypot(dx, dy) > 12) ft.m = true; if (ft.m) { F().x = ft.fx + dx; F().y = ft.fy + dy; pintarFoto(); } });
+  fc.addEventListener('pointermove', function (e) { if (!ft) return; var k = 500 / fc.clientWidth, dx = (e.clientX - ft.x) * k, dy = (e.clientY - ft.y) * k; if (Math.hypot(dx, dy) > 12) ft.m = true; if (ft.m) { F().puntos = null; F().x = ft.fx + dx; F().y = ft.fy + dy; pintarFoto(); } });
   fc.addEventListener('pointercancel', function () { ft = null; });
   fc.addEventListener('pointerup', function (e) { if (!ft) return; var m = ft.m, f = F(); ft = null; if (m) { coloresDeFoto(e); return; }
     var r = fc.getBoundingClientRect(), k = 500 / r.width; pintarFoto(true); var c = leer([[(e.clientX - r.left) * k, (e.clientY - r.top) * k]]); pintarFoto(); if (!c) return; // un toque: ese color para la parte escogida
-    pinta(f, f.zona, hiloParecido(c, f.zona)); f.fijo[clave(f, f.zona)] = true; pintarOpciones(); mostrar(); });
+    pinta(f, f.zona, hiloParecido(c, f.zona)); f.fijo[clave(f, f.zona)] = true; punto(f, { z: f.zona, c: c, x: (e.clientX - r.left) * k, y: (e.clientY - r.top) * k }); pintarOpciones(); mostrar(); });
   fc.addEventListener('keydown', function (e) { var d = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key]; if (!d || !foto) return; e.preventDefault(); F().x += d[0]; F().y += d[1]; coloresDeFoto(e); });
   function iniciar() { if (empezo) return; empezo = true; mostrar(); }
   pintarOpciones(); mostrar();
