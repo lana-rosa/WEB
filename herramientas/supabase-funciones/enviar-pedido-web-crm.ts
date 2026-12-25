@@ -1,4 +1,4 @@
-// Envía al CRM un pedido pagado en la web. Lo llama wompi-webhook y paypal-pagos (con la llave de servicio).
+// Envía al CRM un pedido pagado en la web. Lo llama wompi-webhook y paypal-pagos (con la llave de servicio) y el reintento automático de la base (con el secreto del puente).
 // Body: { pedido_id, prueba?: boolean }  —  prueba:true permite enviar un pedido marcado es_prueba
 // (crea el pedido en el CRM sin vincularlo al ERP, solo para verificar la conexión).
 // Después de enviar, guarda referencia_crm_id en el pedido del ERP para que el botón
@@ -13,14 +13,24 @@ const CRM_URL = 'https://wcqdkccvtywiutzknskr.supabase.co/functions/v1/recibir-p
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
 const METODOS: Record<string, string> = { CARD: 'Tarjeta', BANCOLOMBIA_TRANSFER: 'Bancolombia', BANCOLOMBIA_COLLECT: 'Bancolombia', BANCOLOMBIA_QR: 'QR Bancolombia', PSE: 'PSE', NEQUI: 'Nequi', PAYPAL: 'PayPal' };
 
+const igual = (a: string, b: string) => { if (a.length !== b.length) return false; let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
+
 Deno.serve(async (req) => {
   const llave = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-  if (req.method !== 'POST' || (req.headers.get('authorization') || '') !== `Bearer ${llave}`) return json({ error: 'no autorizado' }, 401);
+  if (req.method !== 'POST') return json({ error: 'no autorizado' }, 401);
+  const sb = createClient(Deno.env.get('SUPABASE_URL')!, llave);
+  // Autorización (25-dic-2026): la llave de servicio (webhooks de Wompi y PayPal) O el secreto del puente con el CRM (reintento desde la base con pg_cron,
+  // sin llaves nuevas: es el mismo secreto que ya guarda la bóveda como crm_puente_secreto).
+  let autorizado = (req.headers.get('authorization') || '') === `Bearer ${llave}`;
+  if (!autorizado) {
+    const clave = req.headers.get('x-puente-clave') || '';
+    if (clave) { const { data: s } = await sb.rpc('fn_secreto_crm'); autorizado = !!s && igual(String(s), clave); }
+  }
+  if (!autorizado) return json({ error: 'no autorizado' }, 401);
   let body: any;
   try { body = await req.json(); } catch { return json({ error: 'json inválido' }, 400); }
   const prueba = body?.prueba === true;
 
-  const sb = createClient(Deno.env.get('SUPABASE_URL')!, llave);
   const { data: w } = await sb.from('pedidos_web').select('*').eq('id', body?.pedido_id).maybeSingle();
   if (!w) return json({ error: 'pedido no encontrado' }, 404);
   if (w.estado !== 'pagado') return json({ error: 'el pedido no está pagado' }, 409);
