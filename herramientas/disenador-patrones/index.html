@@ -581,6 +581,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="hilo3d.js"></script>
 <script src="vista3d.js"></script>
 <script src="plantilla.js"></script>
+<script src="canva-texto.js"></script>
 <script src="traductor.js"></script>
 <script src="pdf-patron.js"></script>
 <script src="ficha.js"></script>
@@ -1371,16 +1372,11 @@ function descripcionReal() {
     const D = E.dino;
     return base + `Un dinosaurio de pie, de unos ${D.alto} cm, tejido en hilo chenille suave y afelpado, color ${colN(D.principal)}, con una panza ovalada color ${colN(D.panza)} con borde ${colN(D.borde)}, una cresta en una sola tira redondeados color ${colN(D.cresta)} desde la cabeza hasta la cola, hojitas ${colN(D.cresta)} en la punta de la cola, ojos grandes blancos con pupila café, sonrisa bordada, un brazo en la cintura y el otro levantado saludando, piernas cortas con deditos.` + fondo;
   }
-  if (enPersona()) {
-    const P = E.persona, ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];
-    return base + `Muñeco de una persona de pie, de unos ${P.alto} cm: piel color ${colN(P.piel)}, pelo ${P.peinado} color ${colN(P.pelo)}, camisa ${colN(P.camisa)} de manga ${P.manga}` + (P.ropa === 'vestido' ? `, vestido largo ${colN(P.camisa)}` : `, ${ropa} ${colN(P.abajo)}`) + `, zapatos ${colN(P.zapatos)}.` + fondo;
-  }
+  const tejido = figuras => window.LRCanvaTexto.crear({figuras, nombre: colN, hex: id => porId[id] && porId[id].hex, linea: E.linea});
+  if (enPersona()) return tejido([{tipo: 'persona', P: E.persona}]);
   if (enPlantilla()) {
-    const O = E.plantilla, esp = O.especie || 'perro', an = {perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'}[esp] || 'perrito';
-    const orejas = {caidas: 'orejas caídas', paradas: 'orejas paradas', gato: 'orejas de gato en punta', redondas: 'orejas redondas', largas: 'orejas largas de conejo'}[O.orejas || PL.ESPECIES[esp].orejas];
-    const hoc = {muycorto: 'hocico muy corto', corto: 'hocico corto', medio: 'hocico mediano', largo: 'hocico largo'}[O.hocico] || 'hocico mediano';
-    const marcas = [O.cara && `antifaz de color ${colN(O.dos)} alrededor de los ojos con una línea de color ${colN(O.base)} en la frente`, O.lomo && `la espalda de color ${colN(O.dos)}`, O.pintas && `pintitas de color ${colN(O.dos)}`].filter(Boolean);
-    return base + `Un ${an} sentado, de unos ${O.alto} cm, color ${colN(O.base)}` + (marcas.length ? ` con ${marcas.join(', ')}` : '') + `, ${orejas} color ${colN(O.orejasColor === 'base' ? O.base : O.dos)}, ${hoc}, nariz negra de seguridad.` + fondo;
+    const O = E.plantilla;
+    return tejido([{tipo: 'animal', O: Object.assign({}, O, {orejas: O.orejas || PL.ESPECIES[O.especie || 'perro'].orejas})}]);
   }
   return null;
 }
