@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const [,,dir,port,cel]=process.argv;let mal=0;const ok=(c,m)=>{if(!c){mal++;console.log('FALLA',m)}};
+(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']}),p=await b.newPage({reducedMotion:'reduce',viewport:cel?{width:390,height:844}:{width:1280,height:900}});p.setDefaultTimeout(12000);p.on('pageerror',e=>{mal++;console.log('ERR',e.message)});await p.route('**fonts.g**',r=>r.abort());
+await p.goto('http://localhost:'+port+'/index.html');await p.evaluate(()=>{const g=document.getElementById('girar');if(g.textContent.trim()==='Parar')g.click();document.querySelector('details').open=true});await p.waitForTimeout(300);
+const foto=async n=>{await p.evaluate(()=>{const g=document.getElementById('girar');if(g.textContent.trim()==='Parar')g.click();document.getElementById('frente').click();if(g.textContent.trim()==='Parar')g.click()});await p.waitForTimeout(150);await p.locator('.escena').screenshot({path:'f-'+dir+(cel||'')+'-'+n+'.png'})};
+await foto('perro');
+if(dir==='fer'){await p.selectOption('#t-colaColor','punta');ok(await p.inputValue('#t-colaColor')==='punta','punta')}
+const bx=await p.locator('.escena').boundingBox();await p.mouse.move(bx.x+bx.width/2,bx.y+100);await p.mouse.down();await p.mouse.move(bx.x+bx.width/2-85,bx.y+100,{steps:3});await p.mouse.up();await p.waitForTimeout(150);await p.locator('.escena').screenshot({path:'f-'+dir+(cel||'')+'-lado.png'});
+if(!cel){for(const e of ['gato','oso','conejo']){await p.selectOption('#t-especie',e);await foto(e)}await p.selectOption('#t-especie','perro');
+await p.click('#tipo-persona');await foto('persona');await p.click('#tipo-pareja');await foto('pareja');ok(/pareja/.test(decodeURIComponent(await p.getAttribute('#pedir','href'))),'wa pareja');await p.click('#modo3d');await p.waitForTimeout(200);await p.locator('.escena').screenshot({path:'f-'+dir+'-liviano.png'})}
+else for(const a of ['15','20','25']){await p.selectOption('#t-alto',a);ok((await p.textContent('#sello')).includes(a),'sello '+a)}
+ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'ancho');console.log(dir,cel||'pc',mal?mal+' fallas':'Todo bien');await b.close()})()

@@ -105,7 +105,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
           <label class="check full" for="t-pintas"><input id="t-pintas" type="checkbox"> Pintitas</label>
           <label for="t-orejasColor">Orejas<select id="t-orejasColor"><option value="dos">Color de manchas</option><option value="base">Color principal</option></select></label>
           <label for="t-cola">Cola<select id="t-cola"><option value="normal">Normal</option><option value="larga">Larga (gato)</option><option value="bolita">Bolita</option></select></label>
-          <label for="t-colaColor">Cola<select id="t-colaColor"><option value="dos">Color de manchas</option><option value="base">Color principal</option></select></label>
+          <label for="t-colaColor">Cola<select id="t-colaColor"><option value="dos">Color de manchas</option><option value="base">Color principal</option><option value="punta">Principal con punta de manchas</option></select></label>
         </div>
       </details>
     </div>
@@ -248,7 +248,7 @@ async function crear(btn) {
   const pedido = 'Eres Rosina, de Lana Rosa Crochet. Mira la foto y propone cómo tejerla como amigurumi. Primero decide el tipo: "persona" (una persona) o "animal" (una mascota o animal de cuatro patas). Si en la foto hay DOS protagonistas (una pareja, una persona con su mascota o dos mascotas), responde {"pareja": true, "figuras": [figura de la izquierda, figura de la derecha], "nota", "detalles"}, con cada figura en el formato de abajo. '
     + 'Responde SOLO un JSON con: tipo ("persona" o "perro"), nota (una frase alegre y corta en español de Colombia, sin precios ni promesas), detalles (máximo 40 palabras en español que describan lo que hace especial a esta persona o mascota para tejerlo: peinado, accesorios, gafas, collar, forma de las manchas, expresión; sin nombres ni datos personales). '
     + 'Si es persona agrega: piel, pelo, camisa, abajo, zapatos (colores en hex #rrggbb), peinado ("corto" o "largo"), ropa ("pantalon", "falda" o "vestido"), manga ("corta" o "larga"). '
-    + 'Si es animal agrega: especie ("perro", "gato", "oso" o "conejo"; elige el más parecido), hocico ("muycorto", "corto", "medio" o "largo"), orejas ("caidas", "paradas", "gato", "redondas" o "largas"), cola ("normal", "larga" o "bolita"), base y dos (colores del pelo y de las manchas, hex), cara (antifaz con línea clara en la frente, true/false), lomo (espalda del color de manchas, true/false), pintas (true/false), orejasColor y colaColor ("dos" o "base"). '
+    + 'Si es animal agrega: especie ("perro", "gato", "oso" o "conejo"; elige el más parecido), hocico ("muycorto", "corto", "medio" o "largo"), orejas ("caidas", "paradas", "gato", "redondas" o "largas"), cola ("normal", "larga" o "bolita"), base y dos (colores del pelo y de las manchas, hex), cara (antifaz con línea clara en la frente, true/false), lomo (espalda del color de manchas, true/false), pintas (true/false), orejasColor y colaColor ("dos" o "base") (colaColor también puede ser "punta": color principal con la punta del color de las manchas). '
     + 'Hilos disponibles: ' + hilos;
   try {
     const r = await sample.json(pedido, {images: [foto], modelTier: 'default'});
@@ -268,7 +268,7 @@ async function crear(btn) {
       if (['normal', 'larga', 'bolita'].includes(r.cola)) O.cola = r.cola;
       const b = hilo(r.base), d = hilo(r.dos); if (b) O.base = b; if (d) O.dos = d;
       ['cara', 'lomo', 'pintas'].forEach(k => { if (typeof r[k] === 'boolean') O[k] = r[k]; });
-      ['orejasColor', 'colaColor'].forEach(k => { if (['dos', 'base'].includes(r[k])) O[k] = r[k]; });
+      ['orejasColor', 'colaColor'].forEach(k => { if (['dos', 'base'].includes(r[k]) || (k === 'colaColor' && r[k] === 'punta')) O[k] = r[k]; });
     }
     };
     if (r.pareja && Array.isArray(r.figuras) && r.figuras.length >= 2 && r.figuras[0] && r.figuras[1]) {

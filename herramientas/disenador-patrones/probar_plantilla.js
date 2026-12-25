@@ -5,6 +5,7 @@ for (const alto of [12, 15, 20, 25, 30]) for (const hocico of ['corto', 'medio',
   const r = P.perritoSentado({alto, hocico, orejas, base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true}, {pb4, v4: pb4});
   ok(r.piezas.length === 6, 'seis piezas');
   r.piezas.forEach(p => { ok(p.res.vueltas[0].n === 6, p.parte + ' empieza en 6'); if (p.res.resumen.cerrada) ok(p.res.vueltas.at(-1).n === 6, p.parte + ' cierra en 6'); });
+  const tr = r.piezas.find(p => p.parte === 'patat').res; ok(!tr.resumen.cerrada && tr.vueltas.at(-1).n < Math.max(...tr.vueltas.map(v => v.n)), 'pata trasera abierta y con tobillo, ' + alto + ' cm');
 }
 // a 20 cm con 25 × 25 debe dar la versión 3 que tejió Jennifer
 const v3 = P.perritoSentado({alto: 20, hocico: 'medio', orejas: 'caidas', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true}, {pb4: 10, v4: 10});
@@ -14,9 +15,9 @@ ok(v3.armado[0].includes('V15 y V16'), 'ojos entre V15 y V16');
 // vuelta por vuelta: cuerpo, patas, muslos, orejas y cola iguales al archivo de la versión 3 (referencia_v3.json)
 {
   const ref = require('./referencia_v3.json').piezas;
-  const r3 = P.perritoSentado({alto: 20, especie: 'perro', hocico: 'medio', orejas: 'caidas', cola: 'normal', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos'}, {pb4: 10, v4: 10});
+  const r3 = P.perritoSentado({alto: 20, especie: 'perro', hocico: 'medio', orejas: 'caidas', cola: 'normal', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'punta'}, {pb4: 10, v4: 10});
   Object.entries(ref).forEach(([parte, filas]) => {
-    const pz = r3.piezas.find(p => p.parte === parte), color = parte === 'cola' ? 'NEGRO' : null;
+    const pz = r3.piezas.find(p => p.parte === parte), color = null;
     const mias = pz.res.vueltas.map(v => v.tramos.map(b => (b.color ? b.color + ' ' : '') + b.texto).join(' · '));
     ok(mias.length === filas.length, parte + ': ' + mias.length + ' vueltas, la v3 tiene ' + filas.length);
     filas.forEach((f, i) => { const m = i === 0 ? mias[0].replace(/6 pb$/, '6 pb en am') : mias[i]; ok(m === f || (i === 1 && m.replace(' en am', '') === f), parte + ' V' + (i + 1) + ': «' + m + '» en vez de «' + f + '»'); });
