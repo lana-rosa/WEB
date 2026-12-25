@@ -96,3 +96,10 @@ Texto completo de la regla de GitHub; `.html` en Pages; límite gratis y uso com
 - Corregido tras el ensayo: `armar_sitio.sh` hace que el navegador guarde imágenes, estilos y programas 4 horas, como hoy (Cloudflare los revisaba en cada visita).
 - **No se probó, porque depende del dominio real o de datos reales:** inicio de sesión, pago, Rosina y Turnstile. Se revisan apenas se haga el cambio.
 - **Cambio real (🔴, espera el sí de Jennifer):** en Domains de `lana-rosa-web-agentes`, quitar las rutas `lanarosacrochet.com/*` y `www.lanarosacrochet.com/*`, y agregarlas en `lanarosa-web`. Entre un paso y otro la web sale de GitHub sin la tabla de precios, así que nunca queda caída. Volver atrás: lo mismo al revés.
+
+## 11. Cambio real hecho (25-dic-2026, con el sí de Jennifer)
+- Jennifer pasó `lanarosacrochet.com/*` y `www.lanarosacrochet.com/*` de `lana-rosa-web-agentes` (queda sin rutas; **no borrarlo**) a `lanarosa-web`. El DNS no cambió. Se le pidió «Fail open»; la captura no muestra cuál quedó.
+- Verificado en lanarosacrochet.com: ya no responde GitHub; 1.268 archivos idénticos; 305 páginas y direcciones bien (`/precios.html` con su tabla en vivo); 54 en texto para inteligencias artificiales; sin `noindex`; cabeceras de seguridad; `http://` y `https://www` redirigen; 10 páginas a 390 y 1280 px sin errores; 77 productos, carrito y formulario de pago abren; Google recibe la dirección de regreso correcta; Rosina abre y su servicio acepta el dominio.
+- **Falta:** una compra real e inicio de sesión de Jennifer, y una pregunta a Rosina; que la actualización diaria de productos llegue; **renovar la llave antes del 22-ene-2027 (si vence, los cambios dejan de llegar a la web)**; borrar la ruta y el registro `ensayo`.
+- **Vuelta atrás:** en Domains de `lanarosa-web` quitar las dos rutas y agregarlas en `lana-rosa-web-agentes`.
+- Hacia el 8-ene-2027: decidir la etapa B (🔴, sección 9; NO aprobada). Mientras tanto GitHub Pages sigue publicando como respaldo.
