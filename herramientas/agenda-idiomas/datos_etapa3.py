@@ -118,7 +118,7 @@ FILAS = [
  ('Agregué el WhatsApp de {a} en tu lista de clientas.', 'I added {a}’s WhatsApp to your client list.', 'Adicionei o WhatsApp de {a} na sua lista de clientes.'), ('{a} quedó en tu lista de clientas.', '{a} was added to your client list.', '{a} foi adicionada à sua lista de clientes.'),
  ('Mi día de tejido', 'My crochet day', 'Meu dia de crochê'), ('Entrega de proyecto', 'Project delivery', 'Entrega de projeto'), ('Desde la agenda', 'From the planner', 'Da agenda'), ('Borrar la tarea', 'Delete the task', 'Apagar a tarefa'),
  ('Con membresía', 'With membership', 'Com assinatura'),
- ('Hola, quiero información sobre materiales de la Mercería Lana Rosa 🧶', 'Hola, quiero información sobre materiales de la Mercería Lana Rosa 🧶', 'Hola, quiero información sobre materiales de la Mercería Lana Rosa 🧶'),
+ ('Hola, quiero información sobre materiales de la Mercería Lana Rosa', 'Hola, quiero información sobre materiales de la Mercería Lana Rosa', 'Hola, quiero información sobre materiales de la Mercería Lana Rosa'),
  ('No pudimos cargar la Mercería ahora', 'We could not load the Mercería right now', 'Não conseguimos carregar a Mercería agora'),
  ('Entra a tu cuenta gratis para ver aquí los patrones que compres y descargarlos.', 'Sign in to your free account to see the patterns you buy here and download them.', 'Entre na sua conta grátis para ver aqui as receitas que comprar e baixá-las.'),
  ('Archivo en preparación', 'File being prepared', 'Arquivo em preparação'), ('Comprar el curso', 'Buy the course', 'Comprar o curso'),

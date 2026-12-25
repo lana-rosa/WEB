@@ -293,5 +293,5 @@
   } catch (e) {}
 
   // chat de ayuda de Rosina (botón flotante)
-  try { var sc = document.createElement('script'); sc.src = '/js/rosina-chat.js?v=13'; sc.defer = true; document.body.appendChild(sc); } catch (e) {}
+  try { var sc = document.createElement('script'); sc.src = '/js/rosina-chat.js?v=14'; sc.defer = true; document.body.appendChild(sc); } catch (e) {}
 })();

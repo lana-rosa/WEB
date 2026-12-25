@@ -135,7 +135,7 @@
   }
   /* resumen corto en texto para compartir (lo lee la persona o su equipo: va en español) */
   function resumenTexto(d) {
-    var mes = MESES.es[d.m - 1] + ' ' + d.y, l = ['🐑 Mi informe de ' + mes + ' (Agenda para tejedoras)'];
+    var mes = MESES.es[d.m - 1] + ' ' + d.y, l = ['Mi informe de ' + mes + ' (Agenda para tejedoras)'];
     if (!d.hay) return l[0] + '\nTodavía no hay nada anotado en este mes.';
     if (d.hayMovs || d.ingresos) l.push('Entró: ' + plata(d.ingresos));
     if (d.hayMovs || d.gastos) l.push('Salió: ' + plata(d.gastos));

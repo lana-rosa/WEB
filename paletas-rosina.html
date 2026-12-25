@@ -815,7 +815,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
   }
   function pedido(p) {
-    return 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola! Vengo del Rincón de Rosina 🐑 Me gustó la paleta «' + p.nombre + '» y quiero hilos en estos colores:\n' + p.colores.map(function(c) { return '• ' + c[0] + ' (' + c[1] + ')'; }).join('\n') + '\n¿Cuáles tienen disponibles o cuáles se parecen?');
+    return 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola! Vengo del Rincón de Rosina. Me gustó la paleta «' + p.nombre + '» y quiero hilos en estos colores:\n' + p.colores.map(function(c) { return '• ' + c[0] + ' (' + c[1] + ')'; }).join('\n') + '\n¿Cuáles tienen disponibles o cuáles se parecen?');
   }
   document.querySelectorAll('.paleta[data-paleta]').forEach(function(el) {
     var p = JSON.parse(el.dataset.paleta);

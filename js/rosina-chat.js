@@ -103,7 +103,7 @@
   // Cuando Rosina no tiene el dato, un botón lleva al equipo por WhatsApp (sin enviar lo que escribió la persona).
   function botonWhatsApp() {
     var a = document.createElement('a'); a.className = 'rc-wa'; a.target = '_blank'; a.rel = 'noopener';
-    a.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola Lana Rosa 💕 Tengo una pregunta que no pude resolver en la página.');
+    a.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola Lana Rosa, tengo una pregunta que no pude resolver en la página.');
     a.textContent = 'Escribir al equipo por WhatsApp';
     a.addEventListener('click', function () { evento('rosina_whatsapp'); });
     msgs.appendChild(a); msgs.scrollTop = msgs.scrollHeight; evento('rosina_sin_respuesta');

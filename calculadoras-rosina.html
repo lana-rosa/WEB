@@ -1096,7 +1096,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     res.innerHTML = '<p class="grande">' + ovillos + ' ovillo' + (ovillos === 1 ? '' : 's') + ' de ' + formato(ov) + ' g</p>' +
       '<p>La pieza pesará unos <strong>' + formato(gramos) + ' g</strong>. Con un 10 % de margen para costuras y remates: <strong>' + formato(conMargen) + ' g</strong>.</p>' +
       '<p class="nota">💡 Tip de Rosina: compra todos los ovillos del mismo lote de tinte para que el color no cambie a mitad de tu proyecto.</p>' +
-      '<a class="boton-whatsapp-res" target="_blank" rel="noopener" href="' + whatsapp('Hola! Vengo del Rincón de Rosina 🐑 Calculé que para mi proyecto de ' + formato(a, 1) + ' × ' + formato(l, 1) + ' cm necesito unos ' + formato(conMargen) + ' g de lana (' + ovillos + ' ovillo' + (ovillos === 1 ? '' : 's') + ' de ' + formato(ov) + ' g). ¿Qué colores tienen disponibles?') + '">🛒 Pedir ' + ovillos + ' ovillo' + (ovillos === 1 ? '' : 's') + ' por WhatsApp</a>';
+      '<a class="boton-whatsapp-res" target="_blank" rel="noopener" href="' + whatsapp('Hola! Vengo del Rincón de Rosina. Calculé que para mi proyecto de ' + formato(a, 1) + ' × ' + formato(l, 1) + ' cm necesito unos ' + formato(conMargen) + ' g de lana (' + ovillos + ' ovillo' + (ovillos === 1 ? '' : 's') + ' de ' + formato(ov) + ' g). ¿Qué colores tienen disponibles?') + '">🛒 Pedir ' + ovillos + ' ovillo' + (ovillos === 1 ? '' : 's') + ' por WhatsApp</a>';
   }
 
   /* ---------- Recordar lo que escribes en cada calculadora ---------- */
@@ -1307,7 +1307,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     html += '<details class="detalle-hilos"><summary>Hilos: ' + pesos(hilo) + ' (' + Math.round(gramosTotal) + ' g)</summary><ul>' + costoHilos.map(function(h) { return '<li>' + esc(h.nombre) + ' · ' + Math.round(h.gramos) + ' g<strong>' + pesos(h.costo) + '</strong></li>'; }).join('') + '</ul></details>';
     html += '<p class="costo-minimo">Tu costo es <strong>' + pesos(costo) + '</strong>: por debajo de ese valor estarías perdiendo dinero.</p>';
     var proyecto = document.getElementById('pr-proyecto').value.trim();
-    resumenPrecio = '🧶 ' + (proyecto || 'Mi tejido') + '\n' +
+    resumenPrecio = (proyecto || 'Mi tejido') + '\n' +
       'Hilos (' + Math.round(gramosTotal) + ' g): ' + pesos(hilo) + '\n' +
       'Relleno, ojos y empaque: ' + pesos(materiales - hilo) + '\n' +
       'Mi tiempo (' + v['pr-horas'] + ' h): ' + pesos(mano) + '\n' +
@@ -1315,7 +1315,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       'Ganancia: ' + pesos(ganancia) + '\n' +
       (v['pr-comision'] ? 'Comisión: ' + pesos(precio - antesComision) + '\n' : '') +
       'Costo: ' + pesos(costo) + '\n' +
-      '💰 Precio sugerido: ' + pesos(redondeado) + '\n\n' +
+      'Precio sugerido: ' + pesos(redondeado) + '\n\n' +
       'Calculado con la Calculadora de Rosina · lanarosacrochet.com/calculadoras-rosina.html#costos';
     html += '<div class="compartir-precio"><button type="button" class="boton-secundario boton-chico" id="copiar-precio">📋 Copiar resumen</button><a class="boton-whatsapp-res" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(resumenPrecio) + '">Compartir por WhatsApp</a></div>';
     html += '<p class="nota">💡 Tip de Rosina: tu tiempo también es trabajo. Si el precio te parece alto, revisa primero los materiales o las horas, no le quites valor a tu hora.</p>';

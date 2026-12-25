@@ -54,7 +54,7 @@ export function armarFicha(e, precios) {
 }
 
 export function textoWhatsApp(f) {
-  return 'Hola Lana Rosa 💕 Quiero cotizar un personalizado con la ficha de «Rosina te ayuda a crear»:\n\n[' + f.tipo + ' — ' + f.tamano + ']\n' + f.descripcion + '\n' + f.mensaje.replace('\n(Ficha armada con «Rosina te ayuda a crear».)', '').replace('(Ficha armada con «Rosina te ayuda a crear».)', '') + '\n\nTe envío las fotos de referencia por aquí.';
+  return 'Hola Lana Rosa, quiero cotizar un personalizado con la ficha de «Rosina te ayuda a crear»:\n\n[' + f.tipo + ' — ' + f.tamano + ']\n' + f.descripcion + '\n' + f.mensaje.replace('\n(Ficha armada con «Rosina te ayuda a crear».)', '').replace('(Ficha armada con «Rosina te ayuda a crear».)', '') + '\n\nTe envío las fotos de referencia por aquí.';
 }
 
 export function montarGuia(raiz, opciones) {

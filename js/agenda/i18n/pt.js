@@ -689,7 +689,7 @@ window.lrI18n.add("pt", {
 "Desde la agenda": "Da agenda",
 "Borrar la tarea": "Apagar a tarefa",
 "Con membresía": "Com assinatura",
-"Hola, quiero información sobre materiales de la Mercería Lana Rosa 🧶": "Hola, quiero información sobre materiales de la Mercería Lana Rosa 🧶",
+"Hola, quiero información sobre materiales de la Mercería Lana Rosa": "Hola, quiero información sobre materiales de la Mercería Lana Rosa",
 "No pudimos cargar la Mercería ahora": "Não conseguimos carregar a Mercería agora",
 "Entra a tu cuenta gratis para ver aquí los patrones que compres y descargarlos.": "Entre na sua conta grátis para ver aqui as receitas que comprar e baixá-las.",
 "Archivo en preparación": "Arquivo em preparação",
