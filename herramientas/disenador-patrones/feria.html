@@ -143,6 +143,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
 <script src="hilo3d.js"></script>
 <script src="vista3d.js"></script>
 <script src="plantilla.js"></script>
+<script src="canva-texto.js"></script>
 <script>
 {
 const M = window.LRMotor, PL = window.LRPlantillas, CAT = window.LRCatalogo || [];
@@ -290,26 +291,8 @@ let mcp = null, haciendo = false;
 const mcpListo = (async () => { try { mcp = await window.claude?.use?.('mcp'); } catch (e) { mcp = null; } return mcp; })();
 const col = id => nombre(id).toLowerCase();
 function descripcion() {
-  const base = 'Fotografía realista de producto de un amigurumi tejido a mano a crochet, en punto bajo con hilo de algodón mate, con los puntos bien visibles, relleno y suave, ojos de seguridad negros brillantes, estilo de muñeco tierno con cabeza grande. ';
-  const fondo = ' Está sobre una mesa de madera clara, con fondo rosado suave desenfocado y luz natural suave. Sin textos, sin letras ni logos.';
-  const sujetoDe = (tipo, O, P) => {
-  let sujeto;
-  if (tipo === 'persona') {
-    const ropa = {pantalon: 'pantalón', falda: 'falda', vestido: 'vestido largo'}[P.ropa];
-    sujeto = `Muñeco de una persona de pie, de unos ${P.alto} cm: piel color ${col(P.piel)}, pelo ${P.peinado} color ${col(P.pelo)}, camisa ${col(P.camisa)} de manga ${P.manga}` + (P.ropa === 'vestido' ? `, vestido largo ${col(P.camisa)}` : `, ${ropa} ${col(P.abajo)}`) + `, zapatos ${col(P.zapatos)}.`;
-  } else {
-    const an = {perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'}[O.especie] || 'perrito';
-    const orejas = {caidas: 'orejas caídas', paradas: 'orejas paradas', gato: 'orejas de gato en punta', redondas: 'orejas redondas', largas: 'orejas largas de conejo'}[O.orejas];
-    const hoc = {muycorto: 'hocico muy corto', corto: 'hocico corto', medio: 'hocico mediano', largo: 'hocico largo'}[O.hocico];
-    const marcas = [O.cara && `antifaz de color ${col(O.dos)} alrededor de los ojos con una línea de color ${col(O.base)} en la frente`, O.lomo && `la espalda de color ${col(O.dos)}`, O.pintas && `pintitas de color ${col(O.dos)}`].filter(Boolean);
-    sujeto = `Un ${an} sentado, de unos ${O.alto} cm, color ${col(O.base)}` + (marcas.length ? ` con ${marcas.join(', ')}` : '') + `, ${orejas} color ${col(O.orejasColor === 'dos' ? O.dos : O.base)}, ${hoc}, nariz bordada.`;
-  }
-  return sujeto; };
-  if (pareja) {
-    const f = [sel === 0 ? copia() : figs[0], sel === 1 ? copia() : figs[1]];
-    return base.replace('de un amigurumi', 'de dos amigurumis juntos, uno al lado del otro,') + 'A la izquierda: ' + sujetoDe(f[0].tipo, f[0].O, f[0].P) + ' A la derecha: ' + sujetoDe(f[1].tipo, f[1].O, f[1].P) + (detalles ? ' Detalles: ' + detalles : '') + fondo.replace('Está', 'Están');
-  }
-  return base + sujetoDe(tipo, O, P) + (detalles ? ' Detalles: ' + detalles : '') + fondo;
+  const figuras = pareja ? [sel === 0 ? copia() : figs[0], sel === 1 ? copia() : figs[1]] : [{tipo, O, P}];
+  return window.LRCanvaTexto.crear({figuras, nombre: col, hex: id => (porId[id] || {}).hex, linea: LINEA, detalles});
 }
 function zonaReal(html) { $('real').hidden = false; $('real-zona').innerHTML = html; }
 function botonesReal(lista) { $('real-botones').innerHTML = lista.map(([id, t]) => `<button type="button" class="sec" id="${id}">${t}</button>`).join(''); }
