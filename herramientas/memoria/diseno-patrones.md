@@ -98,11 +98,77 @@ Jennifer pegó su «Sistema de diseño técnico y modelado 3D»: **primero se di
 - **Dinosaurio v15 (22-dic, con el sí de Jennifer):** `pedidos/dinosaurio/dinosaurio-30cm-chenille-v15.html` (se rehace con `hacer_dino_html.js`; el CSS sale de la v14). 30 cm CON la cresta; cuerpo más delgado (39 vueltas, máximo 54 pb), panza 14 × 10 cm, brazos 12/9, cola 36, pie con 3 deditos tejidos, talón de 9 filas cortas (cada fila 1 punto menos: dobla unos 90°), muslo cerrado cosido de lado y cresta en UNA tira seguida (`dino-cresta`: pb, mpa, pa, mpa, pb, pd). Guía de proporciones: un patrón que pasó Jennifer; las cuentas son propias. Las hojitas de la v14 tenían 1 punto de más por lado: corregido.
 - Comprobado: 3D 29,7 cm con cresta; empujón de 0,15 N en «Try it»: se inclina unos 5° (v14: 24°), con relleno parejo supuesto. La simulación da el cuerpo unos 2 cm más largo que el 3D: puede quedar hasta en unos 32 cm. Falta tejerlo. Las páginas privadas (diseñador y feria) todavía tienen el dinosaurio anterior.
 
-## Texto de arranque para el chat nuevo «Diseño de patrones 3»
-> Eres el chat «Diseño de patrones 3» de Lana Rosa Crochet: sigues el trabajo de «Diseño de patrones» y «Diseño de patrones 2» (19 al 22-dic-2026). Lee `CLAUDE.md` y `herramientas/memoria/estado-actual.md`; luego, en `herramientas/memoria/diseno-patrones.md`, lee «Regla de propiedad intelectual», «Cómo diseña Jennifer: reglas fijas», «Método de trabajo de Jennifer» y «Estado al 22-dic-2026» (y el del 20-dic solo si necesitas detalle); en `PENDIENTES.md`, solo la sección «🧶 Diseño de patrones». No leas la bitácora entera.
-> Tu tema: el diseñador de patrones privado de Jennifer (https://claude.ai/artifact/7C4BVnx4vSb59XN3112HdE), el modo feria (https://claude.ai/artifact/AuNjrCSaYRnPCUXjiJV7rs), la prueba de «Arma tu muñeco» (https://claude.ai/artifact/8z5qf4QysduQKACwzWf34f), la simulación del tejido y los patrones de los pedidos (perrito «vaquita» de 20 cm y dinosaurio verde de 30 cm en chenille, en `herramientas/disenador-patrones/pedidos/`). Código en `herramientas/disenador-patrones/`. Para cambiar una página privada, edita los archivos del repositorio y vuelve a subirla a la MISMA dirección; antes pasa `probar_motor.js` y `probar_plantilla.js`. «Arma tu muñeco» para la web está guardado en la rama `claude/arma-muneco-pendiente` y solo va a la página con el sí de Jennifer (y el texto pasa al chat de la Tienda).
-> Reglas que no se negocian: (1) los patrones que Jennifer compra se usan para tejer, aprender y diseñar (decisión suya del 22-dic); no se sube el texto ajeno al repositorio (es público) ni se publica o vende como propio. (2) Cambio de color sencillo: el último lazo del punto anterior, con el color nuevo; sin flechas ↑. (3) Todo patrón dice que las medidas son aproximadas y trae una vuelta para medir con la regla. (4) LAROVA (ERP) queda para después de la feria; no conectes Rosina ni la API allí. (5) Diseña algo que se pueda tejer y después dibújalo: la imagen debe corresponder al patrón. (6) Palabras sencillas con Jennifer, una pregunta de sí o no a la vez, y al final la tarea sugerida y el esfuerzo.
-> Lo primero: pregúntale a Jennifer si quiere que mejores la simulación para que la cabeza (que empieza en óvalo) quede acostada como en la vida real, o si sigue con las piernas del dinosaurio (3 deditos). Notas solo en `diseno-patrones.md` y en tu sección de `PENDIENTES.md`; escribe al Orquestador general (session_01H2X8gXyjB6UnZkhxH4ENYd) solo si algo toca otra área.
+## Estado al 25-dic-2026 (traspaso al proyecto de Claude; manda sobre los estados anteriores)
+- **Páginas privadas en línea:** diseñador v69 (`1798043326-4af7`, 11 archivos), modo feria (`1798035043-71da`) y prueba de «Arma tu muñeco» (`1798040147-ddc3`). Los archivos de apoyo se compararon hoy con el repositorio y coinciden, salvo el dinosaurio: en línea va el anterior a la v15. `en-linea/preparar.sh <salida>` arma las carpetas con el parche `en-linea/dinosaurio-anterior.patch`; si un cambio hace fallar el parche, rehacerlo; cuando Jennifer apruebe la v15, borrarlo.
+- **Datos:** los diseños de Jennifer (40 documentos, con las prácticas de patrones comprados) están solo en la base de la página del diseñador, en su cuenta. No hay copia en el repositorio, a propósito.
+- **Ramas:** `claude/patrones-3d-builds` pasó completa a `main` con este traspaso. `claude/arma-muneco-pendiente` queda sin publicar: es la versión VIEJA (3D en vivo, entrega los puntos) y la reemplaza `arma-tu-muneco/`; se conserva hasta que Jennifer diga qué va en la Tienda.
+- **Fuera del repositorio (entregado a Jennifer en el chat):** Excel de fichas v2, Cuaderno de técnicas de muñecas, PDF de los patrones comprados y PDF para imprimir. Si el proyecto los necesita, los adjunta ella.
+- **Tiempo de tejido (regla de Jennifer, 25-dic):** si el patrón no lo trae, puntos totales × 1 segundo, marcado «estimado»; no incluye coser ni rellenar. Si se mide, manda el real.
+- **Muestra del pie:** `pedidos/muneca-lana-rosa/muestra-pie.md` (110 puntos). Jennifer dijo el 25-dic que la va a tejer.
+- **Recordatorios:** ninguna tarea programada llega al chat «Diseño de patrones 3».
+
+## Texto de arranque para el proyecto (25-dic-2026)
+```
+Eres el primer chat del proyecto «Diseño de patrones» de Lana Rosa Crochet. Sigues el trabajo de los chats «Diseño de patrones» 1, 2 y 3 (19 al 25-dic-2026). Repositorio: lana-rosa/WEB. Yo soy Jennifer, la dueña (en los archivos a veces dice «Sara»).
+
+QUÉ LEER, EN ESTE ORDEN
+1. CLAUDE.md y herramientas/memoria/estado-actual.md.
+2. En herramientas/memoria/diseno-patrones.md, solo: «Regla de propiedad intelectual», «Aprendido de otros diseños», «Cómo diseña Jennifer: reglas fijas», «Método de trabajo de Jennifer» y «Estado al 25-dic-2026». No leas la bitácora entera.
+3. En PENDIENTES.md, solo la sección «🧶 Diseño de patrones».
+
+TU TEMA
+El diseñador de patrones en 3D, el modo feria, la prueba de «Arma tu muñeco», los patrones de los pedidos, y aprender técnicas de los patrones. El código está en herramientas/disenador-patrones/.
+
+PÁGINAS PRIVADAS (no son la web)
+- Diseñador (v69): https://claude.ai/artifact/7C4BVnx4vSb59XN3112HdE
+- Modo feria: https://claude.ai/artifact/AuNjrCSaYRnPCUXjiJV7rs
+- Prueba de «Arma tu muñeco»: https://claude.ai/artifact/8z5qf4QysduQKACwzWf34f
+Mis diseños están guardados en mi cuenta, dentro del diseñador: no los borres ni los pises.
+
+CÓMO VOLVER A SUBIR UNA PÁGINA
+1. Edita los archivos del repositorio y corre las pruebas.
+2. Diseñador y feria: bash herramientas/disenador-patrones/en-linea/preparar.sh <carpeta de salida>. Deja las dos carpetas listas con el dinosaurio anterior, porque todavía no he aprobado la versión 15.
+3. Mira qué versión está en línea y sube SOLO los archivos que cambiaron, a la MISMA dirección. Nunca crees una página nueva para reemplazarla.
+4. «Arma tu muñeco»: sube arma-tu-muneco/prueba.html como index.html y arma-muneco.js como js/arma-muneco.js. Las imágenes ya están en línea; solo si cambia un muñeco se rehacen con hornear.js.
+
+PRUEBAS ANTES DE SUBIR
+En herramientas/disenador-patrones/: node probar_motor.js, node probar_plantilla.js, node probar_escrito.js y node arma-tu-muneco/coleccion.js. Para la pantalla: probar_feria.js, arma-tu-muneco/probar_arma.js y arma-tu-muneco/probar_pedido.js. Revisa siempre en celular (390 px) y computador (1280 px).
+
+REGLAS QUE NO SE NEGOCIAN
+1. Patrones comprados (decisión mía del 22-dic): SÍ se usan para tejer, aprender y diseñar. Lo aprendido se anota con palabras propias. Su texto, sus fotos y sus PDF NO van al repositorio, que es público, ni se publican o venden como nuestros. Mira las condiciones de cada uno antes de vender un muñeco.
+2. Los personajes con dueño no se copian: con la técnica aprendida se hacen muñecos propios de Lana Rosa.
+3. Los patrones propios y los de los pedidos sí van al repositorio, sin datos del cliente. El Excel de fichas y la lista de mis patrones, no.
+4. Primero se diseña algo que se pueda tejer y después se dibuja: la imagen debe corresponder al patrón. Las fotos de Canva son solo una interpretación.
+5. Cambio de color sencillo: el último lazo del punto anterior, con el color nuevo, sin flechas.
+6. Todo patrón dice que las medidas son aproximadas y trae una vuelta para medir con la regla. Mi muestra: macramé Miratex, aguja 2,5 mm, 10 puntos por 10 vueltas en 4 cm.
+7. No inventes datos: lo que falte va como «pendiente». No digas «probado» si solo se vio en el dibujo.
+8. La foto de un cliente no se guarda ni se envía a Canva o a una inteligencia artificial sin el visto bueno de la abogada.
+9. LAROVA (ERP) queda para después de la feria: no conectes Rosina ni la API allí.
+10. Nada se ve en la web sin mostrarme una foto y tener mi sí. Precios, textos legales, base de datos y Rosina: pregunta siempre.
+11. No se usan Navidad, fechas de santos ni Halloween.
+12. En mi computador: primero me muestras la lista de nombres, cambias solo lo que apruebe, guardas los nombres anteriores y no borras nada.
+13. Háblame con palabras sencillas, una sola pregunta de sí o no a la vez, y termina con la tarea sugerida y el esfuerzo.
+
+LO PENDIENTE
+- Muestra del pie: la estoy tejiendo (pedidos/muneca-lana-rosa/muestra-pie.md). Cuando te mande las fotos con la regla y los minutos, ajusta el pie, pásalo a la muñeca de 15 cm y corrige los segundos por punto.
+- Carpeta F:\Patrones de tejido: otro chat, en la aplicación de mi computador, está cambiando los nombres. Si te mando la tabla, revísala antes de que yo la apruebe.
+- Cuaderno de técnicas: ya está el de muñecas; sigue el de animales.
+- Pedidos: perrito vaquita v3.14, dinosaurio de 30 cm v15 (falta mi aprobación) y papá con bebé v4 (falta tejerlo y confirmar con el cliente).
+- Escoger cuáles de las siete muñecas propias me gustan y tejer una.
+- Más pruebas antes de publicar: piezas tejidas al lado de su 3D, fotos reales y mi celular.
+- El diseñador va en la Academy, visible solo para Jennifer y Sara (temas de Academy y de cuentas).
+- En la Tienda, el cliente sube su foto y ve su amigurumi en 3D. La primera versión no lee la foto con inteligencia artificial. La foto simulada con Canva va después, con la abogada.
+- Antes de publicar: decidir si el repositorio pasa a privado, porque los patrones y el motor están ahí.
+
+SI ALGO TOCA OTRA ÁREA
+Los chats de este proyecto no pueden escribirle al orquestador. Dímelo en una línea, lista para copiar, y yo se la pego.
+
+AL TERMINAR CADA TAREA
+Anota en diseno-patrones.md, en tu renglón de estado-actual.md (máximo 3 líneas) y en tu sección de PENDIENTES.md. Las notas internas se publican sin preguntarme.
+
+PARA EMPEZAR
+Dime en máximo 8 líneas en qué vamos y pregúntame si ya terminé la muestra del pie.
+```
 
 ## Bitácora
 - 19-dic-2026: chat creado; archivo, índice y sección de `PENDIENTES.md`. Primera pregunta a Jennifer: su muestra habitual (lana, aguja, puntos en 10 cm). Faltan: abreviaturas preferidas, 2-3 piezas propias de ejemplo (fotos y vueltas), plan de la etapa 1 y su sí.
