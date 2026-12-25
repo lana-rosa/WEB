@@ -1,6 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
+// v91 (25-dic-2026; Jennifer dio el sí): nucleo.ts refuerza RECORDATORIO_TARJETAS (máximo 3 productos con código) y arma tarjetas por nombre si el modelo no escribe códigos. Desplegada solo nucleo.ts (Supabase v94); este comentario no está en lo desplegado.
 // v90 (25-dic-2026; pedido de Jennifer): recordatorio de precios: el precio de cada amigurumi es por cada muñeco.
 // v89 (14-dic-2026; aviso «Datos delicados de tus clientas» ya publicado): GUIA_AGENDA explica ese aviso en «Medidas y gustos». Incluye la v88 (íconos del menú de secciones). Desplegada (Supabase v92, 16-dic-2026; solo cambia este comentario respecto a lo desplegado).
 // v88 (14-dic-2026; Jennifer dio el sí; va dentro de la v89, desplegada): GUIA_AGENDA describe los íconos nuevos del menú de secciones.

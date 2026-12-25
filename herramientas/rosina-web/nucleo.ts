@@ -74,7 +74,31 @@ export function procesarRespuesta(texto: string, mapa: Map<string, Regalo>): { t
       return "";
     })
     .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[ \t]{2,}/g, " ").trim();
+  // Respaldo (20-dic-2026): si el modelo nombró productos del catálogo pero no escribió códigos, se arman las tarjetas por nombre.
+  if (!productos.length && !sinDato) tarjetasPorNombre(limpio, mapa).forEach((t) => productos.push(t));
   return { texto: limpio, productos, sinDato };
+}
+
+const sinTildes = (t: string) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[*]/g, "").replace(/\s+/g, " ").toLowerCase();
+
+// Busca en el texto los nombres completos de productos del catálogo (sin tildes ni mayúsculas) y devuelve hasta 3, en el orden en que aparecen.
+export function tarjetasPorNombre(texto: string, mapa: Map<string, Regalo>): Tarjeta[] {
+  const t = sinTildes(texto);
+  const halladas: { pos: number; nombre: string; r: Regalo }[] = [];
+  mapa.forEach((r) => {
+    const n = sinTildes(r.nombre).trim();
+    if (n.length < 6) return;
+    const pos = t.indexOf(n);
+    if (pos >= 0) halladas.push({ pos, nombre: n, r });
+  });
+  // Si un nombre es parte de otro más largo que también aparece («Llavero Rosa» dentro de «Llavero Rosa Individual»), se queda el largo.
+  const utiles = halladas.filter((h) => !halladas.some((o) => o !== h && o.nombre.length > h.nombre.length && o.nombre.includes(h.nombre)));
+  const vistos = new Set<string>();
+  const out: Tarjeta[] = [];
+  utiles.sort((x, y) => x.pos - y.pos).forEach((h) => {
+    if (out.length < MAX_TARJETAS && !vistos.has(h.r.id)) { vistos.add(h.r.id); out.push(tarjetaDe(h.r)); }
+  });
+  return out;
 }
 
 // Resumen para el registro de «preguntas sin respuesta»: sin datos personales (correos, teléfonos, direcciones web, cifras largas,
@@ -98,4 +122,5 @@ SIN RESPUESTA: si la pregunta es sobre Lana Rosa pero NO encuentras la respuesta
 export const RECORDATORIO_TARJETAS = `RECORDATORIO FINAL (obligatorio): cada vez que menciones por su nombre un producto concreto de la tienda de amigurumis (llavero, peluche, amigurumi, maceta, flor, bolso, separador…) que esté en el CATÁLOGO ACTUAL, termina tu respuesta con su código entre dobles corchetes, uno por línea, máximo 3 productos. Sin ese código la persona no ve la foto ni el enlace del producto. Ejemplo de cómo debe terminar una respuesta:
 Te recomiendo el Llavero Rosa porque es pequeño y delicado.
 [[T14]]
-No pongas el precio en el texto de un producto que ya muestras con su código.`;
+No pongas el precio en el texto de un producto que ya muestras con su código.
+Cuando la persona pida «llaveros», «peluches», «macetas» u otra categoría, o pregunte qué recomiendas, NO listes todo el catálogo: elige como máximo los 3 productos que mejor le sirvan, nómbralos en una frase corta cada uno y termina con sus 3 códigos [[T..]] (uno por línea). Si hay muchos, di que hay más y ofrece afinar por presupuesto o destinatario. Respuestas de máximo 100 palabras.`;
