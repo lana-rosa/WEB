@@ -1,4 +1,5 @@
 // Prueba de «Ficha y PDF» y del traductor en pantalla, con un Claude simulado. Uso: node probar_ficha.js <carpeta de preparar.sh>/disenador <carpeta de fotos> [cel]
+// FICHA='{"alto":"20"}' llena la ficha de un patrón subido con MIO=1.
 // Otro patrón: PDF=archivo.pdf TRAD=traduccion.txt (texto con @@página). FOTO=foto.jpg para probar las fotos. Los patrones comprados no se guardan en el repositorio.
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path'), http = require('http'), [, , DIR, OUT, cel] = process.argv; let mal = 0; const ok = (c, m) => { if (!c) { mal++; console.log('FALLA', m); } };
 const EJ = 'Bear pattern\nHead\nWith brown yarn\n1r. 6 Sc in magic circle (6)\n2r. 6 INC (12)\n3r. (1Sc, INC) repeat 6 times (18)\n4-6r. Sc in each Sc around (18)\n7r. (1Sc, INVDEC) repeat 6 times (12)\nStuff the head.\nEar, make 2\n1r. 6 Sc in magic circle (6)\n2r. 6 INC (12)\n3r. Sc in each Sc around (12)\n4r. Sc around (12)';
@@ -36,6 +37,7 @@ const TR = process.env.TRAD ? fs.readFileSync(process.env.TRAD, 'utf8') : ET, TI
     await p.click('.tr-l.mal'); await p.fill('.tr-edita', 'V3 (12): 12 pb\nV4 (12): 12 pb'); await p.locator('.tr-edita').blur(); await p.waitForTimeout(350); ok(await p.locator('.tr-l.mal').count() === 0 && await p.locator('.tr-aviso').count() === 0, 'corregida');
     await p.click('#fi-3d'); await p.click('#fi-3d'); ok(/Cabeza, Oreja/.test(await p.textContent('#fi-dice')), 'piezas al 3D: ' + await p.textContent('#fi-dice'));
   }
+  if (process.env.FICHA) for (const [k, v] of Object.entries(JSON.parse(process.env.FICHA))) await p.fill('#fi-' + k, v);
   await p.waitForTimeout(900); await baja(cel ? 'traduccion-cel' : 'traduccion'); const T1 = await p.evaluate(() => Object.keys(window.__datos).filter(k => /lists\/fichas/.test(k)).length); ok(T1 === 2, 'dos fichas en la cuenta: ' + T1);
   await p.click('#tab-patron'); await p.waitForTimeout(500); await foto('patron-3d'); ok(await p.locator('.ver3d').isVisible(), '3D visible'); await p.click('#ir-casa'); await p.waitForTimeout(300); await foto('casa-final');
   ok(antes === await p.evaluate(a => JSON.stringify(JSON.parse(a).map(([k]) => [k, window.__datos[k]])), antes), 'los otros diseños no cambian'); await p.reload(); await p.waitForTimeout(600); await p.locator('.tarj .abre').first().click(); await p.waitForSelector('.tr-pag'); ok((await p.locator('.tr-l').count()) > 5, 'al volver a entrar sigue ahí');
