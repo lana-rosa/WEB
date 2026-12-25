@@ -71,4 +71,18 @@ Texto completo de la regla de GitHub; `.html` en Pages; límite gratis y uso com
 **Copia de prueba:** subida otra vez el 23-dic desde `5fb85fb` (menú sin recuadros). Comparada con la web: 143 direcciones con el mismo estado y contenido (en `/merceria` solo cambia el cuerpo de la redirección, que nadie ve).
 - **Capturas de Metrics de Jennifer (25-dic-2026, últimas 24 h, `lana-rosa-web-agentes`):** 2.040 peticiones (2 % del límite gratis de 100.000), 0 errores; CPU P99 5,2 ms (límite gratis 10 ms). El periodo anterior daría unas 24.600 peticiones y unos 21 ms de CPU P99 (calculado de los porcentajes): alcanza en peticiones; vigilar la CPU los primeros días. Es un solo programa: el límite es de toda la cuenta y también suma `lana-rosa-os-pos` y otros. El plan de la cuenta no se ve en las capturas.
 - **Los 339 «404» de ese día:** casi todos caen en los tres picos de tráfico (7:45 a. m., 4:45 p. m. y 3:00 a. m.), con más peticiones desde Singapur, Seattle, Bombay y Zúrich; parecen robots, sin comprobar porque la captura no muestra direcciones. Revisado el 25-dic: 16 páginas publicadas sin ningún archivo faltante. `/favicon.ico` y `/apple-touch-icon.png` sí dan 404 (las páginas declaran su ícono, pero algunos robots piden esas direcciones): mejora opcional.
-- Falta la captura de DNS.
+- **DNS actual (capturas de Jennifer, 25-dic-2026; 17 de 17 registros; dominio en plan Free). Sirve para volver atrás:**
+
+  | Nombre | Tipo | Contenido | Proxy | ¿Se toca? |
+  |---|---|---|---|---|
+  | @ | A | 185.199.108.153 · 185.199.109.153 · 185.199.110.153 · 185.199.111.153 (4 registros) | Sí | Etapa A no; etapa B sí |
+  | www | CNAME | lana-rosa.github.io | Sí | Etapa A no; etapa B sí |
+  | larova | CNAME | lana-rosa-erp.pages.dev | Sí | **Nunca** (ERP) |
+  | send, rsend | CNAME | send.forge.rmta.net, rsend-sae1.forge.rmta.net | No | **Nunca** (envío de correos, por lo que parece de Resend) |
+  | @ | MX | mx.zoho.com (10), mx2.zoho.com (20), mx3.zoho.com (50) | No | **Nunca** (correo) |
+  | @, _dmarc, resend._domainkey, zmail._domainkey | TXT | SPF y verificación de Zoho, verificación de Google, DMARC, llaves de correo (valores cortados en la captura) | No | **Nunca** |
+
+  - **Etapa A: no cambia ningún registro**, solo las dos rutas. La vuelta atrás escrita sirve tal cual: devolver las rutas; el DNS sigue apuntando a GitHub.
+  - Etapa B: antes, exportar el DNS (botón Export: guarda los valores completos). Vuelta atrás: quitar el dominio propio, volver a crear los 4 A y el CNAME de www con proxy y devolver las rutas; solo sirve mientras GitHub Pages siga publicado.
+  - La verificación de Google está por DNS (TXT): la mudanza no la afecta.
+  - Falta ver Workers Routes completo (puede haber otras rutas además de las dos conocidas).
