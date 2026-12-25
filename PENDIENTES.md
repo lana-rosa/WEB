@@ -397,7 +397,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] **De otros chats, para no perderlo:** producto «Amigurumi personalizado 10 cm» ($65.000) para pagar en línea (Tienda y Mercería; el 23-dic no está en la tienda) y unir Aprende con Academy (chat 7).
 
 - [ ] **Copia de prueba en Cloudflare:** al día desde el 23-dic-2026 con el menú sin recuadros (`5fb85fb`; 143 direcciones comparadas con la web, iguales). Volver a subirla antes del cambio real si la web cambió. La llave vence hacia el 22-ene-2027.
-- [ ] **Mudanza hecha y probada el 25-dic-2026 (sección 11 del plan); falta:** **renovar la llave de Cloudflare antes del 22-ene-2027 o los cambios dejan de llegar a la web**; borrar ruta y registro `ensayo`; hacia el 8-ene, 🔴 decidir la etapa B.
+- [ ] **Mudanza hecha y probada el 25-dic-2026 (sección 11 del plan); falta:** **renovar la llave de Cloudflare antes del 22-ene-2027 o los cambios dejan de llegar a la web**; hacia el 8-ene, 🔴 decidir la etapa B.
 - [ ] **CRM pausado (de otro chat, visto el 25-dic-2026):** el proyecto «Lana Rosa CRM» está inactivo en Supabase y el pedido `LRW-2026-0019-973C` no llegó (`pedidos_web.crm_error`). El pago y el ERP sí quedaron bien. Texto entregado a Jennifer para el Orquestador.
 - [ ] **Medir Search Console el 15-ene-2027:** el chat «Sitio 7» se archiva el 25-dic y su recordatorio puede no llegar: programar uno en el proyecto «Web Lana Rosa»; base para comparar en la sección 10 de la auditoría.
 - [ ] **Medidas que faltan (6 productos, Jennifer las manda):** llaveros de Luffy, medusa y balón de Colombia; macetas margarita y tulipán; separador con gatito. Las agrega al inventario el chat de Tienda y Mercería.
