@@ -171,9 +171,9 @@
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
   var CURVA = []; for (var q = 0; q < 256; q++) CURVA[q] = Math.min(1.06, Math.pow(q / 172, 1.15)); // 172: la luz media del hilo gris con que se dibujó
   function recorte(im, x, y) { tx.clearRect(0, 0, LADO, LADO); tx.drawImage(im, x, y, LADO, LADO, 0, 0, LADO, LADO); return tx.getImageData(0, 0, LADO, LADO); }
-  function tenir(L, i, t, r, g, b) { // tiñe un punto: t = cuánto es hilo; r, g, b = color de hilo ya pesado
+  function tenir(L, i, t, r, g, b, brillo) { // tiñe un punto: t = cuánto es hilo; r, g, b = color de hilo ya pesado
     var r0 = L[i], rub = Math.max(0, r0 - L[i + 1] - 14) * t, c = [r, g, b]; // cachetes: donde el hilo gris salió rosado
-    for (var n = 0; n < 3; n++) { var v = L[i + n]; L[i + n] = v * (1 - t) + c[n] * CURVA[rub ? r0 : v] * (rub && n ? 1 - Math.min(0.42, rub * (n === 1 ? 0.011 : 0.007)) : 1) + t * Math.max(0, v - 115) * 0.3 * (1 - c[n] / 255); } // el último término: brillo del hilo oscuro
+    for (var n = 0; n < 3; n++) { var v = L[i + n]; L[i + n] = v * (1 - t) + c[n] * CURVA[rub ? r0 : v] * (rub && n ? 1 - Math.min(0.42, rub * (n === 1 ? 0.011 : 0.007)) : 1) + t * Math.max(0, v - 115) * (brillo || 0.3) * (1 - c[n] / 255); } // el último término: brillo del hilo oscuro
   }
   function componer(f, l) {
     var ps = partes(f), h = l % HOJAS, j = (l - h) / HOJAS, x = j % 3 * LADO, y = Math.floor(j / 3) * LADO, hs = ps.map(function (p) { return giros[p.k].hojas[h]; });
@@ -190,7 +190,7 @@
       var P = recorte(hs[1][0], x, y).data, Q = recorte(hs[1][1], x, y).data, B = D[n / 3 | 0], cb = n % 3, H = rgb(HEX[f.pelo]);
       for (i = 0; i < P.length; i += 4) {
         var a = P[i + 3] / 255; if (!a || (B[i + cb] && L[i + 3] > 128 && Q[i + 1] > B[i + cb] + 4)) continue;
-        var s = Q[i] / 255 / a; if (s > 1) s = 1; if (s > 0.02) tenir(P, i, s, H[0] * s, H[1] * s, H[2] * s);
+        var s = Q[i] / 255 / a; if (s > 1) s = 1; if (s > 0.02) tenir(P, i, s, H[0] * s, H[1] * s, H[2] * s, 0.12); // menos brillo que la ropa: si no, el negro y el café se ven más claros
         var o = L[i + 3] / 255 * (1 - a), T = a + o; for (z = 0; z < 3; z++) L[i + z] = (P[i + z] * a + L[i + z] * o) / T; L[i + 3] = T * 255;
       }
     }
@@ -234,7 +234,7 @@
   var NATURAL = { piel: ['piel claro', 'beige rosado', 'camel', 'café claro', 'café caramelo', 'café'], pelo: ['negro', 'café', 'café caramelo', 'café claro', 'camel', 'amarillo mostaza', 'naranja caramelo', 'vino rojizo', 'gris claro', 'blanco'] };
   NATURAL.base = NATURAL.dos = NATURAL.pelo.concat('piel claro');
   // dónde se lee cada color, en el cuadro de 500: la guía le pide a la persona acomodar la cara
-  var MIRA = { persona: { cx: 250, cy: 205, rx: 82, ry: 108, piel: [[-38, 30], [38, 30], [0, 12]], pelo: [[-22, -118], [0, -120], [22, -118]], ropa: [[-45, 190], [0, 200], [45, 190]] },
+  var MIRA = { persona: { cx: 250, cy: 205, rx: 82, ry: 108, piel: [[-38, 30], [38, 30], [0, 12]], ropa: [[-45, 190], [0, 200], [45, 190]] },
     mascota: { cx: 250, cy: 205, rx: 108, ry: 108, base: [[0, 165], [-25, 175], [25, 175]], dos: [[-108, 0], [108, 0], [-100, 30], [100, 30]] } };
   function lab(h) { var c = (typeof h === 'string' ? rgb(h) : h).map(function (v) { v /= 255; return v > 0.04045 ? Math.pow((v + 0.055) / 1.055, 2.4) : v / 12.92; });
     var f = [0.4124 * c[0] + 0.3576 * c[1] + 0.1805 * c[2], 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], 0.0193 * c[0] + 0.1192 * c[1] + 0.9505 * c[2]].map(function (v, i) { v /= [0.9505, 1, 1.089][i]; return v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116; });
@@ -252,11 +252,24 @@
     var a = [[], [], []]; pts.forEach(function (p) { var d = fx.getImageData(Math.max(0, Math.min(488, p[0] - 6)), Math.max(0, Math.min(488, p[1] - 6)), 12, 12).data; for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 200) for (var c = 0; c < 3; c++) a[c].push(d[i + c]); });
     return a[0].length ? a.map(function (v) { v.sort(function (x, y) { return x - y; }); return v[v.length >> 1]; }) : null;
   }
+  // El cabello no se lee en un punto: arriba de la frente están el brillo, la frente y el fondo. Se mira toda la franja alrededor del óvalo,
+  // se quita lo que se parece a la piel o al fondo y se toma el tono de base, que es el oscuro, no el del brillo.
+  function leerPelo(m, piel) {
+    var im = fx.getImageData(0, 0, 500, 500).data, P = [], tono = function (x, y) { var i = (Math.round(y) * 500 + Math.round(x)) * 4; return im[i + 3] > 200 ? [im[i], im[i + 1], im[i + 2]] : null; };
+    for (var a = 170; a <= 370; a += 4) for (var k = 1.06; k <= 1.3; k += 0.03) { // de una sien a la otra, pasando por arriba
+      var x = m.cx + m.rx * k * Math.cos(a * Math.PI / 180), y = m.cy + m.ry * k * Math.sin(a * Math.PI / 180), c = x >= 0 && x < 500 && y >= 0 && y < 500 && tono(x, y); if (c) P.push({ c: c, l: lab(c) });
+    }
+    if (!P.length) return null;
+    var fondo = [[14, 14], [486, 14], [14, 90], [486, 90]].map(function (p) { return leer([p]); }).filter(Boolean).map(lab), pl = piel && lab(piel), quita = function (l, f) { var q = l.filter(function (p) { return !f(p); }); return q.length > l.length * 0.15 ? q : l; };
+    var Q = quita(P, function (p) { return pl && dista(p.l, pl) < 13; }); Q = quita(Q, function (p) { return fondo.some(function (f) { return dista(p.l, f) < 9; }); });
+    Q.sort(function (u, v) { return u.l[0] - v.l[0]; }); Q = Q.slice(Math.floor(Q.length * 0.1), Math.max(1, Math.ceil(Q.length * 0.55)));
+    return [0, 1, 2].map(function (i) { var v = Q.map(function (p) { return p.c[i]; }).sort(function (u, w) { return u - w; }); return v[v.length >> 1]; });
+  }
   function ropaDe(f) { var zs = MUN[f.muneco].zonas, a = zs.filter(function (z) { return /^(abrigo|chaqueta)/i.test(z[1]); })[0]; return (a || zs[1])[0]; } // la prenda que más se ve
   function coloresDe(f) {
     if (!foto || (E.quien === 'pareja' && !f.puesta)) return; // en una pareja se espera a que acomode cada cara: antes, el óvalo cae en el fondo
     pintarFoto(true, f); var per = f.clase === 'persona', m = MIRA[f.clase], v = {};
-    (per ? ['piel', 'pelo', 'ropa'] : ['base', 'dos']).forEach(function (z) { v[z] = leer(m[z].map(function (p) { return [m.cx + p[0], m.cy + p[1]]; })); var zz = z === 'ropa' ? ropaDe(f) : z; if (v[z] && !f.fijo[clave(f, zz)]) pinta(f, zz, hiloParecido(v[z], z)); });
+    (per ? ['piel', 'pelo', 'ropa'] : ['base', 'dos']).forEach(function (z) { v[z] = z === 'pelo' ? leerPelo(m, v.piel) : leer(m[z].map(function (p) { return [m.cx + p[0], m.cy + p[1]]; })); var zz = z === 'ropa' ? ropaDe(f) : z; if (v[z] && !f.fijo[clave(f, zz)]) pinta(f, zz, hiloParecido(v[z], z)); });
     if (!per && v.base && v.dos && !f.fijo.manchas) f.manchas = color(f, 'base') === color(f, 'dos') || dista(lab(v.base), lab(v.dos)) < 16 ? 'uno' : 'dos';
   }
   function coloresDeFoto(ev) { if (!foto) return; if (ev) F().puesta = true; coloresDe(F()); pintarFoto(); pintarOpciones(); mostrar(); }
