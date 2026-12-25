@@ -108,7 +108,7 @@ REGLAS QUE NO SE NEGOCIAN
 PENDIENTE
 A. Mudanza a Cloudflare (🔴). Las reglas de GitHub Pages no permiten tiendas. Plan: herramientas/PLAN-MUDANZA-CLOUDFLARE.md. Hay una copia de prueba en https://lanarosa-web-prueba.saralmunoz1301.workers.dev. Falta que yo la revise en el celular y decida el cambio real, que NO está aprobado. En la copia no se compra ni se inicia sesión: está conectada a los datos reales. Volver a subirla antes del cambio, porque es anterior al menú y los colores del 23-dic. La llave vence hacia el 22-ene-2027.
 B. Programa lana-rosa-web-agentes: hoy toda la web pasa por él en Cloudflare. Llena la tabla de precios y entrega las páginas en texto a las inteligencias artificiales. No borrarlo. Respaldo y versión unida a la copia en herramientas/hosting/.
-C. Medir Search Console hacia el 15-ene-2027 y comparar con la sección 10 de la auditoría: https://claude.ai/artifact/ChBh3UUxqHNeSkCuHsQkhF. El recordatorio llega al chat «Sitio 7».
+C. Medir Search Console hacia el 15-ene-2027 y comparar con la sección 10 de la auditoría: https://claude.ai/artifact/ChBh3UUxqHNeSkCuHsQkhF. El recordatorio estaba en el chat «Sitio 7», que se archiva: programa uno aquí.
 D. Abogada y las 31 piezas de personajes: se llaman «Amigurumi de [personaje]…» por decisión mía, sin su respuesta todavía. Cuando responda, ajustar.
 E. Seis medidas que debo dar: llaveros de Luffy, medusa y balón; macetas margarita y tulipán; separador con gatito. Las carga el chat de Tienda y Mercería.
 F. Pruebas mías: una compra real y guardar un favorito desde una página de producto.
