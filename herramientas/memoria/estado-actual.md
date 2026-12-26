@@ -51,4 +51,4 @@
   25-dic: cuaderno de técnicas v2 y fichas v4 en Excel; base cabezona propia v1 (`propios/base-cabezona/`) entregada para tejer, sin probar. Ficha, PDF y traductor ya en su diseñador; falta la primera traducción real. Patrón a muñeco 3D armado: hecho y probado, sin subir; espera su sí.
   Página unida «Tu amigurumi en 3D» (`pagina-unida/`) en su página de prueba, en lugar de «Arma tu muñeco».
   Esperan a Jennifer: probar la página unida en su celular (en pausa plantillas y cabellos en el modo feria), muestra del pie, dinosaurio v15, perrito v3.14, papá y bebé v4, carpeta de patrones de su computador (otro chat).
-  25-dic: estudiados tres patrones propios de animales (cuaderno v3, fichas v5); esperan sus respuestas sobre las cuentas dudosas.
+  25-dic: estudiados tres patrones propios de animales (cuaderno v3, fichas v5); esperan sus respuestas sobre las cuentas dudosas. 26-dic: puntos 3D sin brillo (`hilo3d.js`, aspecto «mate») en prueba con fotos; espera su sí para subirlos.
