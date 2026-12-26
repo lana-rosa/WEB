@@ -24,6 +24,7 @@ let H = fs.readFileSync(path.join(D, 'hilo3d.js'), 'utf8');
 const cambia = (a, b) => { if (H.split(a).length !== 2) throw Error('cambió hilo3d.js: ' + a); H = H.replace(a, b); };
 cambia('mostrarCaras: function (caras)', 'interno: { r: r, escena: escena, grupo: grupo, piso: piso, cam: cam, centro: centro, radio: function () { return radio; } },\n      mostrarCaras: function (caras)');
 cambia('caja.getCenter(centro);', 'if (raiz.CAJA) caja.set(new THREE.Vector3().fromArray(raiz.CAJA[0]), new THREE.Vector3().fromArray(raiz.CAJA[1]));\n      caja.getCenter(centro);'); // todas las capas con el mismo encuadre
+cambia('var sup = mate ? quads.map(', 'var sup = mate ? quads.concat(raiz.APOYO || []).map('); // cejas y pestañas van con el cabello, pero se apoyan en la cabeza
 (async () => {
   if (!pide.length) return lista();
   const { chromium } = require('playwright'), b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
@@ -51,7 +52,8 @@ cambia('caja.getCenter(centro);', 'if (raiz.CAJA) caja.set(new THREE.Vector3().f
         window.ZO = m ? [PELO] : pl.zonas.map((z, i) => hexDe(i));
         const usa = new Set(CA.map(f => f.c)), falta = ZO.filter(z => !usa.has(z)); if (falta.length) throw Error(k + ': zona sin usar ' + falta);
       }
-      if (!window.V) { window.V = LRHilo3D.crear(document.getElementById('c')); V.interno.r.toneMappingExposure = 0.95; }
+      if (!window.V) { window.V = LRHilo3D.crear(document.getElementById('c'), { aspecto: 'mate' }); }
+      window.APOYO = window.TAPA;
       const zq = AN.includes(k) ? 0.96 : 1.12; V.zoom(zq / (window.ZQ || 1)); window.ZQ = zq; // las muñecas dejan más aire alrededor
       return ZO.length;
     }, { k, AN });
@@ -59,13 +61,13 @@ cambia('caja.getCenter(centro);', 'if (raiz.CAJA) caja.set(new THREE.Vector3().f
       const I = V.interno, T = THREE, r = I.r, ID = ['#ff0000', '#00ff00', '#0000ff'], canal = n + (prof ? 1 : 0), G = Math.ceil(canal / 3), lz = document.getElementById('c');
       const nueva = () => { const l = []; for (let h = 0; h < HOJAS; h++) { const c = document.createElement('canvas'); c.width = c.height = LADO * 3; l.push(c.getContext('2d', { willReadFrequently: true })); } return l; };
       const pinta = modo => { // 'luz', número de grupo de zonas, o 'd' (profundidad)
-        const luz = modo === 'luz'; r.toneMapping = luz ? T.ACESFilmicToneMapping : T.NoToneMapping; r.outputEncoding = luz ? T.sRGBEncoding : T.LinearEncoding; I.piso.visible = luz && (!prof || FONDO);
+        const luz = modo === 'luz'; r.toneMapping = T.NoToneMapping; r.outputEncoding = luz ? T.sRGBEncoding : T.LinearEncoding; I.piso.visible = luz && (!prof || FONDO);
         const color = f => { const i = ZO.indexOf(f.c), z = i >= 0; return Object.assign({}, f, { c: luz ? (z ? '#b4b4b4' : f.c) : z && Math.floor(i / 3) === modo ? ID[i % 3] : '#000000' }); };
         if (window.TA) { I.escena.remove(window.TA); window.TA = null; }
         if (TAPA) { // la cabeza se dibuja primero y sin color: solo tapa (y da sombra)
           V.mostrarCaras(TAPA); const t = window.TA = new T.Group(); t.position.copy(I.grupo.position); I.grupo.children.splice(0).forEach(m => { m.parent = null; m.material = m.material.clone(); m.material.colorWrite = false; m.renderOrder = -1; t.add(m); }); I.escena.add(t);
         }
-        V.mostrarCaras(CA.map(color));
+        V.mostrarCaras((luz ? CA : CA.filter(f => f.tipo !== 'rubor' || f.solido)).map(color)); // el rubor tiñe los puntos: no debe tocar las hojas de zonas
         const puro = a => { for (let i = 0; i < a.length; i++) a[i] = a[i] > .25 ? 1 : 0; };
         const D0 = I.cam.position.distanceTo(I.centro), R = I.radio() * 1.25, mat = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { a: { value: D0 - R }, l: { value: 2 * R } }, vertexShader: 'varying float z;void main(){vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nq=modelViewMatrix*q;z=-q.z;gl_Position=projectionMatrix*q;}', fragmentShader: 'varying float z;uniform float a;uniform float l;void main(){gl_FragColor=vec4(vec3(clamp((z-a)/l,0.,1.)),1.);}' });
         if (!luz) I.grupo.children.forEach(m => {
