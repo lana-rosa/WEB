@@ -19,40 +19,61 @@
     var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1);
     return t;
   }
-  function crear(canvas) {
-    var THREE = raiz.THREE;
+  // Aspecto «mate» (26-dic-2026): hilo sin brillo y cada punto separado del vecino. Se pide con crear(canvas, { aspecto: 'mate' }).
+  function texturaHebras(THREE) { // hebras torcidas pintadas en gris claro: multiplica el color del hilo
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var x = c.getContext('2d'), im = x.createImageData(128, 128);
+    for (var j = 0; j < 128; j++) for (var i = 0; i < 128; i++) {
+      var f = (i / 128 * 2 + j / 128 * 3) % 1, g = 205 + 50 * Math.sin(Math.PI * f) - 14 * Math.random(), k = (j * 128 + i) * 4;
+      im.data[k] = im.data[k + 1] = im.data[k + 2] = g; im.data[k + 3] = 255;
+    }
+    x.putImageData(im, 0, 0);
+    var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
+  }
+  function patita(THREE) { // una pata de la V: gordita, más angosta abajo y oscura donde toca al vecino
+    var g = new THREE.SphereGeometry(1, 14, 12), P = g.attributes.position, col = [];
+    for (var i = 0; i < P.count; i++) {
+      var y = P.getY(i), z = P.getZ(i), a = 0.86 + 0.16 * y;
+      var luz = 0.42 + 0.58 * Math.min(1, Math.max(0, (z + 0.12) / 0.72)); luz *= 1 - 0.3 * Math.pow(Math.abs(y), 4);
+      P.setX(i, P.getX(i) * a); col.push(luz, luz, luz);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+  }
+  function crear(canvas, opciones) {
+    var THREE = raiz.THREE, mate = !!(opciones && opciones.aspecto === 'mate');
     var r = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
     r.setPixelRatio(Math.min(2, raiz.devicePixelRatio || 1));
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
     r.outputEncoding = THREE.sRGBEncoding; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
     var escena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 0.1, 500), grupo = new THREE.Group();
     escena.add(grupo);
-    escena.add(new THREE.HemisphereLight(0xfff6f0, 0xc9a3b5, 0.75));
-    var sol = new THREE.DirectionalLight(0xfff1e6, 1.15); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 6; sol.shadow.bias = -0.0008;
+    if (mate) r.toneMapping = THREE.NoToneMapping; // el color del hilo sale como es
+    escena.add(mate ? new THREE.HemisphereLight(0xffffff, 0xcfc6ca, 0.8) : new THREE.HemisphereLight(0xfff6f0, 0xc9a3b5, 0.75));
+    var sol = new THREE.DirectionalLight(mate ? 0xfffaf5 : 0xfff1e6, mate ? 0.56 : 1.15); sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.radius = 6; sol.shadow.bias = -0.0008;
     escena.add(sol); escena.add(sol.target);
-    var relleno = new THREE.DirectionalLight(0xe6ecff, 0.35); escena.add(relleno);
+    var relleno = new THREE.DirectionalLight(0xe6ecff, mate ? 0.14 : 0.35); escena.add(relleno);
     var piso = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.11 }));
     piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; escena.add(piso);
-    var tex = texturaHilo(THREE), esfera = new THREE.SphereGeometry(1, 14, 10);
+    var tex = texturaHilo(THREE), hebras = mate ? texturaHebras(THREE) : null, esfera = new THREE.SphereGeometry(1, 14, 10), pata = mate ? patita(THREE) : esfera;
     var yaw = 0.35, pitch = 0.18, zoom = 1, girando = false, ult = 0, centro = new THREE.Vector3(), radio = 10, arrastre = null;
     var V = function (p) { return new THREE.Vector3(p[0], p[1], p[2]); };
 
-    function limpiar() { while (grupo.children.length) { var m = grupo.children.pop(); if (m.geometry && m.geometry !== esfera) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); if (m.dispose) m.dispose(); } }
+    function limpiar() { while (grupo.children.length) { var m = grupo.children.pop(); if (m.geometry && m.geometry !== esfera && m.geometry !== pata) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); if (m.dispose) m.dispose(); } }
     function construir(caras) {
       limpiar();
       var quads = caras.filter(function (c) { return !c.tipo && c.p.length === 4; });
       // 1) fondo entre puntos: la superficie, más oscura
       var pos = [], col = [], cc = new THREE.Color();
       quads.forEach(function (q) {
-        cc.set(q.c).convertSRGBToLinear(); cc.multiplyScalar(0.62);
+        cc.set(q.c).convertSRGBToLinear(); cc.multiplyScalar(mate ? 0.48 : 0.62);
         [0, 1, 2, 0, 2, 3].forEach(function (k) { pos.push(q.p[k][0], q.p[k][1], q.p[k][2]); col.push(cc.r, cc.g, cc.b); });
       });
       var gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gf.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); gf.computeVertexNormals();
-      var fondo = new THREE.Mesh(gf, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide }));
+      var fondo = new THREE.Mesh(gf, new THREE[mate ? 'MeshLambertMaterial' : 'MeshStandardMaterial'](mate ? { vertexColors: true, side: THREE.DoubleSide } : { vertexColors: true, roughness: 1, side: THREE.DoubleSide }));
       fondo.receiveShadow = true; fondo.castShadow = true; grupo.add(fondo);
       // 2) las dos patitas de cada punto bajo
-      var mat = new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, bumpMap: tex, bumpScale: 0.05 });
-      var inst = new THREE.InstancedMesh(esfera, mat, quads.length * 2); inst.castShadow = true; inst.receiveShadow = true;
+      var mat = mate ? new THREE.MeshLambertMaterial({ vertexColors: true, map: hebras }) : new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, bumpMap: tex, bumpScale: 0.05 });
+      var inst = new THREE.InstancedMesh(pata, mat, quads.length * 2); inst.castShadow = true; inst.receiveShadow = true;
       var m = new THREE.Matrix4(), k = 0, col2 = new THREE.Color();
       quads.forEach(function (q) {
         var p0 = V(q.p[0]), p1 = V(q.p[1]), p2 = V(q.p[2]), p3 = V(q.p[3]);
@@ -64,28 +85,42 @@
         U.normalize(); W.normalize();
         var t = Math.min(w, h);
         [-1, 1].forEach(function (s) {
-          var ang = 0.42, dir = W.clone().multiplyScalar(Math.cos(ang)).add(U.clone().multiplyScalar(s * Math.sin(ang))).normalize();
-          var lado = new THREE.Vector3().crossVectors(N, dir).normalize();
-          var cen = c.clone().add(U.clone().multiplyScalar(s * w * 0.17)).add(N.clone().multiplyScalar(t * 0.16));
-          m.makeBasis(lado.multiplyScalar(w * 0.27), dir.multiplyScalar(h * 0.62), N.clone().multiplyScalar(t * 0.3));
+          var ang = mate ? 0.5 : 0.42, dir = W.clone().multiplyScalar(Math.cos(ang)).add(U.clone().multiplyScalar(s * Math.sin(ang))).normalize();
+          var lado = new THREE.Vector3().crossVectors(N, dir).normalize(); if (mate) lado.negate(); // sin esto las bolitas quedan al revés y se les ve la pared de adentro
+          var cen = c.clone().add(U.clone().multiplyScalar(s * w * (mate ? 0.22 : 0.17))).add(N.clone().multiplyScalar(t * (mate ? 0.1 : 0.16)));
+          m.makeBasis(lado.multiplyScalar(w * (mate ? 0.25 : 0.27)), dir.multiplyScalar(h * (mate ? 0.54 : 0.62)), N.clone().multiplyScalar(t * (mate ? 0.34 : 0.3)));
           m.setPosition(cen); inst.setMatrixAt(k, m);
-          col2.set(q.c).convertSRGBToLinear(); var ruido = 0.93 + 0.1 * (((q.v * 73856093) ^ (q.i * 19349663 + s)) % 100) / 100; col2.multiplyScalar(ruido); inst.setColorAt(k, col2); k++;
+          col2.set(q.c).convertSRGBToLinear(); var ruido = 0.93 + 0.1 * (((q.v * 73856093) ^ (q.i * 19349663 + s)) % 100) / 100; col2.multiplyScalar(ruido); if (mate) { var os = 1 - (0.3 * col2.r + 0.59 * col2.g + 0.11 * col2.b); os = 0.035 * Math.pow(os, 6); col2.r += os; col2.g += os; col2.b += os; } // en hilo negro también se ven los puntos
+          inst.setColorAt(k, col2); k++;
         });
       });
       inst.count = k; inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; grupo.add(inst);
+      // en «mate» los puntos tienen bulto: el bordado, los ojos y el rubor se apoyan encima
+      var sup = mate ? quads.map(function (q) {
+        var a = V(q.p[0]), b = V(q.p[1]), e = V(q.p[2]), d = V(q.p[3]), N = new THREE.Vector3().crossVectors(b.clone().sub(a).add(e).sub(d), d.clone().sub(a).add(e).sub(b)).normalize();
+        if (q.n && N.dot(V(q.n)) < 0) N.negate(); return { c: a.clone().add(b).add(e).add(d).multiplyScalar(0.25), n: N, t: Math.min(a.distanceTo(b), a.distanceTo(d)) };
+      }) : [];
+      function apoya(P, alto) { // sube P hasta quedar a «alto» puntos sobre el tejido más cercano (si está lejos, no lo toca)
+        var mejor = null, md = 1; sup.forEach(function (s) { var d = s.c.distanceToSquared(P); if (d < md) { md = d; mejor = s; } });
+        if (mejor) P.addScaledVector(mejor.n, Math.max(0, mejor.t * alto - P.clone().sub(mejor.c).dot(mejor.n))); return P;
+      }
+      if (mate) caras.forEach(function (x) { // rubor: tiñe los puntos, como polvo sobre el tejido
+        if (x.tipo !== 'rubor' || x.solido) return; var R = V(x.p[0]), cr = new THREE.Color(x.c).convertSRGBToLinear(), n = V(x.n).normalize(), pt = new THREE.Vector3(), ci = new THREE.Color();
+        for (var i = 0; i < k; i++) { inst.getMatrixAt(i, m); pt.setFromMatrixPosition(m).sub(R); var h = pt.dot(n), d = Math.sqrt(Math.max(0, pt.lengthSq() - h * h)) / x.r; if (d > 1.15 || Math.abs(h) > x.r * 0.6) continue; inst.getColorAt(i, ci); ci.lerp(cr, 0.5 * Math.min(1, (1.15 - d) / 0.6)); inst.setColorAt(i, ci); }
+      });
       // 3) ojos y nariz de seguridad, bordados
       caras.forEach(function (x) {
         if (x.tipo === 'bola') {
           var b = new THREE.Mesh(esfera, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.12, metalness: 0.15 }));
-          b.position.copy(V(x.p[0])); b.scale.set(x.r * (x.ancho || 1), x.r, x.r * (x.prof || 1)); b.castShadow = true; grupo.add(b);
+          b.position.copy(mate ? apoya(V(x.p[0]), 0.18) : V(x.p[0])); b.scale.set(x.r * (x.ancho || 1), x.r, x.r * (x.prof || 1)); b.castShadow = true; grupo.add(b);
         } else if ((x.tipo === 'curva' && !x.sombra) || x.tipo === 'linea') {
-          var pts = x.p.map(V); if (pts.length < 2) return;
+          var pts = x.p.map(V); if (pts.length < 2) return; if (mate && x.p.length < 60) pts.forEach(function (P) { apoya(P, 0.62); });
           var tubo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length > 40 ? pts.length * 2 : 16, (x.w || 0.07) * 0.5, 6, false);
           grupo.add(new THREE.Mesh(tubo, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.9 })));
         } else if (x.tipo === 'rubor' && x.solido) { // disco tejido o fieltro: plano, mate y pegado a la pieza
           var ds = new THREE.Mesh(esfera, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.95 }));
           ds.position.copy(V(x.p[0])); ds.lookAt(V(x.p[0]).add(V(x.n))); ds.scale.set(x.r, x.r, x.r * 0.3); grupo.add(ds);
-        } else if (x.tipo === 'rubor') {
+        } else if (x.tipo === 'rubor' && !mate) {
           var d = new THREE.Mesh(new THREE.CircleGeometry(x.r, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), transparent: true, opacity: 0.45, depthWrite: false }));
           d.position.copy(V(x.p[0])); d.lookAt(V(x.p[0]).add(V(x.n))); grupo.add(d);
         }
