@@ -1026,7 +1026,7 @@ function avisoGuiaCopiada(art, p) {
 // Recibos y facturas (8-oct-2026): mis_comprobantes() dice, por pedido, qué recibo se puede descargar y qué facturas electrónicas hay registradas.
 let comprobantes = {};
 const escHtml = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-// Datos del vendedor: los mismos del recibo de venta del ERP. Lana Rosa está en el Régimen Simple de Tributación (SIMPLE): no cobra IVA.
+// Datos del vendedor: los mismos del recibo de venta del ERP. Sara está en el régimen ordinario y no es responsable de IVA (Contabilidad, dic-2026).
 const VENDEDOR = { marca: 'Lana Rosa Crochet', titular: 'Sara Loaiza Muñoz', nit: '1.055.359.694-4', direccion: 'Calle 10 No. 5-37, Villamaría, Caldas', telefono: '320 507 2801', correo: 'contacto@lanarosacrochet.com' };
 function htmlRecibo(r) {
   const fecha = r.fecha ? new Date(r.fecha).toLocaleString('es-CO', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Bogota' }) : '';
@@ -1055,7 +1055,7 @@ function htmlRecibo(r) {
     '<button type="button" onclick="window.print()">Descargar o imprimir (Guardar como PDF)</button>' +
     '<div class="cab"><div class="vend"><h1>' + escHtml(VENDEDOR.marca) + '</h1><strong>' + escHtml(VENDEDOR.titular) + '</strong> — NIT ' + escHtml(VENDEDOR.nit) + '<br>' +
     escHtml(VENDEDOR.direccion) + '<br>Tel. ' + escHtml(VENDEDOR.telefono) + ' · ' + escHtml(VENDEDOR.correo) + '<br>' +
-    '<span class="regimen">Régimen Simple de Tributación (SIMPLE) · No responsable de IVA</span></div>' +
+    '<span class="regimen">Régimen ordinario · No responsable de IVA</span></div>' +
     '<img src="' + location.origin + '/img/logo-lana-rosa.jpg" alt="Lana Rosa Crochet"></div>' +
     '<p class="num">Recibo de venta N.° ' + escHtml(consecutivo) + '</p>' +
     '<div class="meta"><div><strong>Fecha y hora:</strong> ' + escHtml(fecha) + '</div>' +
@@ -1068,7 +1068,7 @@ function htmlRecibo(r) {
     '<tr><td colspan="3">IVA</td><td class="d">$0 (no responsable)</td></tr>' +
     '<tr class="total"><td colspan="3">TOTAL</td><td class="d">' + pesos(r.total) + '</td></tr></tbody></table>' +
     '<p class="nota">' + nota + '</p>' +
-    '<p class="nota">Lana Rosa Crochet pertenece al Régimen Simple de Tributación (SIMPLE) y no es responsable de IVA, por eso este recibo no discrimina impuestos. Cambios y devoluciones: consulta la política en lanarosacrochet.com/politicas.html#cambios.</p>' +
+    '<p class="nota">Lana Rosa Crochet pertenece al régimen ordinario y no es responsable de IVA, por eso este recibo no discrimina impuestos. Cambios y devoluciones: consulta la política en lanarosacrochet.com/politicas.html#cambios.</p>' +
     '<p class="pie">Gracias por tu compra 💗 · lanarosacrochet.com</p></body></html>';
 }
 async function abrirRecibo(ref) {
