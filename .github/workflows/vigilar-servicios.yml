@@ -1,5 +1,7 @@
 # Vigilante de servicios (11-nov-2026): cada 10 minutos revisa que la web responda y, si algo falla dos veces seguidas, avisa por correo a contacto@.
 # Revisa: la página, Rosina (rosina-web), el pago (crear-pago-wompi), el webhook de Wompi y la carga de productos de la tienda.
+# También le hace una consulta de solo lectura al CRM (con su llave pública, sin acceso a ningún dato) para que Supabase no lo pause por inactividad.
+# Quitar la línea del CRM y CRM_KEY cuando se retire el CRM viejo (corte propuesto: 11-ene-2027).
 # No crea pedidos ni gasta Rosina: usa llamadas de solo consulta. Secreto necesario en GitHub → Settings → Secrets → Actions: ALERTA_TOKEN
 # (el mismo valor que el secreto ALERTA_TOKEN de las Edge Functions de Supabase). Si falla, el flujo queda en rojo y GitHub también avisa a quien tenga activados los correos de Actions.
 name: Vigilar servicios
@@ -19,6 +21,7 @@ jobs:
     env:
       SB: https://ngjoognzvehwjtpqwrqe.supabase.co
       KEY: sb_publishable_2TQ_piaHlSMHa79zjmOOXg_6bEwgkKD   # llave pública de Supabase (la misma que usa la web)
+      CRM_KEY: sb_publishable_LLJSOMLvvKRHFe2HwaCG0Q_ajIbeG76   # llave pública del CRM
       ALERTA_TOKEN: ${{ secrets.ALERTA_TOKEN }}
     steps:
       - name: Revisar servicios
@@ -31,6 +34,8 @@ jobs:
             c=$(curl -s -o /tmp/p.txt -w '%{http_code}' -m 20 -X POST -H 'Content-Type: application/json' -H "apikey: $KEY" -d '{"accion":"estado"}' "$SB/functions/v1/crear-pago-wompi") ; { [ "$c" = "200" ] && grep -q '"modo"' /tmp/p.txt; } || echo "Pago (crear-pago-wompi): respondió $c"
             c=$(curl -s -o /tmp/w.txt -w '%{http_code}' -m 20 -X POST -H 'Content-Type: application/json' -d '{}' "$SB/functions/v1/wompi-webhook") ; { [ "$c" = "200" ] || [ "$c" = "400" ] || [ "$c" = "401" ]; } || echo "Webhook de Wompi: respondió $c"
             c=$(curl -s -o /tmp/t.txt -w '%{http_code}' -m 25 -X POST -H 'Content-Type: application/json' -H "apikey: $KEY" -H "Authorization: Bearer $KEY" -d '{}' "$SB/rest/v1/rpc/obtener_tienda_web") ; { [ "$c" = "200" ] && [ "$(wc -c < /tmp/t.txt)" -gt 200 ]; } || echo "Productos de la tienda: respondió $c o vino vacío"
+            # CRM: la respuesta esperada es «permiso denegado» (42501): la base contestó y no entregó nada.
+            c=$(curl -s -o /tmp/c.txt -w '%{http_code}' -m 25 -H "apikey: $CRM_KEY" "https://wcqdkccvtywiutzknskr.supabase.co/rest/v1/clientes?select=id&limit=1") ; grep -q '"42501"' /tmp/c.txt || echo "CRM (base de datos): respondió $c"
           }
           F1=$(revisar)
           if [ -z "$F1" ]; then echo "Todo respondió bien."; exit 0; fi
