@@ -23,13 +23,16 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
     'Fechas y bienestar': 'El calendario del año con todas tus fechas, fechas especiales, diario de tejido y pausas activas.'
   };
 
-  /* Hojas de pago: las de las pestañas que van después de las gratis (se leen del menú de hojas, en su orden) */
+  /* Hojas de pago: las de las pestañas que van después de las gratis (se leen del menú de hojas, en su orden) y las que son pestaña de una de ellas,
+     que no tienen entrada en el menú (Contactos, dentro de Clientas; 26-dic-2026: quedaba abierta sin membresía) */
   function hojasDePago() {
     var lista = [], g = -1;
     document.querySelectorAll('#menu-hojas-lista > *').forEach(function (e) {
       if (e.classList.contains('menu-grupo')) { g++; return; }
       if (e.dataset && e.dataset.hoja && g >= PESTANAS_GRATIS && HOJAS_SIEMPRE_GRATIS.indexOf(e.dataset.hoja) < 0) lista.push({ id: e.dataset.hoja, grupo: e.parentNode.querySelectorAll('.menu-grupo')[g].textContent.trim() });
     });
+    var dentro = window.lrEnMenu || {};
+    Object.keys(dentro).forEach(function (id) { var de = lista.filter(function (h) { return h.id === dentro[id]; })[0]; if (de && HOJAS_SIEMPRE_GRATIS.indexOf(id) < 0) lista.push({ id: id, grupo: de.grupo }); });
     return lista;
   }
   function fecha(iso) { return new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }); }

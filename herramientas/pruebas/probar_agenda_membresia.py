@@ -42,7 +42,9 @@ with sync_playwright() as p:
     T.v('prueba terminada: se bloquean las hojas de pago de las otras 4 pestañas (menos «Ventas y gastos», que es gratis)', sorted(bl) == sorted(PAGAS), sorted(set(PAGAS) ^ set(bl)))
     T.v('prueba terminada: «Ventas y gastos» sigue libre (anotar es gratis, decisión de Jennifer 4-nov-2026)', not pg.evaluate("document.getElementById('fin-movimientos').classList.contains('sin-membresia')"))
     T.v('prueba terminada: las 17 hojas de Inicio, Tablero y Proyectos siguen libres', all(pg.evaluate("(i) => !document.getElementById(i).classList.contains('sin-membresia')", i) for i in GRATIS))
-    T.v('prueba terminada: el menú marca las de pago con 💎', pg.locator('#menu-hojas-lista a.de-pago').count() == len(PAGAS))
+    T.v('prueba terminada: el menú marca las de pago con 💎', pg.locator('#menu-hojas-lista a.de-pago').count() == len(PAGAS) - 1)   # Contactos no tiene entrada propia: es pestaña de Clientas
+    pg.evaluate("window.lrIrAHoja('contactos')"); pg.wait_for_timeout(400)
+    T.v('prueba terminada: Contactos muestra el candado aunque se llegue por enlace o por «Buscar», y no deja escribir', pg.locator('#contactos .candado-pago').is_visible() and not pg.locator('#tabla-contactos').is_visible())
     pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"control-pedidos\"]').click()"); pg.wait_for_timeout(400)
     T.v('una hoja de pago muestra el candado, el botón de planes y oculta sus casillas', pg.locator('#control-pedidos .candado-pago').is_visible() and 'desde $5.000 al mes' in pg.inner_text('#control-pedidos .candado-pago') and not pg.locator('#tabla-pedidos').is_visible())
     pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"proyectos-fila\"]').click(); window.lrIrAHoja('ficha-proyecto')"); pg.wait_for_timeout(400)
@@ -58,7 +60,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"fin-resumen\"]').click()"); pg.wait_for_timeout(300)
     pg.click('#fin-resumen [data-abrir-membresia]'); pg.wait_for_timeout(400)
     T.v('la ventana muestra $5.000 al mes y $45.000 al año', pg.locator('#modal-membresia').is_visible() and '$5.000' in pg.inner_text('#modal-membresia') and '$45.000' in pg.inner_text('#modal-membresia') and 'ahorras $15.000' in pg.inner_text('#modal-membresia'))
-    T.v('dice qué siempre es gratis', 'Inicio, Mi tablero y Mis proyectos' in pg.inner_text('#modal-membresia'))
+    T.v('dice qué siempre es gratis', 'Inicio (con Mi tablero) y Mis proyectos' in pg.inner_text('#modal-membresia'))
     pg.click('#mm-pagar'); pg.wait_for_timeout(400)
     T.v('sin las dos casillas no se paga', not pagos and 'dos casillas' in pg.inner_text('#mm-aviso'), pagos)
     pg.check('#mm-acepto-cond'); pg.check('#mm-acepto-inicio'); pg.check('input[name="mm-plan"][value="mensual"]', force=True)
@@ -70,6 +72,7 @@ with sync_playwright() as p:
     # 4. miembro
     ctx, pg = pagina(b, {'activa': True, 'plan': 'anual', 'vence': iso(200), 'prueba_hasta': iso(-30), 'en_prueba': False})
     T.v('miembro: ninguna hoja bloqueada y la tarjeta dice «membresía activa»', bloqueadas(pg) == [] and 'membresía está activa' in pg.inner_text('#membresia-tarjeta'), (bloqueadas(pg), pg.inner_text('#membresia-tarjeta')))
+    pg.evaluate("window.lrIrAHoja('contactos')"); pg.wait_for_timeout(300); T.v('miembro: Contactos abre sin candado', pg.locator('#tabla-contactos').is_visible() and not pg.locator('#contactos .candado-pago').is_visible()); pg.evaluate("window.lrIrAHoja('panel-agenda')"); pg.wait_for_timeout(300)
     T.v('miembro: el botón dice «Renovar»', pg.inner_text('#membresia-tarjeta button').strip() == 'Renovar'); ctx.close()
 
     # 5. sin saber el estado (error de red): no se bloquea nada
