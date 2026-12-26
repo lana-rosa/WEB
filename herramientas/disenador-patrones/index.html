@@ -366,6 +366,7 @@ main.grid{gap:0;padding:0;max-width:none}
           <div class="chips" id="te-rapidos"></div>
           <div class="campos" style="margin-top:12px">
             <label class="full" for="te-texto">O escríbela tú<input id="te-texto" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="(1 pb, 1 aum) ×6"></label>
+            <div class="full" id="te-esp"><span class="nota" style="margin:0 0 6px;display:block">Puntos especiales: tócalos para ponerlos en tu vuelta</span><div class="chips" role="group" aria-label="Puntos especiales"><button type="button" class="chip min" data-esp="1 piña de 5 pa">Piña</button><button type="button" class="chip min" data-esp="1 popcorn de 5 pa">Popcorn</button><button type="button" class="chip min" data-esp="1 puff de 3">Puff</button><button type="button" class="chip min" data-esp="5 pa en el mismo punto">Abanico</button><button type="button" class="chip min" data-esp="en HT:">Hebra trasera</button><button type="button" class="chip min" data-esp="en HD:">Hebra delantera</button><button type="button" class="chip min" data-esp="en las dos hebras:">Las dos hebras</button></div></div>
             <label for="te-color">Color<span class="conColor"><span class="sw" id="te-sw"></span><select id="te-color"></select></span></label>
             <label for="te-veces">¿Cuántas vueltas así?<input id="te-veces" type="number" inputmode="numeric" min="1" max="60" step="1" value="1"></label>
           </div>
@@ -374,6 +375,7 @@ main.grid{gap:0;padding:0;max-width:none}
           <div class="chips"><button type="button" id="te-poner">Tejer esta vuelta</button><button type="button" class="sec" id="te-quitar">Destejer la última</button><button type="button" class="sec" id="te-cancelar" hidden>Dejarla como estaba</button></div>
           <details><summary>Ayuda y final de la pieza</summary>
             <p class="nota" style="margin-top:0">Dos colores en una vuelta: escribe el color antes de los puntos, <b>blanco 3 pb, negro 2 pb, blanco 7 pb</b>. Para corregir una vuelta, tócala en la lista.</p>
+            <p class="nota">Con relieve: <b>(3 pb, 1 piña de 5 pa) ×6</b>. Cada piña, popcorn o puff cuenta como un punto; el abanico cuenta los puntos que lleva. <b>en HT:</b> vale para todo lo que sigue, hasta que escribas <b>en las dos hebras:</b>. En una pieza cerrada la hebra delantera no se nota por fuera.</p>
             <p class="nota">Para hacer esquinas (cola en zigzag): <b>4 pb, salta 20, 4 pb</b> angosta la pieza y <b>8 pb, 9 cad</b> la alarga. Si una vuelta no se termina, escribe al final <b>deja 4 sin tejer</b>.</p>
             <div class="campos" id="te-tiras-caja" style="margin-top:10px" hidden><label class="full" for="te-tiras">Tiras para amarrar: puntos de cada una (0 = sin tiras)<input id="te-tiras" type="number" inputmode="numeric" min="0" max="120" step="1" value="0"></label></div>
             <div class="chips" id="te-remates">
@@ -707,13 +709,13 @@ function conPintura(it) {
 }
 // Piezas escritas a mano: E.escritas[clave] = {filas:[{o:'1 pb,1 aum', c:'[[2,"id"]]'}], cerrada, plana, nueva}
 const corrido = (l, f) => { const r = []; l.forEach(x => { const u = r[r.length - 1]; if (u && u[1] === x) u[0]++; else r.push([1, x]); }); return f(r); };
-const guardaFila = (f, aId) => ({o: corrido(f.ops, r => r.map(x => x.join(' ')).join(',')), c: corrido(f.col.map(aId), JSON.stringify), ...(f.cad && !f.fila ? {k: f.cad} : {}), ...(f.resto ? {r: f.resto} : {})});
-const abreFila = f => { const ops = [], col = []; f.o.split(',').forEach(x => { const [n, o] = x.split(' '); for (let i = 0; i < +n; i++) ops.push(o); }); JSON.parse(f.c).forEach(([n, id]) => { for (let i = 0; i < n; i++) col.push(id); }); return {ops, col, cad: f.k, resto: f.r}; };
+const guardaFila = (f, aId) => ({o: corrido(f.ops, r => r.map(x => x.join(' ')).join(',')), c: corrido(f.col.map(aId), JSON.stringify), ...(f.cad && !f.fila ? {k: f.cad} : {}), ...(f.resto ? {r: f.resto} : {}), ...(f.heb ? {h: corrido(f.heb, r => r.map(x => x[0] + (x[1] || '-')).join(','))} : {})});
+const abreFila = f => { const ops = [], col = []; f.o.split(',').forEach(x => { const [n, o] = x.split(' '); for (let i = 0; i < +n; i++) ops.push(o); }); JSON.parse(f.c).forEach(([n, id]) => { for (let i = 0; i < n; i++) col.push(id); }); return {ops, col, cad: f.k, resto: f.r, ...(f.h ? {heb: f.h.split(',').flatMap(x => Array(parseInt(x)).fill(x.slice(-1) === '-' ? '' : x.slice(-1)))} : {})}; };
 const escrita = k => (E.escritas || {})[k];
 function conEscrita(it) {
   const w = escrita(it.key); if (!w) return it;
   const filas = w.filas.map(abreFila), mapa = mapaDe([...new Set(filas.flatMap(f => f.col))]), ult = filas.length ? filas[filas.length - 1].col.length : 0;
-  const res = filas.length ? M.desdeVueltas({nombre: it.nombre, plana: w.plana, filas: !!w.ida, tiras: w.tiras || 0, cerrada: w.cerrada && filas.length > 2 && ult <= 12, vueltas: filas.map(f => ({ops: f.ops, cad: f.cad, resto: f.resto, col: f.col.map(etiqueta)}))}, E.muestra) : null;
+  const res = filas.length ? M.desdeVueltas({nombre: it.nombre, plana: w.plana, filas: !!w.ida, tiras: w.tiras || 0, cerrada: w.cerrada && filas.length > 2 && ult <= 12, vueltas: filas.map(f => ({ops: f.ops, cad: f.cad, resto: f.resto, heb: f.heb, col: f.col.map(etiqueta)}))}, E.muestra) : null;
   if (res && w.adentro > 0 && w.adentro < filas.length - 2) res.resumen.adentro = w.adentro;
   return Object.assign({}, it, {res, mapa, error: null, escrita: true});
 }
@@ -933,7 +935,7 @@ function cuentaHilos() { // [{id, h, m, cuanto}] de más a menos usado
   const cuenta = {};
   items().forEach(it => {
     if (!it.res) return;
-    it.res.vueltas.forEach(v => v.col.forEach(c => { const id = it.mapa[c]; if (id) cuenta[id] = (cuenta[id] || 0) + it.cantidad; }));
+    it.res.vueltas.forEach(v => { const mk = M.marcas(v); v.col.forEach((c, i) => { const id = it.mapa[c]; if (id) cuenta[id] = (cuenta[id] || 0) + it.cantidad * (mk ? M.gasto(mk[i]) : 1); }); });
     it.res.vueltas.forEach(v => { const id = v.tira && it.mapa[v.col[0]]; if (id) cuenta[id] += 3 * v.tira * it.cantidad; }); // dos tiras: cadena más pd
   });
   return Object.entries(cuenta).sort((a, b) => b[1] - a[1]).map(([id, pts]) => {
@@ -1043,7 +1045,7 @@ const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franja
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
 function listaVer() {
   return (modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
-    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, cantidad: it.cantidad, escrita: !!it.escrita, w: it.res.anchoPunto, h: it.res.altoVuelta, altos: it.res.vueltas.map(v => v.alto || 1), ovalo: it.res.resumen.ovalo || 0, ...(p => ({cose: p.cose, inicio: p.inicio, mechones: p.mechones || '', cara: p.cara, bordado: p.bordado || '', bordadoColor: p.bordadoColor, puas: p.bordado === 'puas', filasPlanas: !!it.res.resumen.filas}))(!enPlantilla() && E.piezas.find(x => x.id === it.key) || {}), postura: modo !== 'pieza' && !enPlantilla() && E.postura === 'lado' ? 'lado' : '', papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles, it.escrita ? (/^(hojas|orejas|petalos|corona|boton|caparazon|media-bola)/.test(it.papel || '') || it.suelta ? 'suelta' : 'relleno') : false)}))
+    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, cantidad: it.cantidad, escrita: !!it.escrita, w: it.res.anchoPunto, h: it.res.altoVuelta, altos: it.res.vueltas.map(v => v.alto || 1), marcas: it.res.vueltas.map(M.marcas), ovalo: it.res.resumen.ovalo || 0, ...(p => ({cose: p.cose, inicio: p.inicio, mechones: p.mechones || '', cara: p.cara, bordado: p.bordado || '', bordadoColor: p.bordadoColor, puas: p.bordado === 'puas', filasPlanas: !!it.res.resumen.filas}))(!enPlantilla() && E.piezas.find(x => x.id === it.key) || {}), postura: modo !== 'pieza' && !enPlantilla() && E.postura === 'lado' ? 'lado' : '', papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles, it.escrita ? (/^(hojas|orejas|petalos|corona|boton|caparazon|media-bola)/.test(it.papel || '') || it.suelta ? 'suelta' : 'relleno') : false)}))
     .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l);
 }
 // Pata trasera que empieza por la punta del pie y queda abierta: la punta va adelante y el empeine arriba
@@ -1191,6 +1193,12 @@ function revisarTexto() {
   seguroV = null; const t = $('te-texto').value.trim(); if (!t) { diceTejer(''); return; }
   const k = activo().key, v = editando || filasDe(k).length + 1;
   try { const f = leeVuelta(t, antesDe(k, v), $('te-color').value, 0); diceTejer(`Bien: quedan ${nTxt(f.n)}.`, 'bien'); } catch (e) { diceTejer(e.message, 'mal'); }
+}
+// Mete un punto especial donde está el cursor, con su coma si hace falta
+function ponerEspecial(x) {
+  const c = $('te-texto'), v = c.value, p = c.selectionStart == null ? v.length : c.selectionStart, q = c.selectionEnd == null ? p : c.selectionEnd, a = v.slice(0, p).trimEnd(), b = v.slice(q).trimStart();
+  const izq = a + (!a || /[(:]$/.test(a) ? '' : /[,·]$/.test(a) ? ' ' : ', ') + (/:$/.test(a) ? ' ' : '') + x, der = b ? (/^[),]/.test(b) ? '' : /:$/.test(x) ? ' ' : ', ') + b : /:$/.test(x) ? ' ' : '';
+  c.value = izq + der; c.focus(); const fin = izq.length + (/:$/.test(x) && der ? 1 : 0); c.setSelectionRange(fin, fin); revisarTexto();
 }
 function ponerVuelta(txt) {
   const k = activo().key, filas = filasDe(k), color = $('te-color').value; txt = txt.trim();
@@ -1591,6 +1599,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'pe-ver') verPeli();
   else if (t.id === 'te-abrir') abrirTejer();
   else if (['nueva-escrita', 'nueva-filas', 'nueva-pegada'].includes(t.id)) { const q = {id: nuevaId(), nombre: 'Pieza ' + (E.piezas.length + 1), forma: 'bola', ancho: 6, alto: 6, color: hiloDe('blanco', E.linea), cantidad: 1, papel: 'otra', cerrada: false, franjas: [], manchas: []}; E.piezas.push(q); E.activa = E.piezas.length - 1; E.escritas = E.escritas || {}; E.escritas[q.id] = {filas: [], cerrada: false, plana: false, nueva: true}; if (t.id === 'nueva-filas') E.escritas[q.id].ida = true; E.modo = 'libre'; abrirTejer(t.id === 'nueva-pegada'); }
+  else if (t.dataset.esp) ponerEspecial(t.dataset.esp);
   else if (t.dataset.te) ponerVuelta(t.dataset.te);
   else if (t.id === 'te-poner') { const x = $('te-texto').value; if (x.trim() || !seguroV) ponerVuelta(x); else ponerVuelta(seguroV); }
   else if (t.id === 'te-quitar') { filasDe(it.key).pop(); terminarPuesta(it.key, filasDe(it.key).length ? `Destejida. Vas en la V${filasDe(it.key).length}.` : 'Destejida. Empieza otra vez.'); }

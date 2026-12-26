@@ -7,7 +7,7 @@
   var AN = 215.9, AL = 279.4, MX = 18, ABAJO = AL - 20, UTIL = AN - 2 * MX;
   var ROSA = '#E74E96', FUERTE = '#C2337F', SUAVE = '#FBE4EF', CLARO = '#FEF2F7', LILA = '#ECEDFE', TINTA = '#2b2228', GRIS = '#6d5f67', LINEA = '#F1D6E3';
   var MARCA = { nombre: 'Lana Rosa Crochet', web: 'lanarosacrochet.com', correo: 'contacto@lanarosacrochet.com', ig: '@lanarosacrochet', wa: '320 507 2801' };
-  var ABREV = [['am', 'anillo mágico', /\bam\b/], ['cad', 'cadena', /\bcad\b/], ['pd', 'punto deslizado', /\bpd\b/], ['pb', 'punto bajo', /\bpb\b/], ['mpa', 'medio punto alto', /\bmpa\b/], ['pa', 'punto alto', /\bpa\b/], ['pad', 'punto alto doble', /\bpad\b/], ['aum', 'aumento: dos puntos en el mismo punto', /\baum\b/], ['dism', 'disminución: dos puntos cerrados juntos', /\bdism\b/], ['HD', 'solo la hebra de adelante', /\bHD\b/], ['HT', 'solo la hebra de atrás', /\bHT\b/]];
+  var ABREV = [['am', 'anillo mágico', /\bam\b/], ['cad', 'cadena', /\bcad\b/], ['pd', 'punto deslizado', /\bpd\b/], ['pb', 'punto bajo', /\bpb\b/], ['mpa', 'medio punto alto', /\bmpa\b/], ['pa', 'punto alto', /\bpa\b/], ['pad', 'punto alto doble', /\bpad\b/], ['aum', 'aumento: dos puntos en el mismo punto', /\baum\b/], ['dism', 'disminución: dos puntos cerrados juntos', /\bdism\b/], ['piña', 'varios pa cerrados juntos: un bultico', /piña/], ['popcorn', 'varios pa unidos arriba: una bolita', /popcorn/], ['puff', 'varias lazadas largas cerradas juntas', /puff/], ['HD', 'solo la hebra de adelante', /\bHD\b/], ['HT', 'solo la hebra de atrás', /\bHT\b/]];
   var listo = null;
   function preparar() {
     return listo || (listo = Promise.all([raiz.LRTraductor.cargar('vendor/jspdf.umd.min.js'), raiz.LRTraductor.cargar('vendor/pdf-base.js')]).catch(function (e) { listo = null; throw e; }));
@@ -75,7 +75,7 @@
     },
     abreviaturas: function (todo) {
       var h = this, l = ABREV.filter(function (a) { return a[2].test(todo); }); h.titulo('Abreviaturas', 12); var w = UTIL / 2;
-      l.concat([['V', 'vuelta'], ['(n)', 'puntos al terminar la vuelta']]).forEach(function (a, i) { if (i % 2 === 0) h.cabe(6); var x = MX + (i % 2) * w; h.letra('b', 10.5, FUERTE); h.d.text(a[0], x, h.y + 4); h.letra('n', 10); h.d.text(a[1], x + 13, h.y + 4); if (i % 2) h.y += 6; else if (i === l.length + 1) h.y += 6; }); h.y += 2;
+      l.concat([['V', 'vuelta'], ['(n)', 'puntos al terminar la vuelta']]).forEach(function (a, i) { if (i % 2 === 0) h.cabe(6); var x = MX + (i % 2) * w; h.letra('b', 10.5, FUERTE); h.d.text(a[0], x, h.y + 4); h.letra('n', 10); h.d.text(a[1], x + (a[0].length > 5 ? 19 : 13), h.y + 4); if (i % 2) h.y += 6; else if (i === l.length + 1) h.y += 6; }); h.y += 2;
     },
     pie: function (izq, der) { var d = this.d, n = d.getNumberOfPages(); for (var i = 1; i <= n; i++) { d.setPage(i); this.letra('n', 8.5, GRIS); d.text(limpio(izq), MX, AL - 10); d.text((der ? limpio(der) + '   ·   ' : '') + i + ' de ' + n, AN - MX, AL - 10, { align: 'right' }); } },
     blob: function () { return this.d.output('blob'); }

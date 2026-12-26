@@ -6,6 +6,27 @@
 (function (raiz) {
   'use strict';
   var OPS = { pb: 'pb', sc: 'pb', aum: 'aum', aumento: 'aum', aumentos: 'aum', aumtres: 'aum3', dismtres: 'dism3', inc: 'aum', mpa: 'mpa', hdc: 'mpa', pa: 'pa', dc: 'pa', pad: 'pad', tr: 'pad', pd: 'pd', aummpa: 'aum-mpa', aumpa: 'aum-pa', aumpad: 'aum-pad', salta: 'salta', deja: 'deja', cad: 'cad', cadena: 'cad', cadenas: 'cad', dism: 'dism', dim: 'dism', disminucion: 'dism', disminuciones: 'dism', dec: 'dism' };
+  // Puntos con relieve y varios puntos en el mismo punto. limpiar() los deja como una sola palabra: «zrpinae» = piña de 5, «zjepa» = 5 pa en el mismo punto.
+  function opDe(t) {
+    if (OPS[t]) return OPS[t]; var m = /^zr(pina|puff|popcorn)([b-i]?)$/.exec(t), n = function (l) { return l.charCodeAt(0) - 96; };
+    if (m) return m[1] + (m[2] ? n(m[2]) : ''); m = /^zj([b-i])(pb|mpa|pad|pa)$/.exec(t); if (!m) return null;
+    var k = n(m[1]); return m[2] === 'pb' ? (k === 2 ? 'aum' : 'aum' + k) : 'aum' + (k === 2 ? '' : k) + '-' + m[2];
+  }
+  function letra(n) { n = +n; if (n < 2 || n > 9) throw new Error('En un mismo punto puedo dibujar de 2 a 9 puntos.'); return String.fromCharCode(96 + n); }
+  var NOMBRE_R = { pina: 'pina', mota: 'pina', bobble: 'pina', garbanzo: 'pina', mb: 'pina', bob: 'pina', puff: 'puff', popcorn: 'popcorn', palomita: 'popcorn' };
+  function relieves(t) { // «piña de 5 pa», «2 motas», «puff de 3», «abanico de 5 pa»
+    return t.replace(/\b(?:puntos?\s+)?(pina|mota|bobble|garbanzo|puff|popcorn|palomita)s?\b(?:\s*(?:de\s+(\d)\b(?:\s*(?:pa|pb|mpa|pad|puntos?(?: altos?)?|lazadas?|hebras)\b)?|\(\s*(?:de\s+)?(\d)\s*(?:pa|mpa|pad|lazadas?)\s*\)))?/g, function (_, p, a, b) { a = a || b; return ' zr' + NOMBRE_R[p] + (a ? letra(a) : '') + ' '; })
+      .replace(/\b(?:abanico|concha)s?\b(?:\s*(?:de\s+(\d)\s*(pa|mpa|pad)?\b|\(\s*(?:de\s+)?(\d)\s*(pa|mpa|pad)\s*\)))?/g, function (_, a, p, b, q) { a = a || b; if (!a) throw new Error('Di de cuántos puntos es el abanico, por ejemplo: 5 pa en el mismo punto.'); return ' zj' + letra(a) + (p || q || 'pa') + ' '; });
+  }
+  // Hebra: «en HT: 12 pb» vale para lo que sigue; «12 pb en HT» o «12 pb BLO», solo para lo que va justo antes.
+  function hebras(t) {
+    var re = /(?:\b(?:solo|solamente|tejiendo|tomando|en|por|las?)\s+)*(?:\b(ht|blo|hebras? (?:traseras?|de atras|posterior))\b|\b(hd|flo|hebras? (?:delanteras?|de adelante|frontal))\b|\b(?:(?:dos|ambas) hebras|hebra normal)\b)(?:\s+(?:solamente|unicamente|solo))?\s*[:.\-]?\s*/g;
+    return t.replace(re, function (m, a, b, pos) {
+      var antes = /[a-z)]/.test(t.slice(0, pos)), sigue = /^[\d(a-z\[]/.test(t.slice(pos + m.length)), k = a ? 't' : b ? 'd' : 'n';
+      return ' zh' + k + (sigue || !antes ? '' : 'p') + ' ';
+    });
+  }
+  var HEB = { zht: 'T', zhd: 'D', zhn: '', zhtp: 'T', zhdp: 'D', zhnp: '' };
   var OTROS = { mp: 1, corr: 1, ch: 1 };
   var sinTilde = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
   // Patrones en inglés (abreviaturas de Estados Unidos) -> las nuestras
@@ -40,11 +61,11 @@
       l = l.replace(/^\s*(\d+)(?:\s*[-–]\s*(\d+))?\s*:/, function (_, a, b) { return 'Rnd ' + a + (b ? '-' + b : '') + ': '; });
       // «Switch to skin color»: ese color sigue en las vueltas de abajo hasta el próximo cambio
       var cb = /(?:\bwith|\bsw?h?itc?h?h? to|\bchange to)\s+(?:the\s+)?([a-z]+)(?:\s+colou?r)?\s*[:.,–-]?\s*/i.exec(l); if (cb && /^Rnd/.test(l) && !/^(?:arms?|legs?|sleeves?|the|slst|sl)$/i.test(cb[1])) { tinte = cb[1].toLowerCase(); l = l.replace(cb[0], ' '); }
-      if (tinte) l = l.replace(/^(Rnd [\d-]+:)\s*(?:[-–]\s*)?((?:blo|flo)\b)?\s*(\((\d+)\s*\w*\)\s*$)?/, function (_, a, b, c, n) { return a + ' ' + (n ? n + 'sc (' + n + ')' : ''); }).replace(/^Rnd [\d-]+:/, function (a) { return a + ' ' + tinte + ' '; });
+      if (tinte) l = l.replace(/^(Rnd [\d-]+:)\s*(?:[-–]\s*)?((?:blo|flo)\b)?\s*(\((\d+)\s*\w*\)\s*$)?/, function (_, a, b, c, n) { return a + ' ' + (b ? b + ' ' : '') + (n ? n + 'sc (' + n + ')' : ''); }).replace(/^Rnd [\d-]+:/, function (a) { return a + ' ' + tinte + ' '; });
       l = l.replace(/(\d+)\s*(?:sc|hdc|dc|sl\s?st|slst)\s*\)\s*$/i, '$1)').replace(/(\S)\((\d+)\)\s*$/, '$1 ($2)');
       l = l.replace(/^(Rnd [\d-]+:)\s*(?:\d+\s*rows?\s*)?\((\d+)\)\s*$/, '$1 $2sc ($2)').replace(/\b\d+\s*rows?\s*(?:of\s*)?(?=\d)/gi, '');
       l = l.replace(/(?:make\s*)?\b1\s*ch\s*[-–]?\s*skip\s*1\s*(?:st(?:itch)?)?\b/gi, '1sc').replace(/\b(\d+)\s*sc\s*[-–]?\s*on\s*(?:\d+\s*)?ch\b/gi, '$1sc').replace(/\b(?:make\s*)?(\d+)\s*ch\b(?:\s*from the 2nd)?\s*[-–:]*/gi, '$1ch, ');
-      l = l.replace(/\bmr\b/gi, 'into mr').replace(/\b(?:into|in)\s+into\b/gi, 'into').replace(/\b(?:iss\.?|in same stitch)\s*(?=\d)/gi, '').replace(/\b(?:blo|flo|normal)\b\s*(?:along)?/gi, ' ');
+      l = l.replace(/\bmr\b/gi, 'into mr').replace(/\b(?:into|in)\s+into\b/gi, 'into').replace(/\b(?:iss\.?|in same stitch)\s*(?=\d)/gi, '').replace(/\b(blo|flo)\b\s*(?:along)?/gi, '$1 ').replace(/\bnormal\b\s*(?:along)?/gi, ' ');
       l = l.replace(/\b(\d+)\s*w\b/gi, '$1 aumtres').replace(/\b(\d+)\s*m\b/gi, '$1 dismtres').replace(/\b1?\s*inc in(?:to)? each stitch\b/gi, 'inc').replace(/\bslst\b/gi, 'sl st').replace(/(\d)slst\b/gi, '$1 sl st');
       // brazo tejido con el cuerpo: primero se pasa por los dos a la vez y en la otra vuelta se rodea por fuera
       var br = 0; l = l.replace(/(\d+)\s*sc\s*(?:with|from|only from)\s*(?:the\s*)?(?:arm|sleeve)s?/gi, function (_, n) { n = +n; br = n; if (!brazo || n <= brazo || n > 3 * brazo) return n + 'sc'; var s = n - brazo, o = []; for (var i = 0; i < brazo; i++) o.push(s > brazo ? (i < s - brazo ? '1 aumtres' : '1inc') : (i % 2 === 0 && i / 2 < s) || (s > Math.ceil(brazo / 2) && i % 2 && (i - 1) / 2 < s - Math.ceil(brazo / 2)) ? '1inc' : '1sc'); return o.join(','); });
@@ -62,7 +83,13 @@
     return { t: t, sigue: true };
   }
   function deIngles(t) {
-    return t.replace(/\b(?:into|in|inside)?\s*(?:an?|the)?\s*(?:magic|amigurumi) (?:ring|circle|loop)\b/gi, ' ').replace(/\bflo\s*(?=\d|inc|sc)/gi, '').replace(/(\d)ss\b/gi, '$1sc').replace(/\btr\s*(?:inv)?dec\b/gi, '1 dismtres').replace(/\bon (?:the )?\d+(?:st|nd|rd|th) st(?:itch(?:es)?)?\b/gi, ' ').replace(/\band (?:single )?crochet\b/gi, ' ').replace(/(\d)(sc|hdc|dc|tr|sl|inc|invdec|dec|ch)/gi, '$1 $2').replace(/,?\s*\d+\s*sc\s*\(\s*extra[^)]*\)/gi, ' ').replace(/\(\s*images?[^)]*\)/gi, ' ')
+    t = t.replace(/\(?\s*\b(?:(?:in|into|through|thru|working)\s+)*(?:the\s+)?(back|front) loops?(?: only)?\b\s*\)?/gi, function (_, a) { return /b/i.test(a[0]) ? ' HT ' : ' HD '; })
+      .replace(/\(\s*(?:in\s+)?(blo|flo)\s*\)|\b(?:in\s+)?(blo|flo)\b/gi, function (_, a, b) { return /^b/i.test(a || b) ? ' HT ' : ' HD '; }).replace(/\b(?:in|through) both loops\b/gi, ' en las dos hebras ')
+      .replace(/\b(\d)\s*-?\s*dc[\s-]+(bobble|popcorn|puff)s?\b(?:\s*st(?:itch(?:es)?|s)?\b)?/gi, function (_, n, p) { return ' zr' + NOMBRE_R[p.toLowerCase()] + letra(n) + ' '; })
+      .replace(/\b(bobble|bob|mb|popcorn|puff)s?\b(?:\s*st(?:itch(?:es)?|s)?\b)?(?:\s*\(\s*(\d)\s*-?\s*(?:dc|hdc|loops?)\s*\))?/gi, function (_, p, n) { return ' zr' + NOMBRE_R[p.toLowerCase()] + (n ? letra(n) : '') + ' '; })
+      .replace(/\bshells?\b(?:\s*\(\s*(\d)\s*-?\s*dc\s*\))?/gi, function (_, n) { return n ? ' zj' + letra(n) + 'pa ' : ' abanico '; })
+      .replace(/\b(\d)\s*(hdc|dc|tr)\s+(?:all\s+)?in(?:to)?\s+(?:the\s+)?(?:same|one|next)\s+st(?:itch)?\b/gi, function (_, n, p) { return +n > 1 ? ' zj' + letra(n) + { hdc: 'mpa', dc: 'pa', tr: 'pad' }[p.toLowerCase()] + ' ' : _; });
+    return t.replace(/\b(?:into|in|inside)?\s*(?:an?|the)?\s*(?:magic|amigurumi) (?:ring|circle|loop)\b/gi, ' ').replace(/(\d)ss\b/gi, '$1sc').replace(/\btr\s*(?:inv)?dec\b/gi, '1 dismtres').replace(/\bon (?:the )?\d+(?:st|nd|rd|th) st(?:itch(?:es)?)?\b/gi, ' ').replace(/\band (?:single )?crochet\b/gi, ' ').replace(/(\d)(sc|hdc|dc|tr|sl|inc|invdec|dec|ch)/gi, '$1 $2').replace(/,?\s*\d+\s*sc\s*\(\s*extra[^)]*\)/gi, ' ').replace(/\(\s*images?[^)]*\)/gi, ' ')
       .replace(/\(@(\w+) \+ @(\w+)\)/g, '{$1 + $2}').replace(/\((?![^)]*\b(?:sc|hdc|dc|tr|sl|inc\w*|invdec|dec)\b)[^)]*[a-z][^)]*\)/gi, ' ') // «(nose)» y otras notas
       .replace(/\bsc in each(?: sc| st(?:itch)?)?(?: around)?/gi, 'pb').replace(/\bin (?:a |the )?(?:magic|amigurumi) (?:circle|ring)|\b(?:in|into) mr\b/gi, ' ')
       .replace(/\bch (\d+)\b/gi, '$1 cad').replace(/(\d) ch\b/gi, '$1 cad')
@@ -105,9 +132,9 @@
     }
     return out;
   }
-  function mismoPunto(_, n) { if (n === '2') return ' 1 aum '; if (n === '3') return ' 1 aumtres '; throw new Error('En un mismo punto puedo dibujar 2 pb (1 aum) o 3 pb.'); }
+  function mismoPunto(_, n, p) { return p === 'pb' && n === '2' ? ' 1 aum ' : p === 'pb' && n === '3' ? ' 1 aumtres ' : ' zj' + letra(n) + p + ' '; }
   function limpiar(t) {
-    return sinTilde(String(t).toLowerCase()).replace(/puntos? bajos?/g, 'pb').replace(/(\d+)\s*pb en (?:el|un) mismo punto/g, mismoPunto).replace(/\baum(?:entos?)? de 3\b/g, ' aumtres ').replace(/\b(?:dism|dim)(?:inucion(?:es)?)? de 3\b/g, ' dismtres ').replace(/\baum(?:entos?)? de (mpa|pad|pa)\b/g, ' aum$1 ').replace(/\bsalta(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?/g, ' $1 salta ').replace(/\bdeja(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?(?:\s*sin tejer)?/g, ' $1 deja ').replace(/[×*]/g, ' x ').replace(/puntos? bajos?|p\.\s?b\./g, 'pb')
+    return relieves(hebras(sinTilde(String(t).toLowerCase())).replace(/puntos? bajos?/g, 'pb').replace(/(\d+)\s*(pb|mpa|pad|pa) en (?:el mismo|un mismo|un solo) punto/g, mismoPunto)).replace(/\baum(?:entos?)? de 3\b/g, ' aumtres ').replace(/\b(?:dism|dim)(?:inucion(?:es)?)? de 3\b/g, ' dismtres ').replace(/\baum(?:entos?)? de (mpa|pad|pa)\b/g, ' aum$1 ').replace(/\bsalta(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?/g, ' $1 salta ').replace(/\bdeja(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?(?:\s*sin tejer)?/g, ' $1 deja ').replace(/[×*]/g, ' x ').replace(/puntos? bajos?|p\.\s?b\./g, 'pb')
       .replace(/\ben (un |el )?(anillo magico|anillo|am)\b/g, ' ').replace(/\ben (cada punto|toda la vuelta|toda volta)\b/g, ' ')
       .replace(/\)\s*(\d+)\s*veces\b/g, ') x $1').replace(/\b(repetir|repite|veces)\b/g, ' ').replace(/(\d)([a-z])/g, '$1 $2').replace(/\bx(\d)/g, 'x $1').replace(/\[/g, '(').replace(/\]/g, ')');
   }
@@ -149,17 +176,22 @@
     function numero() { return /^\d+$/.test(toks[p] || '') ? +toks[p++] : null; }
     function colorDe(ps) {
       var n = ps.join(' '), id = buscar ? buscar(n) : n;
-      if (OTROS[ps[0]]) throw new Error('Dibujo pb, mpa, pa, pad, pd, aum y dism; no «' + ps[0] + '».');
+      if (OTROS[ps[0]]) throw new Error('Dibujo pb, mpa, pa, pad, pd, aum, dism, piña, puff y popcorn; no «' + ps[0] + '».');
       if (!id) throw new Error('No entiendo «' + n + '». Si es un color, escríbelo como sale en la lista de hilos.');
       return id;
     }
-    function palabras() { var a = []; while (p < toks.length && /^[a-zñ]/.test(toks[p]) && !OPS[toks[p]] && toks[p] !== 'x') a.push(toks[p++]); return a; }
+    function palabras() { var a = []; while (p < toks.length && /^[a-zñ]/.test(toks[p]) && !opDe(toks[p]) && HEB[toks[p]] == null && toks[p] !== 'x') a.push(toks[p++]); return a; }
     function veces(k) { if (toks[p] === 'x') { p++; var v = numero(); if (!v) throw new Error('Después de la × falta el número de veces.'); return k * v; } return k; }
     function lista(dentro) {
       var out = [];
       while (p < toks.length) {
         var t = toks[p];
         if (t === ')') { if (!dentro) throw new Error('Sobra un paréntesis de cierre.'); return out; }
+        if (HEB[t] != null) {
+          p++; if (t.length === 3) { out.push({ hb: HEB[t] }); continue; }
+          for (var u = out.length - 1; u >= 0 && (out[u].c || out[u].hb != null); u--); // «12 pb en HT»: vale para lo de justo antes
+          if (u >= 0) out[u].h = HEB[t]; continue;
+        }
         var k = numero(), dada = k !== null;
         if (dada && toks[p] === 'x' && toks[p + 1] === '(') p++; // «6 x (1 pb, 1 aum)»
         t = toks[p];
@@ -167,8 +199,8 @@
           p++; var g = lista(true); if (toks[p] !== ')') throw new Error('Falta cerrar un paréntesis.'); p++;
           var kv = veces(dada ? k : 1); if (kv > 400) throw new Error('Son demasiadas repeticiones.');
           out.push({ g: g, k: kv });
-        } else if (OPS[t]) {
-          p++; var op = OPS[t], dos = null;
+        } else if (opDe(t)) {
+          p++; var op = opDe(t), dos = null;
           if (op === 'aum' && toks[p] === '(') { // aum (negro + blanco)
             var q = p; p++; var a = palabras();
             if (a.length && toks[p] === '+') { p++; var b = palabras(); if (toks[p] !== ')') throw new Error('Falta cerrar un paréntesis.'); p++; dos = [colorDe(a), colorDe(b)]; } else p = q;
@@ -185,20 +217,20 @@
       }
       return out;
     }
-    var arbol = lista(false), ops = [], col = [], act = color, usa = 0, resto = 0, ptos = arbol.filter(function (x) { return !x.c; });
+    var arbol = lista(false), ops = [], col = [], heb = [], actH = '', act = color, usa = 0, resto = 0, ptos = arbol.filter(function (x) { return !x.c && x.hb == null; });
     if (ptos.length === 1 && (ptos[0].op === 'pb' || ptos[0].op === 'aum') && ptos[0].solo && ptos[0].k === 1 && prev) ptos[0].k = prev; // «pb» solo = toda la vuelta
-    (function correr(l) {
+    (function correr(l, fija) {
       l.forEach(function (x) {
         var i;
-        if (x.c) act = x.c;
-        else if (x.g) for (i = 0; i < x.k; i++) correr(x.g);
+        if (x.c) act = x.c; else if (x.hb != null) actH = x.hb;
+        else if (x.g) for (i = 0; i < x.k; i++) correr(x.g, x.h != null ? x.h : fija);
         else for (i = 0; i < x.k; i++) {
           if (ops.length > 1000) throw new Error('Son demasiados puntos.');
           if (x.op === 'deja') { resto++; usa++; continue; }
           if (resto) throw new Error('«Deja sin tejer» va al final de la vuelta.');
           if (x.op === 'cad') { if (filas) throw new Error('En las filas las cadenas solo van al comienzo.'); if (x.k === 1) continue; } // «1 cad» para subir no cuenta
-          ops.push(x.op); usa += x.op === 'dism' ? 2 : x.op === 'dism3' ? 3 : x.op === 'cad' ? 0 : 1;
-          if (x.op === 'salta') ; else if (x.op === 'aum3') col.push(act, act, act); else if (x.op.indexOf('aum') === 0) col.push(x.dos ? x.dos[0] : act, x.dos ? x.dos[1] : act); else col.push(act);
+          ops.push(x.op); heb.push(x.op === 'salta' || x.op === 'cad' ? '' : x.h != null ? x.h : fija != null ? fija : actH); usa += x.op === 'dism' ? 2 : x.op === 'dism3' ? 3 : x.op === 'cad' ? 0 : 1;
+          if (x.op === 'salta') ; else if (x.dos) col.push(x.dos[0], x.dos[1]); else for (var y = 0, ny = +(/^aum(\d)/.exec(x.op) || [])[1] || (x.op.indexOf('aum') === 0 ? 2 : 1); y < ny; y++) col.push(act);
         }
       });
     })(arbol);
@@ -215,7 +247,7 @@
     if (col.length > 400) throw new Error('Quedan más de 400 puntos en la vuelta.');
     if (enc.total != null && enc.total !== col.length) throw new Error('Está escrito que quedan ' + enc.total + ' puntos, pero la cuenta da ' + col.length + '.');
     if (resto && filas) throw new Error('En las filas no se dejan puntos sin tejer.');
-    var sale = { ops: ops, col: col, n: col.length }; if (resto) sale.resto = resto;
+    var sale = { ops: ops, col: col, n: col.length }; if (resto) sale.resto = resto; if (heb.some(Boolean)) sale.heb = heb;
     return sale;
   }
   function leerPatron(texto, color, buscar, filas) {
@@ -264,7 +296,7 @@
       [1, -1].forEach(function (s) {
         var o = p.map(function (a) { return [a[0], a[1], s * g]; });
         if ((s < 0) !== reves) o = [o[3], o[2], o[1], o[0]];
-        q.push({ p: o, c: c, n: [0, 0, s], v: v, i: i });
+        q.push({ p: o, c: c, n: [0, 0, s], v: v, i: i, cara: s });
       });
     }
     res.vueltas.forEach(function (vu, k) {
@@ -313,7 +345,7 @@
           var eo = borde(aro), sd = t.b - eo[0] < eo[1] - t.b ? -1 : 1; tramo(sd < 0 ? eo[0] : eo[1], sd, sd, cu, nue);
         } else if (op === 'dism' || op === 'dism3') { if (op === 'dism3') pos++; t = aro[Math.min(pos + 1, aro.length - 1)]; nue.push({ a: s.a, b: t.b, ba: s.a, bb: t.b, l: s.l }); pos += 2; forma = true; }
         else {
-          var c = op === 'aum3' ? 3 : op.indexOf('aum') === 0 ? 2 : 1; if (c > 1) forma = true;
+          var c = +(/^aum(\d)/.exec(op) || [])[1] || (op.indexOf('aum') === 0 ? 2 : 1); if (c > 1) forma = true;
           for (var j = 0; j < c; j++) { var u0 = s.a + (s.b - s.a) * j / c, u1 = s.a + (s.b - s.a) * (j + 1) / c; nue.push({ a: u0, b: u1, ba: u0, bb: u1, l: s.l }); }
           pos++;
         }
