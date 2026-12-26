@@ -284,7 +284,12 @@
 
   /* ---------- Vista de sección: las hojas de una sección como tarjetas ---------- */
   var POSES = [[/proyect/i, 'gancho'], [/material/i, 'ovillo'], [/emprend/i, 'cartel'], [/finanz/i, 'calculadora'], [/fecha|bienestar/i, 'flor']];   // la pose de Rosina de cada sección
-  var DESC = { 'semana-tejiendo': 'Qué vas a tejer cada día de la semana.' };   // hojas cuyo subtítulo lleva un campo y no sirve como descripción
+  /* 26-dic-2026 (Jennifer: «se ve mucha información»): cada sección abre con lo que más se usa; las otras hojas y las gráficas quedan detrás de un botón */
+  var MAS_USADAS = {
+    'Mis proyectos': ['ficha-proyecto', 'coleccion-patrones', 'mis-ideas', 'semana-tejiendo'],
+    'Mi emprendimiento': ['control-pedidos', 'mis-clientas', 'fin-movimientos', 'catalogo-precios']
+  }, ABIERTAS = {};
+  var DESC = { 'semana-tejiendo': 'Qué vas a tejer cada día de la semana.', 'ficha-proyecto': 'Lo que estás tejiendo y lo que sigue' };   // hojas cuyo subtítulo lleva un campo y no sirve como descripción
   var vista = null;
   function crearVista() {
     vista = txt('section', 'vista-seccion no-imprimir'); vista.id = 'vista-seccion'; vista.hidden = true; vista.setAttribute('aria-labelledby', 'vs-titulo');
@@ -298,23 +303,38 @@
       vista.textContent = '';
       document.querySelectorAll('#agenda .hoja-agenda.abierta').forEach(function (h) { h.classList.remove('abierta'); });
       var cab = txt('div', 'vs-cab'), ct = txt('div', 'vs-cab-t'); var h = txt('h2', '', titulo); h.id = 'vs-titulo'; h.tabIndex = -1; ct.appendChild(h);
-      ct.appendChild(txt('p', '', enlaces.length + (enlaces.length === 1 ? ' hoja' : ' hojas') + '. Toca una para abrirla.')); cab.appendChild(ct);
+      cab.appendChild(ct);
       var pose = POSES.filter(function (x) { return x[0].test(titulo); })[0];
       if (pose) { var im = document.createElement('img'); im.className = 'vs-rosina'; im.src = '/img/agenda/rosina/' + pose[1] + '.webp'; im.alt = ''; im.width = 120; im.height = 120; cab.appendChild(im); }
       vista.appendChild(cab);
-      var db = txt('div', 'vs-dash'); db.setAttribute('role', 'region'); db.setAttribute('aria-label', 'Cómo vas en ' + titulo); vista.appendChild(db);
-      if (window.lrDashboards) window.lrDashboards.pintar(titulo, db);
-      var g = txt('div', 'vs-hojas');
-      enlaces.forEach(function (a) {
-        var id = a.dataset.hoja, src = document.getElementById(id), p = src ? src.querySelector(':scope > header p') : null, bl = src && src.classList.contains('sin-membresia');
+      function filaHoja(a) {
+        var id = a.dataset.hoja, src = document.getElementById(id), corta = document.querySelector('#indice-agenda .atajo[data-ir="' + id + '"] small'), p = corta || (src ? src.querySelector(':scope > header p') : null), bl = src && src.classList.contains('sin-membresia');
         var b = txt('button', 'pn-card vs-hoja' + (bl ? ' bloq' : '')); b.type = 'button';
-        var top = txt('span', 'vs-top'), ic = window.lrIconos && window.lrIconos.hoja ? window.lrIconos.hoja(id, a.textContent) : null;
-        if (ic) { var ins = txt('span', 'vs-ic'); ins.appendChild(ic); top.appendChild(ins); }
-        top.appendChild(txt('b', '', limpio(a.textContent))); b.appendChild(top); if (DESC[id]) b.appendChild(txt('small', '', DESC[id])); else if (p) b.appendChild(txt('small', '', p.textContent));
-        if (bl) b.appendChild(txt('span', 'pn-chip', 'Con membresía'));
-        b.addEventListener('click', function () { ir(id); }); g.appendChild(b);
-      });
-      vista.appendChild(g); vista.hidden = false;
+        var ic = window.lrIconos && window.lrIconos.hoja ? window.lrIconos.hoja(id, a.textContent) : null;
+        if (ic) { var ins = txt('span', 'vs-ic'); ins.appendChild(ic); b.appendChild(ins); }
+        var tx = txt('span', 'vs-tx'); tx.appendChild(txt('b', '', limpio(a.textContent))); if (DESC[id] || p) tx.appendChild(txt('small', '', DESC[id] || p.textContent));
+        if (bl) tx.appendChild(txt('span', 'pn-chip', 'Con membresía'));
+        b.appendChild(tx); b.addEventListener('click', function () { ir(id); }); return b;
+      }
+      function lista(as) { var g = txt('div', 'vs-hojas'); as.forEach(function (a) { g.appendChild(filaHoja(a)); }); return g; }
+      /* botón que muestra u oculta una parte; lo que la persona dejó abierto sigue abierto mientras no recargue */
+      function plegable(clave, abrir, cerrar, caja, alAbrir) {
+        var b = txt('button', 'vs-mas'); b.type = 'button'; b.setAttribute('aria-controls', caja.id);
+        function poner(on) { caja.hidden = !on; b.setAttribute('aria-expanded', String(on)); b.textContent = on ? cerrar : abrir; if (on && alAbrir) alAbrir(); }
+        b.addEventListener('click', function () { var on = caja.hidden; ABIERTAS[clave] = on; poner(on); });
+        poner(!!ABIERTAS[clave]); vista.appendChild(b); vista.appendChild(caja);
+      }
+      var usa = MAS_USADAS[titulo] || [], arriba = usa.map(function (id) { return enlaces.filter(function (a) { return a.dataset.hoja === id; })[0]; }).filter(Boolean), otras = enlaces.filter(function (a) { return arriba.indexOf(a) < 0; });
+      if (!arriba.length || !otras.length) { vista.appendChild(lista(enlaces)); }
+      else {
+        vista.appendChild(txt('h3', 'vs-sub', 'Lo que más se usa')); vista.appendChild(lista(arriba));
+        var go = lista(otras); go.id = 'vs-otras'; plegable(titulo + '|otras', 'Ver las otras ' + otras.length + ' hojas', 'Ver menos hojas', go);
+      }
+      if (window.lrDashboards && window.lrDashboards.hay(titulo)) {
+        var db = txt('div', 'vs-dash'); db.id = 'vs-dash'; db.setAttribute('role', 'region'); db.setAttribute('aria-label', 'Cómo vas en ' + titulo);
+        plegable(titulo + '|dash', 'Ver mis gráficas', 'Ocultar mis gráficas', db, function () { window.lrDashboards.pintar(titulo, db); });
+      }
+      vista.hidden = false;
       var sel = el('selector-hoja'); if (sel) sel.hidden = true;   /* en el teléfono la lista «Hojas de…» queda arriba (3-nov-2026); en pantallas grandes las tarjetas y el menú lateral bastan */
       h.focus({ preventScroll: true });
       if (window.innerWidth < 900) vista.scrollIntoView({ block: 'start' });

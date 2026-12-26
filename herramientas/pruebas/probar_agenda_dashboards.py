@@ -16,7 +16,9 @@ DATOS = {'ag-duena': 'Sara',
                                                   {'id': '3', 't': 'i', 'f': mes_ant.strftime('%Y-%m-%d'), 'v': '300000', 'c': 'Ventas', 'm': 'Efectivo'}]}}
 T = Prueba()
 def seccion(pg, i):
-    pg.evaluate("document.querySelectorAll('.pestana')[%d].click()" % (i - 1 if i >= 2 else i)); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelectorAll('.pestana')[%d].click()" % (i - 1)); pg.wait_for_timeout(400)
+    b = pg.locator('.vs-mas[aria-controls="vs-dash"][aria-expanded="false"]')   # las gráficas van detrás de «Ver mis gráficas» (26-dic-2026)
+    if b.count(): b.click(); pg.wait_for_timeout(300)
     return pg.inner_text('.vs-dash') if pg.locator('.vs-dash').count() else ''
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
@@ -34,27 +36,27 @@ with sync_playwright() as p:
     T.v('Mi emprendimiento: este mes vas mejor ($ 500.000 contra $ 300.000: el total «Ventas» de movimientos manda sobre las fichas más pequeñas)', '$ 500.000 contra $ 300.000' in a, a)
     T.v('Mi emprendimiento: pedidos por estado y por cobrar $ 50.000', 'En proceso · 1' in a and 'Entregado · 1' in a and '$ 50.000' in a, a)
     T.v('Mi emprendimiento: clientas 2, nuevas 1, lo que más vendes', 'Clientas\n2' in a.replace('\n\n', '\n') and 'Nuevas este mes\n1' in a.replace('\n\n', '\n') and 'Osito' in a, a)
-    a = seccion(pg, 5)
+    a = seccion(pg, 4)   # «Mis números» está dentro de Mi emprendimiento
     T.v('Finanzas: ingresos y gastos de 6 meses', 'Lo que entra y lo que sale' in a and pg.locator('.vs-dash svg.gr-svg').count() >= 2, a)
     T.v('Finanzas: este mes te quedan $ 300.000', 'te quedan $ 300.000' in a, a)
     T.v('Finanzas: utilidad por mes también se ve', 'Utilidad de cada mes' in a, a)
-    a = seccion(pg, 6)
+    a = seccion(pg, 5)
     T.v('Fechas y bienestar: fechas por semana, diario y pausas', 'Tus próximas fechas' in a and 'Días anotados este mes\n1' in a.replace('\n\n', '\n') and 'Días con pausas activas\n3' in a.replace('\n\n', '\n'), a)
     T.v('Fechas y bienestar: el ánimo del diario', 'Feliz' in a, a)
     T.v('cada gráfica tiene descripción para lector de pantalla', pg.evaluate("[...document.querySelectorAll('.vs-dash svg')].every(s => s.getAttribute('aria-label'))"))
     T.v('no se imprime', pg.evaluate("getComputedStyle(document.querySelector('.vs-dash')) && true"))
-    T.v('las tarjetas de las hojas siguen debajo del tablero', pg.locator('.vs-hojas .vs-hoja').count() >= 3)
+    T.v('las tarjetas de las hojas siguen a la vista', pg.locator('.vs-hojas .vs-hoja').count() >= 3)
     pg.evaluate("document.getElementById('control-pedidos').classList.add('sin-membresia')"); a = seccion(pg, 4)
     T.v('con la membresía vencida, Mi emprendimiento no muestra su tablero', 'Cómo vas' not in a)
     pg.close()
     pg = abrir(contexto(b, 1280, 900, datos={'ag-duena': 'Sara'}, config_abierta=False), '', 2200, config=False)
-    T.v('sin datos: cada sección explica qué anotar (sin errores)', all(('Cómo vas' in seccion(pg, i)) for i in (2, 3, 4, 5, 6)) and not pg.errs, pg.errs)
+    T.v('sin datos: cada sección explica qué anotar (sin errores)', all(('Cómo vas' in seccion(pg, i)) for i in (2, 3, 4, 5)) and not pg.errs, pg.errs)
     pg.close()
     pg = abrir(contexto(b, 390, 844, datos=DATOS, config_abierta=False), '', 2400, config=False)
     ok = True
-    for i in (2, 3, 4, 5, 6):
+    for i in (2, 3, 4, 5):
         seccion(pg, i); ok = ok and not pg.evaluate("document.documentElement.scrollWidth>innerWidth")
-    T.v('celular: ninguna de las 5 secciones se desborda', ok)
+    T.v('celular: ninguna de las 4 secciones se desborda', ok)
     pg.close()
     ctx = contexto(b, 1280, 900, datos=DATOS, config_abierta=False); ctx.add_init_script("localStorage.setItem('lrAgendaIdioma','en')")
     pg = abrir(ctx, '', 3000, config=False)
