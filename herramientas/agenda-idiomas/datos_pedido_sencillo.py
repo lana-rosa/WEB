@@ -21,9 +21,9 @@ FILAS = [
  ('Agregar proyecto', 'Add project', 'Adicionar projeto'),
  ('¿Para quién?', 'Who is it for?', 'Para quem?'),
  ('¿Para cuándo?', 'When is it due?', 'Para quando?'),
- ('Por tejer', 'To make', 'Para tecer'),
+ ('Por tejer', 'To crochet', 'Para crochetar'),
  ('Terminados', 'Finished', 'Terminados'),
  ('Avances, tiempo tejido, lana y fecha en que lo terminaste', 'Progress, time spent, yarn and the date you finished it', 'Avanços, tempo tecido, lã e a data em que terminou'),
  ('Proyecto guardado.', 'Project saved.', 'Projeto salvo.'),
- ('Escribe qué vas a tejer.', 'Write what you will crochet.', 'Escreva o que você vai tecer.'),
+ ('Escribe qué vas a tejer.', 'Write what you will crochet.', 'Escreva o que você vai crochetar.'),
 ]

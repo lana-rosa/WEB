@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v97 (26-dic-2026; pedido de Jennifer; PENDIENTE de desplegar, solo cuando Proyectos por tejer sencilla esté en la página): GUIA_AGENDA con Proyectos por tejer sencilla («Agregar proyecto» arriba, cuatro casillas, «Más datos», «Listo» y «Terminados»).
+// v97 (26-dic-2026; pedido de Jennifer; Desplegada el 26-dic-2026): GUIA_AGENDA con Proyectos por tejer sencilla («Agregar proyecto» arriba, cuatro casillas, «Más datos», «Listo» y «Terminados»).
 // v96 (26-dic-2026; pedido de Jennifer; Desplegada el 26-dic-2026): GUIA_AGENDA con Mis clientas sencilla («Agregar clienta» arriba, nombre y WhatsApp, «Más datos» y «Listo»).
 // v95 (26-dic-2026; pedido de Jennifer; Desplegada el 26-dic-2026): GUIA_AGENDA con Control de pedidos sencillo («Agregar pedido» arriba, «Por entregar», «Entregados y cancelados», cinco casillas, «Más datos» y «Listo»).
 // v94 (26-dic-2026; pedido de Jennifer; Desplegada el 26-dic-2026): GUIA_AGENDA con el inicio nuevo de Mi panel («¿Qué quieres hacer?», «Lo que viene», «Este mes», «Ver mis gráficas», «Más en Inicio»).
