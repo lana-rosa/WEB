@@ -95,8 +95,9 @@
     if (tit.textContent !== nuevo) tit.textContent = nuevo;
     tit.classList.toggle('vacia', !partes.length);
     var chips = [], cerrada = false;   // [texto, clase]
+    var ev = '';
     if (L.estado) {
-      var ev = valor(tabla, r, L.estado);
+      ev = valor(tabla, r, L.estado);
       if (ev) {
         chips.push([ev, /^(Entregado|Terminado|Despachado)$/.test(ev) ? 'ok' : (/^(En proceso|Tejiendo|Pedido confirmado)$/.test(ev) ? 'curso' : (ev === 'Cancelado' ? 'gris' : ''))]);
         cerrada = (L.cerrados || []).indexOf(ev) >= 0;
@@ -113,7 +114,7 @@
     if (L.extra === 'aguja') chips = chips.concat(chipsAguja(valor(tabla, r, 'material'), valor(tabla, r, 'compra')));
     if (L.extra === 'pedido') {
       var sal = dinero(valor(tabla, r, 'saldo')), tot = dinero(valor(tabla, r, 'totalcompra'));
-      if (tot > 0 && sal > 0 && !cerrada) chips.push(['Debe $' + sal.toLocaleString('es-CO'), 'aviso']);
+      if (tot > 0 && sal > 0 && ev !== 'Cancelado') chips.push(['Debe $' + sal.toLocaleString('es-CO'), 'aviso']);
       else if (tot > 0 && sal <= 0) chips.push(['✓ Pagado', 'ok']);
     }
     if (L.ultimoAvance) {
@@ -149,6 +150,7 @@
       if (abierta) creceFila(tr);
     }
     barraEstado(tabla);
+    document.dispatchEvent(new CustomEvent('fichas-aplicadas', { detail: tabla }));
   }
   /* Barra de abajo (Agregar · Añadir a Google Calendar · Borrar): los botones de Calendar y Borrar actúan sobre la ficha activa (la última que se abrió o tocó) */
   function barraDe(tabla) { var c = T(tabla).cuerpo.closest('.tabla-scroll'); var b = c && c.nextElementSibling; return b && b.classList.contains('ficha-barra') ? b : null; }
@@ -200,6 +202,7 @@
     if (!elegida) { for (r = 1; r <= n; r++) if (!tieneDatos(tabla, r)) { elegida = r; break; } }
     if (!elegida) { var nueva = N.agregarRenglon(tabla); if (nueva) elegida = T(tabla).n; }
     if (!elegida) { limiteLleno(tabla); return; }
+    if (tabla === 'tabla-pedidos') S.abiertas = {};   // al anotar un pedido se cierran los demás
     S.mostradas[elegida] = true; S.abiertas[elegida] = true; S.activa = elegida;
     aplicar(tabla);
     var porDefecto = { 'tabla-clientas': 'desde', 'tabla-aprendi': 'fecha', 'tabla-ideas': 'fecha' }[tabla];
@@ -239,7 +242,9 @@
     var tr = el && el.closest && el.closest('tr.ficha'); if (!tr) return;
     var tabla = tr.closest('tbody').id, r = +tr.dataset.fila, S = est(tabla);
     S.mostradas[r] = true; S.abiertas[r] = true; S.activa = r; aplicar(tabla);
+    el.dispatchEvent(new CustomEvent('ficha-abierta-en', { bubbles: true }));
   }
+  function cerrar(tabla, r) { var S = est(tabla); S.abiertas[r] = false; if (!tieneDatos(tabla, r)) S.mostradas[r] = false; aplicar(tabla); }
 
   function iniciar() {
     Object.keys(LISTAS).forEach(function (tabla) {
@@ -327,7 +332,7 @@
   window.addEventListener('afterprint', function () { setTimeout(function () { aplicarTodo(); document.dispatchEvent(new Event('agenda-guardada')); }, 50); });
 
   window.lrFichas = {
-    LISTAS: LISTAS, agregar: agregar, abrirDe: abrirDe, alGuardar: alGuardar, refrescar: aplicarTodo,
+    LISTAS: LISTAS, agregar: agregar, abrirDe: abrirDe, cerrar: cerrar, alGuardar: alGuardar, refrescar: aplicarTodo,
     reiniciar: function () { estado = {}; aplicarTodo(); }, dinero: dinero
   };
   iniciar();

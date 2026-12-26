@@ -667,7 +667,7 @@ body.dib-bloqueo { overflow: hidden; }
 /* Matriz de Eisenhower en el planeador (23-nov-2026) */
 .pl-vistas { display: inline-flex; gap: 0; margin: 0 0 10px; border: 1.5px solid var(--rosa-medio); border-radius: 12px; overflow: hidden; }
 .pl-ver { font: inherit; font-weight: 700; border: none; background: var(--blanco); color: var(--tinta); padding: 8px 14px; min-height: 40px; cursor: pointer; }
-.pl-ver[aria-pressed="true"] { background: var(--rosa-principal); color: #fff; }
+.pl-ver[aria-pressed="true"] { background: var(--rosa-boton, #C81B6D); color: #fff; }
 .pl-q { font: inherit; font-size: 0.85rem; max-width: 130px; min-height: 40px; border: 1.5px solid var(--rosa-medio); border-radius: 10px; background: var(--blanco); color: var(--tinta); flex: none; }
 .pl-matriz { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .pl-cuadro { border: 1.5px solid var(--rosa-suave); border-radius: 14px; padding: 10px; background: var(--rosa-suave); }

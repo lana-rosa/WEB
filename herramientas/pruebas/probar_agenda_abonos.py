@@ -8,7 +8,7 @@ def guardado(pg):
     for k in ('ag-p1-abono', 'ag-p1-saldo'):
         if k in g: g[k] = g[k].replace(' ', '')
     return g
-def abrir_fichas(pg): pg.evaluate("document.querySelectorAll('#tabla-pedidos tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); })"); pg.wait_for_timeout(500)
+def abrir_fichas(pg): pg.evaluate("document.querySelectorAll('#tabla-pedidos tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); document.querySelectorAll('#tabla-pedidos tr.abierta:not(.con-mas) .pd-mas button').forEach(b => b.click())"); pg.wait_for_timeout(500)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     pg = abrir(contexto(b, 1280, 1000, datos=DATOS, config_abierta=False), 'control-pedidos', 2200, config=False)
