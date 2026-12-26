@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), D = __dirname, OUT = path.join
   for (const f of ['catalogo.js', 'motor.js', 'escrito.js', 'persona-lr.js', 'plantillas-lr.js', 'vendor/three.min.js', 'muneca3d.js', 'visor3d.js', 'propios/base-cabezona/cabezona.js', 'muneco-lr.js', 'plantilla.js', 'hilo3d.js']) await p.addScriptTag({ path: path.join(D, f) });
   const fotos = await p.evaluate(() => {
     const H = LRCatalogo.filter(h => h.marca + '|' + h.linea === 'Miratex|Hilo Macramé'), id = n => H.find(h => h.nombre.toLowerCase() === n).id, hex = i => H.find(h => h.id === i).hex, r = {};
-    const V = LRHilo3D.crear(document.getElementById('c')); V.zoom(1.2);
+    const V = LRHilo3D.crear(document.getElementById('c'), { aspecto: 'mate' }); V.zoom(1.2);
     const foto = (k, caras, y) => { V.mostrar(caras); V.vista(y, 0.1); const c = document.createElement('canvas'); c.width = c.height = 192; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(document.getElementById('c'), 0, 0, 192, 192); r[k] = c.toDataURL('image/webp', 0.82).split(',')[1]; };
     const una = (q, peinado) => { const z = {}; q.zonas.forEach(x => z[x[0]] = id(x[2])); return LRMuneco.piezas({ plantilla: q.id, peinado, alto: 15, pelo: id(q.colorPelo), zonas: z }, hex); };
     LRMuneco.PLANTILLAS.forEach(q => foto('p-' + q.id, una(q, q.pelo), -0.3));

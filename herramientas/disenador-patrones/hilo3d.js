@@ -74,6 +74,7 @@
       // 2) las dos patitas de cada punto bajo
       var mat = mate ? new THREE.MeshLambertMaterial({ vertexColors: true, map: hebras }) : new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, bumpMap: tex, bumpScale: 0.05 });
       var inst = new THREE.InstancedMesh(pata, mat, quads.length * 2); inst.castShadow = true; inst.receiveShadow = true;
+      var bolas = mate ? caras.filter(function (x) { return x.tipo === 'bola'; }).map(function (x) { return { p: V(x.p[0]), r: x.r }; }) : []; // el ojo hunde el tejido: debajo de él no se dibujan puntos, para que no lo tapen
       var m = new THREE.Matrix4(), k = 0, col2 = new THREE.Color();
       quads.forEach(function (q) {
         var p0 = V(q.p[0]), p1 = V(q.p[1]), p2 = V(q.p[2]), p3 = V(q.p[3]);
@@ -88,6 +89,7 @@
           var ang = mate ? 0.5 : 0.42, dir = W.clone().multiplyScalar(Math.cos(ang)).add(U.clone().multiplyScalar(s * Math.sin(ang))).normalize();
           var lado = new THREE.Vector3().crossVectors(N, dir).normalize(); if (mate) lado.negate(); // sin esto las bolitas quedan al revés y se les ve la pared de adentro
           var cen = c.clone().add(U.clone().multiplyScalar(s * w * (mate ? 0.22 : 0.17))).add(N.clone().multiplyScalar(t * (mate ? 0.1 : 0.16)));
+          if (bolas.some(function (o) { return cen.distanceTo(o.p) < o.r + 0.12; })) return;
           m.makeBasis(lado.multiplyScalar(w * (mate ? 0.25 : 0.27)), dir.multiplyScalar(h * (mate ? 0.54 : 0.62)), N.clone().multiplyScalar(t * (mate ? 0.34 : 0.3)));
           m.setPosition(cen); inst.setMatrixAt(k, m);
           col2.set(q.c).convertSRGBToLinear(); var ruido = 0.93 + 0.1 * (((q.v * 73856093) ^ (q.i * 19349663 + s)) % 100) / 100; col2.multiplyScalar(ruido); if (mate) { var os = 1 - (0.3 * col2.r + 0.59 * col2.g + 0.11 * col2.b); os = 0.035 * Math.pow(os, 6); col2.r += os; col2.g += os; col2.b += os; } // en hilo negro también se ven los puntos
@@ -95,7 +97,7 @@
         });
       });
       inst.count = k; inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; grupo.add(inst);
-      // en «mate» los puntos tienen bulto: el bordado, los ojos y el rubor se apoyan encima
+      // en «mate» los puntos tienen bulto: el bordado se apoya encima
       var sup = mate ? quads.map(function (q) {
         var a = V(q.p[0]), b = V(q.p[1]), e = V(q.p[2]), d = V(q.p[3]), N = new THREE.Vector3().crossVectors(b.clone().sub(a).add(e).sub(d), d.clone().sub(a).add(e).sub(b)).normalize();
         if (q.n && N.dot(V(q.n)) < 0) N.negate(); return { c: a.clone().add(b).add(e).add(d).multiplyScalar(0.25), n: N, t: Math.min(a.distanceTo(b), a.distanceTo(d)) };
@@ -112,7 +114,7 @@
       caras.forEach(function (x) {
         if (x.tipo === 'bola') {
           var b = new THREE.Mesh(esfera, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.12, metalness: 0.15 }));
-          b.position.copy(mate ? apoya(V(x.p[0]), 0.18) : V(x.p[0])); b.scale.set(x.r * (x.ancho || 1), x.r, x.r * (x.prof || 1)); b.castShadow = true; grupo.add(b);
+          b.position.copy(V(x.p[0])); b.scale.set(x.r * (x.ancho || 1), x.r, x.r * (x.prof || 1)); b.castShadow = true; grupo.add(b);
         } else if ((x.tipo === 'curva' && !x.sombra) || x.tipo === 'linea') {
           var pts = x.p.map(V); if (pts.length < 2) return; if (mate && x.p.length < 60) pts.forEach(function (P) { apoya(P, 0.62); });
           var tubo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length > 40 ? pts.length * 2 : 16, (x.w || 0.07) * 0.5, 6, false);

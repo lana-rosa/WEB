@@ -8,7 +8,7 @@
   'use strict';
   var raiz = document.getElementById('tu-amigurumi'), LISTA = window.LRListaMunecos;
   if (!raiz || !LISTA) return;
-  var V = '?v=1', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
+  var V = '?v=2', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
   var HILOS = [ // hilo de macramé Miratex (el que usamos para tejer los personalizados)
     ['blanco', '#FBFAF6'], ['piel claro', '#F3D2B8'], ['beige rosado', '#E6C3B4'], ['camel', '#C1915E'], ['café claro', '#A9774F'], ['café caramelo', '#9B5E2E'], ['café', '#6F4A33'],
     ['gris claro', '#C9C9CC'], ['negro', '#232023'], ['amarillo', '#F5D130'], ['amarillo mostaza', '#C99A1E'], ['naranja', '#F08A24'], ['naranja caramelo', '#D9822B'],
@@ -169,17 +169,21 @@
     return g;
   }
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
-  var CURVA = []; for (var q = 0; q < 256; q++) CURVA[q] = Math.min(1.06, Math.pow(q / 172, 1.15)); // 172: la luz media del hilo gris con que se dibujó
+  var CURVA = []; for (var q = 0; q < 256; q++) CURVA[q] = Math.min(1.2, q / 180); // 180: el hilo gris con que se dibujó (#b4b4b4); sin brillo, la luz solo multiplica el color
   function recorte(im, x, y) { tx.clearRect(0, 0, LADO, LADO); tx.drawImage(im, x, y, LADO, LADO, 0, 0, LADO, LADO); return tx.getImageData(0, 0, LADO, LADO); }
-  function tenir(L, i, t, r, g, b, brillo) { // tiñe un punto: t = cuánto es hilo; r, g, b = color de hilo ya pesado
+  function hilo(h) { // color con que se ve tejido: los hilos muy oscuros suben un poco para que se distingan los puntos (igual que hilo3d.js)
+    var c = rgb(h).map(function (v) { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }), s = 0.035 * Math.pow(1 - (0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]), 6);
+    return c.map(function (v) { v += s; return 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055); });
+  }
+  function tenir(L, i, t, r, g, b) { // tiñe un punto: t = cuánto es hilo; r, g, b = color de hilo ya pesado
     var r0 = L[i], rub = Math.max(0, r0 - L[i + 1] - 14) * t, c = [r, g, b]; // cachetes: donde el hilo gris salió rosado
-    for (var n = 0; n < 3; n++) { var v = L[i + n]; L[i + n] = v * (1 - t) + c[n] * CURVA[rub ? r0 : v] * (rub && n ? 1 - Math.min(0.42, rub * (n === 1 ? 0.011 : 0.007)) : 1) + t * Math.max(0, v - 115) * (brillo || 0.3) * (1 - c[n] / 255); } // el último término: brillo del hilo oscuro
+    for (var n = 0; n < 3; n++) { var v = L[i + n]; L[i + n] = v * (1 - t) + c[n] * CURVA[rub ? r0 : v] * (rub && n ? 1 - Math.min(0.42, rub * (n === 1 ? 0.011 : 0.007)) : 1); }
   }
   function componer(f, l) {
     var ps = partes(f), h = l % HOJAS, j = (l - h) / HOJAS, x = j % 3 * LADO, y = Math.floor(j / 3) * LADO, hs = ps.map(function (p) { return giros[p.k].hojas[h]; });
     var base = hs[0].map(function (im) { return recorte(im, x, y); }), luz = base[0], L = luz.data, D = base.slice(1).map(function (d) { return d.data; });
     var C = f.clase === 'mascota' ? [color(f, 'base'), color(f, f.manchas === 'uno' ? 'base' : 'dos'), color(f, f.manchas === 'manchas' ? 'dos' : 'base')] : MUN[f.muneco].zonas.map(function (z) { return color(f, z[0]); });
-    C = C.map(function (c) { return rgb(HEX[c]); }); var n = C.length, i, z;
+    C = C.map(function (c) { return hilo(HEX[c]); }); var n = C.length, i, z;
     for (i = 0; i < L.length; i += 4) {
       if (!L[i + 3]) continue; var t = 0, r = 0, g = 0, b = 0;
       for (z = 0; z < n; z++) { var w = D[z / 3 | 0][i + z % 3]; if (w) { w /= 255; t += w; r += w * C[z][0]; g += w * C[z][1]; b += w * C[z][2]; } }
@@ -187,10 +191,10 @@
       tenir(L, i, t, r, g, b);
     }
     if (hs[1]) { // el cabello va encima donde queda más adelante; si no, lo tapan la ropa o los brazos
-      var P = recorte(hs[1][0], x, y).data, Q = recorte(hs[1][1], x, y).data, B = D[n / 3 | 0], cb = n % 3, H = rgb(HEX[f.pelo]);
+      var P = recorte(hs[1][0], x, y).data, Q = recorte(hs[1][1], x, y).data, B = D[n / 3 | 0], cb = n % 3, H = hilo(HEX[f.pelo]);
       for (i = 0; i < P.length; i += 4) {
         var a = P[i + 3] / 255; if (!a || (B[i + cb] && L[i + 3] > 128 && Q[i + 1] > B[i + cb] + 4)) continue;
-        var s = Q[i] / 255 / a; if (s > 1) s = 1; if (s > 0.02) tenir(P, i, s, H[0] * s, H[1] * s, H[2] * s, 0.12); // menos brillo que la ropa: si no, el negro y el café se ven más claros
+        var s = Q[i] / 255 / a; if (s > 1) s = 1; if (s > 0.02) tenir(P, i, s, H[0] * s, H[1] * s, H[2] * s);
         var o = L[i + 3] / 255 * (1 - a), T = a + o; for (z = 0; z < 3; z++) L[i + z] = (P[i + z] * a + L[i + z] * o) / T; L[i + 3] = T * 255;
       }
     }
