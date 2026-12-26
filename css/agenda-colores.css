@@ -77,7 +77,7 @@ body .pestana img.ic-dibujo { width: 40px; height: 40px; object-fit: contain; fl
 .voz-chip { position: fixed; z-index: 40; min-height: 30px; padding: 4px 12px; border: 1.5px solid var(--rosa-boton, #E01E79); border-radius: 999px; background: #fff; color: var(--rosa-boton, #E01E79); font: 600 .82rem 'Hanken Grotesk', sans-serif; cursor: pointer; box-shadow: 0 4px 12px rgba(200, 27, 109, .18); }
 .voz-chip[aria-pressed="true"] { background: var(--rosa-boton, #E01E79); color: #fff; }
 .tip-teclado { display: none; font-size: .82rem; color: var(--tinta-ayuda, #64646A); }
-@media (pointer: coarse) { .voz-global, #tinta-modo, .voz-estado-global { display: none !important; } .tip-teclado { display: block; flex-basis: 100%; } }
+@media (pointer: coarse) { #tinta-modo, .voz-estado-global { display: none !important; } .tip-teclado { display: block; flex-basis: 100%; } }
 @media print { .voz-chip, .tip-teclado { display: none !important; } }
 
 /* Menos espacio debajo de «Imprimir esta hoja» y pie más delgado, del tamaño del logo (1-nov-2026, pedido de Jennifer) */
@@ -174,15 +174,13 @@ html body main#contenido-principal { padding-bottom: 28px !important; }
 /* Buscar: solo la lupa, junto a la lista de hojas (1-nov-2026, pedido de Jennifer) */
 #agenda .fila-hojas { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 #agenda .fila-hojas .selector-hoja { flex: 1 1 auto; min-width: 0; margin: 0; }
-#agenda .boton-lupa { flex: none; width: 48px; height: 48px; border-radius: 16px; border: 1.5px solid #F28FC0; background: #fff; display: grid; place-items: center; cursor: pointer; padding: 0; }
-#agenda .boton-lupa[aria-expanded="true"] { background: #FBE4EF; box-shadow: 0 0 0 2px #E74E96; }
-#agenda .caja-buscar { margin: 0 0 10px; }
-#agenda .caja-buscar .buscar-agenda { width: 100%; }
+#agenda .fila-hojas:has(> .selector-hoja[hidden]), #agenda:has(#panel-agenda.abierta) .fila-hojas { display: none; }   /* sin lista de hojas no queda una franja vacía */
+#agenda .buscar-fijo { margin: 0; }
 @media (max-width: 820px) {
   #agenda .fila-hojas:not(:has(.selector-hoja[hidden])), #agenda .fila-hojas { position: sticky; top: 0; z-index: 25; margin: 0 -4px 8px; padding: 6px 4px 8px; background: rgba(255, 248, 247, 0.96); backdrop-filter: blur(6px); }
   #agenda .fila-hojas .selector-hoja:not([hidden]) { position: static; margin: 0; padding: 0; background: none; backdrop-filter: none; box-shadow: none; }
 }
-@media print { #agenda .fila-hojas, #agenda .caja-buscar { display: none !important; } }
+@media print { #agenda .fila-hojas, .caja-buscar { display: none !important; } }
 
 /* Configuración como hoja aparte (1-nov-2026, pedido de Jennifer): se esconde la agenda y se ordena en tarjetas */
 body.config-sola #agenda, body.config-sola #instalar-agenda { display: none !important; }

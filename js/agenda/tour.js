@@ -1,5 +1,5 @@
 /* Agenda para tejedoras: tutorial de bienvenida (29-oct-2026, pedido de Sara: «cuando alguien ingrese por primera vez le hacemos un tour»; desde el 29-oct se llama «tutorial» en lo que se ve; el archivo, las clases y `?tour=` conservan el nombre técnico).
-   5 pasos cortos (1-nov-2026, antes 8): bienvenida, configuración (nombre, color, copias, Drive y Calendar), instalar la app, pestañas y hojas, y dictar/lápiz/buscador.
+   5 pasos cortos (1-nov-2026, antes 8): bienvenida, configuración (nombre, color, copias, Drive y Calendar), instalar la app, pestañas y hojas, y el buscador.
    Sale solo la primera vez y solo con la sesión iniciada (se recuerda en `localStorage.lrAgendaTour`) y se repite con «Ver el tour de bienvenida» en Configuración o con `?tour=1`; `?tour=0` lo omite.
    No sale si el navegador es automático (`navigator.webdriver`: las pruebas) salvo con `?tour=1`. Un foco recorta la pantalla alrededor del elemento y una tarjeta explica el paso. */
 (function () {
@@ -9,7 +9,7 @@
     { t: 'Configuración ⚙️', x: 'Aquí pones tu nombre y tu color, y guardas tu agenda: en un archivo, en tu cuenta o en tu Google Drive para verla igual en todos tus aparatos. También puedes conectar Google Calendar. Todo es opcional.', sel: ['#agenda-config'], abrir: true },
     { t: 'Instala la app 📲', x: 'Ábrela desde su propio ícono y también sin internet.\n💻 Computador y Android: «Instalar» en la barra del navegador.\n📱 iPhone: Compartir → «Añadir a pantalla de inicio».', sel: ['#instalar-agenda'] },
     { t: 'Pestañas y hojas 📑', x: 'Al abrir ves «Mi panel» con lo más importante del mes. En el menú (en el celular, la barra de abajo) toca una sección y verás sus hojas.\n💎 7 días gratis con todas las hojas. Después, Mi panel (con Mi tablero) y Mis proyectos siguen gratis; las demás secciones desde $5.000 al mes.', sel: ['#pestanas-agenda'] },
-    { t: 'Escribe como prefieras ✍️', x: '🎤 Dicta con la voz, ✏️ escribe a mano con lápiz o 🔍 busca cualquier texto de tu agenda.\nSi te pierdes, pregúntale a Rosina con el botón de ayuda. ¡Y a tejer!', sel: ['.buscar-fijo'], final: true }
+    { t: 'Encuentra lo que buscas 🔍', x: 'Toca «Buscar» y escribe una hoja, una clienta o un pedido: sale una lista y eliges a dónde ir.\nSi te pierdes, pregúntale a Rosina con el botón de ayuda. ¡Y a tejer!', sel: ['#buscar-lupa'], final: true }
   ];
   var q = new URLSearchParams(location.search).get('tour'), paso = 0, capa, foco, tarjeta, abrioPanel = false, activo = false;
   function haySesion() { try { var t = JSON.parse(localStorage.getItem('sb-ngjoognzvehwjtpqwrqe-auth-token') || 'null'); return !!(t && t.user && t.user.id); } catch (e) { return false; } }   // el tutorial solo sale solo para quien ya entró con su cuenta (1-nov-2026, pedido de Sara)

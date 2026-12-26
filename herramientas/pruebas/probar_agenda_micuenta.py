@@ -20,7 +20,8 @@ with sync_playwright() as p:
     # Dictar solo en computador; Lápiz solo en tabletas y dentro del menú
     for nom, w, h, kw, dic, lap in (('computador', 1280, 800, {}, True, False), ('celular', 390, 844, {'has_touch': True, 'is_mobile': True}, False, False), ('tableta', 820, 1180, {'has_touch': True, 'is_mobile': True}, False, True)):
         pg = abrir(contexto(b, w, h, config_abierta=False, **kw), '', 1800, config=False); pg.click('#mc-boton')
-        T.v('%s: Dictar %s' % (nom, 'visible' if dic else 'oculto'), pg.evaluate("(()=>{const e=document.querySelector('.voz-global');return !!e&&getComputedStyle(e).display!=='none'})()") == dic)
+        T_CHIP = pg.evaluate("(()=>{const e=document.querySelector('.voz-chip');return !!e})()")
+        T.v('%s: sin «Dictar» suelto arriba; el que sale junto a la casilla %s' % (nom, 'existe' if dic else 'no existe'), pg.locator('.voz-global').count() == 0 and T_CHIP == dic)
         T.v('%s: Lápiz en el menú %s y nunca como botón fijo' % (nom, 'sí' if lap else 'no'), pg.evaluate("(()=>{const e=document.getElementById('mc-lapiz');return !!e&&!e.hidden})()") == lap and pg.evaluate("getComputedStyle(document.getElementById('tinta-modo')).display") == 'none')
     b.close()
 T.fin()

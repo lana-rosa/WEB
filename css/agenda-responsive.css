@@ -23,9 +23,9 @@
 #agenda input#ag-semana { font-size: 1rem !important; }
 #agenda small, #agenda .pn-chip, #agenda .ficha-chip, #agenda .dias-pausas span, #agenda .pn-fecha small { font-size: max(12px, 0.78rem); }
 
-@media (max-width: 420px) {
-  body .pestana:not([aria-selected="true"]) .p-corto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  body .pestana[aria-selected="true"] { flex: 2.2 1 0; }
-  body .pestana .p-corto { font-size: .72rem; }
+@media (max-width: 420px) {   /* 26-dic-2026 (Jennifer: «es difícil encontrar las cosas»): los nombres de las 6 secciones se ven siempre, no solo el de la abierta */
+  body .pestana { padding-left: 0; padding-right: 0; }
+  body .pestana .p-corto { font-size: .72rem; letter-spacing: -.01em; }
 }
+@media (max-width: 350px) { body .pestana .p-corto { font-size: .64rem; letter-spacing: -.03em; } }
 #agenda .lista-llevar label { white-space: normal !important; }   /* «Libreta para anotar ventas y pedidos» se cortaba contra el borde en la ficha de ferias */
