@@ -8,7 +8,7 @@ g = lambda pg: json.loads(pg.evaluate("localStorage.getItem('rosinaAgenda')") or
 P = '#tabla-clientas tr.ficha[data-fila="1"] td.cl-perfil'
 def abrir_perfil(ctx, espera=2300):
     pg = abrir(ctx, 'mis-clientas', espera, config=False)
-    pg.evaluate("document.querySelectorAll('#tabla-clientas tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); })"); pg.wait_for_timeout(600)
+    pg.evaluate("document.querySelectorAll('#tabla-clientas tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); document.querySelectorAll('#tabla-clientas tr.abierta:not(.con-mas) .pd-mas button').forEach(b => b.click())"); pg.wait_for_timeout(600)
     pg.click(P + ' summary'); pg.wait_for_timeout(300); return pg
 n = lambda pg: pg.locator('.voz-aviso').count()
 with sync_playwright() as p:
@@ -24,7 +24,7 @@ with sync_playwright() as p:
         if FOT: pg.screenshot(path=FOT + 'aviso-salud-%d.png' % ancho)
         pg.click('.voz-aviso .boton-secundario'); pg.wait_for_timeout(300)
         pg.keyboard.type('90'); pg.wait_for_timeout(700)
-        T.v(tag + '«Ahora no»: se cierra, el campo queda vacío y no se guarda nada', n(pg) == 0 and pg.input_value('#cl-p-1-busto') == '' or n(pg) == 1, (n(pg), pg.input_value('#cl-p-1-busto')))
+        T.v(tag + '«Ahora no»: se cierra, el campo queda vacío y no se guarda nada', n(pg) == 0 and pg.input_value('#cl-p-1-busto') == '', (n(pg), pg.input_value('#cl-p-1-busto')))
         if n(pg): pg.click('.voz-aviso .boton-secundario'); pg.wait_for_timeout(300)
         T.v(tag + 'nada de salud quedó guardado', 'busto' not in g(pg).get('c1', {}), g(pg))
         pg.evaluate("localStorage.removeItem('lrClientaSaludAviso')"); pg.focus('#cl-p-1-cintura'); pg.wait_for_timeout(300)

@@ -192,7 +192,7 @@
   function limiteLleno(tabla) {
     var cuerpo = T(tabla).cuerpo, hoja = cuerpo.closest('.hoja-agenda'); if (!hoja) return;
     var p = hoja.querySelector('.aviso-limite');
-    if (!p) { p = document.createElement('p'); p.className = 'aviso-limite aviso-auto no-imprimir'; p.setAttribute('role', 'status'); var barra = hoja.querySelector('.ficha-barra'); (barra || cuerpo.closest('.tabla-scroll')).insertAdjacentElement('beforebegin', p); }
+    if (!p) { p = document.createElement('p'); p.className = 'aviso-limite aviso-auto no-imprimir'; p.setAttribute('role', 'status'); var barra = hoja.querySelector('.ficha-barra'), arriba = hoja.querySelector('.pd-arriba'); if (arriba) arriba.appendChild(p); else (barra || cuerpo.closest('.tabla-scroll')).insertAdjacentElement('beforebegin', p); }
     p.textContent = 'Esta lista ya tiene 200 fichas, que es el máximo. Descarga una copia en ⚙️ Configuración y borra las fichas que ya no necesites (por ejemplo las de años anteriores) para seguir agregando.';
     clearTimeout(p._t); p._t = setTimeout(function () { if (p.parentNode) p.remove(); }, 12000);
   }
@@ -202,7 +202,7 @@
     if (!elegida) { for (r = 1; r <= n; r++) if (!tieneDatos(tabla, r)) { elegida = r; break; } }
     if (!elegida) { var nueva = N.agregarRenglon(tabla); if (nueva) elegida = T(tabla).n; }
     if (!elegida) { limiteLleno(tabla); return; }
-    if (tabla === 'tabla-pedidos') S.abiertas = {};   // al anotar un pedido se cierran los demás
+    if (LISTAS[tabla].sencilla) S.abiertas = {};   // hojas-sencillas.js: al anotar uno nuevo se cierran los demás
     S.mostradas[elegida] = true; S.abiertas[elegida] = true; S.activa = elegida;
     aplicar(tabla);
     var porDefecto = { 'tabla-clientas': 'desde', 'tabla-aprendi': 'fecha', 'tabla-ideas': 'fecha' }[tabla];
