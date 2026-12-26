@@ -266,7 +266,7 @@
     switch (p.papel) {
       case 'cuerpo-panza': return { g: b.c.g, f: [M(0, 0, 0, 0, b.y0, -b.c.cuello)] };
       case 'patas-4a': case 'patas-4t': // tejidas con el cuerpo: justo debajo, en las cuatro esquinas
-        if (!b || b.tipo !== 'panza') return null; var rp = p.geo.radio, ad = p.papel === 'patas-4a'; return { g: p.geo, f: par(function (s) { return M(0, 0, 0, s * (b.r4 - rp * 0.92), 0, ad ? b.z4 + b.L4 - rp * 1.35 : b.z4 + rp * 1.35, s < 0); }) };
+        if (!b || b.tipo !== 'panza') return null; var rp = p.geo.radio, ad = p.papel === 'patas-4a'; return { g: p.geo, f: par(function (s) { return M(0, 0, 0, s * (b.r4 - rp * 1.3), 0, ad ? b.z4 + b.L4 - rp * 1.7 : b.z4 + rp * 1.7, s < 0); }) };
       case 'mitad-frente': t = tapa(vueltas(p), b.R * 0.62, 0); return { g: t.g, f: [M(-90 * G, 0, 0, 0, b.R, t.alto * 0.92)] };
       case 'mitad-atras': t = tapa(vueltas(p), b.R * 0.95, 0); return { g: p.puas ? puas(t.g) : t.g, f: [M(90 * G, 0, 0, 0, b.R, -t.alto * 0.94)] };
       case 'brazos-frente': if (!b || b.tipo !== 'mitad') return null; return { g: p.geo, f: par(function (s) { return M(-60 * G, 0, 0, s * b.R * 0.62, b.R * 1.62, b.R * 0.26 + p.geo.alto, s < 0); }) };

@@ -550,6 +550,13 @@ main.grid{gap:0;padding:0;max-width:none}
           <label class="check" style="align-self:end"><input id="ca-nariz" type="checkbox"> Nariz y boca</label>
           <label class="check full"><input id="ca-boca" type="checkbox"> Boca ancha bordada</label>
           <label class="check full"><input id="ca-cachetes" type="checkbox"> Cachetes rojos</label>
+          <label for="ca-b-nariz">Nariz bordada<select id="ca-b-nariz"><option value="">Sin bordar</option><option value="triangulo">En triángulo</option><option value="ovalo">En óvalo</option><option value="punta">En la punta de la pieza</option></select></label>
+          <label for="ca-b-narizc">Color de la nariz<select id="ca-b-narizc"></select></label>
+          <label for="ca-b-boca">Boca bordada<select id="ca-b-boca"><option value="">Sin bordar</option><option value="animal">De animalito</option><option value="sonrisa">Sonrisa</option><option value="dientes">Sonrisa con dientes</option></select></label>
+          <label for="ca-b-bocac">Color de la boca<select id="ca-b-bocac"></select></label>
+          <label for="ca-b-cejas">Cejas bordadas<select id="ca-b-cejas"></select></label>
+          <label for="ca-b-blanco">Borde del ojo<select id="ca-b-blanco"></select></label>
+          <label class="check full"><input id="ca-b-pestanas" type="checkbox"> Pestañas bordadas</label>
         </div>
       </details>
       <details id="det-franjas"><summary>Franjas de color (vueltas completas)</summary>
@@ -817,7 +824,7 @@ function conEscrita(it) {
 }
 const itemsBase = items;
 const conUnas = p => /^(patas-(4|pie)|pies)/.test(p.papel);
-const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); if (!p || !it.res || it.res.resumen.filas) return it; const d = [...(p.unas && conUnas(p) ? unasDe(p, it.res) : []), ...(p.cara && /^cabeza/.test(p.papel) ? caraDe(p, it.res) || [] : []), ...(p.bordado ? bordadoDe(p, it.res) : [])]; return d.length ? Object.assign({}, it, {detalles: d}) : it; };
+const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); if (!p || !it.res || it.res.resumen.filas) return it; const d = [...(p.unas && conUnas(p) ? unasDe(p, it.res) : []), ...(p.cara && /^cabeza/.test(p.papel) ? caraDe(p, it.res) || [] : []), ...(p.cara && p.cara.bor ? rostroDe(p, it.res) : []), ...(p.bordado ? bordadoDe(p, it.res) : [])]; return d.length ? Object.assign({}, it, {detalles: d}) : it; };
 let otraMuestra = null; // solo mientras se mide el diseño con la muestra de otro material
 items = () => { const l = itemsBase().map(conEscrita).map(conPintura).map(conCara); return otraMuestra ? l.map(it => it.res ? Object.assign({}, it, {res: TAM.conMuestra(it.res, otraMuestra)}) : it) : l; };
 const activo = () => { const it = items(); return it[Math.min(enPlantilla() ? (E.activaP || 0) : E.activa, it.length - 1)]; };
@@ -873,7 +880,9 @@ function formulario() {
   $('lab-alto').firstChild.textContent = p.forma === 'cilindro' || p.forma === 'cono' || p.forma === 'oreja' ? 'Largo (cm)' : 'Alto (cm)';
   $('mechones').value = p.mechones || ''; $('lab-mechones').hidden = p.papel !== 'peluca';
   $('bordado').value = p.bordado || ''; $('bordado-color').value = p.bordadoColor || '#6b4226'; $('lab-bordado-color').hidden = !p.bordado;
-  const ca = p.cara || {}; $('ca-ojos').value = ca.v || ''; $('ca-mm').value = ca.mm || 10; $('ca-sep').value = ca.sep || 8; $('ca-tipo').value = ca.tipo || ''; $('ca-color').value = ca.color || ''; $('ca-gafas').value = ca.gafas || ''; $('lab-ca-color').hidden = !/tejidos|ovalo/.test(ca.tipo || ''); $('ca-nariz').checked = !!ca.nariz; $('ca-boca').checked = !!ca.boca; $('ca-cachetes').checked = !!ca.cachetes; $('det-cara').hidden = !/^cabeza/.test(p.papel); $('unas').value = p.unas || ''; $('lab-unas').hidden = !conUnas(p);
+  const ca = p.cara || {}; $('ca-ojos').value = ca.v || ''; $('ca-mm').value = ca.mm || 10; $('ca-sep').value = ca.sep || 8; $('ca-tipo').value = ca.tipo || ''; $('ca-color').value = ca.color || ''; $('ca-gafas').value = ca.gafas || ''; $('lab-ca-color').hidden = !/tejidos|ovalo/.test(ca.tipo || ''); $('ca-nariz').checked = !!ca.nariz; $('ca-boca').checked = !!ca.boca; $('ca-cachetes').checked = !!ca.cachetes; $('det-cara').hidden = !/^cabeza/.test(p.papel) && !ca.bor;
+  const bo = ca.bor || {}; $('ca-b-nariz').value = bo.nariz || ''; $('ca-b-boca').value = bo.boca || ''; $('ca-b-pestanas').checked = !!bo.pestanas; $('ca-b-narizc').innerHTML = opcionesBorde(bo.narizColor || '#1d1a1c'); $('ca-b-bocac').innerHTML = opcionesBorde(bo.bocaColor || '#1d1a1c'); $('ca-b-cejas').innerHTML = opcionesBorde(bo.cejas, 'Sin cejas'); $('ca-b-blanco').innerHTML = opcionesBorde(bo.blanco, 'Sin borde');
+  $('unas').value = p.unas || ''; $('lab-unas').hidden = !conUnas(p);
   listas();
 }
 // ---------- color del tejido ----------
@@ -971,6 +980,32 @@ function caraDe(p, res) {
   if (c.cachetes) d.push(...[-1, 1].map(k => ({tipo: 'rubor', v: v + h * 0.9, t: 0.5 + k * s * 1.75, r: mm / 20 * 1.1, solido: true, sale: 0.04, color: '#d9202a'})));
   return d;
 }
+// Bordados del rostro: nariz, boca, cejas, pestañas y borde del ojo. «ab» dice hacia dónde es abajo: en la cabeza que empieza por el hocico, las vueltas suben
+function rostroDe(p, res) {
+  const c = p.cara, b = c.bor, N = res.vueltas.length, lim = v => Math.max(0.1, Math.min(N, v)), pto = v => 1 / (res.vueltas[Math.max(0, Math.min(N, Math.round(v)) - 1)] || {n: 1}).n, d = [];
+  const ab = p.papel === 'cabeza-hocico' ? -1 : 1, v = c.v || Math.round(N / 2), sep = c.sep || 8, mm = c.mm || 10, h = mm / 10 / (4 / E.muestra.v4), a = mm / 10 / (4 / E.muestra.pb4), s = sep / 2; // h y a: alto y ancho del ojo en vueltas y en puntos
+  const linea = (l, w, color, sale, encima) => d.push({tipo: 'boca', puntos: l.map(([y, x]) => [lim(v + ab * y), 0.5 + x * pto(v)]), w, color, sale: sale || 0.06, encima}), curva = (f, m, w, color, sale, encima) => linea(Array.from({length: m + 1}, (_, i) => f(i / m)), w, color, sale, encima), negro = '#1d1a1c';
+  if (c.v) [-1, 1].forEach(k => {
+    if (b.blanco) curva(u => { const g = (-0.1 + u * 0.68) * Math.PI; return [h * 0.5 * Math.sin(g), k * (s + a * 0.6 * Math.cos(g))]; }, 10, 0.17, b.blanco, 0.09);
+    if (b.pestanas) [[-0.15, 1], [-0.42, 0.9], [-0.66, 0.65]].forEach(([y, x]) => linea([[y * h * 0.8, k * (s + x * a * 0.5)], [y * h * 1.35, k * (s + x * a * 0.85)], [y * h * 1.7 - 0.25, k * (s + x * a * 1.1)]], 0.09, negro, 0.1));
+    if (b.cejas) curva(u => [-h * 0.5 - (ab < 0 ? 0.7 : 1.7) - 0.9 * Math.sin(u * 2.4), k * (s - (ab < 0 ? 2.8 : 1.6) + u * (ab < 0 ? 3.4 : 4.2))], 8, 0.17, b.cejas, 0.07, 0.07);
+  });
+  const by = h * 0.5 + 1.2, na = Math.max(1.1, Math.min(2.4, sep * 0.16)); // la nariz va justo debajo de la línea de los ojos
+  if (b.nariz === 'punta') for (let i = 0; i < 28; i++) d.push({tipo: 'boca', puntos: [0.05, 0.7, 1.4, 2.1].map(q => [q, i / 28]), w: 0.2, color: b.narizColor || negro, sale: 0.05});
+  else if (b.nariz) for (let i = 0; i <= 8; i++) { const u = i / 8, q = b.nariz === 'triangulo' ? na * (1 - u * 0.88) : na * Math.sqrt(Math.max(0.06, 1 - Math.pow(u * 2 - 1, 2))); linea([[by + u * na * 1.1, -q], [by + u * na * 1.1, 0], [by + u * na * 1.1, q]], 0.17, b.narizColor || negro, 0.08); }
+  const y0 = by + (b.nariz && b.nariz !== 'punta' ? na * 1.1 : 0), bc = b.bocaColor || negro;
+  if (b.boca === 'animal') { linea([[y0, 0], [y0 + 0.6, 0], [y0 + 1.2, 0]], 0.1, bc); [-1, 1].forEach(k => curva(u => [y0 + 1.2 + 0.7 * Math.sin(u * Math.PI * 0.8), k * u * na * 1.5], 6, 0.1, bc)); }
+  else if (b.boca === 'sonrisa') curva(u => { const x = u * 2 - 1; return [y0 + 2 - 1.3 * x * x, x * s * 0.8]; }, 12, 0.12, bc);
+  else if (b.boca === 'dientes') { // fieltro blanco en media luna, contorno y dientes en zigzag
+    const A = s + 4, arr = x => y0 + 0.9 - 1.5 * x * x, aba = x => y0 + 4.4 - 5 * x * x, m = Math.round(A * 5), al = x => Math.max(arr(x), aba(x));
+    for (let i = 0; i <= m; i++) { const x = i / m * 2 - 1; linea([0, 0.33, 0.67, 1].map(u => [arr(x) + (al(x) - arr(x)) * u, x * A]), 0.24, '#ffffff', 0.04); }
+    [arr, al].forEach(g => { for (let i = 0; i < 24; i++) linea([0, 0.5, 1].map(u => { const x = (i + u) / 12 - 1; return [g(x), x * A]; }), 0.12, bc, 0.2, 0.12); });
+    const z = Math.max(8, Math.round(A * 1.4)); for (let i = 0; i < z; i++) { const g = j => { const x = (j / z * 2 - 1) * 0.95; return [arr(x) + (al(x) - arr(x)) * (j % 2 ? 0.78 : 0.22), x * A]; }, q = g(i), w = g(i + 1); linea([q, [(q[0] + w[0]) / 2, (q[1] + w[1]) / 2], w], 0.1, bc, 0.2, 0.12); }
+  }
+  return d;
+}
+const COLOR_BORDE = [['#1d1a1c', 'Negro'], ['#6b4226', 'Café'], ['#ffffff', 'Blanco'], ['#f4a9c0', 'Rosado claro'], ['#e74e96', 'Rosado'], ['#1f9aa6', 'Turquesa'], ['#c8102e', 'Rojo'], ['#8f8f94', 'Gris']];
+const opcionesBorde = (valor, nada) => (nada ? `<option value="">${nada}</option>` : '') + COLOR_BORDE.concat(valor && !COLOR_BORDE.some(x => x[0] === valor) ? [[valor, 'El del patrón']] : []).map(([c, n]) => `<option value="${esc(c)}"${c === valor ? ' selected' : ''}>${n}</option>`).join('');
 function listas() {
   const p = pieza();
   $('franjas').innerHTML = p.franjas.map((f, i) => `<div class="fila">
@@ -1487,7 +1522,7 @@ function ponerPiezas(l, r) { // r: lo que armado.js leyó del patrón (ojos, arm
   });
   const o = r && r.ojos, de = x => E.piezas.find(p => p.id === ids[x]);
   l.forEach(x => { const c = x.cose; if (!c || x.papel !== 'cosida' || !ids[c.en]) return; const q = {sobre: ids[c.en], modo: c.modo, suelta: x.tipo === 'oreja' || x.tipo === 'nariz'}; ['v', 'fijo', 'entre', 'lado', 'delOjo'].forEach(k => { if (c[k] != null) q[k] = c[k]; }); if (q.delOjo != null) { if (o && o.en === c.en) q.ojo = {v: o.v, entre: o.entre || 6}; else delete q.delOjo; } de(x.nombre).cose = q; });
-  if (o && de(o.en)) { const p = de(o.en); p.cara = {v: o.v - (p.inicio || 1) + 1, sep: o.entre || 8, mm: o.mm || Math.max(4, Math.round(Math.max(...l.find(x => x.nombre === o.en).filas.map(f => f.n)) * 40 / E.muestra.pb4 / Math.PI * 0.12)), tipo: o.tipo || '', color: '', gafas: '', nariz: false, boca: false, cachetes: false, ...(o.ancho ? {ancho: o.ancho} : {})}; }
+  if (o && de(o.en)) { const p = de(o.en); p.cara = {v: o.v - (p.inicio || 1) + 1, sep: o.entre || 8, mm: o.mm || Math.max(4, Math.round(Math.max(...l.find(x => x.nombre === o.en).filas.map(f => f.n)) * 40 / E.muestra.pb4 / Math.PI * 0.12)), tipo: o.tipo || '', color: '', gafas: '', nariz: false, boca: false, cachetes: false, ...(o.ancho ? {ancho: o.ancho} : {}), ...(r.bordado ? {bor: r.bordado} : {})}; }
 }
 // ---------- tamaño según el material (tamano.js): las mismas vueltas con la muestra de otro hilo ----------
 const CLAVE_M = 'lrMuestras';
@@ -1881,7 +1916,8 @@ document.addEventListener('change', e => {
   if (t.id === 'mechones') { p.mechones = t.value.slice(0, 300); todo(); return; }
   if (t.id === 'bordado' || t.id === 'bordado-color') { p.bordado = $('bordado').value; p.bordadoColor = $('bordado-color').value; todo(); return; }
   if (t.id === 'unas') { p.unas = t.value; todo(); return; }
-  if (t.id.startsWith('ca-')) { p.cara = {v: parseInt($('ca-ojos').value) || 0, mm: parseInt($('ca-mm').value) || 10, sep: parseInt($('ca-sep').value) || 8, tipo: $('ca-tipo').value, color: $('ca-color').value, gafas: $('ca-gafas').value, nariz: $('ca-nariz').checked, boca: $('ca-boca').checked, cachetes: $('ca-cachetes').checked, ...((p.cara || {}).ancho ? {ancho: p.cara.ancho} : {})}; todo(); return; }
+  if (t.id.startsWith('ca-')) { p.cara = {v: parseInt($('ca-ojos').value) || 0, mm: parseInt($('ca-mm').value) || 10, sep: parseInt($('ca-sep').value) || 8, tipo: $('ca-tipo').value, color: $('ca-color').value, gafas: $('ca-gafas').value, nariz: $('ca-nariz').checked, boca: $('ca-boca').checked, cachetes: $('ca-cachetes').checked, ...((p.cara || {}).ancho ? {ancho: p.cara.ancho} : {})};
+    const bor = {nariz: $('ca-b-nariz').value, narizColor: $('ca-b-narizc').value, boca: $('ca-b-boca').value, bocaColor: $('ca-b-bocac').value, cejas: $('ca-b-cejas').value, blanco: $('ca-b-blanco').value, pestanas: $('ca-b-pestanas').checked}; if (bor.nariz || bor.boca || bor.cejas || bor.blanco || bor.pestanas) p.cara.bor = bor; todo(); return; }
   if (t.id === 'te-cerrada' || t.id === 'te-plana') { escrita(activo().key)[t.id.slice(3)] = t.checked; tocada(activo().key); render(); guardar(); return; }
   if (t.id === 'te-tiras') { escrita(activo().key).tiras = Math.max(0, Math.min(120, parseInt(t.value) || 0)); tocada(activo().key); render(); hilos(); guardar(); return; }
   if (t.id.startsWith('te-') || t.id === 'pe-barra') return;
