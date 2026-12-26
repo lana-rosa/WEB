@@ -20,7 +20,7 @@
         v.ops.forEach(function (o) {
           if (o === 'aum') { fila.push({ pad: [j % ant.length], col: null }); fila.push({ pad: [j % ant.length], col: null }); j++; }
           else if (o === 'dism') { fila.push({ pad: [j % ant.length, (j + 1) % ant.length], col: null }); j += 2; }
-          else { fila.push({ pad: [j % ant.length], col: null }); j++; }
+          else { for (var z = 0, nz = +(/^aum(\d)/.exec(o) || [])[1] || (o.indexOf('aum') === 0 ? 2 : 1); z < nz; z++) fila.push({ pad: [j % ant.length], col: null }); j++; }
         });
         fila.forEach(function (s, i) { s.col = v.col[i]; });
       }

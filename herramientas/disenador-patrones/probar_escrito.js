@@ -9,7 +9,7 @@ da('[1 pb, aum] ×6', 12, 18); da('pb', 18, 18); da('pb en cada punto', 18, 18);
 let r = da('BLANCO 2 pb · NEGRO 1 pb · 1 aum (negro + blanco) · BLANCO 2 pb', 6, 7); ok(r && r.col.join().replace(/LANCO|EGRO/g, '') === 'B,B,N,N,B,B,B', 'colores');
 r = da('azul índigo 6 pb', 6, 6); ok(r && r.col[0] === 'AZUL ÍNDIGO', 'color de dos palabras');
 r = da('NARANJA 150 2 pb, blanco 4 pb', 6, 6); ok(r && r.col[0] === 'NARANJA 150', 'color con código');
-mal('5 pb', 6, /falta 1 punto/); mal('8 pb', 6, /pasaste por 2/); mal('6 aum', null, /anillo/); mal('(1 pb, 1 aum ×3', 6, /paréntesis/); mal('6', 6, /qué punto/); da('6 pa', 6, 6); da('2 pd, 1 aum de pad, 3 mpa', 6, 7); da('4 pb, salta 2', 6, 4); da('5 cad; 10 pb alrededor', null, 10); mal('5 cad; 6 pb', null, /por lo menos 8/); mal('6 mp', 6, /Dibujo pb/); mal('verde 6 pb', 6, /No entiendo/); mal('6 aum = 13', 6, /13 puntos/); mal('', 6, /Escribe/); mal('4 pb en el mismo punto', 6, /2 pb/);
+mal('5 pb', 6, /falta 1 punto/); mal('8 pb', 6, /pasaste por 2/); mal('6 aum', null, /anillo/); mal('(1 pb, 1 aum ×3', 6, /paréntesis/); mal('6', 6, /qué punto/); da('6 pa', 6, 6); da('2 pd, 1 aum de pad, 3 mpa', 6, 7); da('4 pb, salta 2', 6, 4); da('5 cad; 10 pb alrededor', null, 10); mal('5 cad; 6 pb', null, /por lo menos 8/); mal('6 mp', 6, /Dibujo pb/); mal('verde 6 pb', 6, /No entiendo/); mal('6 aum = 13', 6, /13 puntos/); mal('', 6, /Escribe/); da('4 pb en el mismo punto, 5 pb', 6, 9);
 // ida y vuelta: lo que escribe el motor se vuelve a leer igual (formas y plantillas)
 const m = {pb4: 10, v4: 10}; let piezas = 0;
 const vuelta = (res, nom) => { piezas++; try { const l = X.leerPatron(res.vueltas.map(v => v.texto).join('\n'), 'BLANCO', n => n.toUpperCase());
@@ -53,6 +53,22 @@ fm('8 cad, 6 pb', null, /7 puntos/); fm('5 pb', 6, /falta 1/);
   const g = X.geoFilas(d, c => c); ok(g.q.length === 2 * (6 * 4 + 8 * 2 + 20) && g.q.every(q => q.p.flat().every(isFinite)), 'dibujo en filas');
   ok(g.q.find(q => q.v === 1 && q.i === 0 && q.n[2] > 0).p.every(p => p[0] > 0) && g.q.find(q => q.v === 2 && q.i === 0 && q.n[2] > 0).p.every(p => p[0] < 0), 'sentido de las filas'); }
 try { X.leerPatron('F1: 2 cad; 1 pb', 'BLANCO', col); ok(false, 'filas en redondo'); } catch (e) { ok(/en filas/.test(e.message), e.message); }
+// puntos con relieve, abanicos y hebra trasera o delantera (ejemplos propios)
+{ const op = (t, prev, n, ops, heb) => { const r = da(t, prev, n); if (!r) return; ok(r.ops.join() === ops, t + ' -> ' + r.ops); ok((r.heb || []).map(h => h || '-').join('') === (heb || ''), t + ' hebra -> ' + (r.heb || []).map(h => h || '-').join('')); };
+  op('2 pb, 1 piña, 3 pb', 6, 6, 'pb,pb,pina,pb,pb,pb'); op('2 pb, piña de 5 pa, 3 pb', 6, 6, 'pb,pb,pina5,pb,pb,pb'); op('(2 pb, 1 mota) ×2', 6, 6, 'pb,pb,pina,pb,pb,pina'); op('6 puff de 3', 6, 6, Array(6).fill('puff3').join()); op('3 popcorn (5 pa), 3 pb', 6, 6, 'popcorn5,popcorn5,popcorn5,pb,pb,pb');
+  op('5 pa en el mismo punto, 5 pb', 6, 10, 'aum5-pa,pb,pb,pb,pb,pb'); op('abanico de 5 pa, 5 pb', 6, 10, 'aum5-pa,pb,pb,pb,pb,pb'); op('2 mpa en el mismo punto, 5 pb', 6, 7, 'aum-mpa,pb,pb,pb,pb,pb'); mal('1 abanico, 5 pb', 6, /cuántos puntos/);
+  op('en HT: 6 pb', 6, 6, 'pb,pb,pb,pb,pb,pb', 'TTTTTT'); op('6 pb en HT', 6, 6, 'pb,pb,pb,pb,pb,pb', 'TTTTTT'); op('6 pb BLO', 6, 6, 'pb,pb,pb,pb,pb,pb', 'TTTTTT'); op('en la hebra delantera, 6 pb', 6, 6, 'pb,pb,pb,pb,pb,pb', 'DDDDDD'); op('en HT: pb', 6, 6, 'pb,pb,pb,pb,pb,pb', 'TTTTTT');
+  op('en HT: 2 pb, en las dos hebras: 4 pb', 6, 6, 'pb,pb,pb,pb,pb,pb', 'TT----'); op('2 pb, 3 pb en HD, 1 pb', 6, 6, 'pb,pb,pb,pb,pb,pb', '--DDD-'); op('(1 pb, 1 aum) x3 en HT', 6, 9, 'pb,aum,pb,aum,pb,aum', 'TTTTTT'); op('en HT: BLANCO 3 pb · NEGRO 3 pb', 6, 6, 'pb,pb,pb,pb,pb,pb', 'TTTTTT');
+  const l = X.leerPatron('R1: 6 sc in MR (6)\nR2: inc x6 (12)\nR3: in BLO, 12 sc (12)\nR4: 12 sc in front loops only (12)\nR5: (3 sc, 5-dc bobble) x3 (12)\nR6: (1 sc, bobble stitch) x6 (12)\nR7: (5 dc in same st, 2 sc) x4 (28)', 'BLANCO', col); piezas++;
+  ok(l.map(v => v.n).join() === '6,12,12,12,12,12,28' && l[2].heb.every(h => h === 'T') && l[3].heb.every(h => h === 'D') && l[4].ops[3] === 'pina5' && l[5].ops[1] === 'pina' && l[6].ops[0] === 'aum5-pa', 'relieve en inglés');
+  const nb = X.leerPatron('1: 6sc into mr\n2: 6inc (12sc)\n3: blo 12sc\n4: normal 12sc', 'BLANCO', col); piezas++; ok(nb[2].heb && !nb[3].heb, 'blo numerado');
+  // lo que escribe el motor se vuelve a leer igual
+  const t = 'V1: 6 pb\nV2: 6 aum\nV3: en HT: (1 pb, 1 aum) ×6\nV4: NEGRO 2 pb, 1 piña de 5 pa, BLANCO 3 puff, en HD: 2 pb, en las dos hebras: 10 pb\nV5: (5 pa en el mismo punto, 2 pb) ×6\nV6: 2 popcorn de 4 pa, en HT NEGRO 20 pb, BLANCO 20 pb';
+  const p = X.leerPatron(t, 'BLANCO', col), d = M.desdeVueltas({nombre: 'r', vueltas: p}, m), q = X.leerPatron(d.vueltas.map(v => v.texto).join('\n'), 'BLANCO', col), K = l => JSON.stringify(l.map(v => [v.ops, v.col, v.heb || 0])); piezas++;
+  ok(K(p) === K(q), 'ida y vuelta con relieve:\n' + d.vueltas.map(v => v.texto).join('\n')); if (process.env.VER) console.log(d.vueltas.map(v => v.texto).join('\n'));
+  d.vueltas.forEach(v => { const k = M.marcas(v); ok(!k || k.length === v.n, 'una marca por punto en V' + v.v); }); ok(M.marcas(d.vueltas[3])[2].k === 5 && M.marcas(d.vueltas[4])[4].f.join() === '4,5' && !M.marcas(d.vueltas[0]), 'marcas');
+  const V = require('./visor3d.js'), g = V.cuadritos(d, c => c, null, 'relleno'), cs = V.armar([{key: 'z', papel: 'cuerpo', cantidad: 1, geo: g, marcas: d.vueltas.map(M.marcas), altos: []}]);
+  ok(cs.filter(c => c.m && c.m.r === 'pina').length === 1 && cs.filter(c => c.v === 3 && c.m && c.m.fuera && c.m.raya === 'BLANCO').length === 18 && !cs.some(c => c.v === 4 && c.m && c.m.fuera), 'el dibujo recibe las marcas'); }
 // color escrito después de los puntos, 3 puntos en 1 y renglones «carr 1.» (ejemplos propios)
 { const c2 = n => ({lightgreen: 'CLARO', green: 'VERDE'})[n] || null;
   let l = X.leerPatron('1 row 6Sc into the magic ring (6)\n2 row 2Sc (light green), 1Sc (green), 2Sc (light green), INC(1Sc (green), 1Sc (light green)) (7)', 'BLANCO', c2); piezas++;

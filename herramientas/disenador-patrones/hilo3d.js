@@ -39,6 +39,16 @@
     }
     g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
   }
+  function gajos(THREE, tipo, k) { // bolita con tantos gajos a la vista como hebras lleva el punto; el popcorn tiene un lazo arriba
+    var g = new THREE.SphereGeometry(1, 64, 24), P = g.attributes.position, col = [], puff = tipo === 'puff', n = Math.max(3, Math.min(7, k)) * 2;
+    for (var i = 0; i < P.count; i++) {
+      var x = P.getX(i), y = P.getY(i), z = P.getZ(i), on = Math.pow(Math.abs(Math.cos(Math.atan2(x, z) * n / 2 + (k % 2 ? 0 : Math.PI / 2))), 0.6), r = 1 - (puff ? 0.1 : 0.17) * (1 - on), luz = (puff ? 0.62 : 0.45) + (puff ? 0.4 : 0.57) * on;
+      if (tipo === 'popcorn' && y > 0.5) { r *= y < 0.68 ? 0.84 : 1.12; luz = y < 0.68 ? 0.5 : 1.02; }
+      luz *= 0.55 + 0.45 * Math.min(1, Math.max(0, z + 0.45)); // donde se mete en el tejido queda oscuro
+      P.setX(i, x * r); P.setZ(i, z * r); col.push(luz, luz, luz);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g;
+  }
   function crear(canvas, opciones) {
     var THREE = raiz.THREE, mate = !!(opciones && opciones.aspecto === 'mate');
     var r = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -73,8 +83,8 @@
       fondo.receiveShadow = true; fondo.castShadow = true; grupo.add(fondo);
       // 2) las dos patitas de cada punto bajo
       var mat = mate ? new THREE.MeshLambertMaterial({ vertexColors: true, map: hebras }) : new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, bumpMap: tex, bumpScale: 0.05 });
-      var inst = new THREE.InstancedMesh(pata, mat, quads.length * 2); inst.castShadow = true; inst.receiveShadow = true;
-      var m = new THREE.Matrix4(), k = 0, col2 = new THREE.Color();
+      var inst = new THREE.InstancedMesh(pata, mat, quads.length * 2 + quads.filter(function (q) { return q.m; }).length * 3); inst.castShadow = true; inst.receiveShadow = true;
+      var bolas = {}, m = new THREE.Matrix4(), k = 0, col2 = new THREE.Color();
       quads.forEach(function (q) {
         var p0 = V(q.p[0]), p1 = V(q.p[1]), p2 = V(q.p[2]), p3 = V(q.p[3]);
         var c = p0.clone().add(p1).add(p2).add(p3).multiplyScalar(0.25);
@@ -83,7 +93,34 @@
         var N = new THREE.Vector3().crossVectors(U, W).normalize();
         if (q.n && N.dot(V(q.n)) < 0) N.negate();
         U.normalize(); W.normalize();
-        var t = Math.min(w, h);
+        var t = Math.min(w, h), mk = q.m;
+        // una hebra suelta: largo L en la dirección D, ancho A y grueso G, mirando hacia F
+        function hebra(cen, D, F, L, A, G, color, luz) {
+          var l2 = new THREE.Vector3().crossVectors(D, F).normalize(), f2 = new THREE.Vector3().crossVectors(l2, D).normalize();
+          m.makeBasis(l2.multiplyScalar(A), D.clone().normalize().multiplyScalar(L), f2.multiplyScalar(G)); m.setPosition(cen); inst.setMatrixAt(k, m);
+          col2.set(color).convertSRGBToLinear().multiplyScalar(luz || 1); inst.setColorAt(k, col2); k++;
+        }
+        var en = function (u, v, n) { return c.clone().addScaledVector(U, u).addScaledVector(W, v).addScaledVector(N, n); };
+        if (mk && mk.r && !mk.atras) { // piña, popcorn y puff: una bolita de gajos que sale del tejido
+          var R = Math.max(w, h), puff = mk.r === 'puff', cl = mk.r + mk.k, bo = bolas[cl] || (bolas[cl] = { tipo: mk.r, k: mk.k, l: [] });
+          m.makeBasis(U.clone().multiplyScalar(R * (puff ? 0.7 : 0.76)), W.clone().multiplyScalar(h * (puff ? 0.88 : 0.78)), N.clone().multiplyScalar(R * (puff ? 0.62 : 0.8)));
+          m.setPosition(en(0, 0, R * 0.24)); bo.l.push([m.clone(), q.c]);
+          return;
+        }
+        if (mk && mk.f) { // abanico: todos los puntos salen del mismo punto y se abren arriba
+          var g = mk.f[0] - (mk.f[1] - 1) / 2, wb = p1.distanceTo(p0), wt = p2.distanceTo(p3), sube = 0.22 * Math.cos(g / mk.f[1] * Math.PI);
+          var ab = p0.clone().add(p1).multiplyScalar(0.5).addScaledVector(U, -g * wb * 0.85), ar = p2.clone().add(p3).multiplyScalar(0.5).addScaledVector(W, h * sube);
+          [-1, 1].forEach(function (s) {
+            var A = ab.clone().addScaledVector(U, s * wb * 0.1).addScaledVector(N, t * 0.1), B = ar.clone().addScaledVector(U, s * wt * 0.2).addScaledVector(N, t * 0.3), D = B.clone().sub(A);
+            hebra(A.clone().add(B).multiplyScalar(0.5), D, N, D.length() * 0.56, wt * 0.27, wt * 0.26, q.c, 0.97 + 0.03 * s);
+          });
+          hebra(ar.clone().addScaledVector(N, t * 0.34), U, N, wt * 0.5, wt * 0.17, wt * 0.17, q.c, 1.03); // el remate de arriba
+          return;
+        }
+        if (mk && mk.fuera) { // la hebra que quedó libre: una rayita acostada con el color de la vuelta de abajo
+          var a0 = p0.clone().add(p1).multiplyScalar(0.5).addScaledVector(N, t * 0.36).addScaledVector(W, h * 0.04);
+          hebra(a0, U.clone().addScaledVector(W, 0.12), N, w * 0.56, h * 0.15, t * 0.2, mk.raya, 1.04);
+        }
         [-1, 1].forEach(function (s) {
           var ang = mate ? 0.5 : 0.42, dir = W.clone().multiplyScalar(Math.cos(ang)).add(U.clone().multiplyScalar(s * Math.sin(ang))).normalize();
           var lado = new THREE.Vector3().crossVectors(N, dir).normalize(); if (mate) lado.negate(); // sin esto las bolitas quedan al revés y se les ve la pared de adentro
@@ -93,6 +130,10 @@
           col2.set(q.c).convertSRGBToLinear(); var ruido = 0.93 + 0.1 * (((q.v * 73856093) ^ (q.i * 19349663 + s)) % 100) / 100; col2.multiplyScalar(ruido); if (mate) { var os = 1 - (0.3 * col2.r + 0.59 * col2.g + 0.11 * col2.b); os = 0.035 * Math.pow(os, 6); col2.r += os; col2.g += os; col2.b += os; } // en hilo negro también se ven los puntos
           inst.setColorAt(k, col2); k++;
         });
+      });
+      Object.keys(bolas).forEach(function (cl) {
+        var bo = bolas[cl], ib = new THREE.InstancedMesh(gajos(THREE, bo.tipo, bo.k), new THREE.MeshLambertMaterial({ vertexColors: true, map: hebras || null }), bo.l.length); ib.castShadow = true; ib.receiveShadow = true;
+        bo.l.forEach(function (x, i) { ib.setMatrixAt(i, x[0]); ib.setColorAt(i, col2.set(x[1]).convertSRGBToLinear()); }); grupo.add(ib);
       });
       inst.count = k; inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; grupo.add(inst);
       // en «mate» los puntos tienen bulto: el bordado, los ojos y el rubor se apoyan encima

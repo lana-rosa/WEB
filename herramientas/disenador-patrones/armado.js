@@ -22,7 +22,7 @@
 
   // Puntos de una vuelta. Devuelve {f, nota}; lanza error si no se puede.
   function vuelta(o, prev, color, buscar, primera) {
-    var ops = o.ops.replace(/^\s*(?:solo\s+)?(?:en|por)\s+(?:la\s+)?H[DT]\s*:?\s*/i, '').replace(/(?:[,;.]\s*(?:y\s+)?|\s+y\s+)(?:cierra(?:\s+con)?\s+)?(?:1\s*)?pd\.?\s*$/i, '').replace(/\.\s*$/, ''), ida = o.letra === 'F', f, e1;
+    var ops = o.ops.replace(/(?:[,;.]\s*(?:y\s+)?|\s+y\s+)(?:cierra(?:\s+con)?\s+)?(?:1\s*)?pd\.?\s*$/i, '').replace(/\.\s*$/, ''), ida = o.letra === 'F', f, e1;
     if (o.suelta && o.n) return { f: ESC.leerVuelta(o.n + ' pb', null, color, buscar, ida), une: true };
     var intentos = [ops];
     // tres puntos en el mismo punto = un aumento triple; las cadenas de subida no se cuentan
