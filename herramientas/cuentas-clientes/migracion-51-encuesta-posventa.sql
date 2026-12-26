@@ -1,4 +1,4 @@
--- Migración 51 · Encuesta después de la entrega (encargo E36). SIN APLICAR: espera el sí de Jennifer.
+-- Migración 51 · Encuesta después de la entrega (encargo E36). APLICADA el 26-dic-2026 con el sí de Jennifer, apagada.
 -- Nace APAGADA (crm_encuesta_config.activa = false): aunque se aplique, no sale ningún correo hasta correr migracion-52.
 --
 -- «Entregado» = último paso a estado 'entregado' en pedidos_canal_historial (lo escribe solo el ERP al entregar o cobrar el saldo).
