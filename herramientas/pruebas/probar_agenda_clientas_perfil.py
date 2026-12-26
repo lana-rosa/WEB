@@ -5,7 +5,7 @@ DATOS = {'ag-duena': 'Sara', 'ag-cl1-nombre': 'Ana Gómez', 'ag-cl1-whatsapp': '
 T = Prueba()
 def g(pg): return json.loads(pg.evaluate("localStorage.getItem('rosinaAgenda')") or '{}')
 def aceptado(ctx): ctx.add_init_script("localStorage.setItem('lrClientaSaludAviso','1')"); return ctx   # el aviso de datos delicados ya aceptado (se prueba en probar_agenda_aviso_salud.py)
-def fichas(pg): pg.evaluate("document.querySelectorAll('#tabla-clientas tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); })"); pg.wait_for_timeout(500)
+def fichas(pg): pg.evaluate("document.querySelectorAll('#tabla-clientas tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); document.querySelectorAll('#tabla-clientas tr.abierta:not(.con-mas) .pd-mas button').forEach(b => b.click())"); pg.wait_for_timeout(500)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     pg = abrir(aceptado(contexto(b, 1280, 1000, datos=DATOS, config_abierta=False)), 'mis-clientas', 2300, config=False); fichas(pg)

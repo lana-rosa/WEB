@@ -1,18 +1,33 @@
-/* Agenda para tejedoras: Control de pedidos sencillo (26-dic-2026, pedido de Jennifer; parte 4 de «agenda más sencilla»).
-   Primero la lista (por entregar, en orden de fecha; entregados y cancelados plegados) con «Agregar pedido» arriba.
-   Al anotar se ven solo cinco casillas; todo lo demás (incluido lo que agregan abonos.js, presupuesto.js y pedido-proyecto.js) sale con «Más datos».
+/* Agenda para tejedoras: hojas de listas sencillas (26-dic-2026, pedido de Jennifer; parte 4 de «agenda más sencilla»).
+   Primero la lista con «Agregar…» arriba. Al anotar se ven solo las casillas básicas; todo lo demás (incluido lo que agreguen otros módulos a la ficha) sale con «Más datos».
+   Pedidos: por entregar, en orden de fecha; entregados y cancelados plegados. Clientas: en orden alfabético.
+   Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
   'use strict';
-  var N = window.lrAgendaNucleo, F = window.lrFichas, TABLA = 'tabla-pedidos', hoja = document.getElementById('control-pedidos');
-  if (!N || !F || !hoja || !N.tablas[TABLA]) return;
-  var P = N.tablas[TABLA], cuerpo = P.cuerpo, CERRADOS = F.LISTAS[TABLA].cerrados;
-  var BASICOS = [['cliente', '¿Quién lo pidió?'], ['pedido', '¿Qué es?'], ['entrega', '¿Cuándo lo entregas?'], ['totalcompra', '¿Cuánto vale?'], ['estado', '¿Cómo va?']];
+  var N = window.lrAgendaNucleo, F = window.lrFichas;
+  if (!N || !F) return;
+  /* basicos: [casilla, pregunta]; fecha: casilla que da el orden (si no hay, orden alfabético por la primera básica); solos: casillas que se llenan solas y no cuentan como «escrito» */
+  var HOJAS = [
+    { hoja: 'control-pedidos', tabla: 'tabla-pedidos', basicos: [['cliente', '¿Quién lo pidió?'], ['pedido', '¿Qué es?'], ['entrega', '¿Cuándo lo entregas?'], ['totalcompra', '¿Cuánto vale?'], ['estado', '¿Cómo va?']],
+      fecha: 'entrega', titulo: 'Por entregar', cerrados: 'Entregados y cancelados', agregar: 'Agregar pedido', mas: 'Teléfono, abonos, envío, notas y presupuesto', listo: 'Pedido guardado.', falta: 'Escribe quién lo pidió o qué es.' },
+    { hoja: 'mis-clientas', tabla: 'tabla-clientas', basicos: [['nombre', '¿Cómo se llama?'], ['whatsapp', '¿Cuál es su WhatsApp?']], solos: ['desde'],
+      agregar: 'Agregar clienta', mas: 'Cumpleaños, notas, historial de compras, medidas y gustos', listo: 'Clienta guardada.', falta: 'Escribe cómo se llama.' }
+  ];
+  HOJAS.forEach(montar);
+
+  function montar(C) {
+  var TABLA = C.tabla, hoja = document.getElementById(C.hoja), BASICOS = C.basicos;
+  if (!hoja || !N.tablas[TABLA]) return;
+  var P = N.tablas[TABLA], cuerpo = P.cuerpo, CERRADOS = F.LISTAS[TABLA].cerrados || [];
+  F.LISTAS[TABLA].sencilla = true; hoja.classList.add('hoja-sencilla'); cuerpo.classList.add('lista-sencilla');
   function el(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
   function boton(cls, t) { var b = el('button', cls, t); b.type = 'button'; return b; }
   function val(r, c) { var e = document.getElementById(P.prefijo + r + '-' + c); return e ? String(e.value || '').trim() : ''; }
   function filas() { return Array.prototype.slice.call(cuerpo.querySelectorAll('tr.ficha')); }
-  function vacia(r) { return P.cols.every(function (c) { return !val(r, typeof c === 'string' ? c : c.id); }); }
+  function vacia(r) { return P.cols.every(function (c) { var id = typeof c === 'string' ? c : c.id; return (C.solos || []).indexOf(id) >= 0 || !val(r, id); }); }
+  /* Una ficha que solo tiene lo que se llena solo (la fecha de hoy) cuenta como vacía: se limpia para que no quede un renglón fantasma */
+  function limpiarSolos(r) { var cambio = false; (C.solos || []).forEach(function (c) { var e = document.getElementById(P.prefijo + r + '-' + c); if (e && e.value) { e.value = ''; N.datos()[e.id] = ''; cambio = true; } }); if (cambio) N.guardar(); }
 
   /* --- La ficha: cinco casillas, «Más datos» y «Listo» --- */
   function preparar(tr) {
@@ -23,7 +38,7 @@
       td.classList.add('pd-basico'); td.setAttribute('data-label', b[1]); ref.insertAdjacentElement('afterend', td); ref = td;
     });
     var m = el('td', 'pd-mas no-imprimir'), bm = boton('vs-mas', 'Más datos'); bm.setAttribute('aria-expanded', 'false');
-    m.appendChild(bm); m.appendChild(el('p', 'pd-mas-que', 'Teléfono, abonos, envío, notas y presupuesto')); ref.insertAdjacentElement('afterend', m);
+    m.appendChild(bm); m.appendChild(el('p', 'pd-mas-que', C.mas)); ref.insertAdjacentElement('afterend', m);
     var f = el('td', 'pd-fin no-imprimir'); f.appendChild(boton('boton-primario pd-listo', 'Listo'));
     var bo = tr.querySelector('.ficha-borrar'); if (bo) f.appendChild(bo);
     tr.appendChild(f);
@@ -31,19 +46,22 @@
   function mas(tr, ver) { tr.classList.toggle('con-mas', ver); var b = tr.querySelector('.pd-mas button'); if (b) b.setAttribute('aria-expanded', ver ? 'true' : 'false'); }
 
   /* --- La lista --- */
-  var tabla = cuerpo.closest('.tabla-scroll'), arriba = el('div', 'pd-arriba no-imprimir'), agregar = boton('boton-primario pd-agregar', 'Agregar pedido'), aviso = el('p', 'pd-aviso');
+  var tabla = cuerpo.closest('.tabla-scroll'), arriba = el('div', 'pd-arriba no-imprimir'), agregar = boton('boton-primario pd-agregar', C.agregar), aviso = el('p', 'pd-aviso');
   aviso.setAttribute('role', 'status'); arriba.appendChild(agregar); arriba.appendChild(aviso);
-  hoja.querySelector('header').insertAdjacentElement('afterend', arriba);
-  agregar.addEventListener('click', function () { aviso.textContent = ''; F.agregar(TABLA); });
+  tabla.insertAdjacentElement('beforebegin', arriba);
+  agregar.addEventListener('click', function () {
+    aviso.textContent = ''; filas().forEach(function (t) { var r = +t.dataset.fila; if (!t.hidden && vacia(r)) limpiarSolos(r); });
+    F.agregar(TABLA);
+  });
 
   function grupo(cls) { var tr = el('tr', 'pd-grupo no-imprimir ' + cls), td = el('td'); tr.appendChild(td); cuerpo.appendChild(tr); return td; }
-  var porEntregar = grupo('pd-g1'); porEntregar.appendChild(el('h4', '', 'Por entregar'));
+  var porEntregar = grupo('pd-g1'); porEntregar.appendChild(el('h4', '', C.titulo || ''));
   var cerrados = grupo('pd-g2'), bc = boton('vs-mas', ''), cuantos = el('span', 'pd-n'); cuantos.setAttribute('data-no-traducir', '');
-  bc.appendChild(el('span', '', 'Entregados y cancelados')); bc.appendChild(cuantos); bc.setAttribute('aria-expanded', 'false'); cerrados.appendChild(bc);
+  bc.appendChild(el('span', '', C.cerrados || '')); bc.appendChild(cuantos); bc.setAttribute('aria-expanded', 'false'); cerrados.appendChild(bc);
   porEntregar.parentNode.style.order = 2; cerrados.parentNode.style.order = 5000;
   bc.addEventListener('click', function () { bc.setAttribute('aria-expanded', cuerpo.classList.toggle('ver-cerrados') ? 'true' : 'false'); });
 
-  function dia(r) { var f = N.leerFecha(val(r, 'entrega')); return f ? f.a * 10000 + f.m * 100 + f.d : 0; }
+  function dia(r) { var f = C.fecha && N.leerFecha(val(r, C.fecha)); return f ? f.a * 10000 + f.m * 100 + f.d : 0; }
   function ordenar() {
     var trs = filas(), abierta = false, pend = [], cerr = [], nPend = 0;
     trs.forEach(function (tr) {
@@ -57,11 +75,11 @@
     pend.concat(cerr).forEach(function (x) { x.tr.classList.toggle('pd-cerrado', cerr.indexOf(x) >= 0); });
     /* Con una ficha abierta nada cambia de sitio: se acomoda al cerrarla */
     if (!abierta || trs.some(function (t) { return !t.hidden && !t.style.order; })) {
-      pend.sort(function (a, b) { return (a.d || 99999999) - (b.d || 99999999) || a.r - b.r; });
+      pend.sort(function (a, b) { return C.fecha ? (a.d || 99999999) - (b.d || 99999999) || a.r - b.r : val(a.r, BASICOS[0][0]).localeCompare(val(b.r, BASICOS[0][0]), 'es', { sensitivity: 'base' }) || a.r - b.r; });
       cerr.sort(function (a, b) { return b.d - a.d || b.r - a.r; });
       pend.forEach(function (x, i) { x.tr.style.order = 3 + i; }); cerr.forEach(function (x, i) { x.tr.style.order = 5001 + i; });
     }
-    porEntregar.parentNode.hidden = !nPend; cerrados.parentNode.hidden = !cerr.length; cuantos.textContent = cerr.length;
+    porEntregar.parentNode.hidden = !nPend || !C.titulo; cerrados.parentNode.hidden = !cerr.length; cuantos.textContent = cerr.length;
     /* El resumen del dinero y el aviso de «pasar a Ventas» van debajo de la lista */
     ['.conexion-ok', '.conexion-ventas', '.resumen-pedidos'].forEach(function (s) { var p = hoja.querySelector(s); if (p && (p.compareDocumentPosition(tabla) & Node.DOCUMENT_POSITION_FOLLOWING)) tabla.insertAdjacentElement('afterend', p); });
   }
@@ -71,15 +89,16 @@
     if (e.target.closest('.pd-mas button')) { mas(tr, !tr.classList.contains('con-mas')); return; }
     if (!e.target.closest('.pd-listo')) return;
     var r = +tr.dataset.fila, sola = filas().filter(function (t) { return !t.hidden; }).length === 1;
-    if (vacia(r)) { if (sola) { aviso.textContent = 'Escribe quién lo pidió o qué es.'; tr.querySelector('textarea').focus(); } else { F.cerrar(TABLA, r); agregar.focus(); } return; }
-    F.cerrar(TABLA, r); aviso.textContent = 'Pedido guardado.';
+    if (vacia(r)) { if (sola) { aviso.textContent = C.falta; tr.querySelector('textarea').focus(); } else { limpiarSolos(r); F.cerrar(TABLA, r); agregar.focus(); } return; }
+    F.cerrar(TABLA, r); aviso.textContent = C.listo;
     var visible = tr.offsetParent !== null; (visible ? tr.querySelector('.ficha-cab') : agregar).focus({ preventScroll: true });
     (visible ? tr : arriba).scrollIntoView({ block: 'center' });
   });
   document.addEventListener('fichas-aplicadas', function (e) { if (e.detail === TABLA) ordenar(); });
   document.addEventListener('ficha-abierta-en', function (e) {   // el buscador lleva a una casilla que puede estar en «Más datos»
-    var tr = e.target.closest && e.target.closest('#tabla-pedidos tr.ficha'); if (tr && e.target.closest('td') && !e.target.closest('.pd-basico, .ficha-cab-td')) mas(tr, true);
+    var tr = e.target.closest && e.target.closest('#' + TABLA + ' tr.ficha'); if (tr && e.target.closest('td') && !e.target.closest('.pd-basico, .ficha-cab-td')) mas(tr, true);
   });
   document.addEventListener('agenda-guardada', function () { setTimeout(ordenar, 0); });
   ordenar();
+  }
 })();

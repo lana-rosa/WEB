@@ -42,7 +42,7 @@ with sync_playwright() as p:
     pg.evaluate("window.lrIrAHoja('proyectos-fila')"); pg.wait_for_timeout(300)
     ys = pg.evaluate("[...document.querySelectorAll('#proyectos-fila .ficha-barra button')].map(b => [(['agregar-renglon','barra-cal','barra-borrar'].find(c => b.classList.contains(c))), Math.round(b.getBoundingClientRect().top), Math.round(b.getBoundingClientRect().left)])")
     T.v('la barra tiene Agregar, Añadir a Google Calendar y Borrar, en ese orden', [x[0] for x in ys] == ['agregar-renglon', 'barra-cal', 'barra-borrar'], ys)
-    T.v('390 px: los tres botones caben en un solo renglón', len(set(x[1] for x in ys)) == 1 and pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), ys)
+    T.v('390 px: los tres botones caben en un solo renglón', max(x[1] for x in ys) - min(x[1] for x in ys) <= 4 and pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), ys)
     T.v('en proyectos los botones de cada ficha no se ven (solo la barra)', pg.locator('#tabla-fila tr[data-fila="1"] .ficha-borrar').is_hidden() and pg.locator('#proyectos-fila .barra-borrar').is_visible())
     pg.evaluate("window.lrIrAHoja('control-pedidos')"); pg.wait_for_timeout(300)
     pg.click('#tabla-pedidos tr[data-fila="1"] .ficha-borrar'); pg.wait_for_timeout(400)

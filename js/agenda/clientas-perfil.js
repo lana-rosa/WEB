@@ -36,7 +36,8 @@
       avisoAbierto = false;
       if (ok) { try { localStorage.setItem(AVISO_SALUD, '1'); } catch (e) {} if (alAceptar) alAceptar(); }
       else if (i.value) { i.value = ''; }
-      try { i.focus({ preventScroll: true }); } catch (e) {}
+      var d = i.closest('details'), va = ok || !d ? i : d.querySelector('summary');   // con «Ahora no» el foco no vuelve a la casilla: el aviso se abriría otra vez, sin salida (26-dic-2026)
+      try { va.focus({ preventScroll: true }); } catch (e) {}
     } });
   }
   function campo(k, c, etiqueta, grande) {

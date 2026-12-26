@@ -11,8 +11,8 @@ T = Prueba()
 COMPLETA = "window.lrDibStore.completos(JSON.parse(localStorage.getItem('rosinaAgenda')))"
 def borrar(pg, fila):
     pg.evaluate("document.querySelectorAll('#tabla-clientas tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') === 'true') b.click(); })"); pg.wait_for_timeout(300)
-    pg.click('#tabla-clientas tr.ficha[data-fila="%d"] .ficha-cab' % fila); pg.wait_for_timeout(300)
-    pg.locator('#mis-clientas .barra-borrar').first.click(); pg.wait_for_timeout(1500)
+    pg.click('#tabla-clientas tr.ficha[data-fila="%d"] .ficha-cab' % fila); pg.wait_for_timeout(300); pg.click('#tabla-clientas tr.abierta .pd-mas button')
+    pg.click('#tabla-clientas tr.abierta .ficha-borrar'); pg.wait_for_timeout(1500)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     pg = abrir(contexto(b, 1280, 1000, datos=DATOS, config_abierta=False), 'mis-clientas', 2300, config=False)
