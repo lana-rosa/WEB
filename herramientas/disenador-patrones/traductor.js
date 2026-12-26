@@ -25,6 +25,7 @@
     'V29 (36): en HT: (5 pb, 1 dism) ×6  → solo hebra trasera (BLO); «en HD:» para solo hebra delantera (FLO).',
     'V6 (24): (3 pb, 1 piña de 5 pa) ×6  → puntos con relieve: piña (bobble), popcorn y puff. Di de cuántos es solo si el original lo dice («piña de 5 pa», «puff de 3»); si no, escribe solo «1 piña».',
     'V7 (30): (5 pa en el mismo punto, 1 pb) ×5  → abanico (shell) o varios puntos en el mismo punto.',
+    'V8 (24): (1 pa en RD, 1 pa en RT) ×12  → relieve por delante (fpdc) o por detrás (bpdc). También: 1 cruzado (dos pa en X, cuenta 2 puntos), 1 calado (1 cad y salta 1, cuenta 1), 2 pa juntos (dc2tog), 1 pb con picot, 12 pb cangrejo (reverse sc), pat (dtr).',
     'Las demás instrucciones, consejos y pasos: una línea por cada una, completas.',
     'Abreviaturas: am = anillo mágico, cad = cadena, pd = punto deslizado, pb = punto bajo (sc), mpa = medio punto alto (hdc), pa = punto alto (dc), pad = punto alto doble (tr), aum = aumento (inc), dism = disminución (dec, invdec), HD = hebra delantera, HT = hebra trasera. Si el patrón dice que usa términos británicos, conviértelos.',
     'NUNCA cambies, completes ni corrijas un número: copia los del original aunque la cuenta parezca equivocada. Si algo no se lee, escribe [no se lee].',

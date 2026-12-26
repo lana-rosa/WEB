@@ -101,22 +101,23 @@
   }
   function rep(x, n) { var a = []; for (var i = 0; i < n; i++) a.push(x); return a; }
   // Puntos que salen de una operación: aum = 2, aum3 = 3, aum5-pa = 5 (cinco pa en el mismo punto: abanico)
-  function sale(o) { var m = /^aum(\d?)/.exec(o); return o === 'salta' ? 0 : m ? +m[1] || 2 : 1; }
+  function sale(o) { var m = /^aum(\d?)/.exec(o); return o === 'salta' ? 0 : o === 'cruz' ? 2 : m ? +m[1] || 2 : 1; }
   function salen(ops) { return ops.reduce(function (s, o) { return s + sale(o); }, 0); }
   // Puntos con relieve: «pina5» = piña de 5 pa cerrados juntos; sin número, el patrón no dice de cuántos es.
   var RELIEVE = /^(pina|puff|popcorn)(\d?)$/;
   // alto de cada punto comparado con el pb (aproximado)
-  var ALTO = { pd: 0.45, pb: 1, mpa: 1.45, pa: 2, pad: 2.7 };
-  function altoMedio(ops) { var s = 0, n = 0; ops.forEach(function (o) { if (o === 'salta' || o === 'cad') return; var k = sale(o); n += k; s += k * (ALTO[o.replace(/^aum\d?-/, '')] || 1); }); return n ? s / n : 1; }
-  function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism' ? 2 : o === 'dism3' ? 3 : o === 'cad' ? 0 : 1; }); return s; }
+  var ALTO = { pd: 0.45, pb: 1, mpa: 1.45, pa: 2, pad: 2.7, pat: 3.4, cruz: 2 };
+  function altoMedio(ops) { var s = 0, n = 0; ops.forEach(function (o) { if (o === 'salta' || o === 'cad' || o === 'hueco') return; /* el calado toma el alto de sus vecinos */ var k = sale(o); n += k; s += k * (ALTO[o.replace(/^(?:aum|dism)\d?-/, '')] || 1); }); return n ? s / n : 1; }
+  function entran(ops) { var s = 0; ops.forEach(function (o) { s += o === 'dism3' ? 3 : o === 'cruz' || o.indexOf('dism') === 0 ? 2 : o === 'cad' ? 0 : 1; }); return s; }
 
   // Lo especial de cada punto que sale de la vuelta, para el 3D y la cuenta de hilo (null = punto corriente):
+  // e = punto con dibujo propio (cruz, hueco = calado, cang, picot) y j = lugar dentro del cruzado; h también puede ser 'A' o 'P': relieve por delante o por detrás
   // r = relieve y k = de cuántos; h = 'T' o 'D', tejido solo en la hebra trasera o delantera; f = [lugar, total] dentro de un abanico.
   function marcas(vu) {
     var l = [], hay = false;
     (vu.ops || []).forEach(function (o, i) {
-      var h = vu.heb && vu.heb[i] || '', r = RELIEVE.exec(o), n = sale(o), ab = n > 2 && /-(mpa|pa|pad)$/.test(o);
-      for (var j = 0; j < n; j++) { var x = null; if (h || r || ab) { x = {}; hay = true; if (h) x.h = h; if (r) { x.r = r[1]; x.k = +r[2] || (r[1] === 'puff' ? 3 : 5); } if (ab) x.f = [j, n]; } l.push(x); }
+      var h = vu.heb && vu.heb[i] || '', r = RELIEVE.exec(o), n = sale(o), ab = n > 2 && /-(mpa|pa|pad)$/.test(o), e = { cruz: 'cruz', hueco: 'hueco', cang: 'cang', picot: 'picot' }[o];
+      for (var j = 0; j < n; j++) { var x = null; if (h || r || ab || e) { x = {}; hay = true; if (e) { x.e = e; x.j = j; } if (h) x.h = h; if (r) { x.r = r[1]; x.k = +r[2] || (r[1] === 'puff' ? 3 : 5); } if (ab) x.f = [j, n]; } l.push(x); }
     });
     return hay ? l : null;
   }
@@ -236,12 +237,15 @@
   function corto(c) { return INI[c] || String(c).split(/\s+/).map(function (w) { return w.charAt(0); }).join(''); }
   // Cambio de color sencillo (Jennifer, 19-dic-2026): el último lazo del punto anterior se hace con el
   // color nuevo. Es la forma de siempre, así que el texto no lleva marcas; solo un aumento partido lo dice.
+  var OTRO_T = { hueco: 'calado', cang: 'pb cangrejo', picot: 'pb con picot' };
   function fichas(vu) {
     var out = [], idx = 0;
     vu.ops.forEach(function (op, i) {
       var antes = out.length, r = RELIEVE.exec(op), ju = /^aum(\d)-(\w+)$/.exec(op) || /^aum([4-9])$/.exec(op);
       if (r) { out.push({ c: vu.col[idx], t: (r[1] === 'pina' ? 'piña' : r[1]) + (r[2] ? ' de ' + r[2] + (r[1] === 'puff' ? '' : ' pa') : '') }); idx++; }
       else if (ju) { out.push({ c: vu.col[idx], t: 'junto' + ju[1] + (ju[2] || 'pb') }); idx += +ju[1]; }
+      else if (op === 'cruz') { out.push({ c: vu.col[idx], t: 'cruzado' }); idx += 2; }
+      else if (OTRO_T[op] || op.indexOf('dism-') === 0) { out.push({ c: vu.col[idx], t: OTRO_T[op] || 'dism de ' + op.slice(5) }); idx++; }
       else if (op === 'salta') out.push({ c: vu.col[Math.max(0, idx - 1)] || '', t: 'salta' });
       else if (op.indexOf('aum-') === 0) { out.push({ c: vu.col[idx], t: 'aum de ' + op.slice(4) }); idx += 2; }
       else if (op === 'aum') {
@@ -251,7 +255,10 @@
       } else if (op === 'aum3') { out.push({ c: vu.col[idx], t: 'aum de 3' }); idx += 3;
       } else if (op === 'dism3') { out.push({ c: vu.col[idx], t: 'dism de 3' }); idx++;
       } else { out.push({ c: vu.col[idx], t: op }); idx++; }
-      if (out.length > antes) out[out.length - 1].h = vu.heb && vu.heb[i] || '';
+      if (out.length > antes) {
+        var y = out[out.length - 1], hb = vu.heb && vu.heb[i] || ''; y.h = hb;
+        if (hb === 'A' || hb === 'P') { y.t += hb === 'A' ? ' en RD' : ' en RT'; y.h = ''; } // relieve: se escribe punto por punto, «(1 pa en RD, 1 pa en RT) ×6»
+      }
     });
     return out;
   }
@@ -291,7 +298,7 @@
       var seg = []; b.t.forEach(function (q) { var u = seg[seg.length - 1]; if (u && u.h === q.h) u.t.push(q.t); else seg.push({ h: q.h, t: [q.t] }); });
       var x = seg.map(function (s) { if (s.h) visto = true; return (visto ? HEB[s.h] : '') + comprimir(s.t); }).join(', ')
         .replace(/(\d+) junto(\d)(\w+)/g, function (_, n, c, p) { var t = c + ' ' + p + ' en el mismo punto'; return n === '1' ? t : '(' + t + ') ×' + n; })
-        .replace(/(\d+) (piña|puff|popcorn)/g, function (_, n, p) { return n + ' ' + p + (n === '1' ? '' : 's'); }).replace(/(^|[^\d])1 aum de 3/g, function (_, a) { return a + '3 pb en el mismo punto'; }).replace(/(\d+) salta/g, 'salta $1');
+        .replace(/(\d+) (piña|puff|popcorn|cruzado|calado)/g, function (_, n, p) { return n + ' ' + p + (n === '1' ? '' : 's'); }).replace(/(^|[^\d])1 aum de 3/g, function (_, a) { return a + '3 pb en el mismo punto'; }).replace(/(\d+) salta/g, 'salta $1');
       return { color: b.c, texto: (k === 0 && vu.cad ? vu.cad + (vu.fila ? ' cad; desde la segunda cadena, ' : ' cad; ') : '') + x + (vu.cad && !vu.fila ? ' alrededor' : '') + (vu.resto && k === bloques.length - 1 ? ', deja ' + vu.resto + ' sin tejer' : '') };
     });
   }

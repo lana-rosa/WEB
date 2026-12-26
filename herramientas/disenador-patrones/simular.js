@@ -19,7 +19,8 @@
         var ant = filas[k - 1], j = v.desde || 0; // desde: la vuelta empieza corrida (cuando el patrón mueve el inicio)
         v.ops.forEach(function (o) {
           if (o === 'aum') { fila.push({ pad: [j % ant.length], col: null }); fila.push({ pad: [j % ant.length], col: null }); j++; }
-          else if (o === 'dism') { fila.push({ pad: [j % ant.length, (j + 1) % ant.length], col: null }); j += 2; }
+          else if (o === 'cruz') { fila.push({ pad: [j % ant.length], col: null }, { pad: [(j + 1) % ant.length], col: null }); j += 2; }
+          else if (o === 'dism' || o.indexOf('dism-') === 0) { fila.push({ pad: [j % ant.length, (j + 1) % ant.length], col: null }); j += 2; }
           else { for (var z = 0, nz = +(/^aum(\d)/.exec(o) || [])[1] || (o.indexOf('aum') === 0 ? 2 : 1); z < nz; z++) fila.push({ pad: [j % ant.length], col: null }); j++; }
         });
         fila.forEach(function (s, i) { s.col = v.col[i]; });

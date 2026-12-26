@@ -105,7 +105,7 @@
     var w = res.anchoPunto, C = [{ x: 0, z: 0 }], B = [[]], cx = 0, cz = 0, vivos = [], hay = false;
     res.vueltas.forEach(function (v) {
       var pos = 0, sig = [], sx = 0, sz = 0; if (v.v > 1 && v.ops) v.ops.forEach(function (o) {
-        var d = o === 'dism3' ? -2 : /^aum\d/.test(o) ? +o[3] - 1 : o.indexOf('aum') === 0 ? 1 : o === 'dism' || o === 'salta' ? -1 : 0, m = o === 'salta' ? 0 : 1 + Math.max(0, d);
+        var d = o === 'dism3' ? -2 : /^aum\d/.test(o) ? +o[3] - 1 : o.indexOf('aum') === 0 ? 1 : o.indexOf('dism') === 0 || o === 'salta' ? -1 : 0, m = o === 'salta' ? 0 : o === 'cruz' ? 2 : 1 + Math.max(0, d);
         if (d) { var t = (pos + m / 2) / v.n, a = TAU * (t - 0.5); sx += d * Math.sin(a); sz += d * Math.cos(a); sig.push({ t: t, d: d, i: pos }); } pos += m;
       });
       cx += sx * w / TAU; cz += sz * w / TAU; if (Math.hypot(sx, sz) > 0.6) hay = true;
@@ -341,7 +341,12 @@
     caras.forEach(function (q) {
       var p = !q.tipo && P[q.key], m = p && p.m[q.v - 1] && p.m[q.v - 1][q.i]; if (!m) return;
       var cara = q.cara || 1; q.m = Object.assign({}, m, { atras: cara < 0 });
-      if (m.h) { // la hebra que queda libre es de la vuelta de abajo: lleva su color. En redondo se ve por fuera si se tejió en la trasera; en filas cambia de lado
+      if (p.f) { // en filas: las impares van de derecha a izquierda (el abanico y el cruzado se abren al contrario) y por el revés el cuadrito viene de cabeza
+        if (q.v % 2) { if (m.f) q.m.f = [m.f[1] - 1 - m.f[0], m.f[1]]; if (m.e === 'cruz') q.m.j = 1 - m.j; }
+        q.m.cabeza = (cara < 0) === (q.v % 2 === 1) && !!(m.e || m.f || m.h === 'A' || m.h === 'P');
+      }
+      if (m.h === 'A' || m.h === 'P') q.m.alza = (m.h === 'A' ? 1 : -1) * (p.f && q.v % 2 === 0 ? -1 : 1) * cara; // relieve: 1 = el palito sale por esta cara, -1 = se hunde
+      else if (m.h) { // la hebra que queda libre es de la vuelta de abajo: lleva su color. En redondo se ve por fuera si se tejió en la trasera; en filas cambia de lado
         var b = p.n[q.v - 1] || 1, i = Math.min(b - 1, Math.floor((q.i + 0.5) / p.n[q.v] * b)); if (p.f && q.v % 2 === 0) i = b - 1 - i;
         q.m.raya = p.c[(q.v - 1) + ':' + i] || q.c; q.m.fuera = (m.h === 'T' ? 1 : -1) * (p.f && q.v % 2 === 0 ? -1 : 1) * cara > 0;
       }
@@ -985,6 +990,7 @@
       var tam = Math.abs(p[2][0] - p[0][0]) + Math.abs(p[2][1] - p[0][1]);
       if (tam < 2.5) return; // muy chiquito: basta la sombra
       if (v.m && v.m.r && !v.m.atras) { bulto(v, P, tam); return; }
+      if (v.m && (v.m.e || v.m.alza)) { if (especial(v, P, tam)) return; }
       ctx.fillStyle = tonoHilo(v.c, v.l, 1.04, 62); ctx.strokeStyle = tonoHilo(v.c, v.l, 0.8, 20); ctx.lineWidth = Math.min(0.8, tam / 14);
       [0, 1].forEach(function (lado) {
         ctx.beginPath();
@@ -1005,6 +1011,17 @@
         ctx.strokeStyle = tonoHilo(cr, v.l, 0.6, 0); ctx.lineWidth = Math.max(1.2, tam * 0.16); ctx.beginPath(); ctx.moveTo(r0[0], r0[1]); ctx.lineTo(r1[0], r1[1]); ctx.stroke();
         ctx.strokeStyle = tonoHilo(cr, v.l, 1.15, 90); ctx.lineWidth = Math.max(0.8, tam * 0.1); ctx.beginPath(); ctx.moveTo(r0[0], r0[1]); ctx.lineTo(r1[0], r1[1]); ctx.stroke();
       }
+    }
+    // Cruzado, calado y relieve en el dibujo liviano. Devuelve true si ya dibujó todo el punto.
+    function especial(v, P0, tam) {
+      var P = v.m.cabeza ? function (u, w) { return P0(u, 1 - w); } : P0;
+      function palo(a, b, g, k) { a = P(a[0], a[1]); b = P(b[0], b[1]); ctx.lineCap = 'round'; ctx.strokeStyle = tonoHilo(v.c, v.l, 0.6 * k, 0); ctx.lineWidth = Math.max(1.2, tam * g); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); ctx.strokeStyle = tonoHilo(v.c, v.l, 1.1 * k, 70); ctx.lineWidth = Math.max(0.8, tam * g * 0.72); ctx.stroke(); ctx.lineWidth = 0.7; }
+      if (v.m.e === 'hueco') { var h = [P(0.06, 0.08), P(0.94, 0.08), P(0.94, 0.74), P(0.06, 0.74)]; ctx.fillStyle = tonoHilo(v.c, v.l, 0.3, 0); ctx.beginPath(); h.forEach(function (x, i) { if (i) ctx.lineTo(x[0], x[1]); else ctx.moveTo(x[0], x[1]); }); ctx.fill(); palo([0.02, 0.88], [0.98, 0.88], 0.13, 1); return true; }
+      if (v.m.e === 'cruz') { var d = v.m.j ? -1 : 1; palo([0.5 - d * 0.3, 0.04], [0.5 + d * 0.62, 0.9], 0.15, v.m.j ? 1 : 0.85); palo([0.05, 0.94], [0.95, 0.94], 0.1, 1); return true; }
+      if (v.m.e === 'cang') { palo([0.1, 0.2], [0.9, 0.8], 0.2, 1.05); return true; }
+      if (v.m.alza > 0) { palo([0.5, -0.12], [0.5, 1.02], 0.28, 1.12); return true; }
+      if (v.m.alza < 0) { palo([0.5, 0.05], [0.5, 0.75], 0.16, 0.78); palo([0.05, 0.92], [0.95, 0.92], 0.11, 1); return true; }
+      return false;
     }
     // Piña, puff o popcorn: una bolita con las hebras marcadas, más grande que el punto
     function bulto(v, P, tam) {

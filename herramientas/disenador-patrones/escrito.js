@@ -5,7 +5,7 @@
    buscar(nombre) -> identificador del color, o null. Navegador: window.LREscrito; node: module.exports. */
 (function (raiz) {
   'use strict';
-  var OPS = { pb: 'pb', sc: 'pb', aum: 'aum', aumento: 'aum', aumentos: 'aum', aumtres: 'aum3', dismtres: 'dism3', inc: 'aum', mpa: 'mpa', hdc: 'mpa', pa: 'pa', dc: 'pa', pad: 'pad', tr: 'pad', pd: 'pd', aummpa: 'aum-mpa', aumpa: 'aum-pa', aumpad: 'aum-pad', salta: 'salta', deja: 'deja', cad: 'cad', cadena: 'cad', cadenas: 'cad', dism: 'dism', dim: 'dism', disminucion: 'dism', disminuciones: 'dism', dec: 'dism' };
+  var OPS = { pb: 'pb', sc: 'pb', aum: 'aum', aumento: 'aum', aumentos: 'aum', aumtres: 'aum3', dismtres: 'dism3', inc: 'aum', mpa: 'mpa', hdc: 'mpa', pa: 'pa', dc: 'pa', pad: 'pad', tr: 'pad', pd: 'pd', pat: 'pat', cruzado: 'cruz', cruzados: 'cruz', calado: 'hueco', calados: 'hueco', cangrejo: 'cang', cangrejos: 'cang', conpicot: 'picot', dismmpa: 'dism-mpa', dismpa: 'dism-pa', dismpad: 'dism-pad', aummpa: 'aum-mpa', aumpa: 'aum-pa', aumpad: 'aum-pad', salta: 'salta', deja: 'deja', cad: 'cad', cadena: 'cad', cadenas: 'cad', dism: 'dism', dim: 'dism', disminucion: 'dism', disminuciones: 'dism', dec: 'dism' };
   // Puntos con relieve y varios puntos en el mismo punto. limpiar() los deja como una sola palabra: «zrpinae» = piña de 5, «zjepa» = 5 pa en el mismo punto.
   function opDe(t) {
     if (OPS[t]) return OPS[t]; var m = /^zr(pina|puff|popcorn)([b-i]?)$/.exec(t), n = function (l) { return l.charCodeAt(0) - 96; };
@@ -26,11 +26,21 @@
       return ' zh' + k + (sigue || !antes ? '' : 'p') + ' ';
     });
   }
-  var HEB = { zht: 'T', zhd: 'D', zhn: '', zhtp: 'T', zhdp: 'D', zhnp: '' };
-  var OTROS = { mp: 1, corr: 1, ch: 1 };
+  // Relieve: el punto abraza por delante (RD) o por detrás (RT) el palito del punto de abajo. Se escribe igual que la hebra: «en RD: 12 pa» o «1 pa en RD».
+  function postes(t) {
+    return t.replace(/(?:\b(?:en|por)\s+)*\b(?:(rd|relieve\s+(?:por\s+)?(?:delante|adelante|el frente))|(rt|relieve\s+(?:por\s+)?(?:detras|atras)))\b\s*[:.]?\s*/g, function (m, a, b, pos) {
+      var antes = /[a-z)]/.test(t.slice(0, pos)), sigue = /^[\d(a-z\[]/.test(t.slice(pos + m.length));
+      return ' zh' + (a ? 'a' : 'r') + (sigue || !antes ? '' : 'p') + ' ';
+    });
+  }
+  // Calado: «1 cad, salta 1» en medio de la vuelta. Al comienzo es la cadena de subir y no se toca.
+  function calados(t) { return t.replace(/([a-z\d)]\s*[,;(]\s*|\(\s*)1\s*cad(?:enas?)?\s*,?\s*(?:y\s+)?salta(?:r)?\s*1\b(?:\s*(?:puntos?|pb|pa))?/gi, '$1 1 calado '); }
+  function juntos(_, n, p) { if (n !== '2') throw new Error('De los puntos cerrados juntos puedo dibujar de a 2, por ejemplo: 2 pa juntos.'); return p === 'pb' ? ' 1 dism ' : ' 1 dism' + p + ' '; }
+  var HEB = { zht: 'T', zhd: 'D', zhn: '', zhtp: 'T', zhdp: 'D', zhnp: '', zha: 'A', zhap: 'A', zhr: 'P', zhrp: 'P' };
+  var OTROS = { mp: 1, corr: 1, ch: 1, picot: 1, picots: 1 };
   var sinTilde = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
   // Patrones en inglés (abreviaturas de Estados Unidos) -> las nuestras
-  var INGLES = /\b\d*(?:sc|hdc|inc|incdc|inchdc|inctr|invdec|dec|sl st|rnds?|rows?|rounds?)\b/i;
+  var INGLES = /\b\d*(?:sc|hdc|inc|incdc|inchdc|inctr|invdec|dec|[fb]p(?:sc|hdc|dc|tr)|sl st|rnds?|rows?|rounds?)\b/i;
   var CAB_ING = /^\s*(?:(\d+)\s*(?:(?:[-–—]|to)\s*(\d+)\s*)?(?:rows?|rnds?|rounds?)|(?:rows?|rnds?|rounds?)\s*(\d+)\s*(?:(?:[-–—]|to)\s*(\d+))?)\s*[:.]?\s*/i;
   // Patrones en turco (x = pb, v = aumento, e = disminución, m = 3 juntos, w = 3 en uno, zn = cadena, cc = deslizado): se pasan al inglés.
   var TURCO = /\b(?:sh i[çc]|zn\b|ilmek|s[ıi]ra\b|\d+x\s*,\s*\d+[ve]\b|\(\d+x\s*,\s*\d*[ve]\))/i;
@@ -89,7 +99,7 @@
       .replace(/\b(bobble|bob|mb|popcorn|puff)s?\b(?:\s*st(?:itch(?:es)?|s)?\b)?(?:\s*\(\s*(\d)\s*-?\s*(?:dc|hdc|loops?)\s*\))?/gi, function (_, p, n) { return ' zr' + NOMBRE_R[p.toLowerCase()] + (n ? letra(n) : '') + ' '; })
       .replace(/\bshells?\b(?:\s*\(\s*(\d)\s*-?\s*dc\s*\))?/gi, function (_, n) { return n ? ' zj' + letra(n) + 'pa ' : ' abanico '; })
       .replace(/\b(\d)\s*(hdc|dc|tr)\s+(?:all\s+)?in(?:to)?\s+(?:the\s+)?(?:same|one|next)\s+st(?:itch)?\b/gi, function (_, n, p) { return +n > 1 ? ' zj' + letra(n) + { hdc: 'mpa', dc: 'pa', tr: 'pad' }[p.toLowerCase()] + ' ' : _; });
-    return t.replace(/\b(?:into|in|inside)?\s*(?:an?|the)?\s*(?:magic|amigurumi) (?:ring|circle|loop)\b/gi, ' ').replace(/(\d)ss\b/gi, '$1sc').replace(/\btr\s*(?:inv)?dec\b/gi, '1 dismtres').replace(/\bon (?:the )?\d+(?:st|nd|rd|th) st(?:itch(?:es)?)?\b/gi, ' ').replace(/\band (?:single )?crochet\b/gi, ' ').replace(/(\d)(sc|hdc|dc|tr|sl|inc|invdec|dec|ch)/gi, '$1 $2').replace(/,?\s*\d+\s*sc\s*\(\s*extra[^)]*\)/gi, ' ').replace(/\(\s*images?[^)]*\)/gi, ' ')
+    return t.replace(/\b(?:into|in|inside)?\s*(?:an?|the)?\s*(?:magic|amigurumi) (?:ring|circle|loop)\b/gi, ' ').replace(/(\d)ss\b/gi, '$1sc').replace(/\btr\s*(?:inv)?dec\b/gi, '1 dismtres').replace(/\bon (?:the )?\d+(?:st|nd|rd|th) st(?:itch(?:es)?)?\b/gi, ' ').replace(/\band (?:single )?crochet\b/gi, ' ').replace(/(\d)(sc|hdc|dc|tr|sl|inc|invdec|dec|ch|fp|bp)/gi, '$1 $2').replace(/\b(\d+)\s*(fp|bp)\s*(sc|hdc|dc|tr)\b/gi, function (_, n, a, p) { return n + ' ' + p + (/f/i.test(a) ? ' RD ' : ' RT '); }).replace(/,?\s*\d+\s*sc\s*\(\s*extra[^)]*\)/gi, ' ').replace(/\(\s*images?[^)]*\)/gi, ' ')
       .replace(/\(@(\w+) \+ @(\w+)\)/g, '{$1 + $2}').replace(/\((?![^)]*\b(?:sc|hdc|dc|tr|sl|inc\w*|invdec|dec)\b)[^)]*[a-z][^)]*\)/gi, ' ') // «(nose)» y otras notas
       .replace(/\bsc in each(?: sc| st(?:itch)?)?(?: around)?/gi, 'pb').replace(/\bin (?:a |the )?(?:magic|amigurumi) (?:circle|ring)|\b(?:in|into) mr\b/gi, ' ')
       .replace(/\bch (\d+)\b/gi, '$1 cad').replace(/(\d) ch\b/gi, '$1 cad')
@@ -134,7 +144,7 @@
   }
   function mismoPunto(_, n, p) { return p === 'pb' && n === '2' ? ' 1 aum ' : p === 'pb' && n === '3' ? ' 1 aumtres ' : ' zj' + letra(n) + p + ' '; }
   function limpiar(t) {
-    return relieves(hebras(sinTilde(String(t).toLowerCase())).replace(/puntos? bajos?/g, 'pb').replace(/(\d+)\s*(pb|mpa|pad|pa) en (?:el mismo|un mismo|un solo) punto/g, mismoPunto)).replace(/\baum(?:entos?)? de 3\b/g, ' aumtres ').replace(/\b(?:dism|dim)(?:inucion(?:es)?)? de 3\b/g, ' dismtres ').replace(/\baum(?:entos?)? de (mpa|pad|pa)\b/g, ' aum$1 ').replace(/\bsalta(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?/g, ' $1 salta ').replace(/\bdeja(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?(?:\s*sin tejer)?/g, ' $1 deja ').replace(/[×*]/g, ' x ').replace(/puntos? bajos?|p\.\s?b\./g, 'pb')
+    return relieves(postes(hebras(calados(sinTilde(String(t).toLowerCase())))).replace(/puntos? bajos?/g, 'pb').replace(/\b(\d+)\s*(pb|mpa|pad|pa)\s+(?:cerrados\s+)?juntos\b/g, juntos).replace(/\b(\d+)\s*pa\s+cruzados?\b/g, function (_, n) { if (n > 1 && n % 2) throw new Error('Los pa cruzados van de a dos: escribe 1 cruzado por cada pareja.'); return ' ' + Math.max(1, n / 2) + ' cruzado '; }).replace(/\bpb con picot(?: de 3(?: cad(?:enas)?)?)?/g, 'conpicot').replace(/\b(?:pb|punto)s? cangrejos?\b/g, 'cangrejo').replace(/(\d+)\s*(pb|mpa|pad|pa) en (?:el mismo|un mismo|un solo) punto/g, mismoPunto)).replace(/\baum(?:entos?)? de 3\b/g, ' aumtres ').replace(/\b(?:dism|dim)(?:inucion(?:es)?)? de 3\b/g, ' dismtres ').replace(/\baum(?:entos?)? de (mpa|pad|pa)\b/g, ' aum$1 ').replace(/\b(?:dism|dim)(?:inucion(?:es)?)? de (mpa|pad|pa)\b/g, ' dism$1 ').replace(/\bsalta(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?/g, ' $1 salta ').replace(/\bdeja(?:r)?\s*(\d+)(?:\s*(?:pb|puntos?))?(?:\s*sin tejer)?/g, ' $1 deja ').replace(/[×*]/g, ' x ').replace(/puntos? bajos?|p\.\s?b\./g, 'pb')
       .replace(/\ben (un |el )?(anillo magico|anillo|am)\b/g, ' ').replace(/\ben (cada punto|toda la vuelta|toda volta)\b/g, ' ')
       .replace(/\)\s*(\d+)\s*veces\b/g, ') x $1').replace(/\b(repetir|repite|veces)\b/g, ' ').replace(/(\d)([a-z])/g, '$1 $2').replace(/\bx(\d)/g, 'x $1').replace(/\[/g, '(').replace(/\]/g, ')');
   }
@@ -161,7 +171,7 @@
   }
   function leerVuelta(texto, prev, color, buscar, filas, op6) { // op6: { salta: puntos que se saltan antes, parcial: puede quedar parte de la vuelta sin tejer }
     op6 = op6 || {}; var enc = encabezado(String(texto)); if (op6.salta) enc.resto = 'salta ' + op6.salta + ', ' + enc.resto;
-    var sc = filas ? sinCadenas(enc.resto, prev == null) : null; if (sc) enc.resto = sc.t;
+    var sc = filas ? sinCadenas(calados(enc.resto), prev == null) : null; if (sc) enc.resto = sc.t;
     // óvalo: «5 cad; 10 pb alrededor» teje por los dos lados de la cadena
     var ov = !filas && prev == null && /(\d+)\s*cad(?:enas?)?\b/i.exec(enc.resto);
     if (ov) {
@@ -176,7 +186,8 @@
     function numero() { return /^\d+$/.test(toks[p] || '') ? +toks[p++] : null; }
     function colorDe(ps) {
       var n = ps.join(' '), id = buscar ? buscar(n) : n;
-      if (OTROS[ps[0]]) throw new Error('Dibujo pb, mpa, pa, pad, pd, aum, dism, piña, puff y popcorn; no «' + ps[0] + '».');
+      if (/^picot/.test(ps[0])) throw new Error('El picot va encima de un punto: escribe 1 pb con picot. Cuenta como un punto.');
+      if (OTROS[ps[0]]) throw new Error('Dibujo pb, mpa, pa, pad, pat, pd, aum, dism, piña, puff, popcorn, cruzado, calado, pb con picot y cangrejo; no «' + ps[0] + '».');
       if (!id) throw new Error('No entiendo «' + n + '». Si es un color, escríbelo como sale en la lista de hilos.');
       return id;
     }
@@ -229,8 +240,8 @@
           if (x.op === 'deja') { resto++; usa++; continue; }
           if (resto) throw new Error('«Deja sin tejer» va al final de la vuelta.');
           if (x.op === 'cad') { if (filas) throw new Error('En las filas las cadenas solo van al comienzo.'); if (x.k === 1) continue; } // «1 cad» para subir no cuenta
-          ops.push(x.op); heb.push(x.op === 'salta' || x.op === 'cad' ? '' : x.h != null ? x.h : fija != null ? fija : actH); usa += x.op === 'dism' ? 2 : x.op === 'dism3' ? 3 : x.op === 'cad' ? 0 : 1;
-          if (x.op === 'salta') ; else if (x.dos) col.push(x.dos[0], x.dos[1]); else for (var y = 0, ny = +(/^aum(\d)/.exec(x.op) || [])[1] || (x.op.indexOf('aum') === 0 ? 2 : 1); y < ny; y++) col.push(act);
+          ops.push(x.op); heb.push(x.op === 'salta' || x.op === 'cad' ? '' : x.h != null ? x.h : fija != null ? fija : actH); usa += x.op === 'dism3' ? 3 : x.op === 'cruz' || x.op.indexOf('dism') === 0 ? 2 : x.op === 'cad' ? 0 : 1;
+          if (x.op === 'salta') ; else if (x.dos) col.push(x.dos[0], x.dos[1]); else for (var y = 0, ny = +(/^aum(\d)/.exec(x.op) || [])[1] || (x.op.indexOf('aum') === 0 || x.op === 'cruz' ? 2 : 1); y < ny; y++) col.push(act);
         }
       });
     })(arbol);
@@ -343,8 +354,9 @@
           var cu = 1; while (vu.ops[i + 1] === 'cad') { cu++; i++; }
           t = nue.length ? nue[nue.length - 1] : aro[aro.length - 1]; // salen por la orilla más cercana, hacia afuera (con cuentas impares el tejido puede ir medio punto pasado de la orilla)
           var eo = borde(aro), sd = t.b - eo[0] < eo[1] - t.b ? -1 : 1; tramo(sd < 0 ? eo[0] : eo[1], sd, sd, cu, nue);
-        } else if (op === 'dism' || op === 'dism3') { if (op === 'dism3') pos++; t = aro[Math.min(pos + 1, aro.length - 1)]; nue.push({ a: s.a, b: t.b, ba: s.a, bb: t.b, l: s.l }); pos += 2; forma = true; }
+        } else if (op.indexOf('dism') === 0) { if (op === 'dism3') pos++; t = aro[Math.min(pos + 1, aro.length - 1)]; nue.push({ a: s.a, b: t.b, ba: s.a, bb: t.b, l: s.l }); pos += 2; forma = true; }
         else {
+          if (op === 'cruz') { var s2 = aro[Math.min(pos + 1, aro.length - 1)]; [s, s2].forEach(function (z) { nue.push({ a: z.a, b: z.b, ba: z.a, bb: z.b, l: z.l }); }); pos += 2; continue; }
           var c = +(/^aum(\d)/.exec(op) || [])[1] || (op.indexOf('aum') === 0 ? 2 : 1); if (c > 1) forma = true;
           for (var j = 0; j < c; j++) { var u0 = s.a + (s.b - s.a) * j / c, u1 = s.a + (s.b - s.a) * (j + 1) / c; nue.push({ a: u0, b: u1, ba: u0, bb: u1, l: s.l }); }
           pos++;
