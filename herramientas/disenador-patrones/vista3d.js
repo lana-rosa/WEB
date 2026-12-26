@@ -7,7 +7,7 @@
     try { var c = document.createElement('canvas'); return !!(raiz.THREE && raiz.LRHilo3D && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
   }
   function crear(lienzo, opciones) { // opciones.aspecto: 'mate' (de fábrica, puntos sin brillo) o 'brillo' (el anterior; lo usa el modo feria)
-    var liv = raiz.LRVisor3D.crear(lienzo), hil = null, lienzoH = null, modo = 'liviano', ultimo = null, pos = { y: null, p: null };
+    var liv = raiz.LRVisor3D.crear(lienzo), hil = null, lienzoH = null, modo = 'liviano', ultimo = null, marca = null, pos = { y: null, p: null };
     var puede = hayWebGL();
     if (puede) {
       lienzoH = lienzo.cloneNode(false); lienzoH.removeAttribute('id'); lienzoH.classList.add('lienzo-hilo'); lienzoH.hidden = true;
@@ -16,7 +16,7 @@
     }
     var guardado = null; try { guardado = localStorage.getItem('lrVista3D'); } catch (e) {}
     function activo() { return modo === 'hilo' && hil ? hil : liv; }
-    function repetir() { if (!ultimo) return; activo()[ultimo[0]](ultimo[1]); if (pos.y != null) activo().vista(pos.y, pos.p); }
+    function repetir() { if (!ultimo) return; activo()[ultimo[0]](ultimo[1]); if (pos.y != null) activo().vista(pos.y, pos.p); activo().marcar(marca); }
     var api = {
       hayHilo: !!puede,
       modo: function (m) {
@@ -30,6 +30,9 @@
       },
       mostrar: function (piezas) { ultimo = ['mostrar', piezas]; activo().mostrar(piezas); },
       mostrarVarios: function (grupos) { ultimo = ['mostrarVarios', grupos]; activo().mostrarVarios(grupos); },
+      // alTocar(h): el punto que se tocó, { key, v, i, q, puntos }, o null si fue fuera del tejido. marcar(h) lo resalta con su vuelta; marcar(null) lo quita.
+      marcar: function (h) { marca = h || null; activo().marcar(marca); },
+      marcado: function () { return marca; },
       girar: function (si) { return activo().girar(si); },
       estaGirando: function () { return activo().estaGirando(); },
       zoom: function (f) { liv.zoom(f); if (hil) hil.zoom(f); },
@@ -37,6 +40,7 @@
       verTejido: function (si) { liv.verTejido(si); }
     };
     Object.defineProperty(api, 'tejido', { get: function () { return liv.tejido; } });
+    Object.defineProperty(api, 'alTocar', { get: function () { return liv.alTocar; }, set: function (f) { liv.alTocar = f; if (hil) hil.alTocar = f; } });
     Object.defineProperty(api, 'alSoltar', { get: function () { return liv.alSoltar; }, set: function (f) { liv.alSoltar = f; } });
     Object.defineProperty(api, 'pincel', {
       get: function () { return liv.pincel; },

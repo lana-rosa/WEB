@@ -65,12 +65,12 @@
     var piso = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.11 }));
     piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; escena.add(piso);
     var tex = texturaHilo(THREE), hebras = mate ? texturaHebras(THREE) : null, esfera = new THREE.SphereGeometry(1, 14, 10), pata = mate ? patita(THREE) : esfera;
-    var yaw = 0.35, pitch = 0.18, zoom = 1, girando = false, ult = 0, centro = new THREE.Vector3(), radio = 10, arrastre = null;
+    var yaw = 0.35, pitch = 0.18, zoom = 1, girando = false, ult = 0, centro = new THREE.Vector3(), radio = 10, arrastre = null, actuales = [], lugar = [], fondoV = null, ojosV = [], sel = null, capa = null, barra = new THREE.CylinderGeometry(1, 1, 1, 6);
     var V = function (p) { return new THREE.Vector3(p[0], p[1], p[2]); };
 
     function limpiar() { while (grupo.children.length) { var m = grupo.children.pop(); if (m.geometry && m.geometry !== esfera && m.geometry !== pata) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); if (m.dispose) m.dispose(); } }
     function construir(caras) {
-      limpiar();
+      quitarMarca(); limpiar(); actuales = caras; lugar = []; ojosV = []; caras.forEach(function (c, i) { if (!c.tipo && c.p.length === 4) lugar.push(i); }); // lugar: de cuadrito dibujado a su sitio en la lista
       var quads = caras.filter(function (c) { return !c.tipo && c.p.length === 4; });
       // 1) fondo entre puntos: la superficie, más oscura
       var pos = [], col = [], cc = new THREE.Color();
@@ -80,7 +80,7 @@
       });
       var gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gf.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); gf.computeVertexNormals();
       var fondo = new THREE.Mesh(gf, new THREE[mate ? 'MeshLambertMaterial' : 'MeshStandardMaterial'](mate ? { vertexColors: true, side: THREE.DoubleSide } : { vertexColors: true, roughness: 1, side: THREE.DoubleSide }));
-      fondo.receiveShadow = true; fondo.castShadow = true; grupo.add(fondo);
+      fondo.receiveShadow = true; fondo.castShadow = true; grupo.add(fondo); fondoV = fondo;
       // 2) las dos patitas de cada punto bajo
       var mat = mate ? new THREE.MeshLambertMaterial({ vertexColors: true, map: hebras }) : new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, bumpMap: tex, bumpScale: 0.05 });
       var inst = new THREE.InstancedMesh(pata, mat, quads.length * 2 + quads.filter(function (q) { return q.m; }).length * 3); inst.castShadow = true; inst.receiveShadow = true;
@@ -155,7 +155,7 @@
       caras.forEach(function (x) {
         if (x.tipo === 'bola') {
           var b = new THREE.Mesh(esfera, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.12, metalness: 0.15 }));
-          b.position.copy(V(x.p[0])); b.scale.set(x.r * (x.ancho || 1), x.r, x.r * (x.prof || 1)); b.castShadow = true; grupo.add(b);
+          b.position.copy(V(x.p[0])); b.scale.set(x.r * (x.ancho || 1), x.r, x.r * (x.prof || 1)); b.castShadow = true; grupo.add(b); ojosV.push(b);
         } else if ((x.tipo === 'curva' && !x.sombra) || x.tipo === 'linea') {
           var pts = x.p.map(V); if (pts.length < 2) return; if (mate && x.p.length < 60) pts.forEach(function (P) { apoya(P, 0.62); });
           var tubo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length > 40 ? pts.length * 2 : 16, (x.w || 0.07) * 0.5, 6, false);
@@ -177,8 +177,30 @@
       centro.set(0, tam.y / 2, 0);
       sol.position.set(radio * 0.7, radio * 3.2, radio * 1.6); sol.target.position.set(0, 0, 0);
       var sc = sol.shadow.camera; sc.left = sc.bottom = -radio * 1.6; sc.right = sc.top = radio * 1.6; sc.near = 0.5; sc.far = radio * 8; sc.updateProjectionMatrix();
-      relleno.position.set(-radio * 2, radio, radio);
+      relleno.position.set(-radio * 2, radio, radio); ponerMarca();
       dibujar();
+    }
+    // Punto tocado: su vuelta queda entre dos rayitas y el punto, en un marco más grueso
+    function quitarMarca() { if (!capa) return; capa.parent.remove(capa); capa.children.forEach(function (x) { x.material.dispose(); x.dispose(); }); capa = null; }
+    function ponerMarca() {
+      quitarMarca(); var d = sel && raiz.LRVisor3D.deVuelta(actuales, sel); if (!d) return;
+      var finas = [], gruesas = [], m = new THREE.Matrix4(), eje = new THREE.Vector3(0, 1, 0), px = radio * 2 / (Math.min(canvas.clientWidth, canvas.clientHeight) || 400); // px: lo que mide un pixel, para que en un muñeco grande o en el celular la marca no quede como un pelito
+      var fina = Math.max(0.02, Math.min(0.1, px * 0.75)), gruesa = Math.max(0.036, Math.min(0.14, px * 1.3));
+      function palo(l, a, b, g) { var D = b.clone().sub(a), L = D.length(); if (L < 1e-4) return; l.push(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(eje, D.normalize()), new THREE.Vector3(g, L + g, g))); }
+      for (var k = d.desde; k <= d.hasta; k++) {
+        var q = actuales[k], P = q.p.map(V), N = new THREE.Vector3().crossVectors(P[1].clone().sub(P[0]).add(P[2]).sub(P[3]), P[3].clone().sub(P[0]).add(P[2]).sub(P[1])).normalize(); if (q.n && N.dot(V(q.n)) < 0) N.negate();
+        var este = k === sel.q, t = Math.min(P[0].distanceTo(P[1]) + P[3].distanceTo(P[2]), P[0].distanceTo(P[3]) * 2) / 2 || 0.1; P.forEach(function (x) { x.addScaledVector(N, t * (este ? 0.5 : 0.36)); });
+        if (este) [0, 1, 2, 3].forEach(function (j) { palo(gruesas, P[j], P[(j + 1) % 4], gruesa); }); else { palo(finas, P[0], P[1], fina); palo(finas, P[3], P[2], fina); }
+      }
+      capa = new THREE.Group(); [finas, gruesas].forEach(function (l) {
+        if (!l.length) return; var x = new THREE.InstancedMesh(barra, new THREE.MeshBasicMaterial({ color: new THREE.Color(raiz.LRVisor3D.colorMarca(actuales[sel.q].c)).convertSRGBToLinear() }), l.length); l.forEach(function (y, i) { x.setMatrixAt(i, y); }); x.frustumCulled = false; capa.add(x);
+      }); grupo.add(capa);
+    }
+    function puntoEn(e) {
+      if (!fondoV) return null; var rc = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(); escena.updateMatrixWorld(true); cam.updateMatrixWorld(true);
+      ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, 1 - (e.clientY - rc.top) / rc.height * 2), cam);
+      var x = ray.intersectObjects(ojosV.concat(fondoV))[0]; if (!x || x.object !== fondoV) return null; // un ojo tapa lo que hay detrás
+      var i = lugar[Math.floor(x.faceIndex / 2)], c = actuales[i]; return c.key == null ? null : raiz.LRVisor3D.hallado(actuales, { key: c.key, v: c.v, i: c.i, q: i });
     }
     function dibujar() {
       var W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
@@ -196,7 +218,9 @@
     ['pointerup', 'pointercancel'].forEach(function (ev) { canvas.addEventListener(ev, function () { arrastre = null; }); });
     new ResizeObserver(dibujar).observe(canvas);
     var LV = raiz.LRVisor3D;
-    return {
+    LV.toque(canvas, function (e) { if (api.alTocar) api.alTocar(puntoEn(e)); });
+    var api = {
+      alTocar: null, marcar: function (h) { sel = h; ponerMarca(); dibujar(); },
       mostrar: function (piezas) { construir(LV.armar(piezas)); },
       mostrarCaras: function (caras) { construir(caras); }, // caras ya armadas (diseños que no son plantilla)
       mostrarVarios: function (grupos) { construir(LV.juntar ? LV.juntar(grupos.map(LV.armar)) : LV.armar(grupos[0])); },
@@ -205,6 +229,7 @@
       vista: function (y, p) { yaw = -y; pitch = p; dibujar(); },
       zoom: function (f) { zoom = Math.max(0.5, Math.min(5, zoom * f)); dibujar(); }
     };
+    return api;
   }
   raiz.LRHilo3D = { crear: crear };
 })(this);
