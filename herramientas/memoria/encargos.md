@@ -214,4 +214,4 @@ Regla: los textos legales se preparan como borrador, Jennifer los ve, **la aboga
 - **Entregar a Jennifer:** una foto del correo y una de la página en celular, y la pregunta de sí o no. WhatsApp con un clic va después (pantalla del CRM).
 
 ## [ ] E37 · «Régimen Simple» en recibos y correos (orquestador, 26-dic-2026)
-Decían SIMPLE; Sara está en el régimen ordinario y no es responsable de IVA. Corrección lista y probada sin guardar en la rama `claude/recibo-regimen-ordinario`: `cuenta.html` (recibo descargable) y `migracion-50-correo-regimen-ordinario.sql` (correos de compra y de membresía). Falta el sí de Jennifer al texto (🔴) para publicar y aplicar.
+Decían SIMPLE; Sara está en el régimen ordinario y no es responsable de IVA. Corrección lista y probada sin guardar en la rama `claude/recibo-regimen-ordinario`: `cuenta.html` (recibo descargable) y `migracion-50-correo-regimen-ordinario.sql` (correos de compra y de membresía). Jennifer dio el sí al texto el 26-dic; se publica y se aplica ese día (se cierra al verificar).
