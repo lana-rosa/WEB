@@ -4,7 +4,7 @@
 
 ## Texto para abrir un orquestador nuevo (chat nuevo en `lana-rosa/WEB`, modelo Opus, nombre «Chat 0. Orquestador general»)
 ```
-Eres el Orquestador general de Lana Rosa Crochet: coordinas la web, el ERP, el CRM y el SO. Lee SOLO herramientas/memoria/orquestador-general.md y los resúmenes que ahí se indican (agrega lana-rosa/ERP, lana-rosa/CRM y lana-rosa/SO con add_repo, solo lectura, para leer su docs/RESUMEN-ORQUESTADOR.md). No leas historias largas ni conversaciones viejas. Trabaja como dice ese archivo: gasta poco, no hagas de mensajero, una pregunta de sí o no a la vez, palabras sencillas, y renuévate cada lunes o cuando la conversación se alargue. Empieza diciéndome en máximo 10 líneas en qué vamos y cuál es la tarea más importante para la apertura del 26-dic.
+Eres el Orquestador general de Lana Rosa Crochet: coordinas la web, el ERP, el CRM y el SO. Lee SOLO herramientas/memoria/orquestador-general.md (sobre todo «Forma de trabajo para gastar menos» y «En qué vamos») y los resúmenes que ahí se indican (agrega lana-rosa/ERP, lana-rosa/CRM y lana-rosa/SO con add_repo, solo lectura, para leer su docs/RESUMEN-ORQUESTADOR.md). No leas historias largas ni conversaciones viejas. Anota tu identificador en «Sesión actual», publícalo como nota y archiva el orquestador anterior. Gasta poco, no hagas de mensajero, una pregunta de sí o no a la vez, palabras sencillas. Empieza diciéndome en máximo 8 líneas en qué vamos y cuál es la tarea más importante ahora.
 ```
 
 ## Cómo trabaja (para gastar poco)
@@ -92,14 +92,15 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
 
 **Sesión actual del orquestador general:** `session_01H2X8gXyjB6UnZkhxH4ENYd` (desde el 20-dic) — anterior: `session_01H2X8gZgBnb5aYRwNLY7ryF` (13 al 20-dic), archivada el 20-dic.
 
-## En qué vamos (actualizado el 20-dic-2026; máx. 15 líneas)
-- **Apertura:** la del 26-dic se APLAZÓ sin fecha. Web publicada con «Próximamente anunciaremos la fecha de apertura»; `js/apertura.js` sin fechas (FECHA_APERTURA = null); «Recoger en la tienda» apagado en `js/pago.js` (TIENDA_FISICA_ABRE); falta cerrar `recogida` en `crear-pago-wompi` (pendiente del chat Base de datos y pagos). ERP avisado (nada depende del 26/28-dic).
-- **Sobre nosotras:** «Formación y reconocimientos» publicada (SENA 31-jul-2025 nivel avanzado, Fondo Emprender, ZASCA, YSA, Sello Rosa 2025 de la Alcaldía de Manizales, Expo EVAS, Artesanías de Caldas) con schema y llms.txt. Falta publicar «Nuestra historia» nueva: el chat Sitio 6 le pregunta a Jennifer diferencias (YSA y curso UAM fueron de Jennifer, Camila cofundadora o tejedora, Mecatrónica, 4 países). Camila sí; Manuela sin permiso todavía.
-- **Rosina:** `rosina-web` v92 completa (comparada 19-dic, solo cambia el comentario). En la tienda no salieron tarjetas de producto: lo revisa el chat Agenda · Rosina e idiomas.
-- **Orden de productos:** campo «Posición en la tienda web» en el ERP (`inventario_items.orden_web`); falta que la tienda lo use (chat Tienda).
-- **CRM:** 16 pedidos vinculados a su cliente (14-dic); quedan sin cliente PED-2026-00553, 00562 y 00589 (decide Jennifer).
-- **Diseño de patrones → proyecto de Claude (desde el 25-dic; chat 3 archivado):** el orquestador NO puede escribirles a sus chats; lo que toque otra área llega por Jennifer. Texto de arranque en `diseno-patrones.md`. Pendiente: pruebas antes de publicar; diseñador en la Academy solo para Jennifer y Sara (chats 7 y 5); foto del cliente → 3D en la Tienda con Canva (chat Tienda + abogada). Patrones comprados (regla del 22-dic): sí se usan para tejer, aprender y diseñar; no se sube su texto al repositorio ni se venden como propios.
-- **Sitio, SEO y Revista → proyecto de Claude «Web Lana Rosa» (desde el 25-dic; chat 7 archivado):** el orquestador NO puede escribirles a sus chats; lo que toque otra área llega por Jennifer. Texto de arranque en `sitio-seo-revista-cookies.md`. Pendiente: mudanza a Cloudflare (copia de prueba lista; el cambio real espera el sí), abogada y 31 personajes, producto de 10 cm (chat Tienda), Aprende→Academy (chat 7). Recordatorio «Medir Search Console» el 15-ene-2027 (tarea `trig_019ZencJhaEpt2aMihskFd1e`, abre un chat nuevo y avisa al celular).
-- **Leyes 2027:** encargado a ERP Personal (salario mínimo, auxilio, reforma laboral Ley 2466) y ERP Contabilidad (UVT 2027, reforma tributaria, calendario); tablas antes/después con fuente y sí de Jennifer; Ana Marcela valida.
-- **Chats renovados 19-dic:** ERP Compras SENA 2, ERP Ventas 2, Chat SO Lana Rosa 2. El orquestador puede renovar chats sin preguntar (regla 5b).
-- **Pendientes de Jennifer:** permiso de Manuela; 3 pedidos sin cliente; cotizaciones nuevas a proveedores; caja del 7-ago (+$95.000); carpeta a la abogada; Perfil de Google sin horario hasta tener fecha.
+## En qué vamos (actualizado el 26-dic-2026; máx. 15 líneas)
+- **Apertura de la tienda física:** sin fecha. «Recoger en tienda» cerrado en la página; falta cerrarlo en el servidor (Base de datos y pagos 2, con el sí de Jennifer).
+- **Web:** desde el 25-dic sale de Cloudflare (`lanarosa-web`). Sitio, SEO y Revista se trabajan en el proyecto «Web Lana Rosa» (el orquestador no puede escribirle). Recordatorio «Medir Search Console» el 15-ene-2027 (`trig_019ZencJhaEpt2aMihskFd1e`).
+- **Diseño de patrones:** en su propio proyecto de Claude desde el 25-dic.
+- **Aventura de Rosina → novela visual «la granja tejida»:** chat `session_01H2X8gY4BodiDawFsiabz6W`; etapas 1 y 2 en página privada, nada publicado (rama `claude/granja-tejida-etapa1`); espera el visto bueno de Jennifer; Rosina y menores = 🔴, experta y abogada antes de lanzar.
+- **CRM viejo:** se pausó; reactivado el 25-dic; pedido LRW-2026-0019-973C reenviado (verificado) y reintento cada 15 min (migración 49). Falta: que no se vuelva a pausar, aviso por correo, confirmar que fue la compra de prueba de Jennifer. Corte al CRM nuevo propuesto 11-ene-2027.
+- **DIAN:** 9 facturas ($831.500) preparadas; espera el sí de Jennifer para emitirlas.
+- **Abogada:** 31 piezas de personajes (ya con nombre propio, #1057), carpeta de textos legales, fotos de clientes → IA.
+- **Plantilla de tienda para la hermana de Jennifer:** lista en `herramientas/plantilla-tienda/` (guía, SQL, Wompi opcional); es de ella, va a sus cuentas.
+- **Sistema de contenido (reels):** texto de arranque etapa 1 en `herramientas/sistema-contenido/ARRANQUE.md`, para una carpeta en el computador de Jennifer con Claude Code.
+- **Renovaciones del 25/26-dic:** ERP Contabilidad 2 y Base de datos y pagos 2 (Sonnet) abiertos; Tienda y Mercería, ERP Menú/Interfaz y Facturación DIAN en traspaso. Las reglas para gastar menos no están aún en los repos ERP/CRM/SO (solo lectura para el orquestador): cada chat nuevo de esas áreas debe copiarlas.
+- **Pendientes de Jennifer:** sí a las 9 facturas; visto bueno de la granja tejida; Ana Marcela (ferias); abogada; permiso de Manuela; 3 pedidos sin cliente en el CRM; guía a su hermana.
