@@ -75,7 +75,7 @@
       // 1) fondo entre puntos: la superficie, más oscura
       var pos = [], col = [], cc = new THREE.Color();
       quads.forEach(function (q) {
-        cc.set(q.c).convertSRGBToLinear(); cc.multiplyScalar(mate ? 0.48 : 0.62);
+        cc.set(q.c).convertSRGBToLinear(); cc.multiplyScalar(q.m && q.m.e === 'hueco' ? 0.13 : mate ? 0.48 : 0.62); // el calado es un hueco: se ve oscuro
         [0, 1, 2, 0, 2, 3].forEach(function (k) { pos.push(q.p[k][0], q.p[k][1], q.p[k][2]); col.push(cc.r, cc.g, cc.b); });
       });
       var gf = new THREE.BufferGeometry(); gf.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gf.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); gf.computeVertexNormals();
@@ -83,11 +83,11 @@
       fondo.receiveShadow = true; fondo.castShadow = true; grupo.add(fondo); fondoV = fondo;
       // 2) las dos patitas de cada punto bajo
       var mat = mate ? new THREE.MeshLambertMaterial({ vertexColors: true, map: hebras }) : new THREE.MeshStandardMaterial({ roughness: 0.92, metalness: 0, bumpMap: tex, bumpScale: 0.05 });
-      var inst = new THREE.InstancedMesh(pata, mat, quads.length * 2 + quads.filter(function (q) { return q.m; }).length * 3); inst.castShadow = true; inst.receiveShadow = true;
+      var inst = new THREE.InstancedMesh(pata, mat, quads.length * 2 + quads.filter(function (q) { return q.m; }).length * 5); inst.castShadow = true; inst.receiveShadow = true;
       var bolas = mate ? caras.filter(function (x) { return x.tipo === 'bola'; }).map(function (x) { return { p: V(x.p[0]), r: x.r }; }) : []; // el ojo hunde el tejido: debajo de él no se dibujan puntos, para que no lo tapen
       var motas = {}, m = new THREE.Matrix4(), k = 0, col2 = new THREE.Color();
       quads.forEach(function (q) {
-        var p0 = V(q.p[0]), p1 = V(q.p[1]), p2 = V(q.p[2]), p3 = V(q.p[3]);
+        var ca = q.m && q.m.cabeza, p0 = V(q.p[ca ? 3 : 0]), p1 = V(q.p[ca ? 2 : 1]), p2 = V(q.p[ca ? 1 : 2]), p3 = V(q.p[ca ? 0 : 3]);
         var c = p0.clone().add(p1).add(p2).add(p3).multiplyScalar(0.25);
         var U = p1.clone().sub(p0).add(p2.clone().sub(p3)).multiplyScalar(0.5), W = p3.clone().sub(p0).add(p2.clone().sub(p1)).multiplyScalar(0.5);
         var w = U.length(), h = W.length(); if (w < 1e-4 || h < 1e-4) return;
@@ -117,6 +117,26 @@
           });
           hebra(ar.clone().addScaledVector(N, t * 0.34), U, N, wt * 0.5, wt * 0.17, wt * 0.17, q.c, 1.03); // el remate de arriba
           return;
+        }
+        if (mk && mk.e === 'hueco') { // calado: dos cadenas arriba y el hueco debajo
+          hebra(en(-w * 0.24, h * 0.4, t * 0.16), U.clone().addScaledVector(W, 0.18), N, w * 0.3, t * 0.17, t * 0.2, q.c, 1); hebra(en(w * 0.24, h * 0.4, t * 0.16), U.clone().addScaledVector(W, -0.18), N, w * 0.3, t * 0.17, t * 0.2, q.c, 0.95); return;
+        }
+        if (mk && mk.e === 'cruz') { // cruzado: cada pa sube hacia el lugar del otro; el segundo pasa por encima
+          var dj = mk.j ? -1 : 1, za = mk.j ? 0.42 : 0.14, A1 = en(-dj * w * 0.12, -h * 0.5, t * za), B1 = en(dj * w * 0.88, h * 0.36, t * za), D1 = B1.clone().sub(A1);
+          [-1, 1].forEach(function (s) { hebra(A1.clone().add(B1).multiplyScalar(0.5).addScaledVector(U, s * w * 0.13), D1, N, D1.length() * 0.54, w * 0.17, t * 0.24, q.c, 0.97 + 0.04 * s); });
+          hebra(en(0, h * 0.43, t * 0.3), U, N, w * 0.54, t * 0.17, t * 0.2, q.c, 1.02); return;
+        }
+        if (mk && mk.e === 'cang') { // cangrejo: cordoncito torcido en el borde
+          hebra(en(0, h * 0.05, t * 0.3), U.clone().addScaledVector(W, 0.75), N, w * 0.74, t * 0.27, t * 0.34, q.c, 1.02); hebra(en(0, -h * 0.34, t * 0.1), U, N, w * 0.55, t * 0.16, t * 0.2, q.c, 0.8); return;
+        }
+        if (mk && mk.alza > 0) { // relieve por delante: el palito va por fuera y abraza el de abajo
+          [-1, 1].forEach(function (s) { hebra(en(s * w * 0.15, -h * 0.05, t * 0.5), W.clone().addScaledVector(U, s * 0.08), N, h * 0.62, w * 0.2, t * 0.34, q.c, 1.02 + 0.02 * s); }); return;
+        }
+        if (mk && mk.alza < 0) { // relieve por detrás: el palito queda hundido y arriba asoma la cadenita
+          [-1, 1].forEach(function (s) { hebra(en(s * w * 0.17, -h * 0.08, -t * 0.02), W, N, h * 0.44, w * 0.18, t * 0.2, q.c, 0.74); }); hebra(en(0, h * 0.36, t * 0.16), U, N, w * 0.56, t * 0.17, t * 0.22, q.c, 0.98); return;
+        }
+        if (mk && mk.e === 'picot') { // tres cadenas que hacen una puntica sobre el pb
+          [[-0.2, 0.42, 0.5], [0, 0.62, 0], [0.2, 0.42, -0.5]].forEach(function (z) { hebra(en(z[0] * w, z[1] * h, t * 0.42), W.clone().multiplyScalar(z[2] ? 1 : 0.15).addScaledVector(U, z[2] || 1), N, t * 0.26, t * 0.16, t * 0.2, q.c, 1.05); });
         }
         if (mk && mk.fuera) { // la hebra que quedó libre: una rayita acostada con el color de la vuelta de abajo
           var a0 = p0.clone().add(p1).multiplyScalar(0.5).addScaledVector(N, t * 0.36).addScaledVector(W, h * 0.04);

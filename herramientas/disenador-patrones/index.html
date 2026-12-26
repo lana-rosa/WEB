@@ -234,6 +234,15 @@ main.grid{gap:0;padding:0;max-width:none}
 .tr-l.seccion{font:600 19px 'DynaPuff','Hanken Grotesk',sans-serif;color:light-dark(#c2337f,#f48dbd);margin-top:6px}.tr-l.mal{background:light-dark(#fdeceb,#4a2020);box-shadow:inset 4px 0 0 #c5221f}.tr-l.duda{background:light-dark(#fff6df,#3f3216);box-shadow:inset 4px 0 0 #d99a1c}
 .tr-edita{border-color:var(--rosa)!important}.tr-aviso{background:light-dark(#fff6df,#3f3216);border-radius:10px;padding:8px 12px;margin:0 0 8px;font-size:15px}
 #dlg-traducir{border:0;border-radius:22px;width:min(560px,calc(100vw - 24px));background:var(--bg);color:var(--ink);padding:18px 20px 22px}#dlg-traducir::backdrop{background:#0006}#dlg-traducir .menu-tit{display:flex;justify-content:space-between;align-items:center;gap:10px}#dlg-traducir h2{margin:0}
+#dlg-puntos{border:0;border-radius:22px;width:min(1080px,calc(100vw - 24px));height:min(900px,calc(100dvh - 24px));max-height:none;background:var(--bg);color:var(--ink);padding:0 20px 22px;overflow-y:auto}#dlg-puntos::backdrop{background:#0006}
+.pt-cab{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;gap:10px;align-items:center;padding:14px 0 10px}.pt-cab h2{margin:0;flex:1}
+#pt-grupos{margin:0 0 6px}#pt-lista h3{font-size:18px;margin:20px 0 10px}
+.pt-reja{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px 12px}
+.pt-reja button{padding:0;background:none;color:var(--ink);text-align:left;border-radius:14px;font-weight:600;font-size:15px;line-height:1.25;display:grid;gap:6px;align-content:start;min-height:0}
+.pt-reja canvas{width:100%;aspect-ratio:4/3;display:block;border-radius:14px;border:1px solid var(--linea)}.pt-reja button:hover canvas{box-shadow:0 0 0 3px var(--rosa)}
+.pt-dos{display:grid;gap:18px}.pt-dos figure{margin:0}.pt-dos canvas{width:100%;display:block;border-radius:16px;border:1px solid var(--linea)}.pt-dos figcaption{font-size:14px;color:var(--sub);margin-top:4px}.pt-dos ol{margin:8px 0 0;padding-left:22px;display:grid;gap:8px}.pt-dos h3{font-size:18px;margin:0}
+@media(min-width:760px){.pt-dos{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.pt-dos figure+figure{margin-top:14px}}
+@media(max-width:560px){.pt-reja{grid-template-columns:repeat(2,minmax(0,1fr))}#dlg-puntos{padding:0 14px 18px}#pt-grupos{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;margin-inline:-14px;padding-inline:14px}#pt-grupos .chip{flex:none}}
 #dlg-traducir .campos{margin:12px 0}#dlg-traducir input[type=file]{border:0;padding:8px 0;max-width:100%;width:100%}
 .tres{margin:14px 0}.tres summary{font-weight:700;cursor:pointer}.tres ul{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.tres li{display:flex;gap:10px;font-size:15px;line-height:1.4}.tres li>span{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--rosa3);color:var(--ink)}.tres small{color:var(--sub)}
 @media(max-width:899px){body.en-ficha .ver3d{display:none}}
@@ -274,7 +283,7 @@ main.grid{gap:0;padding:0;max-width:none}
   <section class="portada"><div class="wrap">
     <h2>Mis diseños</h2>
     <p>Escribe o pega un patrón y mira cómo se arma en 3D. Todo se guarda solo.</p>
-    <div class="empezar"><button type="button" id="h-nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo diseño</button><button type="button" class="sec" id="h-traducir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M8.500 4v2M11 6c-1 4-4 7-7 8M6 9c1 2 3 4 5.500 5M12 20l4-9 4 9M13.500 17h5"/></svg>Subir o traducir un patrón</button><button type="button" class="sec" id="h-seguir" hidden></button></div>
+    <div class="empezar"><button type="button" id="h-nuevo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo diseño</button><button type="button" class="sec" id="h-traducir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M8.500 4v2M11 6c-1 4-4 7-7 8M6 9c1 2 3 4 5.500 5M12 20l4-9 4 9M13.500 17h5"/></svg>Subir o traducir un patrón</button><button type="button" class="sec" id="h-puntos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5l4 6 4-6 4 6 4-6M4 13l4 6 4-6 4 6 4-6"/></svg>Puntos</button><button type="button" class="sec" id="h-seguir" hidden></button></div>
   </div></section>
   <section class="wrap estante">
     <div class="busca"><h3 id="h-cuantos">Guardados</h3><input id="h-buscar" type="search" placeholder="Buscar por nombre o nota" aria-label="Buscar un diseño" hidden></div>
@@ -294,6 +303,11 @@ main.grid{gap:0;padding:0;max-width:none}
   </div>
   <button type="button" id="tr-ir">Traducir</button>
   <p class="nota" id="tr-dice" role="status"></p>
+</dialog>
+<dialog id="dlg-puntos" aria-label="Muestrario de puntos">
+  <div class="pt-cab"><button type="button" class="icono" id="pt-atras" aria-label="Volver a todos los puntos" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="pt-tit">Puntos</h2><button type="button" class="sec min" id="pt-cerrar">Cerrar</button></div>
+  <div id="pt-todos"><div class="chips" id="pt-grupos" role="group" aria-label="Clases de puntos"></div><div id="pt-lista"></div></div>
+  <div id="pt-uno" hidden></div>
 </dialog>
 <div id="aviso" role="status" hidden><span></span><button type="button" class="min">Deshacer</button></div>
 
@@ -373,7 +387,7 @@ main.grid{gap:0;padding:0;max-width:none}
           <div class="chips" id="te-rapidos"></div>
           <div class="campos" style="margin-top:12px">
             <label class="full" for="te-texto">O escríbela tú<input id="te-texto" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="(1 pb, 1 aum) ×6"></label>
-            <div class="full" id="te-esp"><span class="nota" style="margin:0 0 6px;display:block">Puntos especiales: tócalos para ponerlos en tu vuelta</span><div class="chips" role="group" aria-label="Puntos especiales"><button type="button" class="chip min" data-esp="1 piña de 5 pa">Piña</button><button type="button" class="chip min" data-esp="1 popcorn de 5 pa">Popcorn</button><button type="button" class="chip min" data-esp="1 puff de 3">Puff</button><button type="button" class="chip min" data-esp="5 pa en el mismo punto">Abanico</button><button type="button" class="chip min" data-esp="en HT:">Hebra trasera</button><button type="button" class="chip min" data-esp="en HD:">Hebra delantera</button><button type="button" class="chip min" data-esp="en las dos hebras:">Las dos hebras</button></div></div>
+            <div class="full" id="te-esp"><span class="nota" style="margin:0 0 6px;display:block">Puntos especiales: tócalos para ponerlos en tu vuelta</span><div class="chips" role="group" aria-label="Puntos especiales"><button type="button" class="chip min" data-esp="1 piña de 5 pa">Piña</button><button type="button" class="chip min" data-esp="1 popcorn de 5 pa">Popcorn</button><button type="button" class="chip min" data-esp="1 puff de 3">Puff</button><button type="button" class="chip min" data-esp="5 pa en el mismo punto">Abanico</button><button type="button" class="chip min" data-esp="en HT:">Hebra trasera</button><button type="button" class="chip min" data-esp="en HD:">Hebra delantera</button><button type="button" class="chip min" data-esp="en las dos hebras:">Las dos hebras</button><button type="button" class="chip min" data-esp="1 pa en RD">Relieve por delante</button><button type="button" class="chip min" data-esp="1 pa en RT">Relieve por detrás</button><button type="button" class="chip min" data-esp="1 cruzado">Cruzado</button><button type="button" class="chip min" data-esp="1 calado">Calado</button><button type="button" class="chip min" data-esp="1 pb con picot">Picot</button><button type="button" class="chip min" data-esp="1 pb cangrejo">Cangrejo</button><button type="button" class="sec min" id="te-puntos">Ver cómo se teje cada uno</button></div></div>
             <label for="te-color">Color<span class="conColor"><span class="sw" id="te-sw"></span><select id="te-color"></select></span></label>
             <label for="te-veces">¿Cuántas vueltas así?<input id="te-veces" type="number" inputmode="numeric" min="1" max="60" step="1" value="1"></label>
           </div>
@@ -383,6 +397,7 @@ main.grid{gap:0;padding:0;max-width:none}
           <details><summary>Ayuda y final de la pieza</summary>
             <p class="nota" style="margin-top:0">Dos colores en una vuelta: escribe el color antes de los puntos, <b>blanco 3 pb, negro 2 pb, blanco 7 pb</b>. Para corregir una vuelta, tócala en la lista.</p>
             <p class="nota">Con relieve: <b>(3 pb, 1 piña de 5 pa) ×6</b>. Cada piña, popcorn o puff cuenta como un punto; el abanico cuenta los puntos que lleva. <b>en HT:</b> vale para todo lo que sigue, hasta que escribas <b>en las dos hebras:</b>. En una pieza cerrada la hebra delantera no se nota por fuera.</p>
+            <p class="nota"><b>1 cruzado</b> son dos pa en X y cuenta 2 puntos. <b>1 calado</b> es 1 cad y saltar 1: cuenta 1 punto y deja un huequito. <b>RD</b> y <b>RT</b>: el punto rodea por delante o por detrás el palito de abajo.</p>
             <p class="nota">Para hacer esquinas (cola en zigzag): <b>4 pb, salta 20, 4 pb</b> angosta la pieza y <b>8 pb, 9 cad</b> la alarga. Si una vuelta no se termina, escribe al final <b>deja 4 sin tejer</b>.</p>
             <div class="campos" id="te-tiras-caja" style="margin-top:10px" hidden><label class="full" for="te-tiras">Tiras para amarrar: puntos de cada una (0 = sin tiras)<input id="te-tiras" type="number" inputmode="numeric" min="0" max="120" step="1" value="0"></label></div>
             <div class="chips" id="te-remates">
@@ -583,6 +598,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="catalogo.js"></script>
 <script src="motor.js"></script>
 <script src="escrito.js"></script>
+<script src="puntos.js"></script>
 <script src="persona-lr.js"></script>
 <script src="plantillas-lr.js"></script>
 <script src="vendor/three.min.js"></script>
@@ -1113,10 +1129,10 @@ function ver3d() {
   }
 }
 // ---------- tocar un punto: en qué vuelta está y qué dice el patrón ----------
-const NOMBRE_OP = {pb: 'punto bajo', pd: 'punto deslizado', mpa: 'medio punto alto', pa: 'punto alto', pad: 'punto alto doble', aum: 'aumento', dism: 'disminución', dism3: 'disminución de 3', pina: 'piña', puff: 'puff', popcorn: 'popcorn'};
+const NOMBRE_OP = {pb: 'punto bajo', pd: 'punto deslizado', mpa: 'medio punto alto', pa: 'punto alto', pad: 'punto alto doble', aum: 'aumento', dism: 'disminución', dism3: 'disminución de 3', pina: 'piña', puff: 'puff', popcorn: 'popcorn', pat: 'punto alto triple', cruz: 'cruzado', hueco: 'calado', cang: 'punto cangrejo', picot: 'punto bajo con picot'};
 let puntoVisto = null; // {key, v}
 function nombreOp(v, i) { // qué se tejió en el punto i (desde 0) de la vuelta
-  let van = 0; for (const o of v.ops || []) { van += M.sale(o); if (i < van) { const m = /^aum(\d)(?:-(\w+))?$/.exec(o); return m ? (+m[1] > 2 ? `${m[1]} ${m[2] || 'pb'} en el mismo punto` : 'aumento') : NOMBRE_OP[o] || NOMBRE_OP[o.replace(/\d$/, '')] || ''; } } return '';
+  let van = 0; for (const [k, o] of (v.ops || []).entries()) { van += M.sale(o); if (i < van) { const m = /^aum(\d)(?:-(\w+))?$/.exec(o); const re = {A: ' en relieve por delante', P: ' en relieve por detrás'}[v.heb && v.heb[k]] || ''; return m ? (+m[1] > 2 ? `${m[1]} ${m[2] || 'pb'} en el mismo punto` : 'aumento') : o.startsWith('dism-') ? 'disminución de ' + o.slice(5) : re ? (NOMBRE_OP[o] || o) + re : NOMBRE_OP[o] || NOMBRE_OP[o.replace(/\d$/, '')] || ''; } } return '';
 }
 function quitaPunto() { if (!puntoVisto) return; puntoVisto = null; $('punto').hidden = true; visor.marcar(null); marcaRenglon(); }
 function marcaRenglon() { // en la lista, solo si la pieza abierta es la del punto
@@ -1398,6 +1414,39 @@ function ponerPiezas(l, r) { // r: lo que armado.js leyó del patrón (ojos, arm
   l.forEach(x => { const c = x.cose; if (!c || x.papel !== 'cosida' || !ids[c.en]) return; const q = {sobre: ids[c.en], modo: c.modo, suelta: x.tipo === 'oreja' || x.tipo === 'nariz'}; ['v', 'fijo', 'entre', 'lado', 'delOjo'].forEach(k => { if (c[k] != null) q[k] = c[k]; }); if (q.delOjo != null) { if (o && o.en === c.en) q.ojo = {v: o.v, entre: o.entre || 6}; else delete q.delOjo; } de(x.nombre).cose = q; });
   if (o && de(o.en)) { const p = de(o.en); p.cara = {v: o.v - (p.inicio || 1) + 1, sep: o.entre || 8, mm: o.mm || Math.max(4, Math.round(Math.max(...l.find(x => x.nombre === o.en).filas.map(f => f.n)) * 40 / E.muestra.pb4 / Math.PI * 0.12)), tipo: o.tipo || '', color: '', gafas: '', nariz: false, boca: false, cachetes: false, ...(o.ancho ? {ancho: o.ancho} : {})}; }
 }
+// ---------- muestrario de puntos (puntos.js): dibujo, diagrama y cómo se teje ----------
+const PT = window.LRPuntos; let ptGrupo = '', ptVer = null, ptDesde = 0;
+const ptColor = () => { const c = escribiendo && porId[$('te-color').value]; return c ? c.hex : '#E74E96'; };
+const ptSegundo = () => { const h = ptColor().replace('#', ''), l = parseInt(h.slice(0, 2), 16) * 0.3 + parseInt(h.slice(2, 4), 16) * 0.59 + parseInt(h.slice(4, 6), 16) * 0.11; return l > 190 ? '#C2337F' : '#FFF4E0'; };
+function ptLista() {
+  $('pt-tit').textContent = 'Puntos'; $('pt-atras').hidden = $('pt-uno').hidden = true; $('pt-todos').hidden = false; ptVer = null;
+  $('pt-grupos').innerHTML = ['', ...PT.grupos].map(g => `<button type="button" class="chip min" data-pg="${esc(g)}" aria-pressed="${g === ptGrupo}">${esc(g || 'Todos')}</button>`).join('');
+  $('pt-lista').innerHTML = PT.grupos.filter(g => !ptGrupo || g === ptGrupo).map(g => `<h3>${esc(g)}</h3><div class="pt-reja">${PT.lista.filter(p => p.g === g).map(p => `<button type="button" data-pt="${p.id}"><canvas aria-hidden="true"></canvas><span>${esc(p.n)}</span></button>`).join('')}</div>`).join('');
+  $('pt-lista').querySelectorAll('[data-pt]').forEach(b => PT.dibujar(b.firstChild, PT.porId(b.dataset.pt), {color: ptColor(), color2: ptSegundo()}));
+}
+function ptUno(id) {
+  const p = PT.porId(id), l = PT.texto(p), mu = PT.muestra(p); if (!ptVer) ptDesde = $('dlg-puntos').scrollTop; ptVer = id;
+  $('pt-tit').textContent = p.n; $('pt-atras').hidden = $('pt-uno').hidden = false; $('pt-todos').hidden = true;
+  $('pt-uno').innerHTML = `<div class="pt-dos"><div><figure><canvas id="pt-foto" style="aspect-ratio:3/2" role="img" aria-label="Dibujo del tejido: ${esc(p.n)}"></canvas><figcaption>Dibujo aproximado. En tu hilo puede quedar más apretado o más flojo.</figcaption></figure><figure><canvas id="pt-dia" style="aspect-ratio:3/2" role="img" aria-label="Diagrama de símbolos: ${esc(p.n)}"></canvas><figcaption>Diagrama. Se lee ${p.red ? 'del centro hacia afuera' : p.cinta ? 'por las dos orillas' : 'de abajo hacia arriba'}.</figcaption></figure></div>
+    <div><h3>Cómo se teje</h3>${l.length > 1 ? `<ol>${l.map(t => `<li>${esc(t)}</li>`).join('')}</ol>` : `<p>${esc(l[0])}</p>`}<p>${esc(p.como)}</p>${PT.base(p) ? `<p class="nota">${esc(PT.base(p))}</p>` : ''}${p.red || p.cinta ? '' : '<p class="nota">Para subir en filas: 1 cad si sigue pb, 2 si sigue mpa, 3 si sigue pa y 4 si sigue pad.</p>'}
+    ${p.v || mu ? `<h3 style="margin-top:18px">En tus muñecos</h3><p>Se escribe así: <b>${esc(p.v || p.mu.slice(0, 2).join(' · '))}</b></p><div class="chips">${p.v && escribiendo && !pegando ? `<button type="button" id="pt-usar">Ponerlo en mi vuelta</button>` : ''}${mu ? `<button type="button" class="sec" id="pt-3d">Abrir una muestra en 3D</button>` : ''}</div>` : '<p class="nota">Este punto es para mirar y tejer: el 3D de los muñecos todavía no lo arma.</p>'}</div></div>`;
+  PT.dibujar($('pt-foto'), p, {color: ptColor(), color2: ptSegundo()}); PT.dibujar($('pt-dia'), p, {diagrama: true}); $('dlg-puntos').scrollTop = 0;
+}
+function ptMuestra(p) { // diseño nuevo y aparte, con una muestra plana; lo que estaba abierto ya quedó guardado
+  const filas = window.LREscrito.leerPatron(PT.muestra(p), hiloDe('rosa fuerte', LINEA0), buscaHilo, true); cerrarEscribir();
+  E = Object.assign(vacio(), {titulo: 'Muestra: ' + p.n.toLowerCase()}); cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = ''; visor.vista(0, 0.1);
+  ponerPiezas([{nombre: 'Muestra', cantidad: 1, ida: true, papel: 'otra', filas}]); $('dlg-puntos').close(); ponerModo('pieza'); irTaller(); verVista('patron'); todo();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'h-puntos' || t.id === 'te-puntos') { ptGrupo = ''; $('dlg-puntos').showModal(); ptLista(); $('dlg-puntos').scrollTop = 0; }
+  else if (t.id === 'pt-cerrar') $('dlg-puntos').close();
+  else if (t.id === 'pt-atras') { ptLista(); $('dlg-puntos').scrollTop = ptDesde; }
+  else if (t.dataset.pg != null) { ptGrupo = t.dataset.pg; ptLista(); }
+  else if (t.dataset.pt) ptUno(t.dataset.pt);
+  else if (t.id === 'pt-usar') { $('dlg-puntos').close(); ponerEspecial(PT.porId(ptVer).v); }
+  else if (t.id === 'pt-3d') ptMuestra(PT.porId(ptVer));
+});
 // Conexión con la cuenta: trae lo último guardado (de cualquier aparato) sin pisar cambios más nuevos.
 (async () => {
   try {
