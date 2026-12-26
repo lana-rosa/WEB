@@ -641,6 +641,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="plantilla.js"></script>
 <script src="canva-texto.js"></script>
 <script src="traductor.js"></script>
+<script src="ramo3d.js"></script>
 <script src="armado.js"></script>
 <script src="pdf-patron.js"></script>
 <script src="ficha.js"></script>
@@ -977,13 +978,14 @@ function caraDe(p, res) {
     [-1, 1].forEach(k => { const x = z => 0.5 + k * (s + z * an); for (let i = 0; i < 8; i++) g([0, 0.5, 1].map(u => { const a = (i + u) / 8 * 2 * Math.PI; return [v - h * 1.05 * Math.sin(a), x(R * Math.cos(a))]; })); g([[v - h * 0.35, x(R * 0.95)], [v - h * 0.4, x(R + 0.6)]], 0.2); });
     g([[v - h * 0.3, 0.5 - s + R * an * 0.95], [v - h * 0.42, 0.5], [v - h * 0.3, 0.5 + s - R * an * 0.95]], 0.2);
   }
-  if (c.cachetes) d.push(...[-1, 1].map(k => ({tipo: 'rubor', v: v + h * 0.9, t: 0.5 + k * s * 1.75, r: mm / 20 * 1.1, solido: true, sale: 0.04, color: '#d9202a'})));
+  if (c.cachetes) d.push(...[-1, 1].map(k => ({tipo: 'rubor', v: v + h * 0.9, t: 0.5 + k * s * 1.75, r: mm / 20 * 1.1, solido: true, sale: 0.04, color: c.rubor || '#d9202a'})));
+  if (c.v && p.papel === 'cabeza-entera-abajo') d.forEach(x => { if (x.v != null) x.v = 2 * v - x.v; if (x.puntos) x.puntos = x.puntos.map(([y, t]) => [2 * v - y, t]); }); // aquí las vueltas suben: lo de abajo del ojo va en vueltas anteriores
   return d;
 }
 // Bordados del rostro: nariz, boca, cejas, pestañas y borde del ojo. «ab» dice hacia dónde es abajo: en la cabeza que empieza por el hocico, las vueltas suben
 function rostroDe(p, res) {
   const c = p.cara, b = c.bor, N = res.vueltas.length, lim = v => Math.max(0.1, Math.min(N, v)), pto = v => 1 / (res.vueltas[Math.max(0, Math.min(N, Math.round(v)) - 1)] || {n: 1}).n, d = [];
-  const ab = p.papel === 'cabeza-hocico' ? -1 : 1, v = c.v || Math.round(N / 2), sep = c.sep || 8, mm = c.mm || 10, h = mm / 10 / (4 / E.muestra.v4), a = mm / 10 / (4 / E.muestra.pb4), s = sep / 2; // h y a: alto y ancho del ojo en vueltas y en puntos
+  const ab = /^cabeza-(hocico|entera-abajo)$/.test(p.papel) ? -1 : 1, v = c.v || Math.round(N / 2), sep = c.sep || 8, mm = c.mm || 10, h = mm / 10 / (4 / E.muestra.v4), a = mm / 10 / (4 / E.muestra.pb4), s = sep / 2; // h y a: alto y ancho del ojo en vueltas y en puntos
   const linea = (l, w, color, sale, encima) => d.push({tipo: 'boca', puntos: l.map(([y, x]) => [lim(v + ab * y), 0.5 + x * pto(v)]), w, color, sale: sale || 0.06, encima}), curva = (f, m, w, color, sale, encima) => linea(Array.from({length: m + 1}, (_, i) => f(i / m)), w, color, sale, encima), negro = '#1d1a1c';
   if (c.v) [-1, 1].forEach(k => {
     if (b.blanco) curva(u => { const g = (-0.1 + u * 0.68) * Math.PI; return [h * 0.5 * Math.sin(g), k * (s + a * 0.6 * Math.cos(g))]; }, 10, 0.17, b.blanco, 0.09);
