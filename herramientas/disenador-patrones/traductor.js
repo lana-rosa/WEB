@@ -23,6 +23,8 @@
     'V9 a V16 (48): 48 pb  → vueltas repetidas. «Sc in each Sc around (48)» se escribe «48 pb».',
     'V3 (18): (1 pb, 1 aum) ×6  → repeticiones, siempre con ×.',
     'V29 (36): en HT: (5 pb, 1 dism) ×6  → solo hebra trasera (BLO); «en HD:» para solo hebra delantera (FLO).',
+    'V6 (24): (3 pb, 1 piña de 5 pa) ×6  → puntos con relieve: piña (bobble), popcorn y puff. Di de cuántos es solo si el original lo dice («piña de 5 pa», «puff de 3»); si no, escribe solo «1 piña».',
+    'V7 (30): (5 pa en el mismo punto, 1 pb) ×5  → abanico (shell) o varios puntos en el mismo punto.',
     'Las demás instrucciones, consejos y pasos: una línea por cada una, completas.',
     'Abreviaturas: am = anillo mágico, cad = cadena, pd = punto deslizado, pb = punto bajo (sc), mpa = medio punto alto (hdc), pa = punto alto (dc), pad = punto alto doble (tr), aum = aumento (inc), dism = disminución (dec, invdec), HD = hebra delantera, HT = hebra trasera. Si el patrón dice que usa términos británicos, conviértelos.',
     'NUNCA cambies, completes ni corrijas un número: copia los del original aunque la cuenta parezca equivocada. Si algo no se lee, escribe [no se lee].',
@@ -57,7 +59,6 @@
   var COLORES = /^(rojo|roja|negr[oa]|blanc[oa]|azul|verde|amarill[oa]|rosad[oa]|rosa|caf[eé]|marr[oó]n|gris|piel|crema|beige|naranja|morad[oa]|violeta|lila|celeste|turquesa|fucsia|vino|dorad[oa]|platead[oa]|crudo|menta|mostaza|color)\b/i;
   function esColor(n) { return COLORES.test(n) ? n : null; }
   function quitaCierre(t) { return t.replace(/(?:[,;.]\s*(?:y\s+)?|\s+y\s+|\s+(?=1\s*pd)|[,;.]?\s*\bcierra(?:\s+con)?\s+)(?:1\s*)?pd\.?\s*$/i, '').replace(/\.\s*$/, ''); }
-  function sinHebra(t) { return t.replace(/^\s*(?:solo\s+)?(?:en|por|tomando)?\s*(?:la\s+)?H[DT]\s*:?\s*/i, '').replace(/[,;]?\s*(?:solo\s+)?en\s+(?:la\s+)?H[DT]\s*$/i, ''); }
   // Vueltas que unen piezas («14 pb en la primera pata, 2 pb en las cadenas») o argollas de cadenas: se suman los puntos. null = no es de esas
   function suma(ops) {
     if (!/\b(pata|pierna|brazo|cadenas|lado|pieza)\b|^\s*\d+\s*cad\b/i.test(ops) || /[()×]|aum|dism/.test(ops)) return null;
@@ -66,7 +67,7 @@
   }
   // Lee una vuelta y dice cómo está: ok | mal | duda. prev = puntos de la anterior (null si no se sabe).
   function cuenta(ops, prev, n, color, buscar, ida, primera) {
-    var t = sinHebra(quitaCierre(ops)).replace(/(\d+)\s*pd\b/gi, '$1 pb'), f, su;
+    var t = quitaCierre(ops).replace(/(\d+)\s*pd\b/gi, '$1 pb'), f, su;
     if (n != null && (su = suma(ops)) !== null) return su === n ? { e: 'ok', m: '', suelta: true } : { e: 'duda', m: 'Une piezas o lleva cadenas: compárala con el original.' };
     if (!primera && prev == null) return { e: 'duda', m: 'No sé cuántos puntos traía la vuelta anterior.' };
     try { f = ESC.leerVuelta(t, primera ? null : prev, color, buscar || esColor, ida); }
@@ -133,7 +134,7 @@
       try {
         p.l.forEach(function (o) {
           var c = o.color && buscar(o.color) || blanco;
-          for (var v = o.de; v <= o.a; v++) { var f = ESC.leerVuelta(sinHebra(quitaCierre(o.ops)), prev, c, buscar, ida); filas.push(f); prev = f.n + (f.resto || 0); }
+          for (var v = o.de; v <= o.a; v++) { var f = ESC.leerVuelta(quitaCierre(o.ops), prev, c, buscar, ida); filas.push(f); prev = f.n + (f.resto || 0); }
         });
       } catch (e) { no.push(nombre); return; }
       si.push({ nombre: nombre, cantidad: Math.max.apply(null, p.sec.map(function (s) { return s.cantidad; }).concat(1)), ida: ida, filas: filas });

@@ -105,7 +105,7 @@
     var w = res.anchoPunto, C = [{ x: 0, z: 0 }], B = [[]], cx = 0, cz = 0, vivos = [], hay = false;
     res.vueltas.forEach(function (v) {
       var pos = 0, sig = [], sx = 0, sz = 0; if (v.v > 1 && v.ops) v.ops.forEach(function (o) {
-        var d = o === 'dism3' ? -2 : o === 'aum3' ? 2 : o.indexOf('aum') === 0 ? 1 : o === 'dism' || o === 'salta' ? -1 : 0, m = o === 'salta' ? 0 : 1 + Math.max(0, d);
+        var d = o === 'dism3' ? -2 : /^aum\d/.test(o) ? +o[3] - 1 : o.indexOf('aum') === 0 ? 1 : o === 'dism' || o === 'salta' ? -1 : 0, m = o === 'salta' ? 0 : 1 + Math.max(0, d);
         if (d) { var t = (pos + m / 2) / v.n, a = TAU * (t - 0.5); sx += d * Math.sin(a); sz += d * Math.cos(a); sig.push({ t: t, d: d, i: pos }); } pos += m;
       });
       cx += sx * w / TAU; cz += sz * w / TAU; if (Math.hypot(sx, sz) > 0.6) hay = true;
@@ -334,7 +334,21 @@
 
   function tiene(g, tipo) { return (g.detalles || []).some(function (d) { return d.tipo === tipo; }); }
   // Arma el muñeco: cada pieza tiene un papel (cuerpo, cabeza, orejas...).
-  function armar(piezas) {
+  function armar(piezas) { return marcar(armarSin(piezas), piezas); }
+  // Pone en cada cuadrito lo especial de su punto (relieve, hebra, abanico). La pieza lo trae en «marcas» = una lista por vuelta (LRMotor.marcas).
+  function marcar(caras, piezas) {
+    var P = {}; piezas.forEach(function (p) { if (!p.marcas || !p.marcas.some(Boolean)) return; var c = {}, n = {}; p.geo.q.forEach(function (q) { c[q.v + ':' + q.i] = q.c; n[q.v] = Math.max(n[q.v] || 0, q.i + 1); }); P[p.key] = { m: p.marcas, c: c, n: n, f: p.filasPlanas }; });
+    caras.forEach(function (q) {
+      var p = !q.tipo && P[q.key], m = p && p.m[q.v - 1] && p.m[q.v - 1][q.i]; if (!m) return;
+      var cara = q.cara || 1; q.m = Object.assign({}, m, { atras: cara < 0 });
+      if (m.h) { // la hebra que queda libre es de la vuelta de abajo: lleva su color. En redondo se ve por fuera si se tejió en la trasera; en filas cambia de lado
+        var b = p.n[q.v - 1] || 1, i = Math.min(b - 1, Math.floor((q.i + 0.5) / p.n[q.v] * b)); if (p.f && q.v % 2 === 0) i = b - 1 - i;
+        q.m.raya = p.c[(q.v - 1) + ':' + i] || q.c; q.m.fuera = (m.h === 'T' ? 1 : -1) * (p.f && q.v % 2 === 0 ? -1 : 1) * cara > 0;
+      }
+    });
+    return caras;
+  }
+  function armarSin(piezas) {
     if (piezas.length === 1 && piezas[0].caras) return piezas[0].caras; // diseño que ya viene armado (base cabezona)
     if (piezas.some(function (p) { return p.papel === 'dino-cuerpo' || p.papel === 'dino-cabezacuerpo'; })) return armarDino(piezas);
     var c4 = piezas.find(function (p) { return p.papel === 'cuerpo-4'; }), cuerpo = c4 || piezas.find(function (p) { return p.papel === 'cuerpo'; }) || piezas.find(function (p) { return /^cabeza-entera/.test(p.papel); });
@@ -487,7 +501,7 @@
       f.forEach(function (tr) {
         g.q.forEach(function (c) {
           var p0 = tr(c.p[0]), nn = c.n ? sub(tr([c.p[0][0] + c.n[0], c.p[0][1] + c.n[1], c.p[0][2] + c.n[2]]), p0) : null;
-          salida.push({ p: c.p.map(tr), c: c.c, n: nn, key: p.key, v: c.v, i: c.i });
+          salida.push({ p: c.p.map(tr), c: c.c, n: nn, key: p.key, v: c.v, i: c.i, cara: c.cara });
         });
         (g.extras || []).forEach(function (x) {
           if (x.tipo === 'bola') salida.push({ tipo: 'bola', p: [tr(x.p)], r: x.r, c: x.color, ancho: x.ancho || 1 });
@@ -885,7 +899,7 @@
         var borde = Math.pow(1 - Math.min(1, nz / ln), 3) * 0.12; // contorno con un poco de luz por detrás
         var ruido = c.v != null ? (((c.v * 73856093) ^ (c.i * 19349663)) % 1000) / 1000 : 0.5;
         var luz = (hemi + 0.58 * dif + borde) * (0.96 + 0.08 * ruido);
-        vis.push({ pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4, c: c.rgb, l: luz, key: c.key, v: c.v, i: c.i });
+        vis.push({ pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4, c: c.rgb, l: luz, key: c.key, v: c.v, i: c.i, m: c.m });
       }
       vis.sort(function (a, b) { return a.z - b.z; });
       dibujados = vis;
@@ -949,6 +963,7 @@
       ctx.closePath(); ctx.fill(); ctx.stroke();
       var tam = Math.abs(p[2][0] - p[0][0]) + Math.abs(p[2][1] - p[0][1]);
       if (tam < 2.5) return; // muy chiquito: basta la sombra
+      if (v.m && v.m.r && !v.m.atras) { bulto(v, P, tam); return; }
       ctx.fillStyle = tonoHilo(v.c, v.l, 1.04, 62); ctx.strokeStyle = tonoHilo(v.c, v.l, 0.8, 20); ctx.lineWidth = Math.min(0.8, tam / 14);
       [0, 1].forEach(function (lado) {
         ctx.beginPath();
@@ -964,6 +979,18 @@
           ctx.strokeStyle = tonoHilo(v.c, v.l, 0.8, 20);
         }
       });
+      if (v.m && v.m.fuera) { // hebra libre de la vuelta de abajo
+        var r0 = P(0.02, 0.08), r1 = P(0.98, 0.08), cr = rgb(v.m.raya); ctx.lineCap = 'round';
+        ctx.strokeStyle = tonoHilo(cr, v.l, 0.6, 0); ctx.lineWidth = Math.max(1.2, tam * 0.16); ctx.beginPath(); ctx.moveTo(r0[0], r0[1]); ctx.lineTo(r1[0], r1[1]); ctx.stroke();
+        ctx.strokeStyle = tonoHilo(cr, v.l, 1.15, 90); ctx.lineWidth = Math.max(0.8, tam * 0.1); ctx.beginPath(); ctx.moveTo(r0[0], r0[1]); ctx.lineTo(r1[0], r1[1]); ctx.stroke();
+      }
+    }
+    // Piña, puff o popcorn: una bolita con las hebras marcadas, más grande que el punto
+    function bulto(v, P, tam) {
+      var a = P(0.5, 0.5), b = P(1, 0.5), d = P(0.5, 1), rx = Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.3, ry = Math.hypot(d[0] - a[0], d[1] - a[1]) * 1.3, gi = Math.atan2(b[1] - a[1], b[0] - a[0]), n = v.m.r === 'puff' ? 3 : 5; rx = Math.max(rx, ry * 0.75); ry = Math.max(ry, rx * 0.75); // de lado también es una bolita
+      ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(gi); ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, TAU); ctx.fillStyle = tonoHilo(v.c, v.l, 1.08, 62); ctx.fill(); ctx.strokeStyle = tonoHilo(v.c, v.l, 0.6, 0); ctx.lineWidth = Math.max(0.6, tam / 20); ctx.stroke();
+      if (tam > 6) for (var k = 1; k < n; k++) { ctx.beginPath(); ctx.ellipse(0, 0, Math.abs(rx * (2 * k / n - 1)) || 0.1, ry * 0.92, 0, k * 2 < n ? Math.PI / 2 : -Math.PI / 2, k * 2 < n ? Math.PI * 1.5 : Math.PI / 2); ctx.strokeStyle = tonoHilo(v.c, v.l, 0.78, 10); ctx.stroke(); }
+      ctx.restore(); ctx.lineWidth = 0.7;
     }
     var rapido = false, tLento = null, dibujados = [];
     // ¿Qué punto quedó bajo el dedo? (el de más adelante que contenga el punto tocado)
