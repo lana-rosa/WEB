@@ -487,7 +487,7 @@ html[data-modo="oscuro"] .dr-color { background: #E74E96; border: 2px solid #3B3
 html[data-modo="oscuro"] .dib-rueda .dr-agregar { background: #E01E79; color: #fff; border: 0; }
 html[data-modo="oscuro"] .pl-vistas { border: 1.5px solid var(--rosa-medio); }
 html[data-modo="oscuro"] .pl-ver { background: var(--blanco); border: none; color: #DEDBE0; }
-html[data-modo="oscuro"] .pl-ver[aria-pressed="true"] { background: var(--rosa-principal); color: #fff; }
+html[data-modo="oscuro"] .pl-ver[aria-pressed="true"] { background: var(--rosa-boton, #C81B6D); color: #fff; }
 html[data-modo="oscuro"] .pl-q { background: var(--blanco); border: 1.5px solid var(--rosa-medio); color: #DEDBE0; }
 html[data-modo="oscuro"] .pl-cuadro { background: var(--rosa-suave); border: 1.5px solid var(--rosa-suave); }
 html[data-modo="oscuro"] .pl-cuadro-a { background: #3A1B2A; border-color: var(--rosa-principal); }
@@ -1060,6 +1060,24 @@ html[data-modo="oscuro"] #agenda .pn-valor { color: #EEE8EB; }
 html[data-modo="oscuro"] #agenda .bien .pn-valor { color: #C6EEDA; }
 html[data-modo="oscuro"] #agenda .mal .pn-valor { color: #ECA8A4; }
 html[data-modo="oscuro"] #agenda .pn-nada { color: #DAD3D6; }
+@media screen {
+html[data-modo="oscuro"] #control-pedidos .pd-aviso { color: #CFEFDE; }
+html[data-modo="oscuro"] #control-pedidos #tabla-pedidos > .pd-grupo { background: none; border: 0; }
+html[data-modo="oscuro"] #control-pedidos #tabla-pedidos .pd-grupo td { background: none; border: 0; }
+html[data-modo="oscuro"] #control-pedidos tr.ficha { background: #211D27; border: 1.5px solid #6B3B52; }
+html[data-modo="oscuro"] #control-pedidos .ficha-cab { background: #211D27; }
+html[data-modo="oscuro"] #control-pedidos .ficha-flecha { border-top: 2.5px solid #ED97C0; border-right: 2.5px solid #ED97C0; }
+html[data-modo="oscuro"] #control-pedidos .ficha-chip:not(.alarma):not(.aviso) { background: none !important; border: 0; color: #D4CFD6 !important; }
+html[data-modo="oscuro"] #agenda #tabla-pedidos td.pd-basico::before { color: #DEDBE0; }
+html[data-modo="oscuro"] #agenda #tabla-pedidos td.pd-basico textarea,
+html[data-modo="oscuro"] #agenda #tabla-pedidos td.pd-basico select { background: #211D27; border: 1.5px solid #B98CA2; }
+html[data-modo="oscuro"] #agenda #tabla-pedidos td.pd-basico textarea:focus,
+html[data-modo="oscuro"] #agenda #tabla-pedidos td.pd-basico select:focus { outline: 3px solid #ED97C0; }
+html[data-modo="oscuro"] #control-pedidos .pd-mas-que { color: #CAC5CD; }
+html[data-modo="oscuro"] #control-pedidos .pd-fin .ficha-borrar { background: none; border: 0; color: #ECA8A4; }
+html[data-modo="oscuro"] #control-pedidos .hojas-pasos .paso-sig { background: none; border-color: transparent; color: #F1ABCC; }
+html[data-modo="oscuro"] #control-pedidos .hojas-pasos .paso-sig small { color: #CAC5CD; }
+}
 /* ---- de <style> de agenda-rosina.html ---- */
 html[data-modo="oscuro"] { --rosa-suave: #3A1B2A; --lila-suave: #151735; --lila-claro: #17193A; --blanco-hueso: #16131A; --tinta: #DEDBE0; --tinta-suave: #CAC5CD; --blanco: #211D27; }
 html[data-modo="oscuro"] body { background: var(--blanco-hueso); color: #DEDBE0; }

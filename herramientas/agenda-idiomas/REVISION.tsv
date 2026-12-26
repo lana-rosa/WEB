@@ -1711,6 +1711,18 @@ Apartados para proyectos: {a} · te faltan {b} ovillo(s).	Set aside for projects
 Apartados para proyectos: {a} · libres: {b}.	Set aside for projects: {a} · free: {b}.	Reservados para projetos: {a} · livres: {b}.
 Del pedido de {a}	From {a}’s order	Do pedido de {a}
 Del pedido {a#}	From order {a}	Do pedido {a}
+Agregar pedido	Add order	Adicionar pedido
+¿Quién lo pidió?	Who ordered it?	Quem pediu?
+¿Qué es?	What is it?	O que é?
+¿Cuándo lo entregas?	When do you deliver it?	Quando você entrega?
+¿Cuánto vale?	How much is it?	Quanto custa?
+¿Cómo va?	How is it going?	Como está?
+Más datos	More details	Mais dados
+Teléfono, abonos, envío, notas y presupuesto	Phone, payments, shipping, notes and quote	Telefone, pagamentos, envio, notas e orçamento
+Por entregar	To deliver	Para entregar
+Entregados y cancelados	Delivered and cancelled	Entregues e cancelados
+Pedido guardado.	Order saved.	Pedido salvo.
+Escribe quién lo pidió o qué es.	Write who ordered it or what it is.	Escreva quem pediu ou o que é.
 Avisos de hoy	Today's alerts	Avisos de hoje
 Entrega atrasada: {n} · saldo {v}	Late delivery: {n} · balance {v}	Entrega atrasada: {n} · saldo {v}
 Entrega de hoy: {n} · saldo {v}	Delivery today: {n} · balance {v}	Entrega de hoje: {n} · saldo {v}

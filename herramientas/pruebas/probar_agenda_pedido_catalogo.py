@@ -11,6 +11,7 @@ with sync_playwright() as p:
     T.v('la lista trae los productos del catálogo con su precio', ops == ['Elegir de mi catálogo…', 'Osito de apego · 20 cm — $ 85.000', 'Gorro — $ 40.000'], ops)
     pg.evaluate("(() => { const s = document.querySelector('#ag-p1-pedido').parentElement.querySelector('.ped-cat'); s.value = '0'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); pg.wait_for_timeout(400)
     T.v('al elegir un producto se escribe en el pedido, con su precio, cantidad 1 y el total', val('ag-p1-pedido') == 'Osito de apego · 20 cm' and '85' in val('ag-p1-valorunidad') and val('ag-p1-cantidad') == '1' and '85' in val('ag-p1-totalcompra'), [val('ag-p1-pedido'), val('ag-p1-valorunidad'), val('ag-p1-cantidad'), val('ag-p1-totalcompra')])
+    pg.click('#tabla-pedidos tr.abierta .pd-mas button')
     pg.fill('#ag-p1-valorunidad', '$ 90.000'); pg.wait_for_timeout(300)
     T.v('el precio se puede cambiar y el total sigue', '90' in val('ag-p1-totalcompra'), val('ag-p1-totalcompra'))
     pg.evaluate("(() => { const s = document.querySelector('#ag-p1-pedido').parentElement.querySelector('.ped-cat'); s.dispatchEvent(new Event('focus')); s.value = '1'; s.dispatchEvent(new Event('change', { bubbles: true })); })()"); pg.wait_for_timeout(400)

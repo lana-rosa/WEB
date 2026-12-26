@@ -376,6 +376,7 @@ Detalle en `herramientas/marketing-agenda/ESTRATEGIA-TEJER-PARA-VENDER.md`, `her
 
 - [x] (25-dic-2026) WhatsApp sin emojis: en el WhatsApp de computador los emojis salían como «�»; se quitaron de los mensajes de Rosina (chat, regalar, crear, pieza, botón de Universo), paletas, calculadoras y agenda (Mercería, recursos, informe). Verificado con un script: ningún enlace `wa.me?text=` conserva emoji; sintaxis de los JS correcta. Publicado (#1126). Falta que Jennifer lo pruebe en WhatsApp de computador.
 Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranque en `herramientas/memoria/agenda-casa-y-rosina.md`, al final).
+- [ ] **Guía de Rosina v95 (26-dic, chat de diseño):** Control de pedidos sencillo; ya escrita en el repositorio. NO desplegar hasta que la parte 4 esté publicada. Revisar EN/PT de `datos_pedido_sencillo.py`.
 - [ ] **Guía de Rosina v94 (26-dic, chat de diseño):** inicio nuevo de Mi panel; ya escrita en el repositorio. La parte 3 ya está publicada (26-dic): se puede desplegar. Revisar EN/PT de `datos_inicio.py`.
 - [ ] **Guía de Rosina v93 (26-dic, chat de diseño):** 5 secciones, «Ver las otras hojas» y «Ver mis gráficas»; ya escrita en el repositorio junto con la v92. La parte 2 ya está publicada (26-dic): se puede desplegar. Revisar EN/PT de `datos_secciones.py`.
 - [ ] **Guía de Rosina v92 (26-dic, chat de diseño):** botón «Buscar» con lista y nombres cortos de la barra del celular; ya escrita en el repositorio. La parte 1 ya está publicada (26-dic): se puede desplegar. Revisar también EN/PT de `datos_buscar.py`.
