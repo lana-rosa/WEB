@@ -59,7 +59,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-panel.css?v=16">
 <link rel="stylesheet" href="/css/agenda-responsive.css?v=16">
 <link rel="stylesheet" href="/css/agenda-editorial.css?v=20">
-<link rel="stylesheet" href="/css/agenda-colores.css?v=63">
+<link rel="stylesheet" href="/css/agenda-colores.css?v=64">
 <link rel="stylesheet" href="/css/agenda-frambuesa.css?v=12">
 <link rel="stylesheet" href="/css/agenda-panel-vida.css?v=33">
 <link rel="stylesheet" href="/css/agenda-movil.css?v=19">
@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=3">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=12">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=13">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -910,7 +910,7 @@ main > :first-child { padding-top: 40px !important; }
 }
 </style>
 <script>try{var m=localStorage.getItem("lrAgendaModo");if(m==="oscuro"||(m!=="claro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-modo","oscuro")}catch(e){}</script>
-<link rel="stylesheet" href="/css/agenda-oscuro.css?v=28">
+<link rel="stylesheet" href="/css/agenda-oscuro.css?v=29">
 <!-- ICONOS:INICIO (generado) -->
 <link rel="icon" type="image/png" href="/img/favicon-agenda-256.png?v=8">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon-agenda.png?v=8">
@@ -1218,7 +1218,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="#catalogo-precios" data-hoja="catalogo-precios">🏷️ Mi catálogo de precios</a>
           <a href="#ferias-mercados" data-hoja="ferias-mercados">🎪 Ferias y mercados</a>
           <a href="#fin-resumen" data-hoja="fin-resumen">📊 Resumen del negocio</a>
-          <p class="menu-grupo">Mis números</p>
           <a href="#fin-presupuesto" data-hoja="fin-presupuesto">🐷 Presupuesto y metas</a>
           <a href="#fin-fijos" data-hoja="fin-fijos">🔁 Gastos fijos, tarjetas y deudas</a>
           <p class="menu-grupo">Fechas y bienestar</p>
@@ -4068,13 +4067,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if (n.classList.contains('menu-grupo')) grupos.push({ t: n.textContent, links: [] });
       else if (n.tagName === 'A' && grupos.length) grupos[grupos.length - 1].links.push(n);
     });
-    var COL = ['#F5C2DB', '#F28FC0', '#B9BCF9', '#F28FC0', '#F28FC0', '#FDE3EE'];
-    var COLOR_GRUPO = { 'Inicio': '#F5C2DB', 'Mi tablero': '#E6E7FD', 'Mis proyectos': '#F28FC0', 'Mis materiales': '#B9BCF9', 'Mi emprendimiento': '#F28FC0', 'Mis números': '#F28FC0', 'Fechas y bienestar': '#FDE3EE' };
+    var COL = ['#F5C2DB', '#F28FC0', '#B9BCF9', '#F28FC0', '#FDE3EE'];
+    var COLOR_GRUPO = { 'Inicio': '#F5C2DB', 'Mi tablero': '#E6E7FD', 'Mis proyectos': '#F28FC0', 'Mis materiales': '#B9BCF9', 'Mi emprendimiento': '#F28FC0', 'Fechas y bienestar': '#FDE3EE' };
     var colorDe = function(g, i) { return COLOR_GRUPO[g.t] || COL[i % COL.length]; };
-    var etiqueta = function(t) { return t === 'Fechas y bienestar' ? 'Bienestar' : t === 'Mis números' ? 'Números' : t.replace(/^Mis |^Mi /, '').replace(/^./, function(c) { return c.toUpperCase(); }); };
+    var etiqueta = function(t) { return t === 'Fechas y bienestar' ? 'Bienestar' : t.replace(/^Mis |^Mi /, '').replace(/^./, function(c) { return c.toUpperCase(); }); };
     var CORTOS = { 'Mi emprendimiento': 'Negocio', 'Fechas y bienestar': 'Fechas' };   /* 26-dic-2026: en la barra del celular todos los nombres se ven siempre y deben caber */
     var nav = document.getElementById('pestanas-agenda'), selector = document.getElementById('selector-hoja'), lista = document.getElementById('selector-hoja-lista'), etqLista = document.getElementById('selector-hoja-etq');
-    var ICONOS_LATERAL = ['panel', 'proyectos', 'materiales', 'emprendimiento', 'finanzas', 'fechas'].map(function(n) {
+    var ICONOS_LATERAL = ['panel', 'proyectos', 'materiales', 'emprendimiento', 'fechas'].map(function(n) {
       return '<img class="ic-lateral ic-dibujo" src="/img/agenda/menu/' + n + '.svg?v=4" width="40" height="40" alt="" aria-hidden="true" decoding="async">';
     });
     var botones = grupos.map(function(g, i) {
@@ -4404,7 +4403,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=58" defer></script>
+<script src="/js/agenda/idioma.js?v=59" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=18" defer></script>
 <script src="/js/agenda/tour.js?v=8" defer></script>
@@ -4428,7 +4427,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/compras-semana.js?v=1" defer></script>
 <script src="/js/agenda/planeador.js?v=4" defer></script>
 <script src="/js/agenda/vacios.js?v=5" defer></script>
-<script src="/js/agenda/panel.js?v=34" defer></script>
+<script src="/js/agenda/panel.js?v=35" defer></script>
 <script src="/js/agenda/miles.js?v=1" defer></script>
 <script src="/js/agenda/voz.js?v=6" defer></script>
 <script src="/js/agenda/tinta.js?v=2" defer></script>
@@ -4455,7 +4454,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/fotos-proyecto.js?v=2" defer></script>
 <script src="/js/agenda/inventario.js?v=2" defer></script>
 <script src="/js/agenda/informe.js?v=6" defer></script>
-<script src="/js/agenda/dashboards.js?v=7" defer></script>
+<script src="/js/agenda/dashboards.js?v=8" defer></script>
 <script src="/js/agenda/ayuda.js?v=3" defer></script>
 <script src="/js/agenda/prendas.js?v=1" defer></script>
 <script src="/js/agenda/promo.js?v=2" defer></script>

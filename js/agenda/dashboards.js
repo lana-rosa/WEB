@@ -127,6 +127,7 @@
     kc.appendChild(kpis([['Clientas', cl.length], ['Nuevas este mes', nuevas]]));
     if (top.length) { kc.appendChild(el('h5', 'cl-titulo cl-sub', 'Lo que más has vendido')); kc.appendChild(barrasH(top, ROSA, corto)); }
     c.appendChild(kc);
+    T['Mis números'](c);   /* 26-dic-2026: «Mis números» ya no es una sección aparte; sus gráficas van aquí */
   };
   T['Mis números'] = function (c) {
     var f = N.datos()._fin || {}, ms = seisMeses(), ing = ms.map(function () { return 0; }), gas = ms.map(function () { return 0; });
@@ -170,6 +171,7 @@
   var SECCION = { 'Mis materiales': 'inventario-lanas', 'Mi emprendimiento': 'control-pedidos', 'Mis números': 'fin-presupuesto', 'Fechas y bienestar': 'calendario-anual' };
 
   window.lrDashboards = {
+    hay: function (titulo) { return !!T[titulo] && !(SECCION[titulo] && bloqueada(SECCION[titulo])); },
     pintar: function (titulo, cont) {
       var fn = T[titulo]; cont.textContent = ''; if (!fn) return;
       if (SECCION[titulo] && bloqueada(SECCION[titulo])) return;    // sección de membresía bloqueada: sin tablero

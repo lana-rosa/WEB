@@ -74,7 +74,7 @@ Tu carta de este año está guardada. Se abre en diciembre.	Your letter for this
 Editar mi carta	Edit my letter	Editar minha carta
 Querida yo de diciembre:	Dear December me:	Querida eu de dezembro:
 Mi carta	My letter	Minha carta
-Busca una hoja, clienta o pedido	Search a sheet, client or order	Busque uma folha, cliente ou pedido
+Busca una hoja, clienta o pedido	Search a page, client or order	Busque uma página, cliente ou pedido
 Lo que has escrito	What you have written	O que você escreveu
 resultados	results	resultados
 Sin resultados	No results	Sem resultados
@@ -83,7 +83,7 @@ Hay más resultados: escribe otra letra para acercarte.	There are more results: 
 Negocio	Business	Negócio
 Fechas	Dates	Datas
 Encuentra lo que buscas 🔍	Find what you need 🔍	Encontre o que procura 🔍
-Toca «Buscar» y escribe una hoja, una clienta o un pedido: sale una lista y eliges a dónde ir.	Tap “Search” and type a sheet, a client or an order: a list appears and you choose where to go.	Toque em “Buscar” e digite uma folha, uma cliente ou um pedido: aparece uma lista e você escolhe para onde ir.
+Toca «Buscar» y escribe una hoja, una clienta o un pedido: sale una lista y eliges a dónde ir.	Tap “Search” and type a page, a client or an order: a list appears and you choose where to go.	Toque em “Buscar” e digite uma página, uma cliente ou um pedido: aparece uma lista e você escolhe para onde ir.
 Conexiones e integraciones	Connections and integrations	Conexões e integrações
 Aquí ves qué tienes conectado y qué datos viajan. Nada se conecta ni se sube solo: tú decides, y puedes desconectar cuando quieras. Tu cuenta y tus archivos siguen siendo tuyos.	Here you can see what you have connected and what data travels. Nothing connects or uploads by itself: you decide, and you can disconnect whenever you want. Your account and your files stay yours.	Aqui você vê o que está conectado e quais dados viajam. Nada se conecta nem é enviado sozinho: você decide e pode desconectar quando quiser. Sua conta e seus arquivos continuam sendo seus.
 Estado de tus conexiones	Status of your connections	Status das suas conexões
@@ -2149,6 +2149,13 @@ Se descargó el PDF y se abrió WhatsApp con el mensaje. Adjunta el PDF en el ch
 Se descargó el PDF.	The PDF was downloaded.	O PDF foi baixado.
 No pude armar el presupuesto. Revisa que el pedido tenga el total.	I couldn’t create the quote. Check that the order has its total.	Não consegui montar o orçamento. Confira se o pedido tem o total.
 Este pedido no tiene WhatsApp de la clienta: en el computador tendrás que elegir el chat.	This order has no WhatsApp number for the customer: on a computer you will have to choose the chat.	Este pedido não tem o WhatsApp da cliente: no computador você terá que escolher o chat.
+Lo que más se usa	Most used	O mais usado
+Ver las otras 7 hojas	See the other 7 pages	Ver as outras 7 páginas
+Ver las otras 4 hojas	See the other 4 pages	Ver as outras 4 páginas
+Ver menos hojas	See fewer pages	Ver menos páginas
+Ver mis gráficas	See my charts	Ver meus gráficos
+Ocultar mis gráficas	Hide my charts	Ocultar meus gráficos
+Lo que estás tejiendo y lo que sigue	What you are making and what comes next	O que você está fazendo e o que vem depois
 ✏️ Patrones que diseñé	✏️ Patterns I designed	✏️ Receitas que criei
 Se guardan solos, con su nombre, desde «Diseña tu patrón». Toca uno para abrirlo.	They save themselves, with their name, from “Design your pattern”. Tap one to open it.	Eles são salvos sozinhos, com o nome, em “Crie a sua receita”. Toque em um para abri-lo.
 Aún no has diseñado ninguno. Cuando escribas el nombre de tu primer patrón, aparecerá aquí.	You have not designed any yet. When you write the name of your first pattern, it will appear here.	Você ainda não criou nenhum. Quando escrever o nome do sua primeira receita, ela aparecerá aqui.

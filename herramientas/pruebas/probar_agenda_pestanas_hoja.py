@@ -7,7 +7,7 @@ with sync_playwright() as p:
     for ancho in (1280, 390):
         n = '%d px: ' % ancho
         pg = abrir(contexto(b, ancho, 900, datos=DATOS, config_abierta=False), '', 2000, config=False)
-        T.v(n + 'el menú tiene 6 secciones (sin «Mi tablero» aparte)', pg.locator('.pestana').count() == 6 and 'tablero' not in ' '.join(pg.eval_on_selector_all('.pestana', 'e => e.map(x => x.textContent.toLowerCase())')))
+        T.v(n + 'el menú tiene 5 secciones (sin «Mi tablero» ni «Mis números» aparte)', pg.locator('.pestana').count() == 5 and 'tablero' not in ' '.join(pg.eval_on_selector_all('.pestana', 'e => e.map(x => x.textContent.toLowerCase())')))
         T.v(n + 'el menú de hojas ya no tiene «Mi tablero», «Proyectos por tejer» ni el Índice', pg.locator('#menu-hojas-lista a[data-hoja="tablero-agenda"], #menu-hojas-lista a[data-hoja="proyectos-fila"], #menu-hojas-lista a[data-hoja="indice-agenda"]').count() == 0)
         T.v(n + 'Mi panel tiene la pestaña «Mi tablero»', pg.locator('#panel-agenda .sub-pestana').count() == 2)
         pg.evaluate("document.querySelector('#panel-agenda .sub-pestana:not([aria-current])').click()"); pg.wait_for_timeout(500)
