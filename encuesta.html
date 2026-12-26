@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es-CO" data-casa="crochet">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Cuéntanos cómo te fue — Lana Rosa Crochet</title>
+<link rel="icon" href="/img/favicon-256.png">
+<link rel="canonical" href="https://lanarosacrochet.com/encuesta.html">
+<link rel="stylesheet" href="/css/fuentes.css?v=3">
+<link rel="stylesheet" href="/css/comun.css?v=61">
+<style>
+:root { --rosa-texto: #C81B6D; --rosa-boton: #E01E79; --sobre-principal: #fff; --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF; --blanco: #FFFFFF; --blanco-hueso: #FDFCFA; --tinta: #45454A; --tinta-suave: #3F3F46; --fuente-titulo: 'Emoji Lana', 'DynaPuff', sans-serif; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; padding: 0; box-sizing: border-box; background: #FDFCFA; color: #45454A; font-family: 'Hanken Grotesk', Arial, sans-serif; line-height: 1.5; }
+.tarjeta { max-width: 460px; margin: 24px auto; width: calc(100% - 40px); background: #fff; border-radius: 22px; padding: 34px 28px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+.tarjeta img { height: 56px; border-radius: 10px; margin-bottom: 14px; }
+h1 { color: #C81B6D; font-size: 1.4rem; margin: 0 0 10px; }
+.tarjeta p { margin: 0 0 18px; }
+h1:focus { outline: none; }
+.tarjeta { max-width: 520px; padding: 30px 24px; }
+form { text-align: left; }
+fieldset { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
+legend, .pregunta { display: block; font-weight: 700; padding: 0; margin: 0 0 8px; font-size: 1.05rem; }
+.opcional { font-weight: 400; color: #5F5F66; }
+.oculto-visual { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.estrellas { display: flex; gap: 4px; justify-content: center; }
+.estrellas label { width: 52px; height: 52px; display: grid; place-items: center; cursor: pointer; border-radius: 12px; }
+.estrellas svg { width: 40px; height: 40px; fill: #fff; stroke: #C81B6D; stroke-width: 1.5; }
+.estrellas label.llena svg { fill: #E74E96; }
+.escala { display: flex; justify-content: space-between; max-width: 276px; margin: 2px auto 0; font-size: .85rem; color: #5F5F66; }
+.opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.opciones label { min-height: 48px; display: grid; place-items: center; border: 1.5px solid #D9B8C9; border-radius: 14px; cursor: pointer; }
+.opciones input:checked + label { background: #FBE4EF; border-color: #C81B6D; color: #A3145A; font-weight: 700; }
+input:focus-visible + label, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #C81B6D; outline-offset: 2px; }
+textarea { width: 100%; box-sizing: border-box; min-height: 96px; border: 1.5px solid #D9B8C9; border-radius: 14px; padding: 12px; font: inherit; font-size: 16px; color: inherit; }
+button.boton { width: 100%; border: 0; background: #E01E79; color: #fff; padding: 14px 26px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; }
+button.boton[disabled] { opacity: .6; cursor: default; }
+#error { color: #B3123F; font-weight: 700; margin: 0 0 12px; }
+.nota { font-size: .85rem; color: #5F5F66; margin: 14px 0 0 !important; text-align: center; }
+.nota a { color: #C81B6D; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="tarjeta">
+  <img src="/img/logo-lana-rosa.jpg" alt="Lana Rosa Crochet" width="150" height="56">
+  <div role="status" aria-live="polite">
+    <h1 id="titulo" tabindex="-1">Un momento…</h1>
+    <p id="texto">Estamos abriendo tu encuesta.</p>
+  </div>
+  <form id="encuesta" novalidate hidden>
+    <fieldset>
+      <legend>¿Qué tan feliz estás con tu <span id="producto">pedido</span>?</legend>
+      <div class="estrellas">
+        <input class="oculto-visual" type="radio" name="felicidad" id="felicidad-1" value="1" aria-label="1 de 5 estrellas"><label for="felicidad-1"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.100 6.300L12 17.300l-5.700 3 1.100-6.300L2.800 9.500l6.400-.9z"/></svg></label>
+        <input class="oculto-visual" type="radio" name="felicidad" id="felicidad-2" value="2" aria-label="2 de 5 estrellas"><label for="felicidad-2"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.100 6.300L12 17.300l-5.700 3 1.100-6.300L2.800 9.500l6.400-.9z"/></svg></label>
+        <input class="oculto-visual" type="radio" name="felicidad" id="felicidad-3" value="3" aria-label="3 de 5 estrellas"><label for="felicidad-3"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.100 6.300L12 17.300l-5.700 3 1.100-6.300L2.800 9.500l6.400-.9z"/></svg></label>
+        <input class="oculto-visual" type="radio" name="felicidad" id="felicidad-4" value="4" aria-label="4 de 5 estrellas"><label for="felicidad-4"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.100 6.300L12 17.300l-5.700 3 1.100-6.300L2.800 9.500l6.400-.9z"/></svg></label>
+        <input class="oculto-visual" type="radio" name="felicidad" id="felicidad-5" value="5" aria-label="5 de 5 estrellas"><label for="felicidad-5"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.100 6.300L12 17.300l-5.700 3 1.100-6.300L2.800 9.500l6.400-.9z"/></svg></label>
+      </div>
+      <div class="escala" aria-hidden="true"><span>Nada feliz</span><span>Muy feliz</span></div>
+    </fieldset>
+    <fieldset>
+      <legend>¿Cómo fue la atención?</legend>
+      <div class="opciones">
+        <div><input class="oculto-visual" type="radio" name="atencion" id="atencion-excelente" value="excelente"><label for="atencion-excelente">Excelente</label></div>
+        <div><input class="oculto-visual" type="radio" name="atencion" id="atencion-buena" value="buena"><label for="atencion-buena">Buena</label></div>
+        <div><input class="oculto-visual" type="radio" name="atencion" id="atencion-regular" value="regular"><label for="atencion-regular">Regular</label></div>
+        <div><input class="oculto-visual" type="radio" name="atencion" id="atencion-mala" value="mala"><label for="atencion-mala">Mala</label></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>¿Llegó a tiempo?</legend>
+      <div class="opciones">
+        <div><input class="oculto-visual" type="radio" name="a_tiempo" id="a_tiempo-si" value="si"><label for="a_tiempo-si">Sí</label></div>
+        <div><input class="oculto-visual" type="radio" name="a_tiempo" id="a_tiempo-no" value="no"><label for="a_tiempo-no">No</label></div>
+      </div>
+    </fieldset>
+    <fieldset>
+      <label class="pregunta" for="mejorar">¿Algo que podamos mejorar? <span class="opcional">(opcional)</span></label>
+      <textarea id="mejorar" name="mejorar" maxlength="1000"></textarea>
+    </fieldset>
+    <p id="error" role="alert" hidden></p>
+    <button class="boton" type="submit">Enviar mis respuestas</button>
+    <p class="nota">Tus respuestas solo las ve Lana Rosa y no se publican. <a href="/politicas.html#datos">Datos personales</a></p>
+  </form>
+  <button class="boton" id="confirmar-baja" type="button" hidden>No quiero más encuestas</button>
+</main>
+<!-- PIE:INICIO (generado) -->
+<footer class="pie-rico">
+  <div class="contenedor pie-top">
+    <div class="pie-marca">
+      <div class="pie-logo-anim" role="img" aria-label="Lana Rosa Crochet" style="aspect-ratio:65.649 / 38.233"><span class="la-cabeza" style="transform-origin:30.2% 56.4%"><span class="la-pos" style="left:11.231%;top:0.000%;width:37.895%;height:55.426%"><img class="la-sheep" src="/img/logo-animado/00.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:26.404%;top:20.498%;width:3.793%;height:4.852%"><img class="la-eye" src="/img/logo-animado/01.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span></span><span class="la-pos" style="left:48.569%;top:43.868%;width:25.661%;height:46.808%"><img class="la-p" style="animation-delay:2.9s" src="/img/logo-animado/02.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:0.000%;top:51.916%;width:10.635%;height:32.566%"><img class="la-p" style="animation-delay:2.2s" src="/img/logo-animado/03.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:34.363%;top:58.172%;width:13.612%;height:19.794%"><img class="la-p" style="animation-delay:2.65s" src="/img/logo-animado/04.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:22.127%;top:58.300%;width:12.495%;height:19.669%"><img class="la-p" style="animation-delay:2.5s" src="/img/logo-animado/05.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:65.750%;top:60.089%;width:34.250%;height:25.224%"><img class="la-p" style="animation-delay:3.05s" src="/img/logo-animado/06.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:10.227%;top:60.534%;width:12.459%;height:19.988%"><img class="la-p" style="animation-delay:2.35s" src="/img/logo-animado/07.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:37.189%;top:92.208%;width:4.909%;height:7.792%"><img class="la-p la-t" style="animation-delay:3.6s" src="/img/logo-animado/08.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:52.919%;top:92.271%;width:3.496%;height:7.598%"><img class="la-p la-t" style="animation-delay:3.92s" src="/img/logo-animado/09.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:60.246%;top:92.590%;width:2.640%;height:7.407%"><img class="la-p la-t" style="animation-delay:4.08s" src="/img/logo-animado/10.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:42.395%;top:94.188%;width:2.753%;height:5.684%"><img class="la-p la-t" style="animation-delay:3.68s" src="/img/logo-animado/11.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:44.887%;top:94.188%;width:3.979%;height:5.812%"><img class="la-p la-t" style="animation-delay:3.76s" src="/img/logo-animado/12.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:49.015%;top:94.188%;width:3.571%;height:5.812%"><img class="la-p la-t" style="animation-delay:3.84s" src="/img/logo-animado/13.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span><span class="la-pos" style="left:56.676%;top:94.188%;width:3.718%;height:5.812%"><img class="la-p la-t" style="animation-delay:4.0s" src="/img/logo-animado/14.webp" alt="" width="64" height="40" loading="lazy" decoding="async"></span></div>
+      <nav class="pie-casas-mini" aria-label="Casas Lana Rosa"><span class="pie-h3">Nuestras casas</span><a href="/tienda.html" data-casa="crochet" title="Tienda de amigurumis" class="casa-actual" aria-current="true"><span aria-hidden="true">🧸</span> Tienda</a><a href="/merceria/" data-casa="merceria" title="Mercería"><span aria-hidden="true">🧶</span> Mercería</a><a href="/academy/" data-casa="academy" title="Academy"><span aria-hidden="true">🎓</span> Academy</a><a href="/agenda-rosina.html" data-casa="agenda" title="Agenda"><span aria-hidden="true">📅</span> Agenda</a></nav>
+    </div>
+    <div class="pie-redes" aria-label="Redes sociales">
+      <a href="https://www.instagram.com/lanarosacrochet" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
+      <a href="https://www.facebook.com/lana.rosa.2025" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.5 21v-7.5h2.5l.5-3h-3V8.6c0-.9.3-1.5 1.6-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.3 0-3.9 1.4-3.9 4v2.2H8v3h2.5V21z"/></svg></a>
+      <a href="https://www.tiktok.com/@lanarosacrochet" target="_blank" rel="noopener" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16.6 3c.3 2.3 1.6 3.7 3.9 3.9v3c-1.4.1-2.7-.3-3.9-1.1v5.6c0 3.6-2.9 5.6-5.7 5.6-3 0-5.4-2.4-5.4-5.4s2.7-5.7 6.1-5.3v3.1c-1.7-.4-3 .8-3 2.2 0 1.3 1 2.3 2.3 2.3 1.4 0 2.4-.9 2.4-2.6V3z"/></svg></a>
+      <a href="https://www.youtube.com/@LanaRosaAcademy" target="_blank" rel="noopener" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M21.6 7.2c-.2-.9-.9-1.5-1.8-1.7C18.2 5.1 12 5.1 12 5.1s-6.2 0-7.8.4c-.9.2-1.6.8-1.8 1.7C2 8.8 2 12 2 12s0 3.2.4 4.8c.2.9.9 1.5 1.8 1.7 1.6.4 7.8.4 7.8.4s6.2 0 7.8-.4c.9-.2 1.6-.8 1.8-1.7.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/></svg></a>
+      <a href="https://wa.me/573205072801" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path fill="currentColor" d="M9.2 7.6c.3-.5.7-.5 1-.3l.9 1.7c.1.3 0 .5-.2.7l-.5.600c.7 1.3 1.7 2.200 3 2.800l.6-.7c.2-.2.5-.3.8-.1l1.7.9c.3.200.3.600.1 1-.5 1.1-1.900 1.600-3.1 1.1-2.3-.9-4.200-2.900-5-5.200-.2-.9.1-1.900.7-2.5z"/></svg></a>
+    </div>
+  </div>
+  <div class="contenedor pie-grid">
+    <div class="pie-col">
+      <p class="pie-h3">Tienda</p>
+      <ul>
+        <li><a href="/tienda.html">Ver catálogo</a></li>
+        <li><a href="/personaliza.html">Personaliza el tuyo</a></li>
+        <li><a href="/#historias">Historias que tejimos</a></li>
+      </ul>
+    </div>
+    <div class="pie-col">
+      <p class="pie-h3">Lana Rosa</p>
+      <ul>
+        <li><a href="/sobre-nosotras.html">Sobre nosotras</a></li>
+        <li><a href="/universo-rosina.html">Rosina: regalos e ideas</a></li>
+        <li><a href="/revista.html?casa=crochet">Revista</a></li>
+        <li><a href="/preguntas-frecuentes.html">Preguntas frecuentes</a></li>
+        <li><a href="/precios.html">Precios</a></li>
+        <li><a href="/contacto.html">Contacto</a></li>
+      </ul>
+    </div>
+    <div class="pie-col pie-contacto">
+      <p class="pie-h3">Contáctanos</p>
+      <ul>
+        <li><a href="https://wa.me/573205072801" target="_blank" rel="noopener">WhatsApp 320 507 2801</a></li>
+        <li><a href="mailto:contacto@lanarosacrochet.com">contacto@lanarosacrochet.com</a></li>
+        <li>Calle 10 #5-37, Villamaría, Caldas · <a href="https://share.google/GkcZvd8av8NjmRPPM" target="_blank" rel="noopener">Ver en Google ↗</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="contenedor pie-franja">
+    <p class="pie-pagos"><span class="pie-etiqueta">Pagos:</span> en línea: tarjeta, PSE, Nequi, Bancolombia o Bre-B · en la tienda física: efectivo, tarjeta o QR</p>
+    <div class="pie-apoyo"><span>Con el apoyo de</span>
+      <img src="/img/logo-sena.png" alt="SENA" width="328" height="320" onerror="this.style.display='none'" loading="lazy" decoding="async">
+      <img src="/img/logo-fondo-emprender.webp" alt="Fondo Emprender SENA" width="420" height="94" onerror="this.style.display='none'" loading="lazy" decoding="async">
+    </div>
+  </div>
+  <div class="contenedor pie-legal">
+    <a href="/politicas.html">Políticas</a>
+    <a href="/politicas.html#datos">Datos personales</a>
+    <a href="/politicas.html#cookies">Cookies</a>
+    <a href="/politicas.html#cookies" data-abrir-cookies>Configurar cookies</a>
+    <button type="button" class="boton-instalar" data-instalar hidden aria-label="Instalar la app de Lana Rosa Crochet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg> Instalar app</button>
+    <span class="instalar-ayuda" role="status" hidden>En iPhone: toca el botón Compartir y luego «Agregar a pantalla de inicio».</span>
+    <span class="derechos">© 2026 Lana Rosa Crochet®. Marca registrada ante la SIC. El diseño de Rosina está registrado ante la SIC.</span>
+  </div>
+</footer>
+<!-- PIE:FIN -->
+<script>
+(function () {
+  // El código viaja después de «#» para que no quede en registros ni en otras páginas
+  var m = /^#(c|baja)=([0-9a-f]{48})$/.exec(location.hash), $ = function (id) { return document.getElementById(id); };
+  var form = $('encuesta'), LLAVE = 'sb_publishable_2TQ_piaHlSMHa79zjmOOXg_6bEwgkKD';
+  var AYUDA = 'Si necesitas algo, escríbenos a contacto@lanarosacrochet.com o al WhatsApp 320 507 2801.';
+  var TEXTOS = {
+    lista: ['Cuéntanos cómo te fue 💗', 'Son 4 preguntas y toma menos de un minuto.'],
+    gracias: ['¡Gracias por contarnos! 💗', 'Guardamos tus respuestas. Si algo no salió como esperabas, escríbenos al WhatsApp 320 507 2801 y lo revisamos contigo.'],
+    respondida: ['Ya recibimos tus respuestas', 'Esta encuesta se responde una sola vez. ¡Gracias por tu tiempo!'],
+    vencida: ['Esta encuesta ya cerró', 'El enlace venció. ' + AYUDA],
+    baja: ['Listo, no te enviaremos más encuestas', 'Seguirás recibiendo los correos necesarios de tus compras, como el recibo.'],
+    preguntar_baja: ['¿Dejar de recibir encuestas?', 'Toca el botón para confirmar.'],
+    no_existe: ['No encontramos esta encuesta', 'Abre el enlace completo desde el correo. ' + AYUDA],
+    error: ['No pudimos conectarnos', 'Revisa tu internet y vuelve a abrir el enlace del correo. ' + AYUDA]
+  };
+  function mostrar(e, enfocar) {
+    var t = TEXTOS[e] || TEXTOS.error;
+    $('titulo').textContent = t[0]; $('texto').textContent = t[1];
+    form.hidden = e !== 'lista'; $('confirmar-baja').hidden = e !== 'preguntar_baja';
+    if (enfocar) { $('titulo').focus(); window.scrollTo(0, 0); }
+  }
+  function pedir(accion, respuesta) {
+    return fetch('https://ngjoognzvehwjtpqwrqe.supabase.co/rest/v1/rpc/encuesta_posventa', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: LLAVE },
+      body: JSON.stringify({ p_codigo: m[2], p_accion: accion, p_respuesta: respuesta || {} }) }).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+  }
+  function fallo(t) { $('error').textContent = t; $('error').hidden = false; }
+  if (!m) return mostrar('no_existe');
+  if (m[1] === 'baja') {
+    mostrar('preguntar_baja');
+    $('confirmar-baja').onclick = function () { var b = this; b.disabled = true; pedir('baja').then(function (d) { mostrar(d.estado, true); }).catch(function () { b.disabled = false; mostrar('error', true); }); };
+    return;
+  }
+  pedir('ver').then(function (d) { if (d.producto) $('producto').textContent = d.producto; mostrar(d.estado); }).catch(function () { mostrar('error'); });
+  form.addEventListener('change', function () {
+    var f = +(new FormData(form).get('felicidad') || 0);
+    form.querySelectorAll('.estrellas label').forEach(function (l, i) { l.classList.toggle('llena', i < f); });
+  });
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var d = new FormData(form), r = {}; ['felicidad', 'atencion', 'a_tiempo', 'mejorar'].forEach(function (k) { r[k] = d.get(k); });
+    var falta = ['felicidad', 'atencion', 'a_tiempo'].filter(function (k) { return !r[k]; })[0];
+    if (falta) { fallo('Te falta responder una pregunta.'); form.querySelector('[name=' + falta + ']').focus(); return; }
+    var b = form.querySelector('button'); b.disabled = true; $('error').hidden = true;
+    pedir('responder', r).then(function (x) { if (x.estado === 'incompleta') { b.disabled = false; return fallo('Revisa tus respuestas e inténtalo otra vez.'); } mostrar(x.estado, true); })
+      .catch(function () { b.disabled = false; fallo('No pudimos enviar tus respuestas. Revisa tu internet e inténtalo otra vez.'); });
+  });
+})();
+</script>
+</body>
+</html>

@@ -486,7 +486,7 @@ def con_barra(s, pagina, casa):
 
 
 # Páginas sin menú que llevan el pie unificado: el generador solo mantiene su bloque <!-- PIE:INICIO --> ... <!-- PIE:FIN -->
-SOLO_PIE = ('404.html', 'baja-recordatorios.html')
+SOLO_PIE = ('404.html', 'baja-recordatorios.html', 'encuesta.html')
 
 
 def main():
