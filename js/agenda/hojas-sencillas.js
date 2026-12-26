@@ -1,6 +1,6 @@
 /* Agenda para tejedoras: hojas de listas sencillas (26-dic-2026, pedido de Jennifer; parte 4 de «agenda más sencilla»).
    Primero la lista con «Agregar…» arriba. Al anotar se ven solo las casillas básicas; todo lo demás (incluido lo que agreguen otros módulos a la ficha) sale con «Más datos».
-   Pedidos: por entregar, en orden de fecha; entregados y cancelados plegados. Clientas: en orden alfabético.
+   Pedidos: por entregar, en orden de fecha; entregados y cancelados plegados. Clientas: en orden alfabético. Proyectos: por tejer, en orden de fecha; terminados plegados.
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -10,9 +10,12 @@
   /* basicos: [casilla, pregunta]; fecha: casilla que da el orden (si no hay, orden alfabético por la primera básica); solos: casillas que se llenan solas y no cuentan como «escrito» */
   var HOJAS = [
     { hoja: 'control-pedidos', tabla: 'tabla-pedidos', basicos: [['cliente', '¿Quién lo pidió?'], ['pedido', '¿Qué es?'], ['entrega', '¿Cuándo lo entregas?'], ['totalcompra', '¿Cuánto vale?'], ['estado', '¿Cómo va?']],
-      fecha: 'entrega', titulo: 'Por entregar', cerrados: 'Entregados y cancelados', agregar: 'Agregar pedido', mas: 'Teléfono, abonos, envío, notas y presupuesto', listo: 'Pedido guardado.', falta: 'Escribe quién lo pidió o qué es.' },
+      fecha: 'entrega', titulo: 'Por entregar', cerrados: 'Entregados y cancelados', agregar: 'Agregar pedido', mas: 'Teléfono, abonos, envío, notas, presupuesto y proyecto', listo: 'Pedido guardado.', falta: 'Escribe quién lo pidió o qué es.' },
     { hoja: 'mis-clientas', tabla: 'tabla-clientas', basicos: [['nombre', '¿Cómo se llama?'], ['whatsapp', '¿Cuál es su WhatsApp?']], solos: ['desde'],
-      agregar: 'Agregar clienta', mas: 'Cumpleaños, notas, historial de compras, medidas y gustos', listo: 'Clienta guardada.', falta: 'Escribe cómo se llama.' }
+      agregar: 'Agregar clienta', mas: 'Cumpleaños, notas, historial de compras, medidas y gustos', listo: 'Clienta guardada.', falta: 'Escribe cómo se llama.' },
+    /* marca: «Terminado» también marca «Ya lo cumplí» (con su fecha), que es lo que cuenta el Planeador; al volver a otro estado se desmarca */
+    { hoja: 'proyectos-fila', tabla: 'tabla-fila', basicos: [['proyecto', '¿Qué vas a tejer?'], ['para', '¿Para quién?'], ['fecha', '¿Para cuándo?'], ['estado', '¿Cómo va?']], marca: ['Terminado', 'cumplido'],
+      fecha: 'fecha', titulo: 'Por tejer', cerrados: 'Terminados', agregar: 'Agregar proyecto', mas: 'Avances, tiempo tejido, lana y fecha en que lo terminaste', listo: 'Proyecto guardado.', falta: 'Escribe qué vas a tejer.' }
   ];
   HOJAS.forEach(montar);
 
@@ -23,7 +26,7 @@
   F.LISTAS[TABLA].sencilla = true; hoja.classList.add('hoja-sencilla'); cuerpo.classList.add('lista-sencilla');
   function el(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
   function boton(cls, t) { var b = el('button', cls, t); b.type = 'button'; return b; }
-  function val(r, c) { var e = document.getElementById(P.prefijo + r + '-' + c); return e ? String(e.value || '').trim() : ''; }
+  function val(r, c) { var e = document.getElementById(P.prefijo + r + '-' + c); return !e ? '' : e.type === 'checkbox' ? (e.checked ? '1' : '') : String(e.value || '').trim(); }
   function filas() { return Array.prototype.slice.call(cuerpo.querySelectorAll('tr.ficha')); }
   function vacia(r) { return P.cols.every(function (c) { var id = typeof c === 'string' ? c : c.id; return (C.solos || []).indexOf(id) >= 0 || !val(r, id); }); }
   /* Una ficha que solo tiene lo que se llena solo (la fecha de hoy) cuenta como vacía: se limpia para que no quede un renglón fantasma */
@@ -70,7 +73,7 @@
       if (tr.classList.contains('abierta')) abierta = true; else mas(tr, false);
       var r = +tr.dataset.fila, x = { tr: tr, r: r, d: dia(r) };
       if (vacia(r)) { if (!tr.style.order) tr.style.order = 1; tr.classList.remove('pd-cerrado'); return; }
-      if (CERRADOS.indexOf(val(r, 'estado')) >= 0) cerr.push(x); else { pend.push(x); nPend++; }
+      if (CERRADOS.indexOf(val(r, 'estado')) >= 0 || (C.marca && val(r, C.marca[1]))) cerr.push(x); else { pend.push(x); nPend++; }
     });
     pend.concat(cerr).forEach(function (x) { x.tr.classList.toggle('pd-cerrado', cerr.indexOf(x) >= 0); });
     /* Con una ficha abierta nada cambia de sitio: se acomoda al cerrarla */
@@ -93,6 +96,11 @@
     F.cerrar(TABLA, r); aviso.textContent = C.listo;
     var visible = tr.offsetParent !== null; (visible ? tr.querySelector('.ficha-cab') : agregar).focus({ preventScroll: true });
     (visible ? tr : arriba).scrollIntoView({ block: 'center' });
+  });
+  if (C.marca) cuerpo.addEventListener('change', function (e) {
+    var tr = e.target.closest('tr.ficha'), r = tr && +tr.dataset.fila; if (!tr || e.target.id !== P.prefijo + r + '-estado') return;
+    var ck = document.getElementById(P.prefijo + r + '-' + C.marca[1]), si = e.target.value === C.marca[0];
+    if (ck && ck.checked !== si) { ck.checked = si; ck.dispatchEvent(new Event('change', { bubbles: true })); }
   });
   document.addEventListener('fichas-aplicadas', function (e) { if (e.detail === TABLA) ordenar(); });
   document.addEventListener('ficha-abierta-en', function (e) {   // el buscador lleva a una casilla que puede estar en «Más datos»

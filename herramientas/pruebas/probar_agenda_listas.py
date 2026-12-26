@@ -23,7 +23,7 @@ with sync_playwright() as p:
     ctx = contexto(b, 390, datos={'ag-f1-proyecto': 'Manta', 'ag-f1-para': 'Abuela', 'ag-f1-fecha': (h + datetime.timedelta(days=1)).strftime('%d/%m/%Y'), 'ag-f2-proyecto': 'Gorro', 'ag-f2-estado': 'Tejiendo'}); pg = abrir(ctx, 'proyectos-fila'); pg.evaluate("document.querySelectorAll('.tienda-plegable,.herr-plegable').forEach(d => d.open = true)")
     T.v('proyectos en fila: dos fichas cerradas', vis(pg, 'tabla-fila') == [[1, False], [2, False]], vis(pg, 'tabla-fila'))
     T.v('el proyecto con fecha cercana avisa', 'En 1 día' in meta(pg, 'tabla-fila', 1), meta(pg, 'tabla-fila', 1))
-    pg.click('#tabla-fila tr[data-fila="1"] .ficha-cab'); pg.wait_for_timeout(200)
+    pg.click('#tabla-fila tr[data-fila="1"] .ficha-cab'); pg.wait_for_timeout(200); pg.click('#tabla-fila tr.abierta .pd-mas button')
     pg.check('#ag-f1-cumplido'); pg.wait_for_timeout(400)
     g = json.loads(pg.evaluate("localStorage.getItem('rosinaAgenda')"))
     T.v('marcar «Ya lo cumplí» se guarda y pasa el estado a Terminado', g.get('ag-f1-cumplido') is True and g.get('ag-f1-estado') == 'Terminado', {k: v for k, v in g.items() if k.startswith('ag-f1')})

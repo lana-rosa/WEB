@@ -121,7 +121,7 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 #agenda .pn-graficas { display: grid; gap: 14px; } #agenda .pn-graficas[hidden] { display: none; }
 @media (max-width: 820px) { #agenda .pn-botones { grid-template-columns: repeat(2, minmax(0, 1fr)); } #agenda .panel-contenido > .vs-mas { justify-self: stretch; } }
 
-/* ===== Hojas sencillas: pedidos y clientas (26-dic-2026, parte 4; js/agenda/hojas-sencillas.js; «:not(#x)» solo da peso a la regla). Solo en pantalla: impreso sale todo ===== */
+/* ===== Hojas sencillas: pedidos, clientas y proyectos (26-dic-2026, parte 4; js/agenda/hojas-sencillas.js; «:not(#x)» solo da peso a la regla). Solo en pantalla: impreso sale todo ===== */
 @media screen {
   .hoja-sencilla:not(#x) > header p, .hoja-sencilla:not(#x) > .aviso-alarma, .hoja-sencilla:not(#x) > .ficha-barra { display: none; }
   .hoja-sencilla:not(#x) .pd-arriba { margin: 0 0 14px; }
@@ -144,8 +144,9 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   .hoja-sencilla:not(#x) .ficha-meta { max-width: 100%; margin: 0; padding: 0; justify-content: flex-start; gap: 4px 12px; } .hoja-sencilla:not(#x) .ficha-meta:empty { display: none; }
   .hoja-sencilla:not(#x) .ficha-chip:not(.alarma):not(.aviso) { padding: 5px 0; border: 0; background: none !important; color: #55555B !important; font-size: .9rem; font-weight: 500; }
   .hoja-sencilla:not(#x) .ficha-chip.alarma, .hoja-sencilla:not(#x) .ficha-chip.aviso { font-size: .85rem; }
-  /* la ficha: cinco casillas grandes; el resto con «Más datos» (si allí hay un aviso de error, esa parte se ve siempre) */
-  .hoja-sencilla:not(#x) tr.abierta:not(.con-mas) > td:not(.ficha-cab-td):not(.pd-basico):not(.pd-mas):not(.pd-fin):not(:has(.iv-aviso.mal)) { display: none !important; }
+  /* la ficha: casillas grandes; el resto con «Más datos» (si allí hay un aviso de error o el cronómetro está andando, esa parte se ve siempre) */
+  .hoja-sencilla:not(#x) tr.abierta:not(.con-mas) > td:not(.ficha-cab-td):not(.pd-basico):not(.pd-mas):not(.pd-fin):not(:has(.iv-aviso.mal:not([hidden]))):not(:has(.ct-reloj.corre)) { display: none !important; }
+  .hoja-sencilla:not(#x) tr.ficha:not(.abierta) > .iv-proy { display: none; } .hoja-sencilla:not(#x) tr.abierta > .iv-proy { grid-column: 1 / -1; justify-self: start; margin: 12px 16px 0; }
   .hoja-sencilla:not(#x) .lista-sencilla:not(#x) tr.abierta.con-mas > td.celda-cal { display: block !important; grid-column: 1 / -1; }
   #agenda .lista-sencilla:not(#x) tr.abierta > td { padding-left: 16px; padding-right: 16px; } #agenda .lista-sencilla:not(#x) tr.abierta > td.ficha-cab-td { padding: 0; }
   #agenda .lista-sencilla:not(#x) td.pd-basico { grid-column: auto; padding-top: 14px; }

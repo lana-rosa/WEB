@@ -82,7 +82,7 @@ with sync_playwright() as p:
     # proyectos por tejer con avance
     ctx = contexto(b, 390); pg = abrir(ctx, 'proyectos-fila')
     T.v('proyectos por tejer: la hoja se llama así y tiene avance con fecha', 'Proyectos por tejer' in pg.inner_text('#proyectos-fila header h3') and pg.locator('#ag-f1-avance').count() == 1)
-    pg.fill('#ag-f1-proyecto', 'Manta de bebé'); pg.click('#proyectos-fila .avance-btn'); pg.keyboard.type('Terminé el cuadro 3'); pg.wait_for_timeout(300)
+    pg.fill('#ag-f1-proyecto', 'Manta de bebé'); pg.click('#tabla-fila tr.abierta .pd-mas button'); pg.click('#proyectos-fila .avance-btn'); pg.keyboard.type('Terminé el cuadro 3'); pg.wait_for_timeout(300)
     hoy = h.strftime('%d/%m/%Y')
     T.v('«Anotar avance de hoy» pone la fecha y deja escribir', pg.input_value('#ag-f1-avance') == hoy + ' — Terminé el cuadro 3', pg.input_value('#ag-f1-avance'))
     pg.click('#proyectos-fila .avance-btn'); pg.keyboard.type('Cuadro 4'); pg.wait_for_timeout(300)

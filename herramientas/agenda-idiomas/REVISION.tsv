@@ -1718,7 +1718,7 @@ Agregar pedido	Add order	Adicionar pedido
 ¿Cuánto vale?	How much is it?	Quanto custa?
 ¿Cómo va?	How is it going?	Como está?
 Más datos	More details	Mais dados
-Teléfono, abonos, envío, notas y presupuesto	Phone, payments, shipping, notes and quote	Telefone, pagamentos, envio, notas e orçamento
+Teléfono, abonos, envío, notas, presupuesto y proyecto	Phone, payments, shipping, notes, quote and project	Telefone, pagamentos, envio, notas, orçamento e projeto
 Por entregar	To deliver	Para entregar
 Entregados y cancelados	Delivered and cancelled	Entregues e cancelados
 Pedido guardado.	Order saved.	Pedido salvo.
@@ -1728,6 +1728,14 @@ Escribe quién lo pidió o qué es.	Write who ordered it or what it is.	Escreva 
 Cumpleaños, notas, historial de compras, medidas y gustos	Birthday, notes, purchase history, measurements and tastes	Aniversário, notas, histórico de compras, medidas e gostos
 Clienta guardada.	Client saved.	Cliente salva.
 Escribe cómo se llama.	Write her name.	Escreva como ela se chama.
+Agregar proyecto	Add project	Adicionar projeto
+¿Para quién?	Who is it for?	Para quem?
+¿Para cuándo?	When is it due?	Para quando?
+Por tejer	To make	Para tecer
+Terminados	Finished	Terminados
+Avances, tiempo tejido, lana y fecha en que lo terminaste	Progress, time spent, yarn and the date you finished it	Avanços, tempo tecido, lã e a data em que terminou
+Proyecto guardado.	Project saved.	Projeto salvo.
+Escribe qué vas a tejer.	Write what you will crochet.	Escreva o que você vai tecer.
 Avisos de hoy	Today's alerts	Avisos de hoje
 Entrega atrasada: {n} · saldo {v}	Late delivery: {n} · balance {v}	Entrega atrasada: {n} · saldo {v}
 Entrega de hoy: {n} · saldo {v}	Delivery today: {n} · balance {v}	Entrega de hoje: {n} · saldo {v}
