@@ -2157,8 +2157,7 @@ Se descargó el PDF.	The PDF was downloaded.	O PDF foi baixado.
 No pude armar el presupuesto. Revisa que el pedido tenga el total.	I couldn’t create the quote. Check that the order has its total.	Não consegui montar o orçamento. Confira se o pedido tem o total.
 Este pedido no tiene WhatsApp de la clienta: en el computador tendrás que elegir el chat.	This order has no WhatsApp number for the customer: on a computer you will have to choose the chat.	Este pedido não tem o WhatsApp da cliente: no computador você terá que escolher o chat.
 Lo que más se usa	Most used	O mais usado
-Ver las otras 7 hojas	See the other 7 pages	Ver as outras 7 páginas
-Ver las otras 4 hojas	See the other 4 pages	Ver as outras 4 páginas
+Ver las otras {n#} hojas	See the other {n} pages	Ver as outras {n} páginas
 Ver menos hojas	See fewer pages	Ver menos páginas
 Ver mis gráficas	See my charts	Ver meus gráficos
 Ocultar mis gráficas	Hide my charts	Ocultar meus gráficos
