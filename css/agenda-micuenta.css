@@ -35,11 +35,28 @@ body.mc-abierto { overflow: hidden; }
 .voz-aviso-botones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 16px; }
 .voz-aviso-botones button { min-height: 44px; margin: 0 !important; width: auto !important; flex: 1 1 140px; }
 @media print { .mc-menu, .mc-dlg, .mc-boton { display: none !important; } }
-/* la lupa del buscador, arriba junto a la foto */
-.encabezado[data-casa="agenda"] .boton-lupa { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; border: 1.5px solid var(--rosa-suave); background: #fff; cursor: pointer; flex: none; margin-left: auto; }
-.encabezado[data-casa="agenda"] .boton-lupa + .mc-boton { margin-left: 0; }
-.encabezado[data-casa="agenda"] .boton-lupa img { width: 30px; height: 30px; }
-.encabezado[data-casa="agenda"] .boton-lupa[aria-expanded="true"] { background: var(--rosa-suave); box-shadow: 0 0 0 2px var(--rosa-principal); }
+/* Buscador (26-dic-2026, Jennifer: la lupa no se reconocía): lupa sencilla con la palabra «Buscar» y resultados en lista para escoger (js/agenda/lupa.js) */
+html body .encabezado[data-casa="agenda"] { position: relative !important; z-index: 45; }   /* la barra no es fija (agenda-rosina.html la deja static); así la lista de resultados cuelga de ella y queda encima de la hoja */
+.encabezado[data-casa="agenda"] .boton-lupa { display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid #8E6F7F; background: #fff; color: #3b2a33; font: 700 1rem 'Hanken Grotesk', sans-serif; cursor: pointer; flex: none; margin-left: auto; }
+.encabezado[data-casa="agenda"] .boton-lupa + .mc-boton { margin-left: 6px; }
+.encabezado[data-casa="agenda"] .boton-lupa svg { width: 21px; height: 21px; flex: none; }
+.encabezado[data-casa="agenda"] .boton-lupa[aria-expanded="true"] { background: #FBE4EF; border-color: #E01E79; }
+.caja-buscar { position: absolute; z-index: 60; top: calc(100% + 6px); right: max(16px, calc((100% - 1232px) / 2)); width: min(460px, calc(100% - 24px)); padding: 12px; border-radius: 18px; border: 1.5px solid #F5C2DB; background: #fff; box-shadow: 0 14px 34px rgba(59, 42, 51, .2); }
+.caja-buscar[hidden] { display: none; }
+.caja-buscar .buscar-agenda { width: 100%; min-height: 48px; }
+.caja-buscar .buscar-agenda input { font-size: 1rem; min-height: 34px; }
+.caja-buscar .buscar-agenda > span[aria-hidden] { display: none; }
+.caja-buscar .resultado-busqueda { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* la cuenta es para el lector de pantalla: la lista ya se ve */
+.bus-lista { max-height: min(56vh, 440px); overflow-y: auto; margin-top: 8px; }
+.bus-lista:empty { display: none; }
+.bus-lista h3 { margin: 10px 6px 2px; font: 700 .875rem 'Hanken Grotesk', sans-serif; color: #6a5560; }
+.bus-lista ul { list-style: none; margin: 0; padding: 0; }
+.bus-res { display: block; width: 100%; min-height: 50px; padding: 8px 10px; border: 0; border-bottom: 1px solid #f3e3eb; border-radius: 10px; background: none; color: #3b2a33; font: 400 1rem/1.3 'Hanken Grotesk', sans-serif; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.bus-res strong { display: block; } .bus-res small { font-size: .875rem; color: #6a5560; }
+.bus-res:hover, .bus-res:focus-visible { background: #FBE4EF; } .bus-res:focus-visible { outline: 3px solid #E01E79; outline-offset: -3px; }
+.bus-nada { margin: 10px 6px 4px; font-size: 1rem; color: #3b2a33; }
+@media (max-width: 520px) { .caja-buscar { right: 12px; } .encabezado[data-casa="agenda"] .boton-lupa { padding: 0 12px; } }
+@media (max-width: 350px) { .encabezado[data-casa="agenda"] .boton-lupa { padding: 0 9px; gap: 5px; font-size: .92rem; } }
 /* Decisión de Jennifer (3-nov-2026): «Dictar» solo en el computador; «Lápiz» solo en tabletas y dentro del menú de Mi cuenta, sin botón fijo en la barra */
 #tinta-modo { display: none !important; }
 @media (pointer: coarse) { .voz-barra { display: none !important; } }
