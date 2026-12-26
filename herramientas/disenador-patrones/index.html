@@ -95,6 +95,11 @@ main.grid{gap:14px}
 .redondo{width:44px;min-height:44px;padding:0;font-size:22px;line-height:1}
 #pe-dice{position:absolute;left:8px;bottom:4px;font-weight:700;font-size:14px;color:var(--rosa);background:var(--bg);border-radius:8px;padding:0 6px}
 #pe-dice:empty{display:none}
+.punto{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:start;background:var(--bg);border-radius:16px;box-shadow:var(--sombra);margin:0 8px 8px;padding:8px 8px 10px 14px;font-size:15px;line-height:1.4}
+.punto[hidden]{display:none}.punto b{font-weight:700}.punto p{margin:0}.punto .cual-v{align-self:center}.punto .ren{grid-column:1/-1;max-height:5.6em;overflow-y:auto;padding-right:6px}.punto .ren b{color:var(--rosa)}
+.punto .chips{margin:0;flex-wrap:nowrap}.punto .cierra{width:44px;padding:0;font-size:20px;line-height:1;background:none;color:var(--ink)}
+.ver3d:has(#punto:not([hidden])) #pe-dice{display:none}
+.vuelta.tocada{background:var(--rosa3);box-shadow:inset 5px 0 0 var(--rosa)}
 .pelicula{margin-top:4px;flex-wrap:nowrap}
 #mas3d{margin:0;padding:0;border:0}
 #mas3d[open]{flex:1 1 100%}
@@ -206,6 +211,7 @@ main.grid{gap:0;padding:0;max-width:none}
  main.grid{grid-template-columns:minmax(0,1.35fr) minmax(400px,1fr);gap:0;padding:0}
  .ver3d{order:0;top:61px;height:calc(100dvh - 61px)}
  .figura{padding:0 0 84px}.lienzo,.escribiendo .lienzo{height:calc(100dvh - 145px)}
+ .punto{position:absolute;left:24px;right:24px;bottom:90px;max-width:560px;margin:0 auto}
  .pelicula{left:24px;right:24px;bottom:20px;max-width:560px;margin:0 auto}
  #pe-dice{bottom:0;left:28px}.bajo{top:16px;left:16px}.sobre.lado{top:16px;right:16px}
  .trabajo{padding:16px 28px 60px;border-left:1px solid var(--linea);min-height:calc(100dvh - 61px)}
@@ -295,7 +301,7 @@ main.grid{gap:0;padding:0;max-width:none}
   <section class="ver3d" aria-label="Modelo 3D">
     <div class="figura">
       <div class="marco">
-        <canvas class="lienzo" id="lienzo" role="img" aria-label="Pieza en 3D con sus colores; arrastra para girarla"></canvas>
+        <canvas class="lienzo" id="lienzo" role="img" aria-label="Pieza en 3D con sus colores; arrastra para girarla y toca un punto para ver su vuelta"></canvas>
         <div class="sobre lado">
           <button type="button" class="chip redondo" id="acercar" aria-label="Acercar">+</button>
           <button type="button" class="chip redondo" id="alejar" aria-label="Alejar">−</button>
@@ -342,6 +348,7 @@ main.grid{gap:0;padding:0;max-width:none}
       </details>
       </div>
     </div>
+    <div class="punto" id="punto" role="status" hidden></div>
   </section>
 
   <section class="trabajo">
@@ -892,6 +899,11 @@ function listas() {
     <div class="full"><button type="button" class="sec min" data-quitar="manchas" data-i="${i}">Quitar</button></div></div>`).join('') || '<p class="nota">Sin manchas.</p>';
 }
 
+// Lo que dice el patrón en una vuelta, con las etiquetas de color. hx: de etiqueta a color
+function renglon(v, filas, hx) {
+  const t = v.tramos.map(b => (b.color ? `<span class="tag" style="background:${hx(b.color)};color:${oscuro(hx(b.color)) ? '#fff' : '#222'}">${esc(b.color)}</span> ` : '') + esc(b.texto)).join(' · ');
+  return v.v === 1 && !filas && !v.cad ? t.replace(/(\d+) pb/, '$1 pb en am') : t;
+}
 function render() {
   const it = activo();
   hexEtq = {}; Object.entries(it.mapa).forEach(([etq, id]) => { hexEtq[etq] = (porId[id] || {}).hex || '#cccccc'; });
@@ -909,8 +921,7 @@ function render() {
     + (s.cerrada ? ` Rellena antes de la V${s.rellenar} y cierra al final.` : s.filas ? ' ' + GIRA : ' Queda abierta para coser; deja una hebra larga.');
   const hecho = E.progreso[it.key] || 0;
   $('vueltas').innerHTML = r.vueltas.map(v => {
-    const t = v.tramos.map(b => (b.color ? `<span class="tag" style="background:${hex(b.color)};color:${oscuro(hex(b.color)) ? '#fff' : '#222'}">${esc(b.color)}</span> ` : '') + esc(b.texto)).join(' · ');
-    const txt = v.v === 1 && !s.filas && !v.cad ? t.replace(/(\d+) pb/, '$1 pb en am') : t;
+    const txt = renglon(v, s.filas, hex);
     const cls = escribiendo ? (v.v === editando ? 'actual' : '') : v.v <= hecho ? 'hecha' : (v.v === hecho + 1 ? 'actual' : '');
     return `<button type="button" class="vuelta ${cls}" data-v="${v.v}"><span class="v">V${v.v}<small>(${v.n})</small></span><span>${txt}</span></button>`;
   }).join('');
@@ -1067,6 +1078,7 @@ function dicePeli(lista, n) {
   $('pe-dice').textContent = '';
 }
 function cuadro(n) {
+  quitaPunto();
   if (!peli) { const lista = listaVer(); peli = {lista, total: lista.reduce((s, l) => s + l.vueltas, 0)}; }
   if (!peli.total) return;
   n = Math.max(1, Math.min(peli.total, n)); peli.n = n; $('pe-barra').value = n; dicePeli(peli.lista, n); visor.mostrar(hastaVuelta(peli.lista, n));
@@ -1085,7 +1097,7 @@ function verPeli() {
   peliT = setTimeout(sigue, base);
 }
 function ver3d() {
-  pararPeli(); peli = null;
+  pararPeli(); peli = null; quitaPunto();
   const lista = listaVer(), total = lista.reduce((s, l) => s + l.vueltas, 0);
   $('pelicula').hidden = total < 2; $('pe-barra').max = Math.max(1, total); $('pe-barra').value = total; dicePeli(lista, total);
   if (!lista.length) lista.push({key: 'nada', papel: 'cuerpo', geo: {q: RELLENO, extras: [], alto: 1.4, radio: 1.8, anillos: [{r: 0, y: 0}, {r: 1.8, y: 1.4}]}});
@@ -1099,6 +1111,34 @@ function ver3d() {
     sel.innerHTML = its.map(it => `<option value="${esc(it.key)}">${esc(it.nombre)}</option>`).join('');
     if (its.some(it => it.key === antes)) sel.value = antes;
   }
+}
+// ---------- tocar un punto: en qué vuelta está y qué dice el patrón ----------
+const NOMBRE_OP = {pb: 'punto bajo', pd: 'punto deslizado', mpa: 'medio punto alto', pa: 'punto alto', pad: 'punto alto doble', aum: 'aumento', dism: 'disminución', dism3: 'disminución de 3', pina: 'piña', puff: 'puff', popcorn: 'popcorn'};
+let puntoVisto = null; // {key, v}
+function nombreOp(v, i) { // qué se tejió en el punto i (desde 0) de la vuelta
+  let van = 0; for (const o of v.ops || []) { van += M.sale(o); if (i < van) { const m = /^aum(\d)(?:-(\w+))?$/.exec(o); return m ? (+m[1] > 2 ? `${m[1]} ${m[2] || 'pb'} en el mismo punto` : 'aumento') : NOMBRE_OP[o] || NOMBRE_OP[o.replace(/\d$/, '')] || ''; } } return '';
+}
+function quitaPunto() { if (!puntoVisto) return; puntoVisto = null; $('punto').hidden = true; visor.marcar(null); marcaRenglon(); }
+function marcaRenglon() { // en la lista, solo si la pieza abierta es la del punto
+  const v = puntoVisto && activo() && activo().key === puntoVisto.key ? puntoVisto.v : 0; let b = null;
+  $('vueltas').querySelectorAll('[data-v]').forEach(x => { const si = +x.dataset.v === v; x.classList.toggle('tocada', si); if (si) b = x; }); return b;
+}
+visor.alTocar = h => {
+  if (peliT) pararPeli();
+  if (visor.estaGirando()) visor.girar(false); $('girar').textContent = 'Girar solo';
+  const it = h && items().find(x => x.key === h.key), v = it && it.res && it.res.vueltas[h.v - 1]; if (!v) { quitaPunto(); return; }
+  const filas = !!it.res.resumen.filas, L = filas ? 'F' : 'V', hx = c => (porId[it.mapa[c]] || {}).hex || '#cccccc', exacto = h.i < v.n && (h.puntos === v.n || v.tira), op = exacto && nombreOp(v, h.i); // si el dibujo no trae los mismos puntos del patrón, solo se dice la vuelta
+  puntoVisto = {key: h.key, v: h.v}; visor.marcar(h);
+  $('punto').innerHTML = `<p class="cual-v"><b>${esc(it.nombre)} · ${L}${v.v} de ${it.res.vueltas.length}</b>${exacto ? `<br>Punto ${h.i + 1} de ${v.n}${op ? ': ' + op : ''}` : ''}</p><div class="chips">${escribiendo && (pegando || activo().key !== h.key) ? '' : '<button type="button" class="sec min" id="punto-ir">Ver en el patrón</button>'}<button type="button" class="cierra" id="punto-cerrar" aria-label="Cerrar">×</button></div><p class="ren"><b>${L}${v.v} (${v.n}):</b> ${renglon(v, filas, hx)}</p>`;
+  $('punto').hidden = false; marcaRenglon();
+};
+function irAlRenglon() {
+  const p = puntoVisto; if (!p) return; const i = items().findIndex(x => x.key === p.key); if (i < 0) return;
+  if (vista !== 'patron') verVista('patron');
+  if (activo().key !== p.key) { const h = $('punto').innerHTML, m = visor.marcado(); if (enPlantilla()) E.activaP = i; else E.activa = i; todo(); if (modo === 'muneco') { puntoVisto = p; visor.marcar(m); $('punto').innerHTML = h; $('punto').hidden = false; } else puntoVisto = p; }
+  const b = marcaRenglon(); if (!b) return;
+  const tapa = innerWidth < 900 ? document.querySelector('.ver3d').getBoundingClientRect().height + 61 : 61;
+  window.scrollTo({top: Math.max(0, b.getBoundingClientRect().top + scrollY - tapa - 60), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
 }
 function avance() {
   const it = activo(), total = resultado ? resultado.vueltas.length : 0, h = Math.min(E.progreso[it.key] || 0, total);
@@ -1611,6 +1651,8 @@ document.addEventListener('click', e => {
   else if (t.id === 'a-libre') { E.modo = 'libre'; verVista('patron'); todo(); }
   else if (t.id === 'ver-pieza' || t.id === 'ver-muneco') { modo = t.id === 'ver-pieza' ? 'pieza' : 'muneco'; $('ver-pieza').setAttribute('aria-pressed', modo === 'pieza'); $('ver-muneco').setAttribute('aria-pressed', modo === 'muneco'); ver3d(); }
   else if (t.id === 'girar') { const g = visor.girar(!visor.estaGirando()); t.textContent = g ? 'Parar' : 'Girar solo'; }
+  else if (t.id === 'punto-cerrar') quitaPunto();
+  else if (t.id === 'punto-ir') irAlRenglon();
   else if (t.id === 'acercar') visor.zoom(1.2);
   else if (t.id === 'alejar') visor.zoom(1 / 1.2);
   else if (t.id === 'frente') visor.vista(0, 0.1);

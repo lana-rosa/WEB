@@ -2,6 +2,7 @@
 # Deja listas las carpetas que se suben a las páginas privadas. Uso: bash en-linea/preparar.sh <carpeta de salida>
 # Las páginas en línea llevan todavía el dinosaurio ANTERIOR a la v15 (Jennifer no ha aprobado la v15): por eso se aplica el parche.
 # Cuando la apruebe: borrar dinosaurio-anterior.patch y subir los archivos del repositorio tal cual.
+# OJO diseñador (26-dic): tocar un punto para ver su renglón (index.html, visor3d.js, hilo3d.js, vista3d.js) está SIN subir: falta el sí de Jennifer.
 # OJO modo feria: feria.html ya trae plantillas y 12 cabellos que NO están en línea (en pausa hasta que pase la feria; falta el sí de Jennifer).
 set -e
 A="$(cd "$(dirname "$0")/.." && pwd)"; O="${1:?falta la carpeta de salida}"; mkdir -p "$O/disenador/vendor" "$O/feria/vendor"; O="$(cd "$O" && pwd)"

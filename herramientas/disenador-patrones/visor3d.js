@@ -829,9 +829,28 @@
     });
     return salida;
   }
+  // Lo que se resalta al tocar un punto: los cuadritos de su misma vuelta que están seguidos en la lista (así un par de patas no se marca doble)
+  // y cuántos puntos distintos dibuja esa vuelta. h = { key, v, i, q: lugar en la lista }; null si la lista ya es otra.
+  function deVuelta(caras, h) {
+    var es = function (c) { return c && !c.tipo && c.key === h.key && c.v === h.v; }, a = h.q, b = h.q, ya = {}, n = 0; if (!es(caras[a]) || caras[a].i !== h.i) return null;
+    while (es(caras[a - 1])) a--; while (es(caras[b + 1])) b++;
+    for (var k = a; k <= b; k++) if (!ya[caras[k].i]) { ya[caras[k].i] = 1; n++; }
+    return { desde: a, hasta: b, puntos: n };
+  }
+  var MARCA = ['#E3227A', '#1F5FD0']; // rosado; azul si el tejido es rosado o rojo
+  function colorMarca(hex) { var c = rgb(hex); return c[0] > 150 && c[0] - c[1] > 45 && c[2] > c[1] - 20 ? MARCA[1] : MARCA[0]; }
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function rgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
 
+  function hallado(caras, h) { var d = deVuelta(caras, h); h.puntos = d ? d.puntos : 0; return h; }
+  // Un toque: el dedo baja y sube casi en el mismo sitio. Arrastrar gira y no cuenta; con dos dedos tampoco.
+  function toque(canvas, alTocar) {
+    var de = null;
+    canvas.addEventListener('pointerdown', function (e) { de = e.isPrimary === false || e.button > 0 ? null : { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener('pointermove', function (e) { if (de && Math.hypot(e.clientX - de.x, e.clientY - de.y) > 8) de = null; });
+    canvas.addEventListener('pointercancel', function () { de = null; });
+    canvas.addEventListener('pointerup', function (e) { if (de) { de = null; alTocar(e); } });
+  }
   function crear(canvas) {
     var ctx = canvas.getContext('2d'), caras = [], centro = [0, 0, 0], radio = 1, piso = 0, ancho = 1;
     var yaw = -0.3, pitch = 0.2, zoom = 1, girando = false, ult = 0, arrastre = null;
@@ -899,12 +918,12 @@
         var borde = Math.pow(1 - Math.min(1, nz / ln), 3) * 0.12; // contorno con un poco de luz por detrás
         var ruido = c.v != null ? (((c.v * 73856093) ^ (c.i * 19349663)) % 1000) / 1000 : 0.5;
         var luz = (hemi + 0.58 * dif + borde) * (0.96 + 0.08 * ruido);
-        vis.push({ pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4, c: c.rgb, l: luz, key: c.key, v: c.v, i: c.i, m: c.m });
+        vis.push({ pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4, c: c.rgb, l: luz, key: c.key, v: c.v, i: c.i, m: c.m, q: i });
       }
       vis.sort(function (a, b) { return a.z - b.z; });
       dibujados = vis;
       ctx.lineJoin = 'round'; ctx.lineWidth = 0.7;
-      var tejido = api.tejido && !rapido;
+      var tejido = api.tejido && !rapido, elDe = null;
       for (var j = 0; j < vis.length; j++) {
         var v = vis[j];
         if (v.tipo === 'bola') { bola(v); continue; }
@@ -917,7 +936,9 @@
           ctx.moveTo(v.pr[0][0], v.pr[0][1]); ctx.lineTo(v.pr[1][0], v.pr[1][1]); ctx.lineTo(v.pr[2][0], v.pr[2][1]); ctx.lineTo(v.pr[3][0], v.pr[3][1]);
           ctx.closePath(); ctx.fill(); ctx.stroke();
         } else puntoBajo(v);
+        if (sel && v.q >= sel.desde && v.q <= sel.hasta) { ctx.strokeStyle = sel.color; ctx.lineWidth = 2; [[0, 1], [3, 2]].forEach(function (e) { ctx.beginPath(); ctx.moveTo(v.pr[e[0]][0], v.pr[e[0]][1]); ctx.lineTo(v.pr[e[1]][0], v.pr[e[1]][1]); ctx.stroke(); }); ctx.lineWidth = 0.7; if (v.q === sel.q) elDe = v.pr; }
       }
+      if (elDe) { ctx.beginPath(); elDe.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.closePath(); ctx.lineWidth = 6; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = sel.color; ctx.stroke(); ctx.lineWidth = 0.7; }
       if (tejido) api.costo = performance.now() - t0;
     }
     // Cachete rosado: mancha suave que se desvanece en los bordes.
@@ -992,16 +1013,21 @@
       if (tam > 6) for (var k = 1; k < n; k++) { ctx.beginPath(); ctx.ellipse(0, 0, Math.abs(rx * (2 * k / n - 1)) || 0.1, ry * 0.92, 0, k * 2 < n ? Math.PI / 2 : -Math.PI / 2, k * 2 < n ? Math.PI * 1.5 : Math.PI / 2); ctx.strokeStyle = tonoHilo(v.c, v.l, 0.78, 10); ctx.stroke(); }
       ctx.restore(); ctx.lineWidth = 0.7;
     }
-    var rapido = false, tLento = null, dibujados = [];
+    var rapido = false, tLento = null, dibujados = [], sel = null;
     // ¿Qué punto quedó bajo el dedo? (el de más adelante que contenga el punto tocado)
     function dentro(px, py, pr) {
       var s = 0;
       for (var k = 0; k < 4; k++) { var a = pr[k], b = pr[(k + 1) % 4], c = (b[0] - a[0]) * (py - a[1]) - (b[1] - a[1]) * (px - a[0]); if (c !== 0) { if (s && Math.sign(c) !== s) return false; s = Math.sign(c); } }
-      return true;
+      return s !== 0; // un cuadrito sin tamaño (relleno, o lo que falta en la película) no se puede tocar
     }
     function tocado(e) {
       var rc = canvas.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
       for (var j = dibujados.length - 1; j >= 0; j--) { var d = dibujados[j]; if (!d.tipo && d.key != null && dentro(x, y, d.pr)) return { key: d.key, v: d.v, i: d.i }; }
+      return null;
+    }
+    function puntoEn(e) { // como tocado, pero un ojo tapa lo que hay detrás
+      var rc = canvas.getBoundingClientRect(), x = e.clientX - rc.left, y = e.clientY - rc.top;
+      for (var j = dibujados.length - 1; j >= 0; j--) { var d = dibujados[j]; if (d.tipo === 'bola' && Math.hypot(x - d.pr[0][0], y - d.pr[0][1]) < d.r) return null; if (!d.tipo && dentro(x, y, d.pr)) return d.key == null ? null : hallado(caras, { key: d.key, v: d.v, i: d.i, q: d.q }); }
       return null;
     }
     function moviendo() { rapido = true; clearTimeout(tLento); tLento = setTimeout(function () { rapido = false; dibujar(); }, 180); }
@@ -1018,6 +1044,7 @@
       if (api.pincel) { pintando = true; var h = tocado(e); if (h) api.pincel(h); return; }
       arrastre = [e.clientX, e.clientY];
     });
+    toque(canvas, function (e) { if (!api.pincel && api.alTocar) api.alTocar(puntoEn(e)); });
     canvas.addEventListener('pointermove', function (e) {
       if (pintando && api.pincel) { var h = tocado(e); if (h) api.pincel(h); return; }
       if (!arrastre) return;
@@ -1027,7 +1054,8 @@
     ['pointerup', 'pointercancel'].forEach(function (ev) { canvas.addEventListener(ev, function () { arrastre = null; pintando = false; if (api.alSoltar) api.alSoltar(); }); });
     var ro = new ResizeObserver(function () { dibujar(); }); ro.observe(canvas);
     var api = {
-      tejido: true, costo: 0, pincel: null, alSoltar: null,
+      tejido: true, costo: 0, pincel: null, alSoltar: null, alTocar: null,
+      marcar: function (h) { var d = h && deVuelta(caras, h); sel = d ? { q: h.q, desde: d.desde, hasta: d.hasta, color: colorMarca(caras[h.q].c) } : null; dibujar(); },
       mostrar: function (piezas) { preparar(armar(piezas)); },
       // Parejas: varios muñecos en una sola escena, uno al lado del otro y un poquito girados hacia el centro.
       mostrarVarios: function (grupos) { preparar(juntar(grupos.map(armar))); },
@@ -1040,6 +1068,6 @@
     return api;
   }
 
-  var exp = { crear: crear, cuadritos: cuadritos, armar: armar, juntar: juntar };
+  var exp = { crear: crear, cuadritos: cuadritos, armar: armar, juntar: juntar, deVuelta: deVuelta, hallado: hallado, colorMarca: colorMarca, toque: toque };
   if (typeof module !== 'undefined' && module.exports) module.exports = exp; else raiz.LRVisor3D = exp;
 })(this);
