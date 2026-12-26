@@ -1,10 +1,11 @@
 /* Tamaño según el material: las MISMAS vueltas del diseño, medidas con la muestra de otro hilo.
-   Solo usa muestras que Jennifer tejió o anotó; un material sin muestra queda pendiente, no se estima.
+   Solo usa muestras que Jennifer tejió o anotó, o un dato suyo (marcado «calculada»); un material sin muestra queda pendiente, no se estima.
    window.LRTamano: conMuestra(res, m), medir(caras, sin), muestras de fábrica y su guardado. m = {pb4, v4}: puntos y vueltas en 4 cm. */
 (function (raiz) {
   'use strict';
   var DE_FABRICA = {
     'Miratex|Hilo Macramé': { pb4: 10, v4: 10, aguja: '2,5' },                                          // Jennifer, 19-dic-2026
+    'Miratex|Hilo Crochet': { pb4: 20, v4: 20, aguja: '', calculada: 'Calculado con tu dato: este hilo es la mitad de grueso que el macramé. Falta confirmarlo con una muestra tejida.' }, // Jennifer, 26-dic-2026: «la mitad del tamaño del hilo macramé»
     'chenille': { nombre: 'Chenille (muestra del dinosaurio)', pb4: 6, v4: 4.5, aguja: '' }              // aguja sin registrar
   };
   var motor = function () { return raiz.LRMotor || require('./motor.js'); };
