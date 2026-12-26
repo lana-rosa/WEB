@@ -155,7 +155,7 @@
   tmp.width = tmp.height = LADO;
   function partes(f) { // capas que se piden: el muñeco y, si es persona, su cabello. z: cuántas hojas de datos trae cada una
     if (f.clase === 'mascota') return [{ k: f.animal, z: 1 }];
-    var m = MUN[f.muneco]; return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado, z: 1 }];
+    var m = MUN[f.muneco]; return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + (m.trenzas && f.peinado === 'trenzas' ? '-' + m.id : ''), z: 1 }];
   }
   function imagen(src) { return new Promise(function (ok, mal) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = mal; i.src = BASE + src + V; }); }
   function giro(p) { // pide primero la hoja 0 (nueve lados) y después las demás, para que se vea rápido
@@ -179,6 +179,10 @@
     var r0 = L[i], rub = Math.max(0, r0 - L[i + 1] - 14) * t, c = [r, g, b]; // cachetes: donde el hilo gris salió rosado
     for (var n = 0; n < 3; n++) { var v = L[i + n]; L[i + n] = v * (1 - t) + c[n] * CURVA[rub ? r0 : v] * (rub && n ? 1 - Math.min(0.42, rub * (n === 1 ? 0.011 : 0.007)) : 1); }
   }
+  function gorro(f) { // zonas del gorro o la boina, con su orilla; vacío si el muñeco no lleva
+    var zs = f.clase === 'persona' ? MUN[f.muneco].zonas.map(function (z) { return z[1]; }) : [];
+    return zs.some(function (t) { return /gorro|boina/i.test(t); }) ? zs.map(function (t, i) { return /gorro|boina|orilla/i.test(t) ? i : -1; }).filter(function (i) { return i >= 0; }) : [];
+  }
   function componer(f, l) {
     var ps = partes(f), h = l % HOJAS, j = (l - h) / HOJAS, x = j % 3 * LADO, y = Math.floor(j / 3) * LADO, hs = ps.map(function (p) { return giros[p.k].hojas[h]; });
     var base = hs[0].map(function (im) { return recorte(im, x, y); }), luz = base[0], L = luz.data, D = base.slice(1).map(function (d) { return d.data; });
@@ -191,9 +195,10 @@
       tenir(L, i, t, r, g, b);
     }
     if (hs[1]) { // el cabello va encima donde queda más adelante; si no, lo tapan la ropa o los brazos
-      var P = recorte(hs[1][0], x, y).data, Q = recorte(hs[1][1], x, y).data, B = D[n / 3 | 0], cb = n % 3, H = hilo(HEX[f.pelo]);
+      var P = recorte(hs[1][0], x, y).data, Q = recorte(hs[1][1], x, y).data, B = D[n / 3 | 0], cb = n % 3, H = hilo(HEX[f.pelo]), G = gorro(f);
       for (i = 0; i < P.length; i += 4) {
         var a = P[i + 3] / 255; if (!a || (B[i + cb] && L[i + 3] > 128 && Q[i + 1] > B[i + cb] + 4)) continue;
+        if (G.some(function (z) { return D[z / 3 | 0][i + z % 3] > 128; }) && Q[i + 1] > B[i + cb] - 40) continue; // el gorro y la boina se ponen encima del cabello
         var s = Q[i] / 255 / a; if (s > 1) s = 1; if (s > 0.02) tenir(P, i, s, H[0] * s, H[1] * s, H[2] * s);
         var o = L[i + 3] / 255 * (1 - a), T = a + o; for (z = 0; z < 3; z++) L[i + z] = (P[i + z] * a + L[i + z] * o) / T; L[i + 3] = T * 255;
       }
