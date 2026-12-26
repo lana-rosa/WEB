@@ -90,7 +90,7 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
   - Nueva: que el enlace de reseñas del correo conserve `#resenas` después de iniciar sesión.
   - Nueva: sección corta «Amigurumis en Manizales y Villamaría».
 
-**Sesión actual del orquestador general:** `session_01H2X8gXyjB6UnZkhxH4ENYd` (desde el 20-dic) — anterior: `session_01H2X8gZgBnb5aYRwNLY7ryF` (13 al 20-dic), archivada el 20-dic.
+**Sesión actual del orquestador general:** (la anota el nuevo; renovado el 26-dic) — anterior: `session_01H2X8gXyjB6UnZkhxH4ENYd` (20 al 26-dic), para archivar. Antes: `session_01H2X8gZgBnb5aYRwNLY7ryF` — anterior: `session_01H2X8gZgBnb5aYRwNLY7ryF` (13 al 20-dic), archivada el 20-dic.
 
 ## En qué vamos (actualizado el 26-dic-2026; máx. 15 líneas)
 - **Apertura de la tienda física:** sin fecha. «Recoger en tienda» cerrado en la página; falta cerrarlo en el servidor (Base de datos y pagos 2, con el sí de Jennifer).
@@ -102,5 +102,5 @@ Los repositorios que no están en la sesión se agregan con `add_repo` (solo lec
 - **Abogada:** 31 piezas de personajes (ya con nombre propio, #1057), carpeta de textos legales, fotos de clientes → IA.
 - **Plantilla de tienda para la hermana de Jennifer:** lista en `herramientas/plantilla-tienda/` (guía, SQL, Wompi opcional); es de ella, va a sus cuentas.
 - **Sistema de contenido (reels):** texto de arranque etapa 1 en `herramientas/sistema-contenido/ARRANQUE.md`, para una carpeta en el computador de Jennifer con Claude Code.
-- **Renovaciones del 25/26-dic:** ERP Contabilidad 2 y Base de datos y pagos 2 (Sonnet) abiertos; Tienda y Mercería, ERP Menú/Interfaz y Facturación DIAN en traspaso. Las reglas para gastar menos no están aún en los repos ERP/CRM/SO (solo lectura para el orquestador): cada chat nuevo de esas áreas debe copiarlas.
+- **Chats renovados el 25/26-dic (Sonnet):** ERP Contabilidad 2 `session_01H2X8gXPmm5QyFs1ehZS2tw`, Base de datos y pagos 2 `session_01H2X8gXkDpUrDf3GCR4wdEV`, ERP · Facturación DIAN 2 `session_01H2X8gbgqn8rM8RJQtY58BU`, ERP Menú/Interfaz 2 `session_01H2X8gZAV6wzwCR1cAxX47F` (fusionar sus notas, PR 413 del ERP, desde el 27-dic), Tienda y Mercería 2 `session_01H2X8gaunshur7pRgkJtXEs`. Las reglas para gastar menos no están aún en los repos ERP/CRM/SO: cada chat nuevo de esas áreas debe copiarlas.
 - **Pendientes de Jennifer:** sí a las 9 facturas; visto bueno de la granja tejida; Ana Marcela (ferias); abogada; permiso de Manuela; 3 pedidos sin cliente en el CRM; guía a su hermana.
