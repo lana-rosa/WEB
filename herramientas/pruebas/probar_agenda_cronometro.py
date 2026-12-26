@@ -4,7 +4,7 @@ from agenda_util import *
 DATOS = {'ag-f1-proyecto': 'Chaleco de María', 'ag-f1-estado': 'Tejiendo', 'ag-f2-proyecto': 'Gorro', 'ag-duena': 'Sara'}
 T = Prueba()
 def guardado(pg): return json.loads(pg.evaluate("localStorage.getItem('rosinaAgenda')") or '{}')
-def abrir_fichas(pg): pg.evaluate("document.querySelectorAll('#tabla-fila tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); })"); pg.wait_for_timeout(500)
+def abrir_fichas(pg): pg.evaluate("document.querySelectorAll('#tabla-fila tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); document.querySelectorAll('#tabla-fila tr.abierta:not(.con-mas) .pd-mas button').forEach(b => b.click())"); pg.wait_for_timeout(500)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     pg = abrir(contexto(b, 1280, 1000, datos=DATOS, config_abierta=False), 'proyectos-fila', 2200, config=False)

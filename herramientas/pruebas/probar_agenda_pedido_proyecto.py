@@ -7,7 +7,7 @@ DATOS = {'ag-duena': 'Sara', 'ag-l1-marca': 'Alize', 'ag-l1-color': 'Rosa', 'ag-
          'ag-p2-cliente': 'Beto Ruiz', 'ag-p2-pedido': 'Osito de apego', 'ag-p2-totalcompra': '$ 60.000'}
 T = Prueba()
 def g(pg): return json.loads(pg.evaluate("localStorage.getItem('rosinaAgenda')") or '{}')
-def fichas(pg, tabla): pg.evaluate("document.querySelectorAll('#%s tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); })" % tabla); pg.wait_for_timeout(500)
+def fichas(pg, tabla): pg.evaluate("document.querySelectorAll('#%s tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); }); document.querySelectorAll('#%s tr.abierta:not(.con-mas) .pd-mas button').forEach(b => b.click())" % (tabla, tabla)); pg.wait_for_timeout(500)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     pg = abrir(contexto(b, 1280, 1000, datos=DATOS, config_abierta=False), 'control-pedidos', 2300, config=False); fichas(pg, 'tabla-pedidos')
