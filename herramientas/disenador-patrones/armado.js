@@ -268,6 +268,7 @@
     if (p.papel === 'cabeza-entera-abajo') return { g: p.geo, f: [function (q) { return q.slice(); }] };
     var c = p.cose; if (p.papel !== 'cosida' || !c) return null;
     var h = piezas.find(function (q) { return q.key === c.sobre; }); if (!h) return null;
+    if (raiz.LRRamo && raiz.LRRamo.modos.test(c.modo)) return raiz.LRRamo.colocar(p, piezas); // flores, ramos y asas (ramo3d.js)
     var g = p.geo, L = g.alto, W, i0 = 1 - (h.inicio || 1), dos = (p.cantidad || 1) > 1, w = h.w || 0.4;
     if (c.modo === 'debajo') { var rp = g.radio; return { g: g, f: [-1, 1].map(function (s) { return function (q) { return [s * (rp * 1.03 + q[0]), q[1] - L * 0.9, q[2]]; }; }) }; }
     if (c.modo === 'funda-pata') { // cada pierna del overol sobre la parte de arriba de cada pata
