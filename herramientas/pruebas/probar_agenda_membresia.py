@@ -45,7 +45,7 @@ with sync_playwright() as p:
     T.v('prueba terminada: el menú marca las de pago con 💎', pg.locator('#menu-hojas-lista a.de-pago').count() == len(PAGAS))
     pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"control-pedidos\"]').click()"); pg.wait_for_timeout(400)
     T.v('una hoja de pago muestra el candado, el botón de planes y oculta sus casillas', pg.locator('#control-pedidos .candado-pago').is_visible() and 'desde $5.000 al mes' in pg.inner_text('#control-pedidos .candado-pago') and not pg.locator('#tabla-pedidos').is_visible())
-    pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"ficha-proyecto\"]').click()"); pg.wait_for_timeout(400)
+    pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"proyectos-fila\"]').click(); window.lrIrAHoja('ficha-proyecto')"); pg.wait_for_timeout(400)
     T.v('una hoja gratis sigue funcionando', pg.locator('#ficha-proyecto .candado-pago').count() == 0 and pg.locator('#ag-nombre').is_visible())
     T.v('el candado y las tarjetas no se imprimen', pg.evaluate("document.querySelector('#control-pedidos .candado-pago').classList.contains('no-imprimir')"))
     pg.evaluate("document.getElementById('agenda-config-btn').click()"); pg.wait_for_timeout(300)

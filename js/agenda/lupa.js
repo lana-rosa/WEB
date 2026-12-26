@@ -13,7 +13,7 @@
     'mis-agujas': 'ganchos crochet dos agujas herramientas', 'inventario-lanas': 'hilos ovillos madejas materiales estambre', 'lista-compras': 'comprar mercado',
     'control-pedidos': 'encargos entregas abonos envios', 'mis-clientas': 'clientes telefono whatsapp cumpleaños medidas', 'fin-movimientos': 'dinero plata ingresos egresos ganancias',
     'fin-resumen': 'dinero plata ganancias graficas informe', 'fin-presupuesto': 'ahorro dinero plata', 'fin-fijos': 'dinero plata prestamos creditos', 'catalogo-precios': 'costos cobrar productos',
-    'calendario-anual': 'fechas mes', 'fechas-especiales': 'cumpleaños regalos', 'mis-ideas': 'notas apuntes', 'coleccion-patrones': 'esquemas instrucciones', 'ficha-proyecto': 'tejiendo cronometro tiempo fotos',
+    'calendario-anual': 'fechas mes', 'fechas-especiales': 'cumpleaños regalos', 'mis-ideas': 'notas apuntes', 'coleccion-patrones': 'esquemas instrucciones', 'proyectos-fila': 'tejiendo cronometro tiempo avance lana terminados', 'ficha-proyecto': 'fotos muestra detalles',
     'planeador-dia': 'tareas pendientes hoy', 'hoja-puntos': 'dibujar lapiz', 'registro-pausas': 'habitos agua descanso estirar', 'recursos-rosina': 'glosario abreviaturas calculadoras paletas'
   };
   function T(t) { return window.lrI18n && window.lrI18n.t ? window.lrI18n.t(t) : t; }
