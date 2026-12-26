@@ -31,6 +31,13 @@
     for (var i = 0; i < intentos.length; i++) try { f = ESC.leerVuelta(intentos[i], primera ? null : prev, color, buscar, ida); return { f: f, nota: o.n != null && f.n !== o.n && f.n + (f.resto || 0) !== o.n ? 'dice ' + o.n + ' puntos y la cuenta da ' + f.n + '; el 3D usa ' + f.n : '' }; } catch (e) { e1 = e1 || e; }
     throw e1;
   }
+  // Pieza de una sola hilera sobre cadenas (manitas, patitas): «5 cad. Empieza en la 3.ª cad desde la aguja: 3 mpa, 1 cad» -> {f}
+  var ORD = { segunda: 2, tercera: 3, cuarta: 4 };
+  function sobreCadenas(t, color, buscar) {
+    var m = /(\d+)\s*cad[a-z]*\b[\s\S]{0,60}?\b(?:en|desde)\s+la\s+(?:(\d+)\s*\.?\s*[ªa]?|(segunda|tercera|cuarta))\s*cad[a-z]*(?:\s+desde\s+(?:la\s+aguja|el\s+gancho))?\s*[:,]?\s*(?:teje\s+|haz\s+)?([^.;\n]+)/i.exec(t); if (!m) return null;
+    var hay = +m[1] - (m[2] ? +m[2] : ORD[m[3].toLowerCase()]) + 1, ops = m[4].replace(/(?:,\s*|\s+y\s+)1\s*(?:cad[a-z]*|pd)\s*$/i, '').trim(), f; if (hay < 2 || hay > 10 || /\bcad/i.test(ops)) return null;
+    try { f = ESC.leerVuelta(ops, null, color, buscar, true); } catch (e) { return null; } return f.n >= 2 && f.n <= hay ? f : null;
+  }
   function grupos(filas) {
     var g = [], a = null, sec = null, textos = [];
     filas.forEach(function (o) {
@@ -70,7 +77,12 @@
       var ult = fs[fs.length - 1].n, may = Math.max.apply(null, fs.map(function (f) { return f.n; }));
       piezas.push({ cerrada: !ida && fs.length > 2 && (ult <= 6 || ult <= 10 && ult < may / 3 && /^(entera|cabeza)/.test(tipo)), nombre: nombre, tipo: tipo, cantidad: Math.max.apply(null, p.secs.map(function (s) { return s.cantidad; }).concat(p.dos ? 2 : 1)), ida: ida, filas: fs, desde: p.l[0].de, unida: !!p.dos, sobrePatas: !!p.une && tipo === 'cuerpo', notas: notas, adentro: en && HT > 2 ? HT : 0, sec: p.secs[0], abierta: !!p.une || tipo === 'ropa' });
     });
-    // secciones con puntos pero sin vueltas: se dicen, no se adivinan
+    // secciones con puntos pero sin vueltas numeradas: una hilera sobre cadenas sí se puede contar; lo demás se dice, no se adivina
+    filas.forEach(function (o, i) {
+      if (o.tipo !== 'seccion' || hechas.indexOf(o.sec) >= 0 || !/^(brazo|pata|oreja|cola|cuerno)/.test(tipoDe(o.sec.nombre))) return;
+      var suyas = filas.filter(function (q) { return q.sec === o.sec; }), col = suyas.find(function (q) { return q.tipo === 'color'; }), t = suyas.filter(function (q) { return q.tipo === 'texto'; }).map(function (q) { return q.t; }).join('\n'), hilo = /\bcon hilo (?:de color )?([a-záéíóúñ]+(?: (?:oscur|clar)[oa])?)/i.exec(t), c = col ? col.color : hilo && hilo[1], f = sobreCadenas(t, c && buscar(c) || blanco, buscar);
+      if (f) piezas.push({ hilera: true, cerrada: false, nombre: o.sec.nombre.slice(0, 40), tipo: tipoDe(o.sec.nombre), cantidad: o.sec.cantidad, ida: true, filas: [f], desde: 1, unida: false, notas: [], adentro: 0, sec: o.sec, abierta: false }), hechas.push(o.sec);
+    });
     filas.forEach(function (o) {
       if (o.tipo !== 'seccion' || hechas.indexOf(o.sec) >= 0 || FICHA.test(llano(o.sec.nombre)) || no.some(function (x) { return x.nombre === o.sec.nombre; })) return;
       if (filas.some(function (q) { return q.sec === o.sec && q.tipo === 'texto' && /\d+\s*(cad|pb|mpa|pa)\b/i.test(q.t) && !/(ojo|vueltas?|V)\s*\d/i.test(q.t); }) && tipoDe(o.sec.nombre) !== 'otra') no.push({ nombre: o.sec.nombre, por: 'no trae vueltas numeradas' });
@@ -141,6 +153,7 @@
         c.modo = { nariz: 'pegada', brazo: 'cae', cola: 'pegada', cuerno: 'parada', oreja: 'parada' }[x.tipo] || (/^pata/.test(x.tipo) ? 'acostada' : 'pegada');
         if (x.tipo === 'oreja' && x.filas.length > 9) { c.modo = 'cae'; falta.push('si van paradas o caídas'); }
       }
+      if (x.hilera) { c.modo = 'hilera'; if (c.v) falta.push('hacia dónde apunta (la puse de pie)'); }
       if (x.tipo === 'cola') c.lado = 'atras';
       if (falta.length) { x.origen = falta.indexOf('la vuelta') >= 0 ? 'calculo' : 'parte'; x.duda = 'el patrón no dice ' + falta.join(' ni '); }
       x.cose = c;
@@ -183,6 +196,14 @@
     var crece = Math.min(1.6, Math.max(1, (ocupa || 0) / R[R.length - 1])); R = R.map(function (x) { return x * crece; });
     if (n[1] < 7) { var q = []; geo.q.forEach(function (c) { if (c.v !== 1) { q.push(c); return; } q.push(Object.assign({}, c, { i: c.i * 2 }), Object.assign({}, c, { i: c.i * 2 + 1 })); }); geo = Object.assign({}, geo, { q: q }); }
     var N = R.length - 1, T = R[N], g = funda(geo, p.w, function (k) { return R[k]; }, function (k) { return chata * (1 - Math.pow(R[k] / T, 2)); }, 0, true); g.R = T; return g;
+  }
+  // Una hilera de pocos puntos: tirita abombada, con los puntos uno sobre otro. x = ancho (alto del punto), y = largo, z = grueso
+  function hilera(p) {
+    var n = vueltasGeo(p)[1], w = p.w, A = p.h * (((p.altos || [])[0] || 1) + 0.6), H = 0.42, q = [], col = []; p.geo.q.forEach(function (c) { if (c.v === 1) col[c.i] = c.c; });
+    var Ys = [-n * w / 2 - 0.12], Fs = [0]; for (var i = 0; i <= n; i++) { Ys.push((i - n / 2) * w); Fs.push(i === 0 || i === n ? 0.72 : 1); } Ys.push(n * w / 2 + 0.12); Fs.push(0);
+    var Xs = [-A / 2, -A * 0.3, A * 0.3, A / 2], Zs = [0, 1, 1, 0], P = function (a, b) { return [Xs[b] * (0.7 + 0.3 * Fs[a]), Ys[a], 0.02 + H * Fs[a] * Zs[b]]; };
+    for (var a = 0; a < Ys.length - 1; a++) for (var b = 0; b < 3; b++) { var k = Math.max(0, Math.min(n - 1, a - 1)), z = [P(a, b), P(a + 1, b), P(a + 1, b + 1), P(a, b + 1)], nn = uni(cruz(sub(z[2], z[0]), sub(z[1], z[3]))); if (nn[2] < 0) nn = nn.map(function (e) { return -e; }); q.push({ p: z, c: col[k], n: nn, v: 1, i: k }); }
+    return { q: q, extras: [], alto: n * w, radio: A / 2, anillos: p.geo.anillos };
   }
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function mas(a, b, k) { return [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k]; }
@@ -233,18 +254,21 @@
       var np = vueltasGeo(p), Kp = np.length - 1, La = h.geo.alto, an = h.geo.anillos, rh = function (k) { var j = an.length - 1 - (Kp - k); return an[Math.max(1, Math.min(an.length - 1, j))]; };
       var gp = funda(g, w, function (k) { return Math.max(np[Math.max(1, k)] * p.w / TAU, rh(k).r + 0.12); }, function (k) { return rh(k).y - La * 0.9 + (k === 0 ? 0 : 0); }, 0, true); return { g: gp, f: [-1, 1].map(function (s) { return function (q) { return [s * (h.geo.radio * 1.03) + s * q[0], q[1], q[2]]; }; }) };
     }
-    W = mundo(h, x); var fino = vueltasGeo(p).length < 4 && /^(pegada|parada)$/.test(c.modo) ? disco(p, 0.28, c.modo === 'pegada' && c.fijo && c.v && c.v[1] > c.v[0] ? (c.v[1] - c.v[0] + 1) * p.h / 2 : 0) : null; if (fino) { g = fino; L = 0.28; }
+    W = mundo(h, x); if (c.modo === 'hilera') { g = hilera(p); L = g.alto; } var fino = vueltasGeo(p).length < 4 && /^(pegada|parada)$/.test(c.modo) ? disco(p, 0.28, c.modo === 'pegada' && c.fijo && c.v && c.v[1] > c.v[0] ? (c.v[1] - c.v[0] + 1) * p.h / 2 : 0) : null; if (fino) { g = fino; L = 0.28; }
     if (c.modo === 'funda') { var nf = vueltasGeo(p); return { g: funda(g, w, function (k) { var a = W[Math.min(W.length - 1, k + 1)]; return Math.max(nf[Math.max(1, k)] * p.w / TAU * 0.98, a.r + 0.14); }, function (k) { return W[Math.min(W.length - 1, k + 1)].y - (k ? 0 : 0.2); }, 0, true), f: [function (q) { return q.slice(); }] }; }
     if (c.modo === 'gorro') { // del centro de arriba hacia abajo, apoyado en la cabeza; si la última vuelta crece, el borde se abre
       var ng = vueltasGeo(p), top = W[0].y + 0.14, R = [0], Y = [top], alt = p.altos || []; for (var k = 1; k < ng.length; k++) { var ra = ng[k] * p.w / TAU, hh = p.h * (alt[k - 1] || 1), d = Math.abs(ra - R[k - 1]), y = Y[k - 1] - Math.sqrt(Math.max(hh * hh * 0.05, hh * hh - d * d)), ro = radioA(W, y) + 0.16; if (ra < ro && y < top - 0.05) { ra = ro; y = Math.min(Y[k - 1] - 0.08, Y[k - 1] - Math.sqrt(Math.max(hh * hh * 0.05, hh * hh - Math.pow(ra - R[k - 1], 2)))); } R.push(ra); Y.push(y); }
       return { g: funda(g, w, function (k) { return R[k]; }, function (k) { return Y[k]; }, 0, true), f: [function (q) { return q.slice(); }] };
     }
-    var vm = (c.v[0] + c.v[1]) / 2 + i0 - (c.v[1] > c.v[0] ? 0 : 0.5), S0 = superficie(W, vm, 0), rr = Math.max(S0.r, 0.3), hw = fino ? fino.R : g.radio * (p.plana ? 0.64 : 1), ex, th;
+    var vm = (c.v[0] + c.v[1]) / 2 + i0 - (c.v[1] > c.v[0] ? 0 : 0.5), S0 = superficie(W, vm, 0), rr = Math.max(S0.r, 0.3), hw = c.modo === 'hilera' ? g.radio : fino ? fino.R : g.radio * (p.plana ? 0.64 : 1), ex, th;
     if (!dos) th = 0; else if (c.delOjo != null && c.ojo) { var So = superficie(W, c.ojo.v + i0, 0); th = (c.ojo.entre / 2 + c.delOjo) * w / Math.max(So.r, 0.3); th = Math.max(th, 0) + (hw * 0.5) / rr; }
     else if (c.entre != null) th = (c.entre * w / 2 + hw) / rr; else th = { cae: 1.45, parada: 1.05, acostada: 0.75 }[c.modo] || 0.8;
     th = Math.min(th, Math.PI * 0.9); if (c.lado === 'atras') th = Math.PI - (dos ? th : 0);
     ex = dos ? [-1, 1] : [1];
     var toca = function (q, sale) { var r = Math.hypot(q[0], q[2]), R1 = radioA(W, q[1], h.adentro) + sale, k; if (r >= R1 || r < 1e-6) return q; k = R1 / r; return [q[0] * k, q[1], q[2] * k]; }; // no se mete en la otra pieza
+    if (c.modo === 'hilera') return { g: g, f: ex.map(function (s) { // a lo largo de la superficie, de pie, con la punta de arriba un poco hacia afuera
+      return function (q) { var in1 = q[0] * 0.97 + q[1] * 0.26, al = q[1] * 0.97 - q[0] * 0.26, sube = W[Math.min(W.length - 1, Math.ceil(vm))].y < W[Math.max(0, Math.floor(vm) - 1)].y ? -1 : 1, e = superficie(W, vm + al / (h.h || 0.4) * sube, s * (th + in1 / rr)); return mas(e.p, e.n, q[2]); };
+    }) };
     if (fino) return { g: g, f: ex.map(function (s) { // el disco: acostado sobre la pieza (nariz) o parado mirando al frente (orejita)
       var S = superficie(W, vm, s * th), pa = c.modo === 'parada', Z = pa ? uni([Math.sin(s * th) * 0.25, 0, 1]) : S.n, A = pa ? uni(mas(S.n, [0, 1, 0], 0.5)) : Math.abs(S.n[1]) > 0.9 ? [0, 0, 1] : [0, 1, 0]; A = uni(mas(A, Z, -pto(A, Z))); var X = cruz(A, Z), C = pa ? mas(S.p, A, fino.R * 0.62) : mas(S.p, S.n, 0.03);
       return function (q) { return [0, 1, 2].map(function (j) { return C[j] + X[j] * q[0] * s + A[j] * q[2] + Z[j] * q[1]; }); };
