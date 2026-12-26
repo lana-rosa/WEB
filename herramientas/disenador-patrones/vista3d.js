@@ -6,13 +6,13 @@
   function hayWebGL() {
     try { var c = document.createElement('canvas'); return !!(raiz.THREE && raiz.LRHilo3D && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
   }
-  function crear(lienzo) {
+  function crear(lienzo, opciones) { // opciones.aspecto: 'mate' (de fábrica, puntos sin brillo) o 'brillo' (el anterior; lo usa el modo feria)
     var liv = raiz.LRVisor3D.crear(lienzo), hil = null, lienzoH = null, modo = 'liviano', ultimo = null, pos = { y: null, p: null };
     var puede = hayWebGL();
     if (puede) {
       lienzoH = lienzo.cloneNode(false); lienzoH.removeAttribute('id'); lienzoH.classList.add('lienzo-hilo'); lienzoH.hidden = true;
       lienzo.parentNode.insertBefore(lienzoH, lienzo.nextSibling);
-      try { hil = raiz.LRHilo3D.crear(lienzoH); } catch (e) { puede = false; lienzoH.remove(); }
+      try { hil = raiz.LRHilo3D.crear(lienzoH, { aspecto: (opciones && opciones.aspecto) || 'mate' }); } catch (e) { puede = false; lienzoH.remove(); }
     }
     var guardado = null; try { guardado = localStorage.getItem('lrVista3D'); } catch (e) {}
     function activo() { return modo === 'hilo' && hil ? hil : liv; }
