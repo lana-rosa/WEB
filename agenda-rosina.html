@@ -3053,6 +3053,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var HOJAS_ANTIGUAS = { 'indice-agenda': 'panel-agenda', 'ventas-mes': 'fin-movimientos', 'gastos-negocio': 'fin-movimientos', 'fin-negocio': 'fin-resumen', 'fin-analisis': 'fin-resumen', 'fin-tcredito': 'fin-fijos' };   // 4-nov-2026: pasaron a «Ventas y gastos»; los enlaces, favoritos y la última hoja abierta siguen funcionando
   /* hojas que ya no tienen su propia entrada en el menú sino una pestaña dentro de otra (10-nov-2026): Mi tablero va dentro de Mi panel y, desde el 26-dic-2026, la Ficha de proyecto dentro de Proyectos (que abre la lista «Por tejer») */
   var EN_MENU = { 'tablero-agenda': 'panel-agenda', 'ficha-proyecto': 'proyectos-fila', 'disena-patron': 'coleccion-patrones', 'contactos': 'mis-clientas' };
+  window.lrEnMenu = EN_MENU;   // lo lee membresia.js: una hoja que es pestaña de otra de pago también es de pago
   function mostrarHoja(id, desplazar) {
     id = HOJAS_ANTIGUAS[id] || id; var h = document.getElementById(id); if (!h || !h.classList.contains('hoja-agenda')) return;
     hojas.forEach(function(x) { x.classList.toggle('abierta', x === h); });
@@ -4468,7 +4469,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/drive-merge.js?v=1" defer></script>
 <script type="module" src="/js/agenda/drive-sync.js?v=6"></script>
 <script type="module" src="/js/agenda/drive-archivos.js?v=3"></script>
-<script type="module" src="/js/agenda/membresia.js?v=9"></script>
+<script type="module" src="/js/agenda/membresia.js?v=10"></script>
 <script src="/js/agenda/ecosistema.js?v=1" defer></script>
 <script src="/js/agenda/dibujo.js?v=15" defer></script>
 <script src="/js/agenda/muestras.js?v=1" defer></script>

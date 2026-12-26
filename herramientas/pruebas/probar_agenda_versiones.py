@@ -39,7 +39,7 @@ with sync_playwright() as p:
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
     # ficha de proyecto: varios proyectos y el calendario los ve todos
     ctx = contexto(b, 1280); pg = abrir(ctx, 'ficha-proyecto')
-    T.v('ficha de proyecto: ya no hay contador de 100 vueltas', pg.locator('#vueltas-grid').count() == 0 and pg.locator('a[href="/calculadoras-rosina.html#contador"]').count() == 1)
+    T.v('ficha de proyecto: ya no hay contador de 100 vueltas', pg.locator('#vueltas-grid').count() == 0 and pg.locator('#ficha-proyecto a[href="/calculadoras-rosina.html#contador"]').count() == 1)
     pg.fill('#ag-nombre', 'Bufanda lila'); pg.fill('#ag-para', 'Mamá'); pg.fill('#ag-fin', '15/12/2026'); pg.fill('#ag-notas', 'Punto elástico'); pg.wait_for_timeout(300)
     pg.click('#ficha-proyecto .vers-nueva'); pg.wait_for_timeout(300)
     T.v('«Agregar otro proyecto» abre una ficha en blanco y deja la anterior en la lista', items(pg, 'ficha-proyecto') == [['Bufanda lila', False], ['Proyecto sin nombre', True]] and pg.input_value('#ag-nombre') == '', items(pg, 'ficha-proyecto'))
