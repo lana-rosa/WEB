@@ -1701,7 +1701,7 @@ window.lrI18n.add("en", {
 "Escribe cómo se llama.": "Write her name.",
 "¿Para quién?": "Who is it for?",
 "¿Para cuándo?": "When is it due?",
-"Por tejer": "To make",
+"Por tejer": "To crochet",
 "Terminados": "Finished",
 "Avances, tiempo tejido, lana y fecha en que lo terminaste": "Progress, time spent, yarn and the date you finished it",
 "Proyecto guardado.": "Project saved.",
