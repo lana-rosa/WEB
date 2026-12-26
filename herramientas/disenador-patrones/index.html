@@ -45,6 +45,7 @@ svg{width:100%;height:auto;max-height:420px}
 .datos{display:flex;flex-wrap:wrap;gap:8px 18px;margin:12px 0 0}
 .dato b{display:block;font-family:'DynaPuff',sans-serif;font-size:24px;color:var(--rosa);line-height:1.1}
 .dato span{font-size:13px;color:var(--sub)}
+.tam-t{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}.tam-t caption{text-align:left;font-weight:600;padding-bottom:4px}.tam-t th,.tam-t td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--linea);font-weight:400}.tam-t td{white-space:nowrap;text-align:right;font-weight:600}.tam-t .es th{font-weight:700}
 .nota{font-size:14px;color:var(--sub);margin:10px 0 0}
 .real{width:100%;margin-top:10px;text-align:center}
 .real img{display:block;width:100%;max-width:520px;margin:0 auto;border-radius:14px;aspect-ratio:1;object-fit:cover;background:var(--rosa3)}
@@ -424,6 +425,24 @@ main.grid{gap:0;padding:0;max-width:none}
       </div>
       <div id="leer">
         <p class="nota" id="consejo" style="margin-top:0"></p>
+        <details id="det-tam"><summary><span id="tam-corto">Tamaño según el material</span></summary>
+          <label for="tam-mat" style="margin-top:10px">¿Con qué material lo vas a tejer?<select id="tam-mat"></select></label>
+          <div class="datos" id="tam-datos" role="status"></div>
+          <p class="nota" id="tam-nota"></p>
+          <div class="chips" style="margin-top:8px"><button type="button" class="sec min" id="tam-cambiar">Corregir esta muestra</button></div>
+          <div id="tam-forma" hidden>
+            <p class="nota" id="tam-pide"></p>
+            <div class="campos" style="margin-top:10px">
+              <label class="full" for="tam-nombre" id="lab-tam-nombre">Nombre del material<input id="tam-nombre" type="text" maxlength="50" autocomplete="off"></label>
+              <label for="tam-pb">Puntos bajos en 4 cm<input id="tam-pb" type="number" inputmode="decimal" min="1" max="40" step="0.5"></label>
+              <label for="tam-v">Vueltas en 4 cm<input id="tam-v" type="number" inputmode="decimal" min="1" max="40" step="0.5"></label>
+              <label class="full" for="tam-aguja">Aguja en mm (si la sabes)<input id="tam-aguja" type="text" inputmode="decimal" maxlength="8" autocomplete="off"></label>
+            </div>
+            <div class="chips" style="margin-top:10px"><button type="button" class="min" id="tam-guardar">Guardar la muestra</button><button type="button" class="sec min" id="tam-quitar" hidden>Quitar la mía</button></div>
+            <p class="nota" id="tam-dice" role="status"></p>
+          </div>
+          <div id="tam-tabla"></div>
+        </details>
         <details id="det-notas"><summary>Medidas y notas de la pieza</summary>
           <div class="datos" id="datos"></div>
           <p class="nota" id="nota-pieza"></p>
@@ -609,6 +628,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="vendor/three.min.js"></script>
 <script src="muneca3d.js"></script>
 <script src="visor3d.js"></script>
+<script src="tamano.js"></script>
 <script src="hilo3d.js"></script>
 <script src="vista3d.js"></script>
 <script src="plantilla.js"></script>
@@ -798,7 +818,8 @@ function conEscrita(it) {
 const itemsBase = items;
 const conUnas = p => /^(patas-(4|pie)|pies)/.test(p.papel);
 const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); if (!p || !it.res || it.res.resumen.filas) return it; const d = [...(p.unas && conUnas(p) ? unasDe(p, it.res) : []), ...(p.cara && /^cabeza/.test(p.papel) ? caraDe(p, it.res) || [] : []), ...(p.bordado ? bordadoDe(p, it.res) : [])]; return d.length ? Object.assign({}, it, {detalles: d}) : it; };
-items = () => itemsBase().map(conEscrita).map(conPintura).map(conCara);
+let otraMuestra = null; // solo mientras se mide el diseño con la muestra de otro material
+items = () => { const l = itemsBase().map(conEscrita).map(conPintura).map(conCara); return otraMuestra ? l.map(it => it.res ? Object.assign({}, it, {res: TAM.conMuestra(it.res, otraMuestra)}) : it) : l; };
 const activo = () => { const it = items(); return it[Math.min(enPlantilla() ? (E.activaP || 0) : E.activa, it.length - 1)]; };
 const hexMapa = mapa => c => (mapa[c] && porId[mapa[c]] ? porId[mapa[c]].hex : '#cccccc');
 
@@ -979,7 +1000,7 @@ function render() {
   resultado = it.res;
   $('nota-pieza').textContent = it.nota || '';
   tejer(it);
-  if (!resultado && it.escrita) { ver3d(); $('datos').innerHTML = ''; $('consejo').textContent = ''; $('vueltas').innerHTML = '<p class="vacio">' + (escrita(it.key).ida ? 'Aún no hay filas. Empieza con las cadenas de la F1.' : 'Aún no hay vueltas. Empieza con el anillo mágico.') + '</p>'; avance(); vocabulario(); return; }
+  if (!resultado && it.escrita) { ver3d(); $('datos').innerHTML = ''; $('consejo').textContent = ''; pedirTamano(); $('vueltas').innerHTML = '<p class="vacio">' + (escrita(it.key).ida ? 'Aún no hay filas. Empieza con las cadenas de la F1.' : 'Aún no hay vueltas. Empieza con el anillo mágico.') + '</p>'; avance(); vocabulario(); return; }
   if (!resultado) { $('vueltas').innerHTML = `<p class="vacio">Revisa las medidas: ${esc(it.error || '')}</p>`; return; }
   const r = resultado, s = r.resumen, cm = x => x.toFixed(1).replace('.', ',');
   ver3d();
@@ -994,7 +1015,7 @@ function render() {
     const cls = escribiendo ? (v.v === editando ? 'actual' : '') : v.v <= hecho ? 'hecha' : (v.v === hecho + 1 ? 'actual' : '');
     return `<button type="button" class="vuelta ${cls}" data-v="${v.v}"><span class="v">V${v.v}<small>(${v.n})</small></span><span>${txt}</span></button>`;
   }).join('');
-  avance(); vocabulario();
+  avance(); vocabulario(); pedirTamano();
 }
 const GIRA = 'Al terminar cada fila haz 1 cadena y gira el tejido; esa cadena no cuenta como punto.';
 // En una pieza de ida y vuelta la pantalla dice «fila» y «F» en vez de «vuelta» y «V»
@@ -1039,6 +1060,7 @@ function parecidos() {
     + '<p class="nota" style="flex-basis:100%">Toca uno para usarlo como color de esta pieza.</p>';
 }
 let modo = 'pieza';
+const TAM = window.LRTamano;
 const visor = window.LRVista3D.crear($('lienzo'));
 // ---------- Mis diseños: la biblioteca (se guarda en este aparato y en la cuenta) ----------
 const CLAVE_B = 'lrBiblioteca';
@@ -1467,6 +1489,69 @@ function ponerPiezas(l, r) { // r: lo que armado.js leyó del patrón (ojos, arm
   l.forEach(x => { const c = x.cose; if (!c || x.papel !== 'cosida' || !ids[c.en]) return; const q = {sobre: ids[c.en], modo: c.modo, suelta: x.tipo === 'oreja' || x.tipo === 'nariz'}; ['v', 'fijo', 'entre', 'lado', 'delOjo'].forEach(k => { if (c[k] != null) q[k] = c[k]; }); if (q.delOjo != null) { if (o && o.en === c.en) q.ojo = {v: o.v, entre: o.entre || 6}; else delete q.delOjo; } de(x.nombre).cose = q; });
   if (o && de(o.en)) { const p = de(o.en); p.cara = {v: o.v - (p.inicio || 1) + 1, sep: o.entre || 8, mm: o.mm || Math.max(4, Math.round(Math.max(...l.find(x => x.nombre === o.en).filas.map(f => f.n)) * 40 / E.muestra.pb4 / Math.PI * 0.12)), tipo: o.tipo || '', color: '', gafas: '', nariz: false, boca: false, cachetes: false, ...(o.ancho ? {ancho: o.ancho} : {})}; }
 }
+// ---------- tamaño según el material (tamano.js): las mismas vueltas con la muestra de otro hilo ----------
+const CLAVE_M = 'lrMuestras';
+let MUE = {}; try { MUE = JSON.parse(localStorage.getItem(CLAVE_M)) || {}; } catch (e) { MUE = {}; }
+let tamDe = null, tamMat = null, tamAbre = false, tTam = null; // de qué diseño es lo escogido; material; si se está anotando la muestra
+const cmT = x => { const y = Math.round(x * 2) / 2; return String(y).replace('.', ','); }; // de medio en medio: son aproximadas
+const nombreMat = id => id === 'diseno' ? 'La muestra de este diseño' : (MUE[id] && !MUE[id].fuera && MUE[id].nombre) || (TAM.DE_FABRICA[id] || {}).nombre || (LINEAS.find(l => l.id === id) || {}).nombre || 'Material';
+const muestraMat = id => id === 'diseno' ? E.muestra : TAM.de(id, MUE);
+const materiales = () => [...new Set(Object.keys(TAM.DE_FABRICA).concat(Object.keys(MUE).filter(k => !MUE[k].fuera), LINEAS.map(l => l.id)))];
+function matDelDiseno() { // el material que tiene la misma muestra del diseño, primero el hilo escogido
+  const igual = id => { const m = TAM.de(id, MUE); return m && m.pb4 === E.muestra.pb4 && m.v4 === E.muestra.v4; };
+  return [E.linea].concat(materiales()).find(igual) || 'diseno';
+}
+function medirCon(m) { // {muneco: {alto, ancho} o null, pieza: {alto, ancho}}
+  const antes = modo, cual = activo().key; let l; otraMuestra = m; modo = 'muneco'; try { l = listaVer(); } finally { modo = antes; otraMuestra = null; }
+  const k = (E.muestra.pb4 / m.pb4 + E.muestra.v4 / m.v4) / 2, sin = {};
+  l.forEach(x => { x.postura = ''; if (x.ajuste) { x.ajuste = Object.assign({}, x.ajuste); ['x', 'y', 'z'].forEach(c => { if (x.ajuste[c]) x.ajuste[c] *= k; }); } if (x.papel === 'otra') sin[x.key] = true; });
+  otraMuestra = m; let r; try { r = items().find(x => x.key === cual).res; } finally { otraMuestra = null; }
+  const mia = l.find(x => x.key === cual), s = r && r.resumen, pieza = s && mia ? {ancho: s.anchoReal, alto: s.filas || s.esquinas ? s.altoReal : mia.geo.alto} : null;
+  const muneco = l.filter(x => !sin[x.key]).length > 1 ? TAM.medir(window.LRVisor3D.armar(l), sin) : null, o = enPlantilla();
+  // las plantillas ya dicen su alto con la muestra del diseño (el 3D dobla y hunde partes): se parte de ese alto y el 3D da la proporción
+  if (muneco && o && o.alto && !items().some(x => x.escrita)) { if (m !== E.muestra) { const base = medirCon(E.muestra); muneco.alto *= base.muneco.alto / base.muneco.visto; } else { muneco.visto = muneco.alto; muneco.alto = o.alto; } }
+  return {muneco, pieza, plana: !!(s && s.plana)};
+}
+function pedirTamano() { clearTimeout(tTam); tTam = setTimeout(verTamano, 120); } // no frena el 3D ni la escritura
+function verTamano() {
+  if (tamDe !== E.disenoId || !tamMat) { tamDe = E.disenoId; tamMat = null; tamAbre = false; }
+  const suyo = matDelDiseno(), id = tamMat || suyo, m = muestraMat(id), hay = !!(activo() && activo().res), todos = materiales(), con = todos.filter(x => TAM.de(x, MUE)), falta = todos.filter(x => !TAM.de(x, MUE));
+  const op = x => `<option value="${esc(x)}">${esc(nombreMat(x))}</option>`;
+  $('tam-mat').innerHTML = (suyo === 'diseno' ? op('diseno') : '') + `<optgroup label="Ya dan tamaño">${con.map(op).join('')}</optgroup>` + (falta.length ? `<optgroup label="Falta tejer la muestra">${falta.map(op).join('')}</optgroup>` : '') + '<option value="nuevo">Otro material…</option>'; $('tam-mat').value = id;
+  const med = m && hay ? medirCon(m) : null, g = med && (med.muneco || med.pieza), corto = id === 'nuevo' ? 'otro material' : nombreMat(id);
+  $('tam-corto').textContent = !hay ? 'Tamaño según el material' : g ? `Tamaño: unos ${cmT(g.alto)} cm de ${med.muneco ? 'alto' : 'largo'} · ${corto}` : `Tamaño: falta la muestra · ${corto}`;
+  const dato = (a, b) => `<div class="dato"><b>${a}</b><span>${b}</span></div>`;
+  $('tam-datos').innerHTML = !med ? '' : (med.muneco ? dato(cmT(med.muneco.alto) + ' cm', 'de alto, armado') + dato(cmT(med.muneco.ancho) + ' cm', 'de ancho, armado') : '') + (med.pieza ? dato(`${cmT(med.pieza.alto)} × ${cmT(med.pieza.ancho)} cm`, `${esc(activo().nombre)}: largo × ancho${med.plana ? '' : ', rellena'}`) : '');
+  $('tam-cambiar').textContent = m && m.calculada ? 'Anotar la muestra' : 'Corregir esta muestra';
+  $('tam-nota').textContent = med ? `${m.calculada ? m.calculada + ' ' : ''}Es el mismo patrón, con las mismas vueltas: ${String(m.pb4).replace('.', ',')} puntos y ${String(m.v4).replace('.', ',')} vueltas en 4 cm${m.aguja ? `, aguja de ${m.aguja} mm` : ''}. ${med.muneco ? 'El alto va hasta lo más alto (orejas, pelo o cresta). ' : ''}Medidas aproximadas: cambian con el relleno y con qué tan apretado tejes.${E.muestra.v4 / m.v4 > E.muestra.pb4 / m.pb4 * 1.15 ? ' Con este material las vueltas son más altas: queda más alargado, no solo más grande.' : E.muestra.v4 / m.v4 < E.muestra.pb4 / m.pb4 * 0.87 ? ' Con este material las vueltas son más bajitas: queda más achatado.' : ''}` : '';
+  const abre = hay && (tamAbre || !m); $('tam-forma').hidden = !abre; $('tam-cambiar').hidden = abre || !m || id === 'diseno';
+  if (abre && $('tam-forma').dataset.de !== id) {
+    const x = m || {}; $('tam-forma').dataset.de = id; $('tam-nombre').value = ''; $('tam-pb').value = x.pb4 || ''; $('tam-v').value = x.v4 || ''; $('tam-aguja').value = x.aguja || ''; $('tam-dice').textContent = '';
+    $('lab-tam-nombre').hidden = id !== 'nuevo'; $('tam-quitar').hidden = !(MUE[id] && !MUE[id].fuera);
+    $('tam-pide').textContent = m ? 'Escribe lo que te dio tu muestra.' : 'De este material todavía no hay muestra. Teje un cuadrito en punto bajo, ponle la regla y anota cuántos puntos y cuántas vueltas caben en 4 cm. Queda guardada para todos tus diseños.';
+  }
+  if (!abre) delete $('tam-forma').dataset.de;
+  $('tam-tabla').innerHTML = hay && $('det-tam').open && con.length > 1 ? `<table class="tam-t"><caption>${med && med.muneco || E.piezas.length > 1 || enPlantilla() ? 'El mismo muñeco' : 'La misma pieza'} en cada material (alto × ancho)</caption>${con.map(x => { const r = x === id ? med : medirCon(TAM.de(x, MUE)), q = r.muneco || r.pieza; return `<tr${x === id ? ' class="es"' : ''}><th scope="row">${esc(nombreMat(x))}${TAM.de(x, MUE).calculada ? ' (calculado)' : ''}</th><td>${q ? `${cmT(q.alto)} × ${cmT(q.ancho)} cm` : ''}</td></tr>`; }).join('')}</table>` : '';
+}
+function guardarMuestras() { try { localStorage.setItem(CLAVE_M, JSON.stringify(MUE)); } catch (e) {} if (nube && nubeLista) nube.doc('muestras').set({m: JSON.stringify(MUE)}).catch(() => { $('tam-dice').textContent = 'Quedó en este aparato; no se pudo guardar en tu cuenta.'; }); }
+function lleganMuestras(r) { // lo de la cuenta (null si no hay): gana lo último que se anotó de cada material
+  let otras = {}; try { otras = r && JSON.parse(r.m) || {}; } catch (e) { return; }
+  const j = TAM.unir(MUE, otras), sube = Object.keys(j).some(k => !otras[k] || (j[k].t || 0) > (otras[k].t || 0)), cambia = Object.keys(j).some(k => j[k] !== MUE[k]);
+  MUE = j; if (cambia) { try { localStorage.setItem(CLAVE_M, JSON.stringify(MUE)); } catch (e) {} pedirTamano(); } if (sube) guardarMuestras();
+}
+$('det-tam').addEventListener('toggle', verTamano);
+$('det-tam').addEventListener('change', e => { e.stopPropagation(); if (e.target.id === 'tam-mat') { tamMat = e.target.value; tamAbre = false; verTamano(); } });
+$('det-tam').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return; e.stopPropagation(); let id = $('tam-mat').value;
+  if (t.id === 'tam-cambiar') { tamMat = id; tamAbre = true; verTamano(); $('tam-pb').focus(); }
+  else if (t.id === 'tam-quitar') { MUE[id] = {fuera: true, t: Date.now()}; tamAbre = false; tamMat = materiales().includes(id) ? id : null; delete $('tam-forma').dataset.de; guardarMuestras(); verTamano(); }
+  else if (t.id === 'tam-guardar') {
+    const num = k => parseFloat($(k).value.replace(',', '.')), x = {pb4: num('tam-pb'), v4: num('tam-v'), aguja: $('tam-aguja').value.trim().replace('.', ','), t: Date.now()}, n = $('tam-nombre').value.trim();
+    if (!TAM.vale(x)) { $('tam-dice').textContent = 'Escribe los puntos y las vueltas que caben en 4 cm.'; return; }
+    if (id === 'nuevo') { if (!n) { $('tam-dice').textContent = 'Escribe el nombre del material.'; return; } x.nombre = n; id = Object.keys(MUE).find(k => !MUE[k].fuera && (MUE[k].nombre || '').toLowerCase() === n.toLowerCase()) || 'm-' + nuevaId(); } else if (MUE[id] && MUE[id].nombre) x.nombre = MUE[id].nombre;
+    MUE[id] = x; tamMat = id; tamAbre = false; delete $('tam-forma').dataset.de; guardarMuestras(); verTamano();
+  }
+});
 // ---------- muestrario de puntos (puntos.js): dibujo, diagrama y cómo se teje ----------
 const PT = window.LRPuntos; let ptGrupo = '', ptVer = null, ptDesde = 0;
 const ptColor = () => { const c = escribiendo && porId[$('te-color').value]; return c ? c.hex : '#E74E96'; };
@@ -1511,9 +1596,10 @@ document.addEventListener('click', e => {
     nube.onSnapshot(snap => {
       if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
       clearTimeout(espera);
-      const primera = !nubeLista, ya = {}; let cambio = false, elMio = false;
+      const primera = !nubeLista, ya = {}; let cambio = false, elMio = false, misMuestras = null;
       snap.docs.forEach(d => {
         const r = d.data();
+        if (d.id === 'muestras') { misMuestras = r; return; }
         if (d.id === 'disenador') { // lo guardado antes de tener biblioteca pasa a ser un diseño más
           if (primera && !ya['d-antes'] && r && Array.isArray(r.piezas) && (!BIB['d-antes'] || (r.actualizado || 0) > (BIB['d-antes'].actualizado || 0)) && !snap.docs.some(x => x.id === 'd-antes')) {
             const q = JSON.parse(JSON.stringify(r)); q.disenoId = 'd-antes'; q.titulo = 'Mis piezas de antes';
@@ -1525,7 +1611,7 @@ document.addEventListener('click', e => {
         const l = BIB[d.id]; if (l && (l.actualizado || 0) >= ya[d.id]) return;
         BIB[d.id] = JSON.parse(JSON.stringify(r)); sucios.delete(d.id); cambio = true; if (d.id === E.disenoId) elMio = true;
       });
-      nubeLista = true;
+      nubeLista = true; lleganMuestras(misMuestras);
       if (primera) Object.keys(BIB).forEach(k => { if (!(k in ya) || (BIB[k].actualizado || 0) > ya[k]) sucios.add(k); });
       if (cambio) guardaBib();
       if (document.body.classList.contains('casa')) { if (cambio && !(document.activeElement && document.activeElement.closest('.acciones'))) casa(); }
