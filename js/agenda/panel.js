@@ -1,5 +1,5 @@
 /* Agenda para tejedoras: «Mi panel» (lo primero que se ve) y vista de sección (30-oct-2026, pedido de Sara).
-   - #panel-agenda: saludo, 4 números del mes (ventas, gastos, «Te quedó», pedidos activos), próximas fechas, proyectos en curso, acciones rápidas.
+   - #panel-agenda (26-dic-2026, más sencillo): saludo, «¿Qué quieres hacer?» (4 botones), «Lo que viene», «Este mes», y las gráficas detrás de un botón.
      Todo sale de lo que la persona ya escribió en las otras hojas (mismos datos de siempre; no guarda nada propio).
    - window.lrSeccion.abrir(i): al tocar una sección del menú lateral se ven sus hojas como tarjetas (#vista-seccion); cerrar() la oculta. */
 (function () {
@@ -10,7 +10,9 @@
   var DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   var TIPOS = { pedido: 'Entrega', pedidoEnvio: 'Envío', ficha: 'Entrega', proyecto: 'Proyecto', fecha: 'Fecha', feria: 'Feria', clienta: 'Cumpleaños' };
   var HOJA_DE = { pedido: 'control-pedidos', pedidoEnvio: 'control-pedidos', ficha: 'ficha-proyecto', proyecto: 'proyectos-fila', fecha: 'fechas-especiales', feria: 'ferias-mercados', clienta: 'mis-clientas' };
-  var ACCIONES = [['Anotar pedido', 'control-pedidos', 'tabla-pedidos'], ['Nuevo proyecto', 'proyectos-fila', 'tabla-fila'], ['Anotar venta', 'fin-movimientos', 'venta'], ['Anotar gasto', 'fin-movimientos', 'gasto']];
+  /* 26-dic-2026, «agenda más sencilla», parte 3: las cuatro cosas que más se hacen, con palabras y sin íconos */
+  var ACCIONES = [['Anotar un pedido', 'control-pedidos', 'tabla-pedidos'], ['Anotar una venta o gasto', 'fin-movimientos', ''], ['Seguir un proyecto', 'ficha-proyecto', ''], ['Ver mi calendario', 'calendario-anual', '']];
+  var MAS_INICIO = [['Planeador del día', 'planeador-dia'], ['Mi tablero', 'tablero-agenda'], ['Portada', 'portada-agenda'], ['Aprende y compra', 'aprende-compra']];
   function el(id) { return document.getElementById(id); }
   function dd(n) { return ('0' + n).slice(-2); }
   function iso(d) { return d.getFullYear() + '-' + dd(d.getMonth() + 1) + '-' + dd(d.getDate()); }
@@ -55,12 +57,7 @@
   var SVGNS = 'http://www.w3.org/2000/svg';
   function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
   function ic(nombre) { return window.lrIconos && window.lrIconos.por ? window.lrIconos.por(nombre) : document.createComment(''); }
-  function tarjeta(titulo, valor, sub, clase, icon) {
-    var c = txt('div', 'pn-card pn-kpi' + (clase ? ' ' + clase : '')), i = txt('span', 'pn-kpi-ic'), kimg = { k1: 'ventas', k2: 'gastos', k3: 'quedo', k4: 'pedidos' }[(clase || '').split(' ')[0]];
-    if (kimg) { var im = document.createElement('img'); im.src = '/img/agenda/ui/kpi-' + kimg + '.webp?v=1'; im.alt = ''; im.className = 'pn-kpi-img'; im.width = 48; im.height = 48; im.setAttribute('aria-hidden', 'true'); i.appendChild(im); } else i.appendChild(ic(icon));
-    c.appendChild(i);
-    var d = txt('div', 'pn-kpi-t'); d.appendChild(txt('small', '', titulo)); d.appendChild(txt('strong', '', valor)); d.appendChild(txt('span', '', sub)); c.appendChild(d); return c;
-  }
+  function bloque(titulo, clase) { var s = txt('section', 'pn-bloque ' + clase); s.appendChild(txt('h4', 'pn-sub', titulo)); return s; }
   function cabecera(titulo, enlaceTxt, hojaId) {
     var h = txt('h4', '', titulo); if (enlaceTxt) { var v = txt('button', 'pn-enlace', enlaceTxt); v.type = 'button'; v.addEventListener('click', function () { ir(hojaId); }); h.appendChild(v); } return h;
   }
@@ -98,7 +95,7 @@
     for (var d = 1; d <= n; d++) g.appendChild(txt('span', (d === hoy.getDate() ? 'hoy ' : '') + (marcados[d] ? 'ev' : ''), String(d)));
     return g;
   }
-  var avisosTodos = false, diaPintado = '';
+  var avisosTodos = false, graficasAbiertas = false, diaPintado = '';
   function pintar() {
     var hoy = new Date(); hoy = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()); diaPintado = iso(hoy);
     var enMes = function (t) { var f = N.leerFecha ? N.leerFecha(t) : null; return !!f && f.a === hoy.getFullYear() && f.m === hoy.getMonth() + 1; };
@@ -108,9 +105,8 @@
     var ventas = todasVentas.filter(function (f) { return enMes(f.fecha); }), vend = ventas.reduce(function (s, f) { return s + pesos(f.precio); }, 0);
     var todosGastos = regs.filter(function (r) { return r.tipo === 'gasto'; }).map(function (r) { return { fecha: r.f, valor: String(r.v) }; });
     var gastos = todosGastos.filter(function (f) { return enMes(f.fecha); }), gas = gastos.reduce(function (s, f) { return s + pesos(f.valor); }, 0);
-    var ped = filas('tabla-pedidos', ['cliente', 'entrega', 'estado', 'precio', 'totalcompra', 'abono']);
+    var ped = filas('tabla-pedidos', ['cliente', 'pedido', 'entrega', 'estado', 'precio', 'totalcompra', 'abono']);
     var activos = ped.filter(function (p) { return !/entreg|cancel|despachad|terminad/i.test(p.estado); });
-    var semana = activos.filter(function (p) { var f = N.leerFecha ? N.leerFecha(p.entrega) : null; if (!f || f.sinAnio) return false; var d = Math.round((new Date(f.a, f.m - 1, f.d) - hoy) / 86400000); return d >= 0 && d <= 7; }).length;
     var cobrar = activos.reduce(function (s, p) { return s + Math.max(0, (pesos(p.totalcompra) || pesos(p.precio)) - pesos(p.abono)); }, 0);
     var todosProy = filas('tabla-fila', ['proyecto', 'para', 'fecha', 'estado']).filter(function (p) { return p.proyecto; });
     var proy = todosProy.filter(function (p) { return p.estado !== 'Terminado'; });
@@ -119,16 +115,19 @@
     var prox = proximas(hoy, 5), evs = (window.lrAgenda && window.lrAgenda.eventos) ? window.lrAgenda.eventos() : [];
 
     cont.textContent = '';
-    /* Saludo con Rosina */
-    var hero = txt('section', 'pn-hero'); hero.appendChild(txt('span', 'pn-bola b1')); hero.appendChild(txt('span', 'pn-bola b2')); hero.appendChild(txt('span', 'pn-bola b3'));
-    var tx = txt('div', 'pn-hero-t'); tx.appendChild(txt('h4', '', saludo(new Date())));
-    var partes = [];
-    partes.push(semana ? 'Tienes ' + semana + (semana === 1 ? ' entrega' : ' entregas') + ' esta semana' : 'No tienes entregas esta semana');
-    partes.push(tejiendo ? tejiendo + (tejiendo === 1 ? ' proyecto' : ' proyectos') + ' en el gancho' : 'ningún proyecto tejiéndose ahora');
-    tx.appendChild(txt('p', '', DIAS[hoy.getDay()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + hoy.getDate() + ' de ' + MESES[hoy.getMonth()] + ' · ' + partes.join(' y ') + '.'));
-    var dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 86400000); tx.appendChild(txt('span', 'pn-frase', FRASES[dia % FRASES.length]));
-    hero.appendChild(tx); var im = document.createElement('img'); im.className = 'pn-rosina'; im.src = '/img/agenda/rosina/tejiendo.webp'; im.alt = ''; im.width = 260; im.height = 260; hero.appendChild(im);
+    /* Saludo corto con Rosina y «¿Qué quieres hacer?» */
+    var hero = txt('section', 'pn-saludo'), tx = txt('div', 'pn-saludo-t'); tx.appendChild(txt('h4', '', saludo(new Date())));
+    tx.appendChild(txt('p', '', DIAS[hoy.getDay()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + hoy.getDate() + ' de ' + MESES[hoy.getMonth()]));
+    var dia = Math.floor((hoy - new Date(hoy.getFullYear(), 0, 0)) / 86400000); tx.appendChild(txt('p', 'pn-frase', FRASES[dia % FRASES.length]));
+    hero.appendChild(tx); var im = document.createElement('img'); im.className = 'pn-rosina'; im.src = '/img/agenda/rosina/tejiendo.webp'; im.alt = ''; im.width = 110; im.height = 110; hero.appendChild(im);
     cont.appendChild(hero);
+    var ca = bloque('¿Qué quieres hacer?', 'pn-hacer'), ac = txt('div', 'pn-botones');
+    ACCIONES.forEach(function (a) {
+      var b = txt('button', 'pn-boton', a[0]); b.type = 'button';
+      b.addEventListener('click', function () { ir(a[1]); if (a[2]) setTimeout(function () { if (window.lrFichas) window.lrFichas.agregar(a[2]); else if (N.agregarRenglon) N.agregarRenglon(a[2]); }, 80); });
+      ac.appendChild(b);
+    });
+    ca.appendChild(ac); cont.appendChild(ca);
 
     /* Avisos de hoy y consejo de Rosina (Plus, etapa 1, 31-oct-2026): solo leen lo ya escrito; no guardan nada (salvo el «Entendido» del consejo) */
     var dif = function (t) { var f = N.leerFecha ? N.leerFecha(t) : null; return (!f || f.sinAnio) ? null : Math.round((new Date(f.a, f.m - 1, f.d) - hoy) / 86400000); };
@@ -138,33 +137,56 @@
     activos.forEach(function (p) {
       var d = dif(p.entrega); if (d === null || d > 3) return;
       var sal = saldoDe(p), extra = sal ? ' · saldo ' + fm(sal) : '';
-      if (d < 0) av.push([0, 'mal', 'Entrega atrasada: ' + quien(p) + extra, 'control-pedidos', d, 'atr']);
-      else if (d === 0) av.push([1, 'alerta', 'Entrega de hoy: ' + quien(p) + extra, 'control-pedidos', d, 'prox']);
-      else if (d === 1) av.push([2, 'alerta', 'Entrega mañana: ' + quien(p) + extra, 'control-pedidos', d, 'prox']);
-      else av.push([3, 'alerta', 'Entrega en ' + d + ' días: ' + quien(p) + extra, 'control-pedidos', d, 'prox']);
+      if (d < 0) av.push([0, 'mal', 'Entrega atrasada: ' + quien(p) + extra, 'control-pedidos', d, 'atr', p.cliente ? p.pedido : '']);
+      else if (d === 0) av.push([1, 'alerta', 'Entrega de hoy: ' + quien(p) + extra, 'control-pedidos', d, 'prox', p.cliente ? p.pedido : '']);
+      else if (d === 1) av.push([2, 'alerta', 'Entrega mañana: ' + quien(p) + extra, 'control-pedidos', d, 'prox', p.cliente ? p.pedido : '']);
+      else av.push([3, 'alerta', 'Entrega en ' + d + ' días: ' + quien(p) + extra, 'control-pedidos', d, 'prox', p.cliente ? p.pedido : '']);
     });
     ped.filter(function (p) { return /entreg/i.test(p.estado) && saldoDe(p) > 0; }).forEach(function (p) { av.push([4, 'alerta', 'Saldo pendiente de ' + quien(p) + ': ' + fm(saldoDe(p)), 'control-pedidos', dif(p.entrega) || 0, 'cob']); });
     todosProy.filter(function (p) { var d = dif(p.fecha); return p.estado !== 'Terminado' && d !== null && d < 0; }).forEach(function (p) { av.push([5, 'mal', 'El proyecto «' + p.proyecto + '» ya pasó su fecha', 'proyectos-fila', dif(p.fecha), 'proy']); });
     av.sort(function (a, b) { return a[0] - b[0] || a[4] - b[4]; });
+    /* «Lo que viene»: primero lo urgente, luego las próximas fechas (sin repetir las entregas ya avisadas) y las tareas de hoy sin hacer */
+    var lv = bloque('Lo que viene', 'pn-viene'), filasV = 0;
     if (av.length) {
-      var ta = txt('div', 'pn-card pn-avisos'); ta.setAttribute('role', 'region'); ta.setAttribute('aria-label', 'Avisos de hoy'); ta.appendChild(txt('h4', '', 'Avisos de hoy'));
-      var cuenta = { atr: 0, prox: 0, cob: 0, proy: 0 }; av.forEach(function (a) { cuenta[a[5]]++; });
-      var resumen = txt('div', 'pn-av-resumen');
-      [['atr', 'atrasadas', 'mal'], ['prox', 'próximas (3 días)', ''], ['cob', 'por cobrar', ''], ['proy', 'proyectos vencidos', 'mal']].forEach(function (c) {
-        if (!cuenta[c[0]]) return; var ch = txt('span', 'pn-av-chip ' + c[2]); ch.appendChild(txt('b', '', String(cuenta[c[0]]))); ch.appendChild(txt('span', '', ' ' + c[1])); resumen.appendChild(ch);
-      });
-      ta.appendChild(resumen);
-      var ver = avisosTodos ? av : av.slice(0, 5);
-      ver.forEach(function (a) {
+      var ta = txt('div', 'pn-avisos');
+      (avisosTodos ? av : av.slice(0, 3)).forEach(function (a) {
         var fila = txt('button', 'pn-fila pn-aviso ' + a[1]); fila.type = 'button'; fila.addEventListener('click', function () { ir(a[3]); });
-        var i = txt('span', 'pn-aviso-ic'); i.setAttribute('aria-hidden', 'true'); i.appendChild(ic(a[1] === 'mal' ? 'alerta' : 'reloj')); fila.appendChild(i); fila.appendChild(txt('span', 'pn-t', a[2])); ta.appendChild(fila);
+        var at = txt('span', 'pn-t', a[2]); if (a[6]) { var aq = txt('small', '', a[6]); aq.setAttribute('data-no-traducir', ''); at.appendChild(aq); } fila.appendChild(at); ta.appendChild(fila); filasV++;
       });
-      if (av.length > 5) {
-        var mas = txt('button', 'pn-accion sec pn-av-mas', avisosTodos ? 'Ver menos' : 'Ver todos los avisos (' + av.length + ')'); mas.type = 'button'; mas.setAttribute('aria-expanded', avisosTodos ? 'true' : 'false');
-        mas.addEventListener('click', function () { avisosTodos = !avisosTodos; pintar(); }); ta.appendChild(mas);
+      if (av.length > 3) {
+        var mas = txt('button', 'pn-enlace pn-av-mas', avisosTodos ? 'Ver menos' : 'Ver todos los avisos (' + av.length + ')'); mas.type = 'button'; mas.setAttribute('aria-expanded', avisosTodos ? 'true' : 'false');
+        mas.addEventListener('click', function () { avisosTodos = !avisosTodos; pintar(); var m = cont.querySelector('.pn-av-mas'); if (m) m.focus({ preventScroll: true }); }); ta.appendChild(mas);
       }
-      cont.appendChild(ta);
+      lv.appendChild(ta);
     }
+    prox.filter(function (e) { return !(e.tipo === 'pedido' && (e.f - hoy) / 86400000 < 3.5); }).slice(0, av.length ? 2 : 4).forEach(function (e) {
+      var fila = txt('button', 'pn-fila'); fila.type = 'button'; fila.addEventListener('click', function () { ir(HOJA_DE[e.tipo] || 'calendario-anual'); });
+      var fe = txt('span', 'pn-fecha'); fe.appendChild(txt('small', '', MES3(e.f.getMonth()))); fe.appendChild(txt('b', '', dd(e.f.getDate())));
+      var t = txt('span', 'pn-t'); t.appendChild(txt('b', '', e.titulo)); var tp = TIPOS[e.tipo] || 'Fecha'; if (String(e.titulo).indexOf(tp) !== 0) t.appendChild(txt('small', '', tp));
+      fila.appendChild(fe); fila.appendChild(t); lv.appendChild(fila); filasV++;
+    });
+    var reg = (N.datos()._dias || {})[iso(hoy)];
+    (reg && reg.t ? reg.t : []).filter(function (t) { return !t.ok && String(t.x || '').trim(); }).slice(0, 3).forEach(function (t) {
+      var b = txt('button', 'pn-fila pn-tarea-hoy'); b.type = 'button'; b.addEventListener('click', function () { ir('planeador-dia'); });
+      var s = txt('span', 'pn-t'), n = txt('b', '', String(t.x)); n.setAttribute('data-no-traducir', ''); s.appendChild(n); s.appendChild(txt('small', '', 'Para hacer hoy')); b.appendChild(s); lv.appendChild(b); filasV++;
+    });
+    if (!filasV) lv.appendChild(txt('p', 'pn-nada', 'Nada por ahora. Cuando anotes un pedido o una fecha, aparece aquí.'));
+    cont.appendChild(lv);
+
+    /* «Este mes»: lo que quedó y los pedidos, en dos renglones */
+    var me = bloque('Este mes', 'pn-mes');
+    if (!vend && !gas && !activos.length) me.appendChild(txt('p', 'pn-nada', 'Aquí verás cuánto te queda cuando anotes ventas y gastos.'));
+    else {
+      var renglon = function (clase, titulo, valor, partes, id) {
+        var b = txt('button', 'pn-fila ' + clase); b.type = 'button'; b.addEventListener('click', function () { ir(id); });
+        var s = txt('span', 'pn-t'); s.appendChild(txt('b', '', titulo)); var m = txt('small'); partes.forEach(function (x, i) { if (i) m.appendChild(document.createTextNode(' · ')); m.appendChild(txt('span', '', x[0])); if (x[1]) { m.appendChild(document.createTextNode(' ')); m.appendChild(txt('span', '', x[1])); } }); s.appendChild(m);
+        b.appendChild(s); b.appendChild(txt('strong', 'pn-valor', valor)); me.appendChild(b);
+      };
+      renglon('pn-quedo' + (vend - gas > 0 ? ' bien' : vend - gas < 0 ? ' mal' : ''), 'Te quedó', fm(vend - gas), [['Ventas', fm(vend)], ['Gastos', fm(gas)]], 'fin-movimientos');
+      if (activos.length) renglon('pn-pedidos', 'Pedidos activos', String(activos.length), [cobrar ? ['Por cobrar', fm(cobrar)] : ['Todo cobrado']], 'control-pedidos');
+    }
+    cont.appendChild(me);
+
     var off = {}; try { off = JSON.parse(localStorage.getItem('lrAgendaConsejos') || '{}') || {}; } catch (e) { off = {}; }
     var CONSEJOS = [
       ['abono', activos.some(function (p) { return pesos(p.totalcompra) && !pesos(p.abono); }), 'Tienes pedidos activos sin abono. Pedir un anticipo antes de tejer cuida tus materiales y tu tiempo.', 'control-pedidos'],
@@ -181,13 +203,12 @@
       bs.appendChild(b1); bs.appendChild(b2); cr.appendChild(bs); cont.appendChild(cr);
     }
 
-    if (!ped.length && !todasVentas.length && !todosGastos.length && !proy.length && window.lrEmpiezaAqui) cont.appendChild(window.lrEmpiezaAqui());
-    var k = txt('div', 'pn-kpis'); k.setAttribute('role', 'group'); k.setAttribute('aria-label', 'Números de ' + MESES[hoy.getMonth()]);
-    k.appendChild(tarjeta('Ventas de ' + MESES[hoy.getMonth()], fm(vend), ventas.length + (ventas.length === 1 ? ' venta anotada' : ' ventas anotadas'), 'k1', 'grafica'));
-    k.appendChild(tarjeta('Gastos del mes', fm(gas), gastos.length + (gastos.length === 1 ? ' gasto anotado' : ' gastos anotados'), 'k2', 'recibo'));
-    k.appendChild(tarjeta('Te quedó', fm(vend - gas), vend || gas ? (vend - gas >= 0 ? 'Ganancia del mes' : 'Este mes gastaste más de lo que vendiste') : 'Aparece cuando anotes ventas y gastos', 'k3 ' + (vend - gas > 0 ? 'bien' : vend - gas < 0 ? 'mal' : ''), 'tendencia'));
-    k.appendChild(tarjeta('Pedidos activos', String(activos.length), activos.length ? (cobrar ? 'Por cobrar ' + fm(cobrar) : 'Todo cobrado') : 'Anota tu primer pedido', 'k4', 'bolsa'));
-    cont.appendChild(k);
+    /* Las gráficas quedan detrás de un botón (igual que en las secciones); lo abierto sigue abierto hasta recargar */
+    var gx = txt('div', 'pn-graficas'); gx.id = 'pn-graficas'; gx.hidden = !graficasAbiertas;
+    var bg = txt('button', 'vs-mas'); bg.type = 'button'; bg.setAttribute('aria-controls', 'pn-graficas');
+    function rotular() { bg.textContent = graficasAbiertas ? 'Ocultar mis gráficas' : 'Ver mis gráficas'; bg.setAttribute('aria-expanded', String(graficasAbiertas)); }
+    bg.addEventListener('click', function () { graficasAbiertas = !graficasAbiertas; gx.hidden = !graficasAbiertas; rotular(); }); rotular();
+    cont.appendChild(bg); cont.appendChild(gx);
     /* Horas tejidas (cronómetro de «Proyectos», E34): solo se ve cuando ya hay tiempo anotado o un cronómetro en marcha */
     if (window.lrCrono) {
       var cr0 = window.lrCrono.resumen();
@@ -198,7 +219,7 @@
         ch.appendChild(chf);
         if (cr0.enMarcha) ch.appendChild(txt('p', 'pn-horas-s', '⏱ Tejiendo ahora: ' + cr0.enMarcha));
         else if (cr0.porProyecto.length) ch.appendChild(txt('p', 'pn-horas-s', 'El que más tiempo lleva: ' + cr0.porProyecto[0].nombre + ' (' + window.lrCrono.formato(cr0.porProyecto[0].seg) + ')'));
-        cont.appendChild(ch);
+        gx.appendChild(ch);
       }
     }
 
@@ -206,7 +227,7 @@
     if (window.lrGraficas) {
       var pe = txt('div', 'pn-card pn-equilibrio'); pe.appendChild(cabecera('Punto de equilibrio del mes', 'Ver finanzas', 'fin-resumen'));
       var cuerpo = txt('div', 'pn-pe-cuerpo'); pe.appendChild(cuerpo);
-      if (window.lrGraficas.equilibrio(cuerpo)) cont.appendChild(pe);
+      if (window.lrGraficas.equilibrio(cuerpo)) gx.appendChild(pe);
     }
     /* Tres tarjetas con gráficos: proyectos, ventas de la semana y calendario del mes */
     var gr = txt('div', 'pn-graf');
@@ -236,43 +257,11 @@
     }
     gr.appendChild(cv);
     var cc = txt('div', 'pn-card'); cc.appendChild(cabecera(MESES[hoy.getMonth()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + hoy.getFullYear(), 'Ver calendario', 'calendario-anual')); cc.appendChild(calendarioMini(hoy, evs)); gr.appendChild(cc);
-    cont.appendChild(gr);
+    gx.appendChild(gr);
 
-    var dos = txt('div', 'pn-dos');
-    var cf = txt('div', 'pn-card'); cf.appendChild(cabecera('Próximas fechas', 'Ver calendario', 'calendario-anual'));
-    if (!prox.length) cf.appendChild(txt('p', 'pn-vacio', 'Todavía no hay fechas. Escribe la entrega de un pedido, una feria o un cumpleaños y aparecen aquí.'));
-    prox.forEach(function (e) {
-      var fila = txt('button', 'pn-fila'); fila.type = 'button'; fila.addEventListener('click', function () { ir(HOJA_DE[e.tipo] || 'calendario-anual'); });
-      var fe = txt('span', 'pn-fecha'); fe.appendChild(txt('small', '', MES3(e.f.getMonth()))); fe.appendChild(txt('b', '', dd(e.f.getDate())));
-      var t = txt('span', 'pn-t'); t.appendChild(txt('b', '', e.titulo)); if (e.det) t.appendChild(txt('small', '', e.det));
-      fila.appendChild(fe); fila.appendChild(t); fila.appendChild(txt('span', 'pn-chip', TIPOS[e.tipo] || 'Fecha')); cf.appendChild(fila);
-    });
-    dos.appendChild(cf);
-    var ch = txt('div', 'pn-card'); ch.appendChild(cabecera('Para hacer hoy', 'Planeador', 'planeador-dia'));
-    var reg = (N.datos()._dias || {})[iso(hoy)], tareas = reg && reg.t ? reg.t : [];
-    if (!tareas.length) ch.appendChild(txt('p', 'pn-vacio', 'Anota tus tareas del día en el Planeador y aparecen aquí.'));
-    tareas.slice(0, 5).forEach(function (t) {
-      var b = txt('button', 'pn-tarea' + (t.ok ? ' ok' : '')); b.type = 'button'; b.addEventListener('click', function () { ir('planeador-dia'); });
-      b.appendChild(txt('span', 'pn-tarea-m', t.ok ? '✓' : '')); b.appendChild(txt('span', '', String(t.x || ''))); ch.appendChild(b);
-    });
-    dos.appendChild(ch); cont.appendChild(dos);
-
-    var ca = txt('div', 'pn-card'); ca.appendChild(txt('h4', '', 'Acciones rápidas'));
-    var ac = txt('div', 'pn-acciones');
-    ACCIONES.forEach(function (a) {
-      var b = txt('button', 'pn-accion', '+ ' + a[0]); b.type = 'button';
-      b.addEventListener('click', function () { ir(a[1]); setTimeout(function () { if (a[2] === 'venta' || a[2] === 'gasto') { if (window.lrFinNuevo) window.lrFinNuevo(a[2] === 'venta' ? 'i' : 'g'); } else if (window.lrFichas) window.lrFichas.agregar(a[2]); else if (N.agregarRenglon) N.agregarRenglon(a[2]); }, 80); });
-      ac.appendChild(b);
-    });
-    ca.appendChild(ac); cont.appendChild(ca);
-
-    var mas = txt('div', 'pn-card'); mas.appendChild(txt('h4', '', 'Más en Inicio'));
-    var lm = txt('div', 'pn-acciones');
-    [['Planeador del día', 'planeador-dia'], ['Portada', 'portada-agenda'], ['Aprende y compra', 'aprende-compra']].forEach(function (a) {
-      var b = txt('button', 'pn-accion sec', a[0]); b.type = 'button'; b.addEventListener('click', function () { ir(a[1]); }); lm.appendChild(b);
-    });
-    mas.appendChild(lm); cont.appendChild(mas);
-    cont.appendChild(txt('p', 'pn-nota', 'Estos números salen de lo que escribes en tus hojas: Ventas y gastos, Control de pedidos, Proyectos por tejer y el Planeador.'));
+    var mi = bloque('Más en Inicio', 'pn-otras'), lm = txt('div', 'pn-enlaces');
+    MAS_INICIO.forEach(function (a) { var b = txt('button', 'pn-enlace', a[0]); b.type = 'button'; b.addEventListener('click', function () { ir(a[1]); }); lm.appendChild(b); });
+    mi.appendChild(lm); cont.appendChild(mi);
   }
   window.lrPintarPanel = pintar;
   /* Si la página queda abierta de un día para otro (o se vuelve a ella), los avisos se renuevan con la fecha de hoy */

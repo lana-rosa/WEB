@@ -21,3 +21,31 @@
 #agenda .vs-dash .db-titulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* el botón ya dice qué es */
 @media (min-width: 821px) { #agenda .vs-mas { width: auto; display: inline-flex; margin-right: 10px; } }
 @media (max-width: 820px) { #agenda .vs-hojas { grid-template-columns: minmax(0, 1fr); } }
+
+/* Mi panel sencillo (26-dic-2026, parte 3): todo sobre blanco, con títulos de texto y renglones; sin tarjetas de colores */
+#panel-agenda > .sub-pestanas { display: none; }   /* «Mi tablero» está abajo, en «Más en Inicio»; dentro del tablero la pestaña sigue para volver */
+#agenda .panel-contenido { gap: 24px; }
+#agenda .panel-contenido > section { padding: 0; }
+#agenda .pn-saludo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#agenda .pn-saludo h4 { margin: 0 0 4px; font-size: clamp(1.5rem, 1.2rem + 1.3vw, 2.1rem); line-height: 1.2; color: #C81B6D; }
+#agenda .pn-saludo p { margin: 0; font-size: 1rem; color: var(--tj-tinta2); }
+#agenda .pn-saludo .pn-frase { display: block; padding: 0; border: 0; border-radius: 0; background: none; font-size: 1rem; font-weight: 600; color: #A8155A; }
+#agenda .pn-saludo .pn-rosina { display: block; position: static; flex: none; align-self: center; width: auto; height: 92px; margin: 0; filter: none; }
+#agenda .pn-sub { margin: 0 0 10px; font: 700 1.1875rem 'Hanken Grotesk', sans-serif; color: var(--tj-tinta); }
+#agenda .pn-botones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+#agenda .pn-boton { min-height: 72px; padding: 12px 14px; border: 2px solid #E01E79; border-radius: 16px; background: #fff; color: var(--tj-tinta); font: 700 1.0625rem/1.25 'Hanken Grotesk', sans-serif; text-align: left; cursor: pointer; }
+#agenda .pn-boton:hover { background: #FBE4EF; } #agenda .pn-boton:focus-visible { outline: 3px solid #C81B6D; outline-offset: 2px; }
+#agenda .pn-bloque .pn-fila { min-height: 60px; margin: 0; padding: 10px 4px; border: 0; border-bottom: 1px solid #F5DCE8; border-radius: 0; background: none; box-shadow: none; }
+#agenda .pn-bloque .pn-t { font-size: 1.0625rem; color: var(--tj-tinta); }
+#agenda .pn-bloque .pn-t b { white-space: normal; } #agenda .pn-bloque .pn-t small { font-size: .9375rem; color: var(--tj-tinta2); white-space: normal; }
+#agenda .pn-bloque .pn-aviso { background: none; border-left: 5px solid #D9A441; padding-left: 12px; font-weight: 600; }
+#agenda .pn-bloque .pn-aviso.mal { border-left-color: #B3261E; }
+#agenda .pn-bloque .pn-fila:not(.pn-quedo):not(.pn-pedidos)::after { content: ''; flex: none; width: 9px; height: 9px; margin-right: 6px; border-top: 2.5px solid #C81B6D; border-right: 2.5px solid #C81B6D; transform: rotate(45deg); }
+#agenda .pn-bloque .pn-fila:hover { background: #FEF2F7; }
+#agenda .pn-valor { flex: none; font-size: 1.375rem; color: var(--tj-tinta); } #agenda .bien .pn-valor { color: #1F7A4D; } #agenda .mal .pn-valor { color: #B3261E; }
+#agenda .pn-nada { margin: 0; font-size: 1rem; color: var(--tj-tinta2); }
+#agenda .pn-bloque .pn-enlace { min-height: 44px; font-size: 1rem; }
+#agenda .pn-enlaces { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+#agenda .panel-contenido > .vs-mas { margin: 0; justify-self: start; }
+#agenda .pn-graficas { display: grid; gap: 14px; } #agenda .pn-graficas[hidden] { display: none; }
+@media (max-width: 820px) { #agenda .pn-botones { grid-template-columns: repeat(2, minmax(0, 1fr)); } #agenda .panel-contenido > .vs-mas { justify-self: stretch; } }

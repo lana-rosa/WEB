@@ -12,6 +12,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     pg = abrir(contexto(b, 1280, 900, datos=D, config_abierta=False), '', 2600, config=False)
     T.v('sin errores de JavaScript', not pg.errs, pg.errs)
+    pg.click('.vs-mas[aria-controls="pn-graficas"]')   # las gráficas van detrás de un botón (26-dic-2026)
     T.v('Mi panel trae la tarjeta del punto de equilibrio con su gráfica', pg.locator('.pn-equilibrio svg').count() == 1)
     t = pg.inner_text('.pn-equilibrio')
     T.v('título y leyenda', 'Punto de equilibrio del mes' in t and 'Ventas del mes' in t and 'Tu meta' in t, t)
