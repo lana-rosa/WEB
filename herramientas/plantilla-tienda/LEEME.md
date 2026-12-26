@@ -15,7 +15,8 @@ Página para una tienda que recibe pedidos por WhatsApp y, si se prende, pagos e
 | `base-de-datos/` | Lo que se corre una vez en un proyecto nuevo de Supabase |
 | `funciones/pagos.ts` | La función de Supabase que crea el pedido, arma el pago de Wompi y recibe sus avisos. Si están las claves de Resend, le escribe a la dueña con cada venta |
 | `pruebas/` | Configuración inventada y prueba automática: `node pruebas/probar.js` y `node pruebas/probar_probador.js`. Del pago: `pruebas/probar_pagos.sh` (necesita PostgreSQL) y `node --experimental-strip-types pruebas/probar_funcion.mjs` |
-| `.github/workflows/` | Revisa cada cambio. Publica en GitHub Pages solo si se activa allá (no permitido para tiendas) |
+| `wrangler.toml` | Le dice a Cloudflare (Workers) que publique `_site`. El nombre debe ser igual al del proyecto allá |
+| `.github/workflows/revisar.yml` | Revisa cada cambio en GitHub. No publica: eso lo hace Cloudflare |
 
 ## Para quien ayude con cambios
 - Todo enlace interno empieza con `/`. Las fuentes van en `sitio/fonts` (licencia OFL); no se piden a Google.

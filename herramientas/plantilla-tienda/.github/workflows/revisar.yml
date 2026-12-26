@@ -1,0 +1,14 @@
+name: Revisar la página
+# En cada cambio arma la página con configuracion.txt y avisa si falta un dato. No publica nada: de publicar se encarga Cloudflare.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 preparar.py
