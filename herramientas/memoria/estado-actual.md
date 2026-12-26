@@ -54,4 +54,4 @@
   Página unida «Tu amigurumi en 3D» (`pagina-unida/`) en su página de prueba, en lugar de «Arma tu muñeco».
   Esperan a Jennifer: probar la página unida en su celular (en pausa plantillas y cabellos en el modo feria), muestra del pie, dinosaurio v15, perrito v3.14, papá y bebé v4, carpeta de patrones de su computador (otro chat).
   25-dic: estudiados tres patrones propios de animales (cuaderno v3, fichas v5); esperan sus respuestas sobre las cuentas dudosas. 26-dic: puntos 3D sin brillo (`hilo3d.js`, aspecto «mate») ya en su diseñador; página unida con los puntos nuevos en línea (falta que la vea en su celular); la feria, después. Comparado con crochet3d.com: lista de lo que falta en la bitácora; puntos con relieve y hebra trasera ya en su diseñador, con su sí; falta comparar con una muestra tejida.
-  26-dic: estudiados seis patrones de frutas y vaquitas (cuaderno v4, fichas v6) y 5 diseños nuevos en su diseñador; falta que los mire.
+  26-dic: estudiados seis patrones de frutas y vaquitas (cuaderno v4, fichas v6) y 58 diseños nuevos en su diseñador; falta que los mire.
