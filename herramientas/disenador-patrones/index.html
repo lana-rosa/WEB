@@ -147,6 +147,9 @@ button.sec{background:var(--rosa2)}
 #titulo{flex:1;border-color:transparent;font-family:'DynaPuff','Hanken Grotesk',sans-serif;font-size:18px;padding:6px 10px;min-height:44px;max-width:420px;background:none}
 #titulo:hover{border-color:var(--linea)}
 #nube-corto{font-size:13px;color:var(--sub);white-space:nowrap;margin-left:auto}
+.pasos{display:flex;flex:none}.pasos .icono{min-width:44px;justify-content:center}.pasos .icono:disabled{opacity:.32;cursor:default}body.casa .pasos,body.en-ficha .pasos{display:none}
+@media(max-width:599px){.barra-top .wrap{position:relative}#titulo{min-width:0;padding-bottom:16px}#nube-corto{position:absolute;left:79px;bottom:3px;font-size:11px;line-height:1.2;pointer-events:none}}
+#paso-dice{position:fixed;right:16px;top:calc(68px + env(safe-area-inset-top,0px));width:max-content;z-index:9;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-size:15px;box-shadow:var(--sombra);pointer-events:none}#paso-dice:empty{display:none}
 body.casa .solo-taller,body:not(.casa) .solo-casa{display:none!important}
 .portada{background:linear-gradient(120deg,var(--rosa2),var(--lila));padding:clamp(22px,4vw,44px) 0}
 .portada h2{font-size:clamp(28px,5vw,42px);margin:0 0 6px}
@@ -254,8 +257,10 @@ main.grid{gap:0;padding:0;max-width:none}
   <button type="button" class="icono solo-taller" id="ir-casa" aria-label="Volver a Mis diseños"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Mis diseños</span></button>
   <input class="solo-taller" id="titulo" type="text" maxlength="60" aria-label="Nombre del diseño" placeholder="Ponle nombre al diseño" autocomplete="off">
   <span id="nube-corto" class="solo-taller" role="status"></span>
+  <span class="pasos solo-taller" role="group" aria-label="Deshacer y rehacer"><button type="button" class="icono" id="paso-atras" aria-label="Deshacer el último cambio" title="Deshacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button><button type="button" class="icono" id="paso-adelante" aria-label="Rehacer lo deshecho" title="Rehacer" disabled><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg></button></span>
   <button type="button" class="icono solo-taller" id="abrir-menu" aria-haspopup="dialog" aria-label="Menú"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div></header>
+<div id="paso-dice" class="solo-taller" role="status"></div>
 
 <dialog id="menu" aria-label="Menú">
   <div class="menu-tit"><h2 id="menu-t">Menú</h2><button type="button" class="sec min" id="cerrar-menu">Cerrar</button></div>
@@ -427,7 +432,7 @@ main.grid{gap:0;padding:0;max-width:none}
         <div class="avance" id="avance">
           <strong id="voy">Aún no empiezas</strong>
           <div class="barra" aria-hidden="true"><i id="barra"></i></div>
-          <button type="button" class="sec min" id="deshacer">Deshacer</button>
+          <button type="button" class="sec min" id="deshacer">Desmarcar</button>
           <button type="button" class="sec min" id="copiar">Copiar patrón</button>
         </div>
       </div>
@@ -665,7 +670,55 @@ function subir() {
   clearTimeout(tNube); estadoNube('subiendo');
   tNube = setTimeout(enviar, 1200);
 }
-const guardar = () => { E.actualizado = Date.now(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} anotar(); subir(); };
+const guardar = () => { E.actualizado = Date.now(); try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} anotar(); apuntar(); subir(); };
+// ---------- deshacer y rehacer ----------
+// Todo cambio al diseño termina en guardar(): ahí se apunta cómo estaba antes. La lista vive solo mientras el diseño está abierto.
+// La ficha y sus fotos (ficha.js) se guardan aparte y no entran.
+let pasos = [], rehechos = [], base = {de: null, t: ''}, tPaso = null;
+const TOPE_PASOS = 80;
+function fotoE() { // el diseño sin lo que no es un cambio: hora, pieza abierta y piezas que solo se están mirando en «Escribir»
+  const x = Object.assign({}, E); ['actualizado', 'activa', 'activaP', 'disenoId'].forEach(k => delete x[k]);
+  ['escritas', 'pintura', 'ajustes'].forEach(k => { x[k] = Object.assign({}, x[k]); });
+  Object.entries(x.escritas).forEach(([k, w]) => { if (!w.intacta) return; delete x.escritas[k]; if (w.intacta.pintura) x.pintura[k] = w.intacta.pintura; });
+  ['escritas', 'pintura', 'ajustes'].forEach(k => { const o = {}; Object.keys(x[k]).sort().forEach(j => { const y = x[k][j]; if (y && Object.keys(y).length) o[j] = y; }); delete x[k]; if (Object.keys(o).length) x[k] = o; });
+  return JSON.stringify(Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])));
+}
+function olvidarPasos() { pasos = []; rehechos = []; base = {de: E, t: fotoE()}; botonesPaso(); }
+function apuntar() {
+  if (base.de !== E) { olvidarPasos(); return; } // se abrió o se empezó otro diseño
+  const t = fotoE(); if (t === base.t) return;
+  pasos.push(base.t); if (pasos.length > TOPE_PASOS) pasos.shift(); rehechos = []; base.t = t; botonesPaso();
+}
+function botonesPaso() { $('paso-atras').disabled = !pasos.length; $('paso-adelante').disabled = !rehechos.length; }
+const igualJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const NOMBRE_CAMBIO = {color: 'el color', ancho: 'las medidas', alto: 'las medidas', ancho2: 'las medidas', nombre: 'el nombre', forma: 'la forma', cantidad: 'la cantidad', papel: 'el lugar', franjas: 'las franjas', manchas: 'las manchas', cara: 'la cara', bordado: 'el bordado', bordadoColor: 'el bordado', cerrada: 'el cierre', mechones: 'el cabello'};
+function queCambio(a, b) { // {dice, key}: en palabras, lo que es distinto entre dos momentos, y en qué pieza
+  const pa = a.piezas || [], pb = b.piezas || [], de = (l, k) => l.find(p => p.id === k), nom = k => { const p = de(pb, k) || de(pa, k) || items().find(x => x.key === k); return p && p.nombre ? ' de ' + p.nombre : ''; };
+  if (a.modo !== b.modo) return {dice: 'el tipo de muñeco'};
+  const va = pa.filter(p => !de(pb, p.id)), vb = pb.filter(p => !de(pa, p.id));
+  if (va.length + vb.length > 1) return {dice: 'las piezas'}; if (va.length + vb.length) return {dice: 'la pieza ' + ((va[0] || vb[0]).nombre || ''), key: vb[0] && vb[0].id};
+  for (const [c, t] of [['escritas', 'las vueltas'], ['pintura', 'los puntos pintados'], ['ajustes', 'el acomodo'], ['progreso', 'las vueltas marcadas']]) { const x = a[c] || {}, y = b[c] || {}, l = [...new Set(Object.keys(x).concat(Object.keys(y)))].filter(k => !igualJ(x[k], y[k])); if (l.length) return l.length > 1 ? {dice: t} : {dice: t + nom(l[0]), key: l[0]}; }
+  const l = pb.filter(p => !igualJ(p, de(pa, p.id))); if (a.linea !== b.linea) return {dice: 'la línea de hilo'}; if (l.length > 1) return {dice: 'varias piezas'};
+  if (l.length) { const p = l[0], q = de(pa, p.id), c = Object.keys(Object.assign({}, p, q)).find(k => !igualJ(p[k], q[k])); return {dice: (NOMBRE_CAMBIO[c] || 'un detalle') + (c === 'nombre' ? ' de la pieza' : nom(p.id)), key: p.id}; }
+  if (a.titulo !== b.titulo) return {dice: 'el nombre del diseño'}; if (!igualJ(a.muestra, b.muestra)) return {dice: 'la muestra'};
+  return {dice: ['plantilla', 'persona', 'dino'].some(k => !igualJ(a[k], b[k])) ? 'el muñeco' : 'el último cambio'};
+}
+function darPaso(atras) {
+  const de = atras ? pasos : rehechos, a = atras ? rehechos : pasos; if (!de.length) return;
+  const t = de.pop(), n = JSON.parse(t), q = queCambio(JSON.parse(base.t), n), abierta = activo() && activo().key; a.push(base.t);
+  E = Object.assign(n, {disenoId: E.disenoId, activa: E.activa || 0, activaP: E.activaP || 0}); E.progreso = E.progreso || {}; base = {de: E, t};
+  cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = '';
+  const busca = k => k == null ? -1 : items().findIndex(x => x.key === k); let i = busca(q.key); if (i < 0) i = busca(abierta); i = Math.max(0, i); if (enPlantilla()) E.activaP = i; else E.activa = i;
+  if (escribiendo && (activo().key !== abierta || !escrita(abierta))) escribiendo = pegando = false; // esa pieza ya no está escrita a mano
+  if (editando) { editando = null; $('te-texto').value = ''; } seguroV = null; if (escribiendo) diceTejer('');
+  $('titulo').value = E.titulo || ''; $('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4; $('linea').value = E.linea;
+  todo(); botonesPaso(); clearTimeout(tPaso); $('paso-dice').textContent = (atras ? 'Se deshizo: ' : 'Se rehízo: ') + q.dice; tPaso = setTimeout(() => { $('paso-dice').textContent = ''; }, 3000);
+}
+document.addEventListener('keydown', e => { // Ctrl+Z y Ctrl+Y (o Cmd); dentro de una casilla de texto manda la casilla
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || !/^[zy]$/i.test(e.key)) return; const c = document.body.classList;
+  if (c.contains('casa') || c.contains('en-ficha') || document.querySelector('dialog[open]') || e.target.closest('textarea,input:not([type=checkbox]):not([type=range]):not([type=color])')) return;
+  e.preventDefault(); darPaso(!(e.shiftKey || /y/i.test(e.key)));
+});
 const $ = s => document.getElementById(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let hexEtq = {};
@@ -1038,7 +1091,7 @@ function abrirDiseno(k) {
   E = d; E.disenoId = k; E.titulo = v.titulo; E.progreso = E.progreso || {}; if (!E.linea || !deLinea(E.linea).length) E.linea = LINEA0; arreglaPiezas(); cacheP = {k: null, v: null}; chipVisto = null;
   $('chips').innerHTML = ''; $('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4; $('linea').value = E.linea; cerrarEscribir();
   ponerModo(enPlantilla() || E.piezas.length > 1 ? 'muneco' : 'pieza'); visor.vista(-0.45, 0.12); irTaller(); verVista(E.traduccion || E.subida ? 'ficha' : 'patron');
-  try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} pintar();
+  try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} pintar(); olvidarPasos();
 }
 const conFichaDe = (datos, k) => { try { return JSON.stringify(Object.assign(JSON.parse(datos), {fichaDe: k})); } catch (e) { return datos; } }; // la copia arranca con la ficha del original
 let tAviso = null;
@@ -1677,6 +1730,7 @@ document.addEventListener('click', e => {
   if (t.closest('#menu') && t.id !== 'cerrar-menu') { cerrarEscribir(); $('menu').close(); if (t.id && t.id !== 'a-libre' && !t.id.startsWith('nueva-')) verVista('forma'); }
   const p = pieza(), it = activo();
   if (t.dataset.i != null && t.classList.contains('chip')) { if (enPlantilla()) E.activaP = +t.dataset.i; else E.activa = +t.dataset.i; cerrarEscribir(); todo(); }
+  else if (t.id === 'paso-atras' || t.id === 'paso-adelante') darPaso(t.id === 'paso-atras');
   else if (t.id === 'ir-casa') irCasa();
   else if (t.id === 'abrir-menu' || t.id === 'mas-pieza') abrirMenu(t.id === 'mas-pieza' ? 'pieza' : '');
   else if (t.id === 'cerrar-menu') $('menu').close();
@@ -1794,6 +1848,6 @@ $('lienzo-foto').addEventListener('pointerdown', colorDeFoto);
 if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed', false); $('ver-muneco').setAttribute('aria-pressed', true); }
 cerrarEscribir(); // si se cerró la página mirando «Escribir», la pieza vuelve a su forma
 if (!E.disenoId && habia) { E.disenoId = 'd-antes'; E.titulo = 'Mis piezas de antes'; if (!BIB['d-antes']) { const v = E.actualizado || 1; anotar(); BIB['d-antes'].actualizado = v; guardaBib(); } }
-document.body.classList.add('casa'); pintar(); casa();
+document.body.classList.add('casa'); pintar(); casa(); olvidarPasos();
 }
 </script>
