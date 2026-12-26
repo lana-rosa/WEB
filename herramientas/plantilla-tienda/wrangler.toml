@@ -1,0 +1,8 @@
+# Le dice a Cloudflare qué publicar: solo la carpeta _site, que arma preparar.py. No hay que cambiar nada aquí.
+# El nombre debe ser igual al que le pongas al proyecto en Cloudflare (la guía usa «tienda»).
+name = "tienda"
+compatibility_date = "2026-11-01"
+
+[assets]
+directory = "./_site"
+not_found_handling = "404-page"

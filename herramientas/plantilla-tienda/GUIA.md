@@ -71,7 +71,7 @@ Revisado en diciembre de 2026. Donde no pude confirmar el valor, lo digo. Mira s
 |---|---|---|
 | Dominio | Sí, cada año | Un `.com` ronda los 10 u 11 dólares al año en Cloudflare. Un `.co` cuesta más: vi unos 30 dólares al renovar. Son datos de otras páginas; mira el valor final antes de pagar. |
 | GitHub | Gratis | Guarda los archivos de tu página. |
-| Cloudflare | Gratis para empezar | Publica la página. El plan gratis permite 500 publicaciones al mes. |
+| Cloudflare | Gratis para empezar | Publica la página. En el plan gratis [las visitas a páginas como esta no se cobran](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) e incluye [3.000 minutos al mes](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) para armarla, de sobra para una tienda. |
 | Supabase | Gratis para empezar | El plan gratis no trae copias de seguridad y puede pausar el proyecto si nadie lo usa. El plan pago arranca en unos 25 dólares al mes. |
 | Zoho Mail | Tiene plan gratis | Hasta 5 personas y un dominio, por la web o su aplicación. No pude confirmar si lo ofrecen en Colombia: míralo al registrarte. |
 | Wompi | Comisión por venta | No pude confirmar la tarifa de hoy. Está en su página. |
@@ -124,27 +124,39 @@ El dominio es la dirección de tu página, como `{{DOMINIO}}`. No se compra para
 6. Pega ahí mismo tu resultado del probador: baja hasta el **final** de `configuracion.txt`, pégalo y toca **Commit changes**. No tienes que borrar las líneas de arriba, porque vale lo último que pegues. Si después quieres otro estilo, haces lo mismo con el resultado nuevo.
 7. Si ya tienes logo y fotos, súbelos a la carpeta `sitio/img` y escribe sus nombres en `LOGO`, `FOTO_PORTADA`, `FOTO_PROCESO` y `FOTO_SOBRE`. Mientras tanto se ven tu nombre y unos dibujos con tus colores.
 
-La carpeta `.github` a veces no se ve en el computador porque empieza con punto. Si no sube, no pasa nada: con Cloudflare no se necesita.
+La carpeta `.github` a veces no se ve en el computador porque empieza con punto. Si no sube, no pasa nada: Cloudflare no la necesita.
 
 **Listo cuando:** ves `configuracion.txt` y la carpeta `sitio` en la primera pantalla del repositorio.
 
 ## 3. Cloudflare: donde se publica
 
-GitHub también publica páginas gratis, pero [sus reglas no permiten usar ese servicio para una tienda](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Por eso tu página se publica con Cloudflare.
+GitHub guarda tus archivos y Cloudflare los muestra al público. GitHub también publica páginas gratis, pero [sus reglas no permiten usar ese servicio para una tienda](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). La página de tu hermana también pasó a Cloudflare, en diciembre de 2026.
 
 1. Entra a la cuenta de Cloudflare que abriste en el paso 1.
 2. Si compraste el dominio ahí, ya está conectado. Si lo compraste en otra empresa, agrégalo: Cloudflare te da dos direcciones («nameservers») para pegar allá. Puede tardar unas horas.
 3. **Pausa aquí:** haz el paso 4 y vuelve. Sin los datos de Supabase la página no se arma.
-4. Busca **Workers & Pages**, crea un proyecto de **Pages** y conéctalo con tu repositorio de GitHub.
+4. Busca **Workers & Pages**, toca crear y elige conectar un repositorio de GitHub. Da permiso solo al repositorio `tienda`. Si te deja escoger entre **Workers** y **Pages**, elige **Workers**: es la que [Cloudflare recomienda para páginas nuevas](https://developers.cloudflare.com/workers/best-practices/workers-best-practices/) y la que usa tu hermana.
 5. Llena así:
+   - Nombre del proyecto: `tienda`. Debe ser ese mismo, porque está escrito en `wrangler.toml`.
    - Rama: `main`
-   - Framework: ninguno
    - Comando para armar (Build command): `python3 preparar.py`
-   - Carpeta de salida (Output directory): `_site`
+   - Comando para publicar (Deploy command): `npx wrangler deploy`. Casi siempre ya viene escrito.
 6. Publica. Si falta un dato en `configuracion.txt`, el mensaje de error dice cuál.
-7. En **Custom domains** agrega `{{DOMINIO}}` y también `www.{{DOMINIO}}`.
+7. Abre la dirección que te da Cloudflare, que termina en `workers.dev`, y mira que tu página se vea.
+8. En los ajustes del proyecto busca **Domains** (dominios) y agrega `{{DOMINIO}}` y también `www.{{DOMINIO}}`, como «Custom domain».
 
-Cloudflare cambia sus pantallas a veces. Si no encuentras «Pages», busca «conectar un repositorio de Git» y usa los mismos datos.
+**De ahí en adelante se publica sola.** Cada vez que guardas un cambio en GitHub, Cloudflare arma la página otra vez. Espera unos minutos y recarga. Si algo sale mal, la página sigue como estaba.
+
+**Dos ajustes en Cloudflare**
+
+- Deja apagado **Web Analytics**. Cuenta visitas sin esperar a que la persona acepte las cookies. Si lo quieres prender, primero pregúntale a la abogada.
+- Busca **Email Address Obfuscation** y apágalo. Esconde los correos escritos en la página y a veces no se dejan leer.
+
+**No borres ni cambies `wrangler.toml`.** Es la hoja que le dice a Cloudflare qué publicar.
+
+**Si ya habías creado el proyecto con «Pages»,** no se daña nada y sigue funcionando. No tienes que hacerlo otra vez.
+
+Cloudflare cambia sus pantallas a veces. Si un botón se llama distinto, busca «conectar un repositorio de Git» y usa los mismos datos.
 
 **Listo cuando:** abres `https://{{DOMINIO}}` en el celular y ves tu nombre y la franja «Abrimos pronto».
 
@@ -360,7 +372,8 @@ No hagas todo a la vez. Abre, vende, escucha qué te preguntan y agrega lo que m
 
 | Qué pasa | Qué mirar |
 |---|---|
-| La página no se publica | En Cloudflare abre el último intento: dice qué dato falta. |
+| La página no se publica | En Cloudflare abre el último intento («Builds»): dice qué dato falta. Mira también que el proyecto se llame `tienda`. |
+| Guardé un cambio y no se ve | Espera unos minutos y recarga. Si sigue igual, abre el último intento en Cloudflare. |
 | Dice «No pudimos cargar los productos» | Entra a Supabase. Si el proyecto está en pausa, toca restaurar. Si no, revisa los dos datos de Supabase. |
 | Un producto no aparece | `publicado` debe estar en `true`. |
 | Sale un jabón dibujado y no tu foto | El nombre en `foto` debe ser idéntico al del archivo, con mayúsculas y todo. |
