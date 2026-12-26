@@ -51,7 +51,7 @@ with sync_playwright() as p:
         T.v(n + 'queda como venta con su cliente y total', len(mv) == 1 and mv[0]['cl'] == 'Luisa' and mv[0]['v'] == 60000, mv)
         # acciones rápidas del panel
         pg.evaluate("window.lrIrAHoja('panel-agenda')"); pg.wait_for_timeout(600)
-        pg.click('.pn-accion:has-text("Anotar venta")'); pg.wait_for_timeout(500)
+        pg.click('.pn-boton:has-text("Anotar una venta o gasto")'); pg.wait_for_timeout(500)
         T.v(n + '«Anotar venta» del panel abre la hoja con los campos de venta', pg.evaluate("document.getElementById('fin-movimientos').classList.contains('abierta')") and pg.is_visible('#fin-p'))
         # idempotente: al recargar no duplica
         antes = len((dato(pg).get('_fin') or {}).get('movs', [])); pg.reload(); pg.wait_for_timeout(1800)

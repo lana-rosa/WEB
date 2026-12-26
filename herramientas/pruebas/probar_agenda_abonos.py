@@ -40,7 +40,7 @@ with sync_playwright() as p:
     T.v('quitar el último abono (30.000) lo resta del total: queda $50.000 y vuelve a faltar', g['ag-p1-abono'] == '$50.000' and len(g['_abonos']['p1']) == 1 and pg.locator(f1 + ' .pd-valor').count() == 1, (g.get('ag-p1-abono'), g.get('_abonos')))
     # Mi panel lee el abono
     pg.evaluate("window.lrIrAHoja('panel-agenda')"); pg.wait_for_timeout(1200)
-    T.v('Mi panel sigue calculando lo que falta por cobrar (80.000 − 50.000)', '30.000' in pg.inner_text('.pn-kpis'), pg.inner_text('.pn-kpis'))
+    T.v('Mi panel sigue calculando lo que falta por cobrar (80.000 − 50.000)', '30.000' in pg.inner_text('.pn-mes'), pg.inner_text('.pn-mes'))
     # abono escrito a mano mayor que el total
     pg.evaluate("window.lrIrAHoja('control-pedidos')"); pg.wait_for_timeout(600); abrir_fichas(pg)
     pg.fill('#ag-p1-abono', '$ 90.000'); pg.wait_for_timeout(900)
