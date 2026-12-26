@@ -33,8 +33,9 @@ with sync_playwright() as p:
         T.v('[%s] los valores guardados siguen intactos' % idioma, pg.evaluate("JSON.parse(localStorage.getItem('rosinaAgenda'))['ag-f1-proyecto']") == 'Chaleco de María')
         T.v('[%s] el selector muestra el idioma elegido' % idioma, pg.evaluate("document.getElementById('agenda-idioma').value") == idioma)
         # todas las secciones, sin errores y con las tarjetas traducidas
-        for i in range(1, 6):
+        for i in range(1, 5):
             pg.locator('.pestana').nth(i).click(); pg.wait_for_timeout(350)
+        pg.locator('.pestana').nth(3).click(); pg.wait_for_timeout(350)   # Mi emprendimiento: tiene «Ver las otras 4 hojas»
         t = pg.inner_text('#vista-seccion') if pg.locator('#vista-seccion').count() else ''
         T.v('[%s] la vista de sección está traducida' % idioma, 'páginas' in t.lower() if idioma == 'pt' else 'pages' in t.lower(), t[:120])
         pg.evaluate("window.lrAgendaConfig && window.lrAgendaConfig.abrir(true)"); pg.wait_for_timeout(400)

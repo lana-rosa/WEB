@@ -33,7 +33,7 @@ with sync_playwright() as p:
         for idi in ('es', 'en', 'pt'):
             ctx = contexto(b, w, 800, datos=D, config_abierta=False, has_touch=True, is_mobile=True); ctx.add_init_script("localStorage.setItem('lrAgendaIdioma','%s')" % idi)
             pg = abrir(ctx, '', 1300, config=False); n = pg.evaluate(NOM); arr = pg.evaluate("(()=>{const q=s=>document.querySelector(s).getBoundingClientRect(),t=q('.titulo-barra-agenda'),l=q('#buscar-lupa'),m=q('#mc-boton');return t.right<=l.left+1&&l.right<=m.left+1&&m.right<=innerWidth&&document.documentElement.scrollWidth<=innerWidth})()")
-            T.v('%d px %s: los 6 nombres se leen completos y la barra de arriba no se encima' % (w, idi), len(n) == 6 and all(x[1] for x in n) and arr, (n, arr))
+            T.v('%d px %s: los 5 nombres se leen completos y la barra de arriba no se encima' % (w, idi), len(n) == 5 and all(x[1] for x in n) and arr, (n, arr))
             if w == 390 and idi == 'en': T.v('en inglés el buscador sale traducido', pg.inner_text('#buscar-lupa').strip() == 'Search' and any('Orders' in x or 'order' in x.lower() for x in busca(pg, 'order')), busca(pg, 'order'))
             if w == 390 and idi == 'es':
                 pg.evaluate("document.documentElement.dataset.modo='oscuro'"); busca(pg, 'lana'); foto(pg, 'p1-oscuro-390')
