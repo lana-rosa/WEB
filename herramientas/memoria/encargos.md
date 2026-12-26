@@ -219,5 +219,5 @@ Regla: los textos legales se preparan como borrador, Jennifer los ve, **la aboga
 - **Probado:** 28 comprobaciones con datos inventados en base local (`herramientas/pruebas/probar_encuesta.sql`); página en 390 y 1280 px sin desborde, contra esa base; en la base real, una versión resumida de la 51 con reversa (no quedó nada).
 - **Orden para encender:** finalidad en `politicas.html` (chat 6) → probar con un correo propio → sí de Jennifer → 52. Después: WhatsApp con un clic (CRM) y ver las respuestas en pantalla.
 
-## [ ] E37 · «Régimen Simple» en recibos y correos (orquestador, 26-dic-2026)
-Decían SIMPLE; Sara está en el régimen ordinario y no es responsable de IVA. Corrección lista y probada sin guardar en la rama `claude/recibo-regimen-ordinario`: `cuenta.html` (recibo descargable) y `migracion-50-correo-regimen-ordinario.sql` (correos de compra y de membresía). Jennifer dio el sí al texto el 26-dic; se publica y se aplica ese día (se cierra al verificar).
+## [x] E37 · «Régimen Simple» en recibos y correos (orquestador, 26-dic-2026)
+Decían SIMPLE; Sara está en el régimen ordinario y no es responsable de IVA. Corrección lista y probada sin guardar en la rama `claude/recibo-regimen-ordinario`: `cuenta.html` (recibo descargable) y `migracion-50-correo-regimen-ordinario.sql` (correos de compra y de membresía). Jennifer dio el sí al texto el 26-dic; **PUBLICADO y APLICADO el 26-dic** (migración 50): verificado en la web real (`cuenta.html`, sin «SIMPLE») y en la base (los dos correos con el texto nuevo, mismos permisos).
