@@ -197,7 +197,7 @@ const zonasDe = p => [...planDe(p).zonas.slice(0, 1), ['pelo', 'Cabello'], ...pl
 ponPlantilla(P, 'vestido');
 let tipo = 'perro';
 const muestra = {pb4: 10, v4: 10};
-const visor = window.LRVista3D.crear($('lienzo'));
+const visor = window.LRVista3D.crear($('lienzo'), {aspecto: 'brillo'});
 if (visor.hayHilo) { $('modo3d').hidden = false; $('modo3d').textContent = visor.modo() === 'hilo' ? 'Ver liviano' : 'Ver hilo real'; }
 if ($('liso')) $('liso').hidden = visor.modo() === 'hilo';
 const opciones = sel => deLinea().map(h => `<option value="${esc(h.id)}"${h.id === sel ? ' selected' : ''}>${esc(nombre(h.id))}</option>`).join('');
