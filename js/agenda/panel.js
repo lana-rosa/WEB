@@ -11,7 +11,7 @@
   var TIPOS = { pedido: 'Entrega', pedidoEnvio: 'Envío', ficha: 'Entrega', proyecto: 'Proyecto', fecha: 'Fecha', feria: 'Feria', clienta: 'Cumpleaños' };
   var HOJA_DE = { pedido: 'control-pedidos', pedidoEnvio: 'control-pedidos', ficha: 'ficha-proyecto', proyecto: 'proyectos-fila', fecha: 'fechas-especiales', feria: 'ferias-mercados', clienta: 'mis-clientas' };
   /* 26-dic-2026, «agenda más sencilla», parte 3: las cuatro cosas que más se hacen, con palabras y sin íconos */
-  var ACCIONES = [['Anotar un pedido', 'control-pedidos', 'tabla-pedidos'], ['Anotar una venta o gasto', 'fin-movimientos', ''], ['Seguir un proyecto', 'ficha-proyecto', ''], ['Ver mi calendario', 'calendario-anual', '']];
+  var ACCIONES = [['Anotar un pedido', 'control-pedidos', 'tabla-pedidos'], ['Anotar una venta o gasto', 'fin-movimientos', ''], ['Seguir un proyecto', 'proyectos-fila', ''], ['Ver mi calendario', 'calendario-anual', '']];
   var MAS_INICIO = [['Planeador del día', 'planeador-dia'], ['Mi tablero', 'tablero-agenda'], ['Portada', 'portada-agenda'], ['Aprende y compra', 'aprende-compra']];
   function el(id) { return document.getElementById(id); }
   function dd(n) { return ('0' + n).slice(-2); }
@@ -275,10 +275,10 @@
   var POSES = [[/proyect/i, 'gancho'], [/material/i, 'ovillo'], [/emprend/i, 'cartel'], [/finanz/i, 'calculadora'], [/fecha|bienestar/i, 'flor']];   // la pose de Rosina de cada sección
   /* 26-dic-2026 (Jennifer: «se ve mucha información»): cada sección abre con lo que más se usa; las otras hojas y las gráficas quedan detrás de un botón */
   var MAS_USADAS = {
-    'Mis proyectos': ['ficha-proyecto', 'coleccion-patrones', 'mis-ideas', 'semana-tejiendo'],
+    'Mis proyectos': ['proyectos-fila', 'coleccion-patrones', 'mis-ideas', 'semana-tejiendo'],
     'Mi emprendimiento': ['control-pedidos', 'mis-clientas', 'fin-movimientos', 'catalogo-precios']
   }, ABIERTAS = {};
-  var DESC = { 'semana-tejiendo': 'Qué vas a tejer cada día de la semana.', 'ficha-proyecto': 'Lo que estás tejiendo y lo que sigue' };   // hojas cuyo subtítulo lleva un campo y no sirve como descripción
+  var DESC = { 'semana-tejiendo': 'Qué vas a tejer cada día de la semana.', 'proyectos-fila': 'Lo que estás tejiendo y lo que sigue' };   // hojas cuyo subtítulo lleva un campo y no sirve como descripción
   var vista = null;
   function crearVista() {
     vista = txt('section', 'vista-seccion no-imprimir'); vista.id = 'vista-seccion'; vista.hidden = true; vista.setAttribute('aria-labelledby', 'vs-titulo');
