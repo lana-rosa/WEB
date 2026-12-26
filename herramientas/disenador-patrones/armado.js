@@ -90,7 +90,7 @@
     filas.forEach(function (o) { var n = o.sec && 'Tiras de ' + o.sec.nombre; if (o.tipo === 'texto' && tipoDe(o.sec && o.sec.nombre) === 'ropa' && /\btiras?\b|\btirantes?\b/i.test(o.t) && !no.some(function (x) { return x.nombre === n; })) no.push({ nombre: n, por: 'no traen vueltas numeradas' }); });
     piezas.forEach(function (x) { if (x.tipo === 'ropa' && !x.unida && !piezas.some(function (y) { return y.unida && y.sec === x.sec; })) x.suelta = true; });
     var r = { piezas: piezas, no: no, ojos: null, armado: [] };
-    ubicar(r, filas); return r;
+    ubicar(r, filas); r.bordado = r.ojos ? rostro(filas, r) : null; return r;
   }
 
   // ---------- 2. dónde va cada una ----------
@@ -128,6 +128,26 @@
       });
     });
     completar(r);
+  }
+  // Bordados del rostro que nombra el patrón (nariz, boca, cejas, pestañas, borde del ojo) y su color; lo que no nombra no se inventa
+  var TONOS = [[/turquesa/, '#1f9aa6'], [/rosad\w* clar|rosa clar/, '#f4a9c0'], [/rosad|\brosa\b/, '#e74e96'], [/negr/, '#1d1a1c'], [/cafe|marron/, '#6b4226'], [/blanc/, '#ffffff'], [/\broj/, '#c8102e'], [/\bgris/, '#8f8f94']];
+  function rostro(filas, r) {
+    var b = {}, hayNariz = r.piezas.some(function (x) { return x.tipo === 'nariz'; }), sec = null;
+    filas.forEach(function (o) {
+      if (o.tipo === 'seccion') { sec = o.sec; return; } if (o.tipo !== 'texto') return;
+      if (sec && !/^(cabeza|entera|nariz)/.test(tipoDe(sec.nombre)) && !/cara|rostro|ojos|armado|final|detalle/.test(llano(sec.nombre))) return;
+      llano(o.t).split(/[.;]/).forEach(function (f) {
+        if (!/\bbord[aeo]/.test(f) || /\bno (se )?bord/.test(f)) return;
+        var tonoDe = function (t) { var x = TONOS.filter(function (q) { return q[0].test(t); })[0]; return x && x[1]; }, partes = f.split(/,| y (?=el |la |las |los |en )/), previo = null;
+        partes.forEach(function (t) {
+          var blanco = /(blanco|contorno|borde) del? (los )?ojos?/.test(t) || /contorno/.test(t) && !/sonrisa|boca|diente/.test(f), tono = tonoDe(t.replace(/blanco del? (los )?ojos?/, '')) || previo; if (/^\W*(borda\w*|se borda\w*)?\W*en /.test(t) || /borda\w* en /.test(t)) previo = tono;
+          if (blanco && !b.blanco) b.blanco = tono || '#ffffff'; if (/\bcejas?\b/.test(t) && !b.cejas) b.cejas = tono || '#1d1a1c'; if (/pestana/.test(t)) b.pestanas = true;
+          if (/\bnariz\b/.test(t) && !hayNariz && !b.nariz) { b.nariz = 'triangulo'; b.narizColor = tono || '#1d1a1c'; }
+          if (/\bboca\b|sonrisa/.test(t) && !b.boca) { b.boca = /diente/.test(f) ? 'dientes' : /sonrisa/.test(t) ? 'sonrisa' : 'animal'; b.bocaColor = (/diente/.test(f) ? tonoDe(f.replace(/.*bordad\w*/, '')) : tono) || '#1d1a1c'; }
+        });
+      });
+    });
+    return Object.keys(b).length ? b : null;
   }
   // Lo que el patrón no dice queda con un lugar calculado y se avisa
   function completar(r) {
@@ -281,7 +301,9 @@
         cam = function (t) { var dv = (t - L / 2) * 0.86 / (h.h || 0.4) * baja, da = (t - L / 2) * 0.42 / rr, e = superficie(W, vm + dv, s * Math.max(0.05, th - da)); return { p: mas(e.p, e.n, hw * 0.42), n: e.n }; }; chato = function () { return 0.62; };
       }
       else { A = c.modo === 'parada' ? uni(mas(mas([0, 0, 0], S.n, 0.75), up, 0.65)) : S.n; if (c.modo === 'parada') { chato = function () { return p.plana ? 1 : 0.6; }; } else frente = Math.abs(S.n[1]) > 0.9 ? [0, 0, 1] : up; cam = function (t) { return { p: mas(S.p, A, t - (c.modo === 'parada' ? Math.min(0.45, L * 0.2) : -0.02)), n: frente }; }; }
-      var tr = porCamino(L, cam, an2, chato); return s < 0 ? function (q) { return tr([-q[0], q[1], q[2]]); } : tr;
+      var tr = porCamino(L, cam, an2, chato);
+      if (c.frente != null) { var sin = porCamino(L, cam, an2, chato), g0 = -TAU * (c.frente - 0.5), cg = Math.cos(g0), sg = Math.sin(g0); tr = function (q) { return sin([q[0] * cg + q[2] * sg, q[1], q[2] * cg - q[0] * sg]); }; } // «frente»: parte de la vuelta (0 a 1) que mira arriba o al frente
+      return s < 0 ? function (q) { return tr([-q[0], q[1], q[2]]); } : tr;
     }) };
   }
   // Contorno de una pieza que se empuja hacia adentro (maceta): afuera sigue igual y las primeras vueltas quedan por dentro
