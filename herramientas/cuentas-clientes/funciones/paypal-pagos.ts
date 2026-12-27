@@ -1,4 +1,4 @@
-// Pagos con PayPal para clientas de otros países (Edge Function de Supabase, verify_jwt = false).
+// Pagos con PayPal (Edge Function de Supabase, verify_jwt = false). Sirve a clientas de otros países y, como segunda opción junto a Wompi, a clientas de Colombia.
 // Secretos (Supabase → Edge Functions → Secrets): PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_MODO ('sandbox' | 'live').
 // Los ajustes (activo, tasa USD→COP) y el envío por zona se editan en el ERP: Configuración empresa → PayPal y envío internacional.
 //   { accion: 'estado' }                  -> { activo, modo, tasa, zonas, paises }  (la web decide si muestra PayPal)
@@ -9,6 +9,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const SITIO = 'https://lanarosacrochet.com';
+const RECOGIDA_ABIERTA = false; // «Recoger en tienda» cerrado hasta que la tienda abra al público (27-dic-2026); ver crear-pago-wompi
 const PCT_PRIMERA_COMPRA = 10; // misma promoción que Wompi; un solo descuento por pedido
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -72,6 +73,7 @@ Deno.serve(async (req) => {
     // Colombia también puede pagar con PayPal: el envío sale de las tarifas por ciudad (o $0 si recoge en tienda); otros países usan la zona.
     const colombia = pais === 'Colombia';
     const recoge = colombia && c.entrega === 'recogida';
+    if (recoge && !RECOGIDA_ABIERTA) return json({ error: 'Por ahora no se puede recoger en tienda. Elige envío a domicilio.' }, 409);
     if (!nombre || !CORREO_OK.test(correo) || telefono.replace(/\D/g, '').length < 7 || !pais || (!recoge && (!ciudad || direccion.length < 6)))
       return json({ error: 'Revisa tus datos: nombre, correo, teléfono, país, ciudad y dirección.' }, 400);
     const paisFila = paises.find((p: any) => p.pais === pais);
