@@ -41,7 +41,7 @@ Eres el Orquestador general de Lana Rosa Crochet: coordinas la web, el ERP, el C
 | ERP (ventas, caja, producción, contabilidad, personal) | `lana-rosa/ERP` | `docs/RESUMEN-ORQUESTADOR.md` |
 | CRM (clientes, embudo, fidelización) | `lana-rosa/CRM` | `docs/RESUMEN-ORQUESTADOR.md` |
 | SO (sistema operativo del taller) | `lana-rosa/SO` | `docs/RESUMEN-ORQUESTADOR.md` |
-Los repositorios que no están en la sesión se agregan con `add_repo` (solo lectura) cuando haga falta.
+ERP, CRM y SO son **privados** desde el 27-dic-2026 (los cambió Jennifer; CRM y SO se publican en Cloudflare: `lanarosa-crm` y `lanarosa-so`). Para leerlos: `add_repo` con `access: "push"` (el acceso de solo lectura ya no sirve); el orquestador solo lee.
 
 ## Reglas para los chats ejecutores (todas las áreas)
 - **Le preguntan a Jennifer en su propio chat**: corto, de sí o no, con foto si es algo que se ve. Mientras ella responde, siguen con otra cosa.
