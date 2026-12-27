@@ -1,0 +1,28 @@
+# -*- coding: utf-8 -*-
+"""Ventas y gastos sencilla (26-dic-2026). Inglés y portugués provisionales, los revisa el chat de idiomas."""
+FILAS = [
+ ('Agregar venta o gasto', 'Add sale or expense', 'Adicionar venda ou despesa'),
+ ('Venta', 'Sale', 'Venda'), ('Ingreso', 'Income', 'Receita'), ('Gasto', 'Expense', 'Despesa'), ('Ahorro', 'Savings', 'Poupança'),
+ ('¿Qué vendiste?', 'What did you sell?', 'O que você vendeu?'),
+ ('¿En qué gastaste?', 'What did you spend on?', 'Com o que você gastou?'),
+ ('¿Para qué ahorras?', 'What are you saving for?', 'Para que você está poupando?'),
+ ('¿Qué recibiste?', 'What did you receive?', 'O que você recebeu?'),
+ ('¿Cuánto fue? ($)', 'How much was it? ($)', 'Quanto foi? ($)'),
+ ('¿De qué tipo es?', 'What type is it?', 'De que tipo é?'),
+ ('¿Cuándo?', 'When?', 'Quando?'),
+ ('Menos datos', 'Fewer details', 'Menos dados'),
+ ('Cliente, costo de materiales, otro ingreso, medio de pago o personal', 'Customer, cost of materials, other income, payment method or personal', 'Cliente, custo dos materiais, outra receita, forma de pagamento ou pessoal'),
+ ('Medio de pago o personal', 'Payment method or personal', 'Forma de pagamento ou pessoal'),
+ ('Categoría, medio de pago o personal', 'Category, payment method or personal', 'Categoria, forma de pagamento ou pessoal'),
+ ('¿Es del negocio o personal?', 'Is it business or personal?', 'É do negócio ou pessoal?'),
+ ('Prefiero escribirlo en una frase', 'I prefer to write it in one sentence', 'Prefiro escrever em uma frase'),
+ ('Escríbelo como lo dirías', 'Write it as you would say it', 'Escreva como você diria'),
+ ('Estás viendo lo personal.', 'You are viewing your personal entries.', 'Você está vendo os lançamentos pessoais.'),
+ ('La lista tiene filtros puestos.', 'The list is filtered.', 'A lista está com filtros.'),
+ ('Volver a lo de siempre', 'Back to the usual view', 'Voltar à visão de sempre'),
+ ('Aquí no hay nada anotado todavía.', 'Nothing has been written down here yet.', 'Ainda não há nada anotado aqui.'),
+ ('Buscar, filtrar o descargar', 'Search, filter or download', 'Buscar, filtrar ou baixar'),
+ ('Escribe cuándo fue.', 'Write when it was.', 'Escreva quando foi.'),
+ ('Escribe cuánto fue.', 'Write how much it was.', 'Escreva quanto foi.'),
+ ('Borrado.', 'Deleted.', 'Apagado.'),
+]

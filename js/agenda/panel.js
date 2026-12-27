@@ -124,7 +124,7 @@
     var ca = bloque('¿Qué quieres hacer?', 'pn-hacer'), ac = txt('div', 'pn-botones');
     ACCIONES.forEach(function (a) {
       var b = txt('button', 'pn-boton', a[0]); b.type = 'button';
-      b.addEventListener('click', function () { ir(a[1]); if (a[2]) setTimeout(function () { if (window.lrFichas) window.lrFichas.agregar(a[2]); else if (N.agregarRenglon) N.agregarRenglon(a[2]); }, 80); });
+      b.addEventListener('click', function () { ir(a[1]); if (a[1] === 'fin-movimientos' && window.lrFinNuevo) window.lrFinNuevo('i'); if (a[2]) setTimeout(function () { if (window.lrFichas) window.lrFichas.agregar(a[2]); else if (N.agregarRenglon) N.agregarRenglon(a[2]); }, 80); });
       ac.appendChild(b);
     });
     ca.appendChild(ac); cont.appendChild(ca);

@@ -166,3 +166,36 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   .hoja-sencilla:not(#x) .pd-agregar, .hoja-sencilla:not(#x) .pd-listo { width: auto; min-width: 240px; }
   .hoja-sencilla:not(#x) .pd-mas-que { text-align: left; } .hoja-sencilla:not(#x) .pd-fin .ficha-borrar { display: inline-flex; margin: 0 0 0 12px; }
 }
+
+/* ===== Ventas y gastos sencilla (26-dic-2026, parte 4; agenda-rosina.html): lista primero, formulario al tocar «Agregar» ===== */
+@media screen {
+  #agenda .fin-panel { margin: 0 0 18px; padding: 16px; border: 1.5px solid #F5C2DB; border-radius: 16px; background: #fff; } #agenda .fin-panel[hidden], #agenda .fin-extras[hidden], #agenda .fin-parte[hidden], #agenda #fin-agregar[hidden], #agenda .fin-natural[hidden] { display: none; }
+  #agenda .fin-panel .fin-form, #agenda .fin-extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin: 0; padding: 0; background: none; }
+  #agenda .fin-extras, #agenda .fin-mas, #agenda .fin-tipos, #agenda .fin-panel .fin-form-btn { grid-column: 1 / -1; }
+  #agenda .fin-tipos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #agenda .fin-tipos button { min-height: 50px; border: 1.5px solid #B98CA2; border-radius: 12px; background: #fff; color: #45454A; font: inherit; font-size: 1.0625rem; font-weight: 700; cursor: pointer; }
+  #agenda .fin-tipos button[aria-pressed="true"] { border-color: #C81B6D; background: #FBE4EF; color: #A8155A; box-shadow: inset 0 0 0 1px #C81B6D; }
+  #agenda .fin-tipos button:focus-visible { outline: 3px solid #C81B6D; outline-offset: 2px; }
+  #agenda .fin-panel .linea { display: block; margin: 0; } #agenda .fin-panel .linea[hidden] { display: none !important; }
+  #agenda .fin-panel .linea label { display: block; margin: 0 0 6px; font-size: 1rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: #45454A; }
+  #agenda .fin-panel .linea input, #agenda .fin-panel .linea select { width: 100%; min-height: 50px; padding: 11px 14px; border: 1.5px solid #B98CA2; border-radius: 12px; background-color: #fff; font-size: 1.0625rem; font-weight: 500; }
+  #agenda .fin-panel .linea input:focus, #agenda .fin-panel .linea select:focus { outline: 3px solid #C81B6D; outline-offset: 1px; }
+  #agenda .fin-mas .vs-mas { margin: 4px 0; } #agenda .fin-panel .fin-form-btn { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 22px; }
+  #agenda .fin-panel .fin-form-btn .enlace-copia { min-height: 44px; font-size: 1rem; } #agenda .fin-panel .fin-borrar { color: #B3261E; }
+  #agenda .fin-natural, #agenda .fin-buscador { margin: 14px 0 0; } #agenda .fin-natural summary, #agenda .fin-buscador summary { display: flex; align-items: center; justify-content: center; min-height: 44px; list-style: none; cursor: pointer; font-weight: 700; color: #A8155A; text-decoration: underline; text-underline-offset: 3px; }
+  #agenda .fin-natural summary::-webkit-details-marker, #agenda .fin-buscador summary::-webkit-details-marker { display: none; } #agenda .fin-natural summary:focus-visible, #agenda .fin-buscador summary:focus-visible { outline: 3px solid #C81B6D; outline-offset: 2px; border-radius: 8px; }
+  #agenda .fin-natural .fin-rapido { margin: 6px 0 0; } #agenda .fin-buscador .fin-filtros { margin-top: 8px; } #agenda .fin-filtros input, #agenda .fin-filtros select { min-height: 44px; font-size: 1rem; }
+  /* resumen del mes: lo que quedó, grande; ventas y gastos debajo */
+  #agenda #fin-movimientos .fin-totales { justify-content: center; margin: 0 0 14px; gap: 4px 18px; font-size: .95rem; } #agenda #fin-movimientos .fin-totales .queda { order: -1; flex: 1 1 100%; text-align: center; font-size: 1.25rem; }
+  #agenda .fin-parte { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; margin: 0 0 10px; font-size: .95rem; } #agenda .fin-parte .enlace-copia { min-height: 44px; }
+  /* cada renglón: qué fue y cuánto; debajo la fecha y la categoría. Se toca para abrirlo */
+  #agenda #fin-tabla tbody { display: flex; flex-direction: column; gap: 10px; }
+  #agenda #fin-tabla tr { position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 2px 12px; align-items: baseline; min-height: 64px; margin: 0; padding: 12px 40px 12px 16px; border: 1.5px solid #F5C2DB; border-radius: 16px; background: #fff; }
+  #agenda #fin-tabla td { display: block; width: auto; min-width: 0; padding: 0; border: 0; background: none; font-size: .9rem; color: #55555B; text-align: left; } #agenda #fin-tabla td::before { display: none; }
+  #agenda #fin-tabla td:nth-child(3) { grid-area: 1 / 1 / 2 / 4; font-size: 1.0625rem; font-weight: 700; color: #45454A; overflow-wrap: anywhere; } #agenda #fin-tabla td:nth-child(1) { grid-area: 2 / 1; } #agenda #fin-tabla td:nth-child(2) { grid-area: 2 / 2; }
+  #agenda #fin-tabla td:nth-child(4) { grid-area: 2 / 3 / 3 / 5; } #agenda #fin-tabla td:nth-child(5) { grid-area: 1 / 4; text-align: right; font-size: 1.0625rem; font-weight: 700; white-space: nowrap; }
+  #agenda #fin-tabla td.ing { color: #3F6B47; } #agenda #fin-tabla td.gas { color: #8A3F3A; } #agenda #fin-tabla td.aho { color: #4B4FB8; }
+  #agenda #fin-tabla td.fin-acc { position: absolute; inset: 0; } #agenda #fin-tabla .quitar { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 15px; }
+  #agenda #fin-tabla .quitar::after { content: ''; position: absolute; right: 16px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-top: 2.5px solid #C81B6D; border-right: 2.5px solid #C81B6D; transform: rotate(45deg); } #agenda #fin-tabla .quitar:focus-visible { outline: 3px solid #C81B6D; outline-offset: 1px; }
+}
+@media screen and (max-width: 640px) { #agenda .fin-panel .fin-form, #agenda .fin-extras { grid-template-columns: minmax(0, 1fr); } #agenda .fin-panel .pd-listo { width: 100%; } }
