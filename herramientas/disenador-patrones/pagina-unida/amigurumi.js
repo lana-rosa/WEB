@@ -3,12 +3,13 @@
    La foto NO sale del aparato: aquí mismo se leen sus colores y se buscan los hilos más parecidos. Nadie más la recibe.
    No hay 3D en vivo ni cuentas de tejido: son imágenes por capas (hornear.js) que aquí se tiñen con el color del hilo.
    La lista de muñecos y cabellos sale de lista.js (LRListaMunecos); al hornear una plantilla nueva aparece sola.
+   Hombres y mujeres traen un dibujo por tamaño (LRListaMunecos.modelos); los muñecos con nombre siguen solo en su medida.
    Uso:  <div id="tu-amigurumi" data-base="img/" data-mini="mini/"></div>, lista.js y este archivo. */
 (function () {
   'use strict';
   var raiz = document.getElementById('tu-amigurumi'), LISTA = window.LRListaMunecos;
   if (!raiz || !LISTA) return;
-  var V = '?v=2', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
+  var V = '?v=4', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
   var HILOS = [ // hilo de macramé Miratex (el que usamos para tejer los personalizados)
     ['blanco', '#FBFAF6'], ['piel claro', '#F3D2B8'], ['beige rosado', '#E6C3B4'], ['camel', '#C1915E'], ['café claro', '#A9774F'], ['café caramelo', '#9B5E2E'], ['café', '#6F4A33'],
     ['gris claro', '#C9C9CC'], ['negro', '#232023'], ['amarillo', '#F5D130'], ['amarillo mostaza', '#C99A1E'], ['naranja', '#F08A24'], ['naranja caramelo', '#D9822B'],
@@ -19,26 +20,31 @@
   var HEX = {}; HILOS.forEach(function (h) { HEX[h[0]] = h[1]; });
   var ANIMALES = { perro: ['Perrito', 'blanco', 'café'], gato: ['Gatito', 'gris claro', 'negro'], oso: ['Osito', 'café claro', 'café'], conejo: ['Conejito', 'blanco', 'rosa'] };
   var MANCHAS = [['uno', 'Un color', 'un color'], ['dos', 'Orejas y cola de otro color', 'orejas y cola de otro color'], ['manchas', 'Con manchas', 'con manchas']];
-  var MUN = {}; LISTA.munecos.forEach(function (m) { MUN[m.id] = m; });
+  var MUN = {}; 
+  // los hombres y mujeres en cuatro tamaños van primero; después, los muñecos con nombre (las tres ropas sencillas de antes ya están entre los primeros)
+  var MODELOS = LISTA.modelos || [], CATALOGO = MODELOS.concat(LISTA.munecos.filter(function (m) { return !MODELOS.length || ['vestido', 'pantalon', 'falda'].indexOf(m.id) < 0; }));
+  CATALOGO.forEach(function (m) { MUN[m.id] = m; if (!m.gen) m.gen = m.id === 'chaqueta' ? 'h' : 'm'; });
+  function deGen(g) { return CATALOGO.filter(function (m) { return m.gen === g; }); }
+  var IDEAS = [['novios', 'Novios', 'h-traje', 'm-largo'], ['abrigados', 'Con abrigo', 'h-saco', 'm-abrigo'], ['paseo', 'De paseo', 'h-bermuda', 'm-falda']].filter(function (x) { return MUN[x[2]] && MUN[x[3]]; });
   function figura(clase, muneco) {
-    var f = { clase: clase, animal: LISTA.animales[0], manchas: 'manchas', muneco: muneco, tam: '15', tamA: '15', col: {}, fijo: {}, x: 250, y: 250, z: 1, o: 1 }; ponMuneco(f, muneco); return f;
+    var f = { clase: clase, gen: MUN[muneco].gen, barba: false, animal: LISTA.animales[0], manchas: 'manchas', muneco: muneco, tam: '15', tamA: '15', col: {}, fijo: {}, x: 250, y: 250, z: 1, o: 1 }; ponMuneco(f, muneco); return f;
   }
   function ponMuneco(f, id) { // cada muñeco llega con su cabello y su tamaño, salvo lo que la persona ya escogió
-    var m = MUN[id]; f.muneco = id; if (!f.fijo.peinado || !sirve(m, f.peinado)) { f.peinado = m.pelo; f.fijo.peinado = false; } if (!f.fijo.pelo) f.pelo = m.colorPelo;
+    var m = MUN[id]; if (m.gen !== f.gen) f.fijo.peinado = false; f.muneco = id; f.gen = m.gen; if (!f.fijo.peinado || !sirve(m, f.peinado)) { f.peinado = m.pelo; f.fijo.peinado = false; } if (!f.fijo.pelo) f.pelo = m.colorPelo;
     if (m.tam.map(String).indexOf(f.tam) < 0) f.tam = String(m.tam.length > 1 ? 15 : m.tam[0]);
   }
-  function sirve(m, c) { return !!LISTA.cabellos[c] && LISTA.cabellos[c].en.indexOf(m.capa) >= 0 && m.sin.indexOf(c) < 0; }
-  var otro = LISTA.munecos[1] ? LISTA.munecos[1].id : LISTA.munecos[0].id;
-  var E = { quien: 'persona', modo: '', act: 0, figs: [figura('persona', LISTA.munecos[0].id), figura('persona', otro)] }, foto = null; // foto: copia liviana, solo en memoria
+  function sirve(m, c) { return !!LISTA.cabellos[c] && (m.ropa || LISTA.cabellos[c].en.indexOf(m.capa) >= 0) && m.sin.indexOf(c) < 0; }
+  var ella = deGen('m')[0].id, el = deGen('h')[0].id;
+  var E = { quien: 'mujer', modo: '', act: 0, figs: [figura('persona', ella), figura('persona', el)] }, foto = null; // foto: copia liviana, solo en memoria
   function F() { return E.figs[E.act]; }
   function visibles() { return E.quien === 'pareja' ? E.figs : [E.figs[0]]; }
   function modelo(f) { return f.clase === 'persona' ? f.muneco : f.animal; }
   function zonasDe(f) { // [clave, nombre, hilo de inicio]
     if (f.clase === 'mascota') { var a = ANIMALES[f.animal], z = [['base', 'Color principal', a[1]]]; return f.manchas === 'uno' ? z : z.concat([['dos', 'Segundo color', a[2]]]); }
-    var zs = MUN[f.muneco].zonas; return [zs[0], ['pelo', 'Cabello', 'café']].concat(zs.slice(1));
+    var zs = MUN[f.muneco].zonas.filter(function (z) { return z[0] !== 'barba'; }); return [zs[0], ['pelo', 'Cabello', 'café']].concat(zs.slice(1));
   }
   function color(f, z) { // nombre del hilo de una zona
-    if (z === 'pelo') return f.pelo; var c = (f.col[modelo(f)] || {})[z]; if (c) return c;
+    if (z === 'pelo') return f.pelo; if (z === 'barba') return f.barba ? f.pelo : color(f, 'piel'); var c = (f.col[modelo(f)] || {})[z]; if (c) return c;
     if (f.clase === 'mascota') return ANIMALES[f.animal][z === 'dos' ? 2 : 1];
     return MUN[f.muneco].zonas.filter(function (x) { return x[0] === z; })[0][2];
   }
@@ -86,17 +92,21 @@
     return '<div class="am-cartas" role="group">' + lista.map(function (x) { return '<button type="button" class="am-carta" data-' + id + '="' + x[0] + '" aria-pressed="' + (x[0] === val) + '"><img src="' + MINI + x[2] + '.webp" alt="" width="72" height="72" loading="lazy">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
   }
   function pintarOpciones() {
-    quien.innerHTML = '<h3>1. ¿A quién quieres tejer?</h3>' + chips('quien', [['persona', 'Una persona'], ['mascota', 'Una mascota'], ['pareja', 'Una pareja']], E.quien);
+    quien.innerHTML = '<h3>1. ¿A quién quieres tejer?</h3>' + chips('quien', [['mujer', 'Una mujer'], ['hombre', 'Un hombre'], ['pareja', 'Una pareja'], ['mascota', 'Una mascota']], E.quien);
     document.getElementById('am-con-foto').classList.toggle('am-si', E.modo === 'foto'); var yo = document.getElementById('am-yo'); yo.classList.toggle('am-si', E.modo === 'yo'); yo.setAttribute('aria-pressed', E.modo === 'yo');
     document.getElementById('am-foto-txt').textContent = foto ? 'Tocar para cambiar la foto' : 'Sacamos los colores de tu foto';
     document.getElementById('am-privado').hidden = E.modo === 'yo';
     var rot = document.getElementById('am-rot'); rot.textContent = foto ? 'Así quedaría' : E.modo ? 'Tu diseño' : 'Un ejemplo';
     if (!E.modo) { op.innerHTML = ''; return; } // primero escoge cómo empezar
     var f = F(), per = f.clase === 'persona', n = 3, h = '', m = MUN[f.muneco], par = E.quien === 'pareja';
-    if (par) h += '<h3>' + n++ + '. ¿Cuál estás armando?</h3>' + chips('act', [['0', 'Muñeco 1'], ['1', 'Muñeco 2']], String(E.act)) + '<div style="height:8px"></div>' + chips('clase', [['persona', 'Es una persona'], ['mascota', 'Es una mascota']], f.clase);
+    if (par) h += '<h3>' + n++ + '. ¿Cuál estás armando?</h3>' + chips('act', E.figs.map(function (x, i) { return [String(i), 'Muñeco ' + (i + 1) + ': ' + (x.clase === 'mascota' ? 'mascota' : x.gen === 'h' ? 'hombre' : 'mujer') + ', ' + tamDe(x) + ' cm']; }), String(E.act)) + '<p class="am-aviso">El muñeco ' + (E.act + 1) + ' es:</p>' + chips('clase', [['h', 'Hombre'], ['m', 'Mujer'], ['mascota', 'Mascota']], f.clase === 'mascota' ? 'mascota' : f.gen);
+    if (par && IDEAS.length) h += '<p class="am-aviso">Ideas para empezar:</p>' + chips('idea', IDEAS, '');
+    var tams = per ? m.tam.map(String) : ['13', '15', '20'];
+    h += '<h3>' + n++ + '. Tamaño</h3>' + (tams.length > 1 ? chips('tam', tams.map(function (t) { return [t, t + ' cm']; }), tamDe(f)) : '<p class="am-zona">Este diseño mide unos <b>' + tams[0] + ' cm</b>.</p>');
     if (per) {
-      h += '<h3>' + n++ + '. Escoge el muñeco</h3>' + cartas('muneco', LISTA.munecos.map(function (x) { return [x.id, x.t, 'p-' + x.id]; }), f.muneco);
+      h += '<h3>' + n++ + '. Escoge el muñeco</h3>' + cartas('muneco', deGen(f.gen).map(function (x) { return [x.id, x.t + (x.tam.length < 2 ? ' (solo ' + x.tam[0] + ' cm)' : ''), 'p-' + x.id]; }), f.muneco);
       h += '<h3>' + n++ + '. Escoge el cabello</h3>' + cartas('pelo', Object.keys(LISTA.cabellos).filter(function (c) { return sirve(m, c); }).map(function (c) { return [c, LISTA.cabellos[c].t, 'c-' + c]; }), f.peinado);
+      if (conBarba(f)) h += '<h3>' + n++ + '. ¿Lleva barba?</h3>' + chips('barba', [['no', 'Sin barba'], ['si', 'Con barba y bigote']], f.barba ? 'si' : 'no');
     } else h += '<h3>' + n++ + '. ¿Qué mascota es?</h3>' + chips('animal', LISTA.animales.map(function (a) { return [a, ANIMALES[a][0]]; }), f.animal) + '<h3>' + n++ + '. ¿Cómo es?</h3>' + chips('manchas', MANCHAS, f.manchas);
     var zs = zonasDe(f); if (!zs.some(function (z) { return z[0] === f.zona; })) f.zona = zs[0][0];
     var zAct = zs.filter(function (z) { return z[0] === f.zona; })[0], act = color(f, f.zona);
@@ -104,19 +114,18 @@
       return '<button type="button" class="am-chip" data-parte="' + esc(z[0]) + '" aria-pressed="' + (z[0] === f.zona) + '"><span class="am-pto" style="background:' + HEX[color(f, z[0])] + '"></span>' + esc(z[1]) + '</button>';
     }).join('') + '</div><div class="am-zona" style="margin-top:10px"><p>' + esc(zAct[1]) + ': <b>' + esc(act) + '</b></p><div class="am-sws" role="radiogroup" aria-label="' + esc(zAct[1]) + '">' +
       HILOS.map(function (hh) { return '<button type="button" class="am-sw" role="radio" data-hilo="' + esc(hh[0]) + '" aria-checked="' + (hh[0] === act) + '" aria-label="' + esc(hh[0]) + '" title="' + esc(hh[0]) + '" style="background:' + hh[1] + '"></button>'; }).join('') + '</div></div>';
-    var tams = per ? m.tam.map(String) : ['13', '15', '20'];
-    h += '<h3>' + n++ + '. Tamaño</h3>' + (tams.length > 1 ? chips('tam', tams.map(function (t) { return [t, t + ' cm']; }), tamDe(f)) : '<p class="am-zona">Este diseño mide unos <b>' + tams[0] + ' cm</b>.</p>');
     h += '<a class="am-boton am-quiero" id="am-usar" target="_blank" rel="noopener" href="' + esc(enlace()) + '">' + (par ? 'Quiero esta pareja' : 'Quiero este') + '</a>' +
       '<p class="am-aviso"><b>¿Es alguien especial?</b> Envíanos su foto por WhatsApp y te confirmamos el diseño y el precio.</p>' +
       '<p class="am-aviso">Es una imagen de referencia: tu muñeco se teje a mano y puede variar un poco. Antes de despacharlo te enviamos una foto para que lo apruebes.</p>';
     op.innerHTML = h;
   }
+  function conBarba(f) { return f.clase === 'persona' && MUN[f.muneco].zonas.some(function (z) { return z[0] === 'barba'; }); }
   function tamDe(f) { return f.clase === 'persona' ? f.tam : f.tamA; }
   // ---------- el pedido: el código abre el mismo diseño en el diseñador privado de Lana Rosa (no lleva el patrón) ----------
   function dice(f) {
     var m = MUN[f.muneco], zs = zonasDe(f), per = f.clase === 'persona', cols = zs.map(function (z) { return z[1].toLowerCase() + ': ' + color(f, z[0]); }).join(', '), cod = ['LR3D 1', 'figura=' + (per ? 'persona' : f.animal)];
-    cod = cod.concat(per ? ['cabello=' + f.peinado, 'ropa=' + f.muneco] : ['colores=' + f.manchas], ['tam=' + tamDe(f)], zs.map(function (z) { return z[0] + '=' + color(f, z[0]); }));
-    return { que: (per ? m.t + ', cabello ' + LISTA.cabellos[f.peinado].t.toLowerCase() : ANIMALES[f.animal][0] + ', ' + MANCHAS.filter(function (x) { return x[0] === f.manchas; })[0][2]) + ', ' + tamDe(f) + ' cm', colores: cols, codigo: '[' + cod.join(' · ') + ']' };
+    cod = cod.concat(per ? ['cabello=' + f.peinado, 'ropa=' + (m.ropa || f.muneco)].concat(m.ropa ? ['gen=' + m.gen] : [], conBarba(f) && f.barba ? ['barba=si'] : []) : ['colores=' + f.manchas], ['tam=' + tamDe(f)], zs.map(function (z) { return z[0] + '=' + color(f, z[0]); }));
+    return { que: (per ? (m.ropa ? (m.gen === 'h' ? 'Hombre, ' : 'Mujer, ') + m.t.toLowerCase() : m.t) + ', cabello ' + LISTA.cabellos[f.peinado].t.toLowerCase() + (conBarba(f) && f.barba ? ', con barba' : '') : ANIMALES[f.animal][0] + ', ' + MANCHAS.filter(function (x) { return x[0] === f.manchas; })[0][2]) + ', ' + tamDe(f) + ' cm', colores: cols, codigo: '[' + cod.join(' · ') + ']' };
   }
   function lineas() {
     var v = visibles().map(dice); if (v.length === 1) return ['Diseño armado en «Tu amigurumi en 3D»: ' + v[0].que + '. Colores: ' + v[0].colores + '.', 'Código de diseño: ' + v[0].codigo];
@@ -131,11 +140,15 @@
   }
   der.addEventListener('click', function (ev) {
     if (ev.target.closest('#am-usar')) { if (llenarFormulario()) ev.preventDefault(); return; }
-    var b = ev.target.closest('button'); if (!b) return; var d = b.dataset, f = F(), k = ['quien', 'act', 'clase', 'muneco', 'pelo', 'animal', 'manchas', 'tam', 'parte', 'hilo'].filter(function (x) { return d[x]; })[0], relee = false;
+    var b = ev.target.closest('button'); if (!b) return; var d = b.dataset, f = F(), k = ['quien', 'act', 'clase', 'muneco', 'pelo', 'animal', 'manchas', 'barba', 'idea', 'tam', 'parte', 'hilo'].filter(function (x) { return d[x]; })[0], relee = false;
     if (b.id === 'am-yo') { E.modo = 'yo'; quitarFoto(); }
-    else if (k === 'quien') { E.quien = d.quien; E.act = 0; if (d.quien !== 'pareja') E.figs[0].clase = d.quien; else if (E.figs[0].clase !== 'persona') E.figs[1].clase = 'persona'; relee = true; }
+    else if (k === 'quien') { E.quien = d.quien; E.act = 0; var a = E.figs[0], b2 = E.figs[1];
+      if (d.quien === 'mascota') a.clase = 'mascota'; else if (d.quien !== 'pareja') ponClase(a, d.quien === 'hombre' ? 'h' : 'm');
+      else if (a.clase === 'persona' && b2.clase === 'persona' && a.gen === b2.gen && !E.escogio) ponClase(b2, a.gen === 'h' ? 'm' : 'h'); relee = true; } // la pareja empieza con hombre y mujer; después se cambia cualquiera
     else if (k === 'act') { E.act = +d.act; relee = true; }
-    else if (k === 'clase') { f.clase = d.clase; relee = true; }
+    else if (k === 'clase') { E.escogio = true; if (d.clase === 'mascota') f.clase = 'mascota'; else ponClase(f, d.clase); relee = true; }
+    else if (k === 'barba') f.barba = d.barba === 'si';
+    else if (k === 'idea') { var idea = IDEAS.filter(function (x) { return x[0] === d.idea; })[0], i0 = E.figs[0].clase === 'persona' && E.figs[0].gen === 'm' ? 1 : 0; [idea[2], idea[3]].forEach(function (id, i) { var g = E.figs[i ? 1 - i0 : i0]; g.clase = 'persona'; ponMuneco(g, id); }); relee = true; }
     else if (k === 'muneco') { ponMuneco(f, d.muneco); relee = true; }
     else if (k === 'pelo') { f.peinado = d.pelo; f.fijo.peinado = true; }
     else if (k === 'animal') { f.animal = d.animal; relee = true; }
@@ -147,6 +160,7 @@
     if (relee && foto) { zoom.value = F().z * 100; oval.value = F().o * 100; textoGuia(); visibles().forEach(coloresDe); pintarFoto(); }
     pintarOpciones(); mostrar(); if (k) enfocar(k, d[k]);
   });
+  function ponClase(f, g) { f.clase = 'persona'; if (f.gen !== g) ponMuneco(f, deGen(g)[0].id); } // al cambiar de hombre a mujer llega con su primera ropa
   function enfocar(k, v) { var x = [].filter.call(der.querySelectorAll('[data-' + k + ']'), function (e) { return e.dataset[k] === v; })[0]; if (x) x.focus({ preventScroll: true }); } // al repintar no se pierde el lugar con teclado
 
   // ---------- el muñeco: 36 lados en 4 hojas; la hoja h trae los lados h, h+4, h+8… ----------
@@ -155,14 +169,22 @@
   tmp.width = tmp.height = LADO;
   function partes(f) { // capas que se piden: el muñeco y, si es persona, su cabello. z: cuántas hojas de datos trae cada una
     if (f.clase === 'mascota') return [{ k: f.animal, z: 1 }];
-    var m = MUN[f.muneco], ap = (m.aparte || []).indexOf(f.peinado) >= 0; // ap: cabello apoyado en la ropa de este muñeco; trae sus 4 hojas en una sola imagen (0 1 / 2 3)
+    var m = MUN[f.muneco], de = m.ropa && (m.apoyo[f.tam] || {})[f.peinado];
+    if (m.ropa) return [{ k: m.id + '-' + f.tam, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: 'pelo' + f.tam + '-' + f.peinado + (de ? '-' + de : ''), z: 1, orejas: 1 }]; // hombre o mujer en su tamaño; de: el muñeco en cuya ropa se apoya el cabello
+    var ap = (m.aparte || []).indexOf(f.peinado) >= 0; // ap: cabello apoyado en la ropa de este muñeco; trae sus 4 hojas en una sola imagen (0 1 / 2 3)
     return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + (ap ? '-' + m.id : ''), z: 1, junto: ap }];
   }
   function imagen(src) { return new Promise(function (ok, mal) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = mal; i.src = BASE + src + V; }); }
+  var PAQ = {}, PEDIDOS = {}; window.LRCapa = function (k, hojas) { Object.keys(hojas).forEach(function (h) { PAQ[k + '-' + h] = hojas[h]; }); }; // paquetes de empacar.js: a trae la hoja 0 y b las otras tres
+  function paquete(k, l) { var u = BASE + 'p/' + k + '-' + l + '.js' + V; return PEDIDOS[u] || (PEDIDOS[u] = new Promise(function (ok, mal) { var e = document.createElement('script'); e.onload = ok; e.onerror = function () { delete PEDIDOS[u]; mal(); }; e.src = u; document.head.appendChild(e); })); }
+  function traer(p, n, h) { // una imagen suelta o la que viene dentro del paquete
+    if (!LISTA.paquetes) return imagen(p.k + '-' + n + h + '.webp');
+    return paquete(p.k, h ? 'b' : 'a').then(function () { var c = p.k + '-' + n + h, i = new Image(); return new Promise(function (ok, mal) { i.onload = function () { delete PAQ[c]; ok(i); }; i.onerror = mal; i.src = 'data:image/webp;base64,' + PAQ[c]; }); });
+  }
   function giro(p) { // pide primero la hoja 0 (nueve lados) y después las demás, para que se vea rápido
     var k = p.k; if (giros[k]) return giros[k]; var g = giros[k] = { hojas: [] };
     function hoja(h) {
-      var pide = [imagen(k + '-luz' + h + '.webp')]; for (var s = 0; s < p.z; s++) pide.push(imagen(k + '-z' + s + h + '.webp'));
+      var pide = [traer(p, 'luz', h)]; for (var s = 0; s < p.z; s++) pide.push(traer(p, 'z' + s, h));
       return Promise.all(pide).then(function (x) { g.hojas[h] = x; dibujar(); });
     }
     function todas() { return Promise.all([imagen(k + '-luz.webp'), imagen(k + '-z0.webp')]).then(function (x) { g.hojas = [x, x, x, x]; dibujar(); }); }
@@ -197,18 +219,18 @@
       tenir(L, i, t, r, g, b);
     }
     if (hs[1]) { // el cabello va encima donde queda más adelante; si no, lo tapan la ropa o los brazos
-      var jx = ps[1].junto ? h % 2 * 3 * LADO : 0, jy = ps[1].junto ? (h >> 1) * 3 * LADO : 0, P = recorte(hs[1][0], x + jx, y + jy).data, Q = recorte(hs[1][1], x + jx, y + jy).data, B = D[n / 3 | 0], cb = n % 3, H = hilo(HEX[f.pelo]), G = gorro(f);
+      var oreja = ps[1].orejas ? hilo(HEX[color(f, 'piel')]) : null, cp = oreja ? 2 : 1, jx = ps[1].junto ? h % 2 * 3 * LADO : 0, jy = ps[1].junto ? (h >> 1) * 3 * LADO : 0, P = recorte(hs[1][0], x + jx, y + jy).data, Q = recorte(hs[1][1], x + jx, y + jy).data, B = D[n / 3 | 0], cb = n % 3, H = hilo(HEX[f.pelo]), G = gorro(f); // orejas: van con el cabello corto, en su propio canal
       for (i = 0; i < P.length; i += 4) {
-        var a = P[i + 3] / 255; if (!a || (B[i + cb] && L[i + 3] > 128 && Q[i + 1] > B[i + cb] + 4)) continue;
-        if (G.some(function (z) { return D[z / 3 | 0][i + z % 3] > 128; }) && Q[i + 1] > B[i + cb] - 40) continue; // el gorro y la boina se ponen encima del cabello
-        var s = Q[i] / 255 / a; if (s > 1) s = 1; if (s > 0.02) tenir(P, i, s, H[0] * s, H[1] * s, H[2] * s);
+        var a = P[i + 3] / 255; if (!a || (B[i + cb] && L[i + 3] > 128 && Q[i + cp] > B[i + cb] + 4)) continue;
+        if (G.some(function (z) { return D[z / 3 | 0][i + z % 3] > 128; }) && Q[i + cp] > B[i + cb] - 40) continue; // el gorro y la boina se ponen encima del cabello
+        var s = Math.min(1, Q[i] / 255 / a), o2 = oreja ? Math.min(1 - s, Q[i + 1] / 255 / a) : 0; if (s + o2 > 0.02) tenir(P, i, s + o2, H[0] * s + (o2 && oreja[0] * o2), H[1] * s + (o2 && oreja[1] * o2), H[2] * s + (o2 && oreja[2] * o2));
         var o = L[i + 3] / 255 * (1 - a), T = a + o; for (z = 0; z < 3; z++) L[i + z] = (P[i + z] * a + L[i + z] * o) / T; L[i + 3] = T * 255;
       }
     }
     return luz;
   }
   function cuadro(f, l) { // guarda los lados ya teñidos mientras no cambie el diseño: la segunda vuelta es suave también en un celular lento
-    var k = JSON.stringify([partes(f), f.manchas, zonasDe(f).map(function (z) { return color(f, z[0]); })]); if (!f.lados || f.lados.k !== k) f.lados = { k: k };
+    var k = JSON.stringify([partes(f), f.manchas, f.barba, zonasDe(f).map(function (z) { return color(f, z[0]); })]); if (!f.lados || f.lados.k !== k) f.lados = { k: k };
     var c = f.lados[l]; if (!c) { c = f.lados[l] = document.createElement('canvas'); c.width = c.height = LADO; c.getContext('2d').putImageData(componer(f, l), 0, 0); } return c;
   }
   function dibujar() {
@@ -219,11 +241,12 @@
     if (!par) { if (lienzo.width !== LADO) { lienzo.width = LADO; lienzo.height = LADO; } cx.clearRect(0, 0, LADO, LADO); cx.drawImage(cuadro(vs[0], l), 0, 0); }
     else {
       if (lienzo.width !== PAR) { lienzo.width = PAR; lienzo.height = LADO; } cx.clearRect(0, 0, PAR, LADO); var mayor = Math.max(+tamDe(vs[0]), +tamDe(vs[1]));
-      vs.forEach(function (f, i) { var e = Math.max(0.62, tamDe(f) / mayor), w = LADO * e; cx.drawImage(cuadro(f, l), (i ? 505 : 255) - w / 2, PISO - PISO * e, w, w); }); // los dos pisan la misma línea
+      var es = vs.map(function (f) { return tamDe(f) / mayor * (f.clase === 'mascota' ? MASCOTA[f.animal][0] : 1); }), lejos = 122 * (es[0] + es[1]); // cuanto más pequeños, más cerca: quedan uno al lado del otro
+      vs.forEach(function (f, i) { var e = es[i], w = LADO * e, pie = f.clase === 'mascota' ? MASCOTA[f.animal][1] : PISO; cx.drawImage(cuadro(f, l), PAR / 2 + (i ? 1 : -1) * lejos / 2 - w / 2, PISO - pie * e, w, w); }); // los dos pisan la misma línea y guardan su proporción real
     }
     lienzo.classList.toggle('am-par', par); raiz.querySelector('.am').classList.toggle('am-con-par', par); carga.hidden = true;
   }
-  var PISO = 462;
+  var PISO = 462, MASCOTA = { perro: [0.86, 457], gato: [0.86, 460], oso: [0.91, 440], conejo: [0.91, 439] }; // las mascotas se dibujaron más grandes en su cuadro: escala y línea del piso para que 15 cm midan lo mismo que en una persona
   function pedir() { if (!aviso) aviso = requestAnimationFrame(function () { aviso = 0; dibujar(); }); }
   function mover(n) { lado = ((lado + n) % N + N) % N; pedir(); }
   function mostrar() {
@@ -295,7 +318,7 @@
     for (k = -1; k < 2; k += 2) for (x = 0.86; x <= 1.08; x += 0.04) for (y = -0.12; y <= 0.4; y += 0.04) if ((p = en(m.cx + k * x * m.rx, m.cy + y * m.ry))) O.push(p);
     return { base: medio(B, 0.2, 0.8), dos: medio(O, 0.2, 0.8) };
   }
-  function ropaDe(f) { var zs = MUN[f.muneco].zonas, a = zs.filter(function (z) { return /^(abrigo|chaqueta)/i.test(z[1]); })[0]; return (a || zs[1])[0]; } // la prenda que más se ve
+  function ropaDe(f) { var zs = MUN[f.muneco].zonas, a = zs.filter(function (z) { return /^(abrigo|chaqueta|saco)/i.test(z[1]); })[0]; return (a || zs[1])[0]; } // la prenda que más se ve
   function coloresDe(f) {
     if (!foto || (E.quien === 'pareja' && !f.puesta)) return; // en una pareja se espera a que acomode cada cara: antes, el óvalo cae en el fondo
     f.puntos = null; pintarFoto(true, f); var per = f.clase === 'persona', v = per ? leerPersona(mira(f)) : leerMascota(mira(f));
