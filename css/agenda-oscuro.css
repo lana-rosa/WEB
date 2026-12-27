@@ -590,6 +590,12 @@ html[data-modo="oscuro"] .af-menu a { background: none; border: 0; color: #ED97C
 html[data-modo="oscuro"] .af-menu button:hover,
 html[data-modo="oscuro"] .af-menu a:hover { background: #331421; }
 html[data-modo="oscuro"] .af-menu :focus-visible { outline: 3px solid #ED97C0; }
+@media (max-width: 820px), (orientation: landscape) and (max-height: 520px) {
+html[data-modo="oscuro"] body:not(.config-sola) .af-boton { background: none; color: #ED97C0; }
+html[data-modo="oscuro"] body:not(.config-sola) .af-boton[aria-expanded="true"] { background: #3A1B2A; }
+html[data-modo="oscuro"] body:not(.config-sola) .af-boton:focus-visible { outline: 3px solid #ED97C0; }
+html[data-modo="oscuro"] body:not(.config-sola) .af-txt { color: #CAC5CD; }
+}
 html[data-modo="oscuro"] .vacio-ejemplo { background: #331421; border: 2px dashed #6B3B52; color: #CAC5CD; }
 html[data-modo="oscuro"] .empieza-aqui h4 { color: #ED97C0; }
 html[data-modo="oscuro"] .ea-paso { border: 1.5px solid #6B3B52; }
