@@ -13,6 +13,7 @@ with sync_playwright() as p:
     pg = abrir(contexto(b, 1280, 1000, datos=DATOS, config_abierta=False), 'inventario-lanas', 2400, config=False)
     T.v('sin errores de JavaScript', not pg.errs, pg.errs)
     T.v('las dos columnas nuevas existen', pg.locator('#ag-l1-costo').count() == 1 and pg.locator('#ag-l1-minimo').count() == 1)
+    T.v('el resumen está plegado debajo de la lista', not pg.locator('#iv-dentro').is_visible()); pg.click('#inv-resumen button')
     r = pg.inner_text('#inv-resumen')
     # valor = 4×8000 + 2×10000 + 0×9000 = 52.000
     T.v('dinero en lana $ 52.000 (4×8.000 + 2×10.000 + 0)', '$ 52.000' in r, r)
@@ -20,7 +21,7 @@ with sync_playwright() as p:
     T.v('ovillos en total 14', '\n14\n' in ('\n' + r.replace('\n\n', '\n') + '\n'), r)
     T.v('costo promedio por ovillo $ 8.667 (52.000 ÷ 6)', '$ 8.667' in r, r)
     T.v('por acabarse: 3 (Rojo 2≤3, Azul 0, Rosa 4 no)', 'Por acabarse' in r and 'Se acabó' in r and 'Quedan 2' in r and 'Gamitex · Rojo' in r and 'Alize · Rosa' not in r, r)
-    pg.evaluate("document.querySelectorAll('#tabla-lanas tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); })"); pg.wait_for_timeout(500)
+    pg.evaluate("document.querySelectorAll('#tabla-lanas tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); });document.querySelectorAll('#tabla-lanas tr.abierta:not(.con-mas) .pd-mas button').forEach(b => b.click());"); pg.wait_for_timeout(500)
     t = lambda k: pg.inner_text('#tabla-lanas tr.ficha[data-fila="%d"] td.iv-calculo' % k) if pg.locator('#tabla-lanas tr.ficha[data-fila="%d"] td.iv-calculo' % k).count() else ''
     T.v('Rosa: valor $ 32.000 y por encima del mínimo', '$ 32.000' in t(1) and 'más de tu mínimo (2)' in t(1), t(1))
     T.v('Rojo: valor $ 20.000 y aviso de mínimo (quedan 2, mínimo 3)', '$ 20.000' in t(2) and 'Te quedan 2 ovillos y tu mínimo es 3' in t(2), t(2))
@@ -51,7 +52,7 @@ with sync_playwright() as p:
     # inglés
     ctx = contexto(b, 1280, 1000, datos=DATOS, config_abierta=False); ctx.add_init_script("localStorage.setItem('lrAgendaIdioma','en')")
     pg = abrir(ctx, 'inventario-lanas', 2600, config=False)
-    r = pg.inner_text('#inv-resumen')
+    pg.click('#inv-resumen button'); r = pg.inner_text('#inv-resumen')
     T.v('en inglés: resumen traducido', 'Money in yarn' in r and 'Average cost per skein' in r and 'Running low' in r and 'Not counting 2 yarns with no cost' in r, r)
     pg.close()
     pg = abrir(contexto(b, 390, 844, datos=DATOS, config_abierta=False), 'inventario-lanas', 2400, config=False)

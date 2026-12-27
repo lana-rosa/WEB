@@ -1,6 +1,6 @@
 /* Agenda para tejedoras: inventario de lanas con costo y mínimo (Plus para emprendedoras, etapa 5, 31-oct-2026).
    En «Inventario de lanas e hilos» cada ficha lleva ahora «Costo por ovillo ($)» y «Avísame si quedan menos de (ovillos)».
-   Arriba de la lista sale un resumen: cuánto dinero tienes en lana (ovillos × costo), cuántos ovillos hay y qué lanas se están acabando.
+   Debajo de la lista, tras el botón «Tu inventario en números» (plegado desde el 27-dic-2026), sale un resumen: cuánto dinero tienes en lana (ovillos × costo), cuántos ovillos hay y qué lanas se están acabando.
    En cada ficha se ve el valor de esa lana y un aviso si llegó a su mínimo. Solo lee lo escrito: lo que la persona anota (costo y mínimo) queda en las casillas de siempre.
    La conexión con la Lista de compras está en conexiones.js (lanas en 0 o por debajo de su mínimo). API: window.lrInventario.resumen(). */
 (function () {
@@ -32,19 +32,22 @@
   }
 
   /* ---- resumen arriba de la lista ---- */
-  var tarjeta = null;
+  var tarjeta = null, abierto = false;
   function asegurarTarjeta() {
     if (tarjeta && tarjeta.isConnected) return tarjeta;
     tarjeta = el('section', 'iv-resumen no-imprimir'); tarjeta.id = 'inv-resumen'; tarjeta.setAttribute('aria-label', 'Resumen de tu inventario');
-    var ref = hoja.querySelector('.tabla-scroll'); if (!ref) return null; ref.parentNode.insertBefore(tarjeta, ref); return tarjeta;
+    var ref = hoja.querySelector('.tabla-scroll'); if (!ref) return null; ref.insertAdjacentElement('afterend', tarjeta); return tarjeta;
   }
   function kpi(t, valor, nota, cls) { var d = el('div', 'iv-kpi' + (cls ? ' ' + cls : '')); d.appendChild(el('span', 'iv-k', t)); d.appendChild(el('b', 'iv-v', valor)); if (nota) d.appendChild(el('small', 'iv-n', nota)); return d; }
   function pintarResumen() {
     var t = asegurarTarjeta(); if (!t) return;
-    var r = resumen(); t.textContent = '';
+    var r = resumen(), foco = t.contains(document.activeElement); t.textContent = '';
     if (!r.lanas.length) { t.hidden = true; return; }
     t.hidden = false;
-    t.appendChild(el('h4', 'cl-titulo', 'Tu inventario en números'));
+    var bt = el('button', 'vs-mas', 'Tu inventario en números'), caja = t; bt.type = 'button'; caja.appendChild(bt); if (foco) bt.focus({ preventScroll: true });
+    t = el('div', 'iv-dentro'); t.id = 'iv-dentro'; caja.appendChild(t); bt.setAttribute('aria-controls', 'iv-dentro');
+    function ver() { t.hidden = !abierto; bt.setAttribute('aria-expanded', String(abierto)); }
+    bt.addEventListener('click', function () { abierto = !abierto; ver(); }); ver();
     var fila = el('div', 'iv-fila');
     fila.appendChild(kpi('Dinero en lana', r.conCosto ? plata(r.valor) : '—', r.conCosto ? (r.sinCosto ? 'Sin contar ' + r.sinCosto + (r.sinCosto === 1 ? ' lana sin costo' : ' lanas sin costo') : 'Ovillos × costo de cada uno') : 'Anota el costo de cada ovillo'));
     fila.appendChild(kpi('Ovillos', String(Math.round(r.ovillos * 10) / 10), r.lanas.length + (r.lanas.length === 1 ? ' lana distinta' : ' lanas distintas')));

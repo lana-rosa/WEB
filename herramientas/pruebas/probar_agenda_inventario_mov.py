@@ -7,7 +7,7 @@ DATOS = {'ag-l1-marca': 'Alize', 'ag-l1-color': 'Rosa', 'ag-l1-ovillos': '4', 'a
 T = Prueba()
 def mov(pg): return json.loads(pg.evaluate("localStorage.getItem('rosinaAgenda')") or '{}').get('_lanaMovs', [])
 def val(pg, i): return pg.evaluate("document.getElementById('%s').value" % i)
-def fichas(pg): pg.evaluate("document.querySelectorAll('#tabla-lanas tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); })"); pg.wait_for_timeout(500)
+def fichas(pg): pg.evaluate("document.querySelectorAll('#tabla-lanas tr.ficha .ficha-cab').forEach(b => { if (b.getAttribute('aria-expanded') !== 'true') b.click(); });document.querySelectorAll('#tabla-lanas tr.abierta:not(.con-mas) .pd-mas button').forEach(b => b.click());"); pg.wait_for_timeout(500)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     pg = abrir(contexto(b, 1280, 1000, datos=DATOS, config_abierta=False), 'inventario-lanas', 2200, config=False)
@@ -20,7 +20,7 @@ with sync_playwright() as p:
     T.v('«Compré 3» sube a 5 y guarda el costo del ovillo', val(pg, 'ag-l1-ovillos') == '5' and mov(pg)[-1]['t'] == 'c' and mov(pg)[-1]['costo'] == 8000, mov(pg))
     pg.fill(f1 + ' .iv-mov-n', '9'); pg.click(f1 + ' button:has-text("Usé")'); pg.wait_for_timeout(300)
     T.v('no deja usar más ovillos de los que hay', val(pg, 'ag-l1-ovillos') == '5' and len(mov(pg)) == 2 and pg.locator(f1 + ' .iv-aviso.mal').is_visible())
-    t = pg.inner_text('#inv-resumen')
+    pg.click('#inv-resumen button'); t = pg.inner_text('#inv-resumen')
     T.v('el resumen dice lo del mes: compraste 3 (≈ $ 24.000) y usaste 2', 'compraste 3 ovillo(s) (≈ $ 24.000) y usaste 2 ovillo(s)' in t, t)
     T.v('el historial de la ficha muestra los movimientos', 'usé · Manta' in pg.inner_text(f1) and 'compré' in pg.inner_text(f1), pg.inner_text(f1))
     g = json.loads(pg.evaluate("localStorage.getItem('rosinaAgenda')")).get('_fin', {}).get('movs', [])

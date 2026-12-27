@@ -12,7 +12,7 @@
      estado: lista desplegable que se ve como etiqueta; check: casilla que se ve como «listo»; fecha/cerrados: para las alarmas */
   var LISTAS = {
     'tabla-pedidos': { vacio: 'Pedido nuevo', agregar: '➕ Agregar pedido', titulo: ['pedido', 'cliente'], resumen: ['entrega'], extra: 'pedido', estado: 'estado', fecha: 'entrega', cerrados: ['Entregado', 'Cancelado'], alarmas: 'entrega' },
-    'tabla-lanas': { vacio: 'Lana nueva', agregar: '➕ Agregar lana o hilo', titulo: ['marca', 'color'], resumen: ['grosor', 'ovillos'] },
+    'tabla-lanas': { vacio: 'Lana nueva', agregar: '➕ Agregar lana o hilo', titulo: ['marca', 'color'], resumen: ['grosor'], extra: 'lana' },
     'tabla-compras': { vacio: 'Material nuevo', agregar: '➕ Agregar material', titulo: ['material', 'color'], resumen: ['cantidad'], checks: [['comprado', 'Comprado']], cumplida: 'comprado', alFinal: true },
     'tabla-fila': { vacio: 'Proyecto nuevo', agregar: '➕ Agregar proyecto', titulo: ['proyecto', 'para'], resumen: ['fecha'], estado: 'estado', fecha: 'fecha', cerrados: ['Terminado'], alarmas: 'fecha', ultimoAvance: 'avance', checks: [['cumplido', 'Cumplido']], cumplida: 'cumplido', alFinal: true, alCumplir: { estado: 'Terminado', fecha: 'cumplidoen' } },
     'tabla-patrones': { vacio: 'Patrón nuevo', agregar: '➕ Agregar patrón', titulo: ['patron'], resumen: ['dificultad'], checks: [['guardado', 'Guardado'], ['tejido', 'Ya lo tejí']] },
@@ -70,6 +70,15 @@
     if (e >= vida) return [['🔎 Revísala: ' + txt + ' de uso', 'aviso']];
     return [['Hace ' + txt, '']];
   }
+  /* Lanas: cuántos ovillos quedan; en color solo si se acabó o llegó al mínimo que puso la persona */
+  function chipOvillos(ov, min) {
+    if (!ov) return [];
+    var m = /\d+(?:[.,]\d+)?/.exec(ov), n = m ? parseFloat(m[0].replace(',', '.')) : null, mm = /\d+(?:[.,]\d+)?/.exec(min), k = mm ? parseFloat(mm[0].replace(',', '.')) : 0;
+    if (n === null) return [[corto(ov, 18), '']];
+    if (n === 0) return [['Se acabó', 'alarma']];
+    if (k > 0 && n <= k) return [[n === 1 ? 'Queda 1' : 'Quedan ' + String(n).replace('.', ','), 'aviso']];
+    return [[n === 1 ? '1 ovillo' : String(n).replace('.', ',') + ' ovillos', '']];
+  }
   function avisoAgujas() {
     var hoja = document.getElementById('mis-agujas'), tabla = 'tabla-agujas'; if (!hoja || !T(tabla)) return;
     var cambiar = 0, revisar = 0;
@@ -112,6 +121,7 @@
     }
     L.resumen.forEach(function (c) { var v = valor(tabla, r, c); if (v) chips.push([corto(v, 18), '']); });
     if (L.extra === 'aguja') chips = chips.concat(chipsAguja(valor(tabla, r, 'material'), valor(tabla, r, 'compra')));
+    if (L.extra === 'lana') chips = chips.concat(chipOvillos(valor(tabla, r, 'ovillos'), valor(tabla, r, 'minimo')));
     if (L.extra === 'pedido') {
       var sal = dinero(valor(tabla, r, 'saldo')), tot = dinero(valor(tabla, r, 'totalcompra'));
       if (tot > 0 && sal > 0 && ev !== 'Cancelado') chips.push(['Debe $' + sal.toLocaleString('es-CO'), 'aviso']);
