@@ -5,19 +5,20 @@
    Por modelo, 4 hojas «luz» y 4 por cada grupo «z»: tres canales por imagen, primero las zonas de color y al final la profundidad.
    La hoja h trae los lados h, h+4, h+8… para poder girar desde que llega la primera.
    Uso: node hornear.js <salida> [modelo…]   («todo» = todos; sin modelos: solo escribe lista.js)
-   Modelos: perro gato oso conejo · las plantillas de muneco-lr.js · pelo-<cabello> (cuerpo base) · cpelo-<cabello> (cabezona) · pelo-trenzas-<muñeco> (trenzas apoyadas en su ropa) */
+   Modelos: perro gato oso conejo · las plantillas de muneco-lr.js · pelo-<cabello> (cuerpo base) · cpelo-<cabello> (cabezona) · pelo-<cabello>-<muñeco> (apoyado en su ropa; solo los de CAEN) */
 const fs = require('fs'), path = require('path'), D = path.join(__dirname, '..');
 global.window = global; const MU = require(path.join(D, 'muneco-lr.js'));
 const LADO = 500, N = 36, HOJAS = 4, AN = ['perro', 'gato', 'oso', 'conejo'], PELOS = Object.keys(MU.PELOS);
 const TODO = AN.concat(MU.PLANTILLAS.map(p => p.id), PELOS.map(p => 'pelo-' + p), PELOS.map(p => 'cpelo-' + p));
-const APARTE = MU.PLANTILLAS.filter(p => p.id !== 'cabezona' && p.id !== 'pantalon' && !p.sin.includes('trenzas')).map(p => 'pelo-trenzas-' + p.id); TODO.push(...APARTE); // las trenzas caen sobre el pecho: se dibujan apoyadas en la ropa de cada muñeco
+const CAEN = ['trenzas', 'trenza', 'largo', 'rizado', 'crespo']; // cabellos que llegan a la ropa: se dibujan apoyados en la de cada muñeco que lo necesite
+MU.PLANTILLAS.filter(p => p.id !== 'cabezona' && p.id !== 'pantalon').forEach(p => CAEN.filter(c => !p.sin.includes(c)).forEach(c => TODO.push(`pelo-${c}-${p.id}`)));
 const [, , OUT, ...args] = process.argv; if (!OUT) { console.log(TODO.join(' ')); process.exit(); }
 fs.mkdirSync(OUT, { recursive: true });
 const pide = args[0] === 'todo' ? TODO : args; pide.forEach(k => { if (!TODO.includes(k)) throw Error('No conozco ' + k); });
 // lista.js: lo que ya tiene imágenes en la carpeta, sin cuentas
 function lista() {
   const hay = k => [0, 1, 2, 3].every(h => fs.existsSync(path.join(OUT, `${k}-luz${h}.webp`)));
-  const m = MU.PLANTILLAS.filter(p => hay(p.id)).map(p => ({ id: p.id, t: p.t, tam: p.tam, pelo: p.pelo, colorPelo: p.colorPelo, sin: p.sin, capa: p.id === 'cabezona' ? 'cpelo-' : 'pelo-', zonas: p.zonas, ...(hay('pelo-trenzas-' + p.id) ? { trenzas: 1 } : {}) }));
+  const m = MU.PLANTILLAS.filter(p => hay(p.id)).map(p => ({ id: p.id, t: p.t, tam: p.tam, pelo: p.pelo, colorPelo: p.colorPelo, sin: p.sin, capa: p.id === 'cabezona' ? 'cpelo-' : 'pelo-', zonas: p.zonas, aparte: CAEN.filter(c => hay(`pelo-${c}-${p.id}`)) }));
   const c = {}; PELOS.forEach(p => { const en = ['pelo-', 'cpelo-'].filter(x => hay(x + p)); if (en.length) c[p] = { t: MU.PELOS[p], en }; });
   fs.writeFileSync(path.join(OUT, 'lista.js'), '/* Lo escribe hornear.js; no se edita a mano. */\nwindow.LRListaMunecos = ' + JSON.stringify({ animales: AN.filter(hay), munecos: m, cabellos: c }) + ';\n');
 }
