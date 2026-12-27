@@ -1,6 +1,7 @@
 /* Agenda para tejedoras: hojas de listas sencillas (26-dic-2026, pedido de Jennifer; parte 4 de «agenda más sencilla»).
    Primero la lista con «Agregar…» arriba. Al anotar se ven solo las casillas básicas; todo lo demás (incluido lo que agreguen otros módulos a la ficha) sale con «Más datos».
    Pedidos: por entregar, en orden de fecha; entregados y cancelados plegados. Clientas: en orden alfabético. Proyectos: por tejer, en orden de fecha; terminados plegados. Lanas (27-dic-2026): en orden alfabético; la tienda y «Tu inventario en números» van debajo de la lista.
+   Compras (27-dic-2026): cada renglón lleva un cuadrito para marcar «Comprado» sin abrirlo; lo recién marcado se queda en su sitio, tachado, y pasa a «Ya comprado» al volver a la hoja.
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -18,7 +19,10 @@
       fecha: 'fecha', titulo: 'Por tejer', cerrados: 'Terminados', agregar: 'Agregar proyecto', mas: 'Avances, tiempo tejido, lana y fecha en que lo terminaste', listo: 'Proyecto guardado.', falta: 'Escribe qué vas a tejer.' },
     /* num: casillas con teclado de números; abajo: lo que va debajo de la lista, en ese orden */
     { hoja: 'inventario-lanas', tabla: 'tabla-lanas', basicos: [['marca', '¿Qué lana es?'], ['color', '¿De qué color?'], ['ovillos', '¿Cuántos ovillos tienes?']], num: ['ovillos'], abajo: ['#inv-resumen', '.tienda-plegable'],
-      agregar: 'Agregar lana o hilo', mas: 'Grosor, costo, aviso de pocos ovillos y lo que compraste o usaste', listo: 'Lana guardada.', falta: 'Escribe qué lana es o de qué color.' }
+      agregar: 'Agregar lana o hilo', mas: 'Grosor, costo, aviso de pocos ovillos y lo que compraste o usaste', listo: 'Lana guardada.', falta: 'Escribe qué lana es o de qué color.' },
+    /* hecho: casilla que se marca desde la lista y manda el renglón a los cerrados; sin «mas» no hay «Más datos» */
+    { hoja: 'lista-compras', tabla: 'tabla-compras', basicos: [['material', '¿Qué necesitas?'], ['color', '¿De qué color?'], ['cantidad', '¿Cuánto?']], hecho: ['comprado', 'Comprado'], abajo: ['.compras-enviar', '.tienda-plegable'],
+      titulo: 'Por comprar', cerrados: 'Ya comprado', agregar: 'Agregar material', listo: 'Material guardado.', falta: 'Escribe qué necesitas.' }
   ];
   HOJAS.forEach(montar);
 
@@ -37,19 +41,32 @@
 
   /* --- La ficha: cinco casillas, «Más datos» y «Listo» --- */
   function preparar(tr) {
-    if (tr.querySelector('.pd-mas')) return;
+    if (tr.querySelector('.pd-fin')) return;
     var ref = tr.querySelector('.ficha-cab-td');
     BASICOS.forEach(function (b) {
       var td = tr.querySelector('td[data-col="' + b[0] + '"]'); if (!td) return;
       td.classList.add('pd-basico'); td.setAttribute('data-label', b[1]); if ((C.num || []).indexOf(b[0]) >= 0) td.querySelector('textarea').setAttribute('inputmode', 'decimal'); ref.insertAdjacentElement('afterend', td); ref = td;
     });
-    var m = el('td', 'pd-mas no-imprimir'), bm = boton('vs-mas', 'Más datos'); bm.setAttribute('aria-expanded', 'false');
-    m.appendChild(bm); m.appendChild(el('p', 'pd-mas-que', C.mas)); ref.insertAdjacentElement('afterend', m);
+    if (C.mas) {
+      var m = el('td', 'pd-mas no-imprimir'), bm = boton('vs-mas', 'Más datos'); bm.setAttribute('aria-expanded', 'false');
+      m.appendChild(bm); m.appendChild(el('p', 'pd-mas-que', C.mas)); ref.insertAdjacentElement('afterend', m);
+    }
+    if (C.hecho) { var h = boton('pd-check no-imprimir', ''), ti = tr.querySelector('.ficha-titulo'); ti.id = ti.id || TABLA + '-t' + tr.dataset.fila; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-label', C.hecho[1]); h.setAttribute('aria-describedby', ti.id); tr.querySelector('.ficha-cab-td').appendChild(h); }
     var f = el('td', 'pd-fin no-imprimir'); f.appendChild(boton('boton-primario pd-listo', 'Listo'));
     var bo = tr.querySelector('.ficha-borrar'); if (bo) f.appendChild(bo);
     tr.appendChild(f);
   }
-  function mas(tr, ver) { tr.classList.toggle('con-mas', ver); var b = tr.querySelector('.pd-mas button'); if (b) b.setAttribute('aria-expanded', ver ? 'true' : 'false'); }
+  function mas(tr, ver) { if (!C.mas) ver = true; tr.classList.toggle('con-mas', ver); var b = tr.querySelector('.pd-mas button'); if (b) b.setAttribute('aria-expanded', ver ? 'true' : 'false'); }
+
+  /* --- El cuadrito de la lista --- */
+  var recien = {};   // lo marcado en esta visita se queda en su sitio: si fue sin querer, se vuelve a tocar
+  function hecho(r) { return !!(C.hecho && val(r, C.hecho[0])); }
+  function marcar(tr) {
+    var r = +tr.dataset.fila, ck = document.getElementById(P.prefijo + r + '-' + C.hecho[0]); if (!ck) return;
+    if (ck.checked && recien[r] && window.lrComprasInv) window.lrComprasInv.deshacer(r);   // la lana que se sumó sola al inventario también se devuelve
+    recien[r] = !ck.checked; ck.checked = !ck.checked; ck.dispatchEvent(new Event('change', { bubbles: true })); ordenar();
+  }
+  if (C.hecho) new MutationObserver(function () { if (!hoja.classList.contains('abierta') && Object.keys(recien).length) { recien = {}; ordenar(); } }).observe(hoja, { attributes: true, attributeFilter: ['class'] });
 
   /* --- La lista --- */
   var tabla = cuerpo.closest('.tabla-scroll'), arriba = el('div', 'pd-arriba no-imprimir'), agregar = boton('boton-primario pd-agregar', C.agregar), aviso = el('p', 'pd-aviso');
@@ -75,8 +92,9 @@
       if (tr.hidden) { tr.style.order = ''; mas(tr, false); return; }
       if (tr.classList.contains('abierta')) abierta = true; else mas(tr, false);
       var r = +tr.dataset.fila, x = { tr: tr, r: r, d: dia(r) };
+      if (C.hecho) { var h = tr.querySelector('.pd-check'); h.hidden = vacia(r); h.setAttribute('aria-checked', String(hecho(r))); }
       if (vacia(r)) { if (!tr.style.order) tr.style.order = 1; tr.classList.remove('pd-cerrado'); return; }
-      if (CERRADOS.indexOf(val(r, 'estado')) >= 0 || (C.marca && val(r, C.marca[1]))) cerr.push(x); else { pend.push(x); nPend++; }
+      if (CERRADOS.indexOf(val(r, 'estado')) >= 0 || (C.marca && val(r, C.marca[1])) || (hecho(r) && !recien[r])) cerr.push(x); else { pend.push(x); nPend++; }
     });
     pend.concat(cerr).forEach(function (x) { x.tr.classList.toggle('pd-cerrado', cerr.indexOf(x) >= 0); });
     /* Con una ficha abierta nada cambia de sitio: se acomoda al cerrarla */
@@ -90,11 +108,12 @@
     ['.conexion-ok', '.conexion-ventas', '.resumen-pedidos'].forEach(function (s) { var p = hoja.querySelector(s); if (p && (p.compareDocumentPosition(tabla) & Node.DOCUMENT_POSITION_FOLLOWING)) tabla.insertAdjacentElement('afterend', p); });
     var ref = tabla; (C.abajo || []).forEach(function (s) { var p = hoja.querySelector(s); if (!p) return; if (ref.nextElementSibling !== p) ref.insertAdjacentElement('afterend', p); ref = p; });
     /* El aviso de lanas por acabarse queda entre «Agregar» y la lista */
-    var cc = hoja.querySelector('.conexion-compras'); if (cc && arriba.nextElementSibling !== cc) arriba.insertAdjacentElement('afterend', cc);
+    var cc = hoja.querySelector('.conexion-compras, .compras-inv-ok'); if (cc && arriba.nextElementSibling !== cc) arriba.insertAdjacentElement('afterend', cc);
   }
 
   cuerpo.addEventListener('click', function (e) {
     var tr = e.target.closest('tr.ficha'); if (!tr) return;
+    if (e.target.closest('.pd-check')) { marcar(tr); return; }
     if (e.target.closest('.pd-mas button')) { mas(tr, !tr.classList.contains('con-mas')); return; }
     if (!e.target.closest('.pd-listo')) return;
     var r = +tr.dataset.fila, sola = filas().filter(function (t) { return !t.hidden; }).length === 1;
