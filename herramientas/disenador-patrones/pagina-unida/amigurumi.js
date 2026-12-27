@@ -155,7 +155,8 @@
   tmp.width = tmp.height = LADO;
   function partes(f) { // capas que se piden: el muñeco y, si es persona, su cabello. z: cuántas hojas de datos trae cada una
     if (f.clase === 'mascota') return [{ k: f.animal, z: 1 }];
-    var m = MUN[f.muneco]; return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + ((m.aparte || []).indexOf(f.peinado) >= 0 ? '-' + m.id : ''), z: 1 }];
+    var m = MUN[f.muneco], ap = (m.aparte || []).indexOf(f.peinado) >= 0; // ap: cabello apoyado en la ropa de este muñeco; trae sus 4 hojas en una sola imagen (0 1 / 2 3)
+    return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + (ap ? '-' + m.id : ''), z: 1, junto: ap }];
   }
   function imagen(src) { return new Promise(function (ok, mal) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = mal; i.src = BASE + src + V; }); }
   function giro(p) { // pide primero la hoja 0 (nueve lados) y después las demás, para que se vea rápido
@@ -164,7 +165,8 @@
       var pide = [imagen(k + '-luz' + h + '.webp')]; for (var s = 0; s < p.z; s++) pide.push(imagen(k + '-z' + s + h + '.webp'));
       return Promise.all(pide).then(function (x) { g.hojas[h] = x; dibujar(); });
     }
-    hoja(0).then(function () { return hoja(2); }).then(function () { return Promise.all([hoja(1), hoja(3)]); })
+    function todas() { return Promise.all([imagen(k + '-luz.webp'), imagen(k + '-z0.webp')]).then(function (x) { g.hojas = [x, x, x, x]; dibujar(); }); }
+    (p.junto ? todas() : hoja(0).then(function () { return hoja(2); }).then(function () { return Promise.all([hoja(1), hoja(3)]); }))
       .catch(function () { if (!g.hojas[0]) { delete giros[k]; carga.textContent = 'No pudimos cargar la imagen. Revisa tu conexión y vuelve a tocar el muñeco; también puedes pedirlo así.'; carga.hidden = false; } });
     return g;
   }
@@ -195,7 +197,7 @@
       tenir(L, i, t, r, g, b);
     }
     if (hs[1]) { // el cabello va encima donde queda más adelante; si no, lo tapan la ropa o los brazos
-      var P = recorte(hs[1][0], x, y).data, Q = recorte(hs[1][1], x, y).data, B = D[n / 3 | 0], cb = n % 3, H = hilo(HEX[f.pelo]), G = gorro(f);
+      var jx = ps[1].junto ? h % 2 * 3 * LADO : 0, jy = ps[1].junto ? (h >> 1) * 3 * LADO : 0, P = recorte(hs[1][0], x + jx, y + jy).data, Q = recorte(hs[1][1], x + jx, y + jy).data, B = D[n / 3 | 0], cb = n % 3, H = hilo(HEX[f.pelo]), G = gorro(f);
       for (i = 0; i < P.length; i += 4) {
         var a = P[i + 3] / 255; if (!a || (B[i + cb] && L[i + 3] > 128 && Q[i + 1] > B[i + cb] + 4)) continue;
         if (G.some(function (z) { return D[z / 3 | 0][i + z % 3] > 128; }) && Q[i + 1] > B[i + cb] - 40) continue; // el gorro y la boina se ponen encima del cabello
