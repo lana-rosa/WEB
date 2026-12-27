@@ -2,6 +2,7 @@
    Primero la lista con «Agregar…» arriba. Al anotar se ven solo las casillas básicas; todo lo demás (incluido lo que agreguen otros módulos a la ficha) sale con «Más datos».
    Pedidos: por entregar, en orden de fecha; entregados y cancelados plegados. Clientas: en orden alfabético. Proyectos: por tejer, en orden de fecha; terminados plegados. Lanas (27-dic-2026): en orden alfabético; la tienda y «Tu inventario en números» van debajo de la lista.
    Compras (27-dic-2026): cada renglón lleva un cuadrito para marcar «Comprado» sin abrirlo; lo recién marcado se queda en su sitio, tachado, y pasa a «Ya comprado» al volver a la hoja.
+   Agujas (27-dic-2026): por medida; las medidas que se tocan y el botón para anotar fechas están en agujas.js.
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -22,7 +23,10 @@
       agregar: 'Agregar lana o hilo', mas: 'Grosor, costo, aviso de pocos ovillos y lo que compraste o usaste', listo: 'Lana guardada.', falta: 'Escribe qué lana es o de qué color.' },
     /* hecho: casilla que se marca desde la lista y manda el renglón a los cerrados; sin «mas» no hay «Más datos» */
     { hoja: 'lista-compras', tabla: 'tabla-compras', basicos: [['material', '¿Qué necesitas?'], ['color', '¿De qué color?'], ['cantidad', '¿Cuánto?']], hecho: ['comprado', 'Comprado'], abajo: ['.compras-enviar', '.tienda-plegable'],
-      titulo: 'Por comprar', cerrados: 'Ya comprado', agregar: 'Agregar material', listo: 'Material guardado.', falta: 'Escribe qué necesitas.' }
+      titulo: 'Por comprar', cerrados: 'Ya comprado', agregar: 'Agregar material', listo: 'Material guardado.', falta: 'Escribe qué necesitas.' },
+    /* numero: orden por el número de la primera básica */
+    { hoja: 'mis-agujas', tabla: 'tabla-agujas', basicos: [['medida', '¿De qué medida? (mm)'], ['material', '¿De qué material?'], ['compra', '¿Cuándo la compraste?'], ['notas', 'Notas']], numero: true,
+      agregar: 'Agregar aguja', listo: 'Aguja guardada.', falta: 'Escoge la medida o el material.' }
   ];
   HOJAS.forEach(montar);
 
@@ -85,6 +89,7 @@
   bc.addEventListener('click', function () { bc.setAttribute('aria-expanded', cuerpo.classList.toggle('ver-cerrados') ? 'true' : 'false'); });
 
   function dia(r) { var f = C.fecha && N.leerFecha(val(r, C.fecha)); return f ? f.a * 10000 + f.m * 100 + f.d : 0; }
+  function num1(r) { return parseFloat(val(r, BASICOS[0][0]).replace(',', '.')) || 999; }
   function ordenar() {
     var trs = filas(), abierta = false, pend = [], cerr = [], nPend = 0;
     trs.forEach(function (tr) {
@@ -99,7 +104,7 @@
     pend.concat(cerr).forEach(function (x) { x.tr.classList.toggle('pd-cerrado', cerr.indexOf(x) >= 0); });
     /* Con una ficha abierta nada cambia de sitio: se acomoda al cerrarla */
     if (!abierta || trs.some(function (t) { return !t.hidden && !t.style.order; })) {
-      pend.sort(function (a, b) { return C.fecha ? (a.d || 99999999) - (b.d || 99999999) || a.r - b.r : val(a.r, BASICOS[0][0]).localeCompare(val(b.r, BASICOS[0][0]), 'es', { sensitivity: 'base' }) || val(a.r, BASICOS[1][0]).localeCompare(val(b.r, BASICOS[1][0]), 'es', { sensitivity: 'base' }) || a.r - b.r; });
+      pend.sort(function (a, b) { return C.numero ? (num1(a.r) - num1(b.r)) || a.r - b.r : C.fecha ? (a.d || 99999999) - (b.d || 99999999) || a.r - b.r : val(a.r, BASICOS[0][0]).localeCompare(val(b.r, BASICOS[0][0]), 'es', { sensitivity: 'base' }) || val(a.r, BASICOS[1][0]).localeCompare(val(b.r, BASICOS[1][0]), 'es', { sensitivity: 'base' }) || a.r - b.r; });
       cerr.sort(function (a, b) { return b.d - a.d || b.r - a.r; });
       pend.forEach(function (x, i) { x.tr.style.order = 3 + i; }); cerr.forEach(function (x, i) { x.tr.style.order = 5001 + i; });
     }
@@ -117,7 +122,7 @@
     if (e.target.closest('.pd-mas button')) { mas(tr, !tr.classList.contains('con-mas')); return; }
     if (!e.target.closest('.pd-listo')) return;
     var r = +tr.dataset.fila, sola = filas().filter(function (t) { return !t.hidden; }).length === 1;
-    if (vacia(r)) { if (sola) { aviso.textContent = C.falta; tr.querySelector('textarea').focus(); } else { limpiarSolos(r); F.cerrar(TABLA, r); agregar.focus(); } return; }
+    if (vacia(r)) { if (sola) { aviso.textContent = C.falta; tr.querySelector('.pd-basico textarea, .pd-basico select').focus(); } else { limpiarSolos(r); F.cerrar(TABLA, r); agregar.focus(); } return; }
     F.cerrar(TABLA, r); aviso.textContent = C.listo;
     var visible = tr.offsetParent !== null; (visible ? tr.querySelector('.ficha-cab') : agregar).focus({ preventScroll: true });
     (visible ? tr : arriba).scrollIntoView({ block: 'center' });

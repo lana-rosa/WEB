@@ -99,7 +99,7 @@
 
   function pintarCab(tabla, r) {
     var L = LISTAS[tabla], tr = fila(tabla, r); if (!tr) return;
-    var partes = L.titulo.map(function (c) { return corto(valor(tabla, r, c), 40); }).filter(Boolean);
+    var partes = L.titulo.map(function (c) { var v = corto(valor(tabla, r, c), 40); return v && L.extra === 'aguja' && c === 'medida' ? v + ' mm' : v; }).filter(Boolean);
     var tit = tr.querySelector('.ficha-titulo'), nuevo = partes.length ? partes.join(' · ') : L.vacio;
     if (tit.textContent !== nuevo) tit.textContent = nuevo;
     tit.classList.toggle('vacia', !partes.length);

@@ -93,13 +93,18 @@
       var top = Object.keys(por).map(function (m) { return { n: m, v: por[m] }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
       if (top.some(function (x) { return x.v; })) { k.appendChild(el('h5', 'cl-titulo cl-sub', 'Ovillos por marca')); k.appendChild(barrasH(top, LILA)); } }
     c.appendChild(k);
-    var co = filas('tabla-compras', ['material', 'comprado']).filter(function (x) { return x.material; }), ya = co.filter(function (x) { return x.comprado; }).length, ag = filas('tabla-agujas', ['medida']).length;
+    var co = filas('tabla-compras', ['material', 'comprado']).filter(function (x) { return x.material; }), ya = co.filter(function (x) { return x.comprado; }).length, ag = agujas();
     var k2 = tarjeta('Tus compras', 'lista-compras', 'Ver lista');
     if (!co.length) k2.appendChild(vacio('Tu lista de compras está vacía. Cuando anotes lo que te falta, aquí verás cuánto llevas comprado.'));
     else { var w = el('div', 'db-donut-wrap'); w.appendChild(donut([{ n: 'Comprado', v: ya, c: VERDE }, { n: 'Por comprar', v: co.length - ya, c: AMBAR }], co.length, 'Lista de compras')); w.appendChild(leyenda([['Comprado', VERDE, ya], ['Por comprar', AMBAR, co.length - ya]])); k2.appendChild(w); }
     k2.appendChild(kpis([['Agujas anotadas', ag]]));
     c.appendChild(k2);
   };
+  /* las medidas marcadas más las anotadas con fecha, sin contar dos veces la misma */
+  function agujas() {
+    var li = filas('tabla-agujas', ['medida']), ya = {}; li.forEach(function (a) { ya['ag-a' + String(a.medida || '').replace(',', '-')] = 1; });
+    return li.length + Array.prototype.filter.call(document.querySelectorAll('#agujas-grid input:checked'), function (i) { return !ya[i.id]; }).length;
+  }
   T['Mi emprendimiento'] = function (c) {
     var ms = seisMeses(); (window.lrDinero ? window.lrDinero.registros() : []).forEach(function (v) { if (v.tipo !== 'venta' && v.tipo !== 'ingreso') return; ms.forEach(function (m) { if (enMes(v.f, m.y, m.m)) m.v += v.v; }); });   /* lector único del dinero (4-nov-2026) */
     var kv = tarjeta('Tus ventas de los últimos 6 meses', 'fin-movimientos', 'Ver ventas');
