@@ -241,12 +241,12 @@
     if (!par) { if (lienzo.width !== LADO) { lienzo.width = LADO; lienzo.height = LADO; } cx.clearRect(0, 0, LADO, LADO); cx.drawImage(cuadro(vs[0], l), 0, 0); }
     else {
       if (lienzo.width !== PAR) { lienzo.width = PAR; lienzo.height = LADO; } cx.clearRect(0, 0, PAR, LADO); var mayor = Math.max(+tamDe(vs[0]), +tamDe(vs[1]));
-      var es = vs.map(function (f) { return tamDe(f) / mayor; }), lejos = 122 * (es[0] + es[1]); // cuanto más pequeños, más cerca: quedan uno al lado del otro
-      vs.forEach(function (f, i) { var e = es[i], w = LADO * e; cx.drawImage(cuadro(f, l), PAR / 2 + (i ? 1 : -1) * lejos / 2 - w / 2, PISO - PISO * e, w, w); }); // los dos pisan la misma línea y guardan su proporción real
+      var es = vs.map(function (f) { return tamDe(f) / mayor * (f.clase === 'mascota' ? MASCOTA[f.animal][0] : 1); }), lejos = 122 * (es[0] + es[1]); // cuanto más pequeños, más cerca: quedan uno al lado del otro
+      vs.forEach(function (f, i) { var e = es[i], w = LADO * e, pie = f.clase === 'mascota' ? MASCOTA[f.animal][1] : PISO; cx.drawImage(cuadro(f, l), PAR / 2 + (i ? 1 : -1) * lejos / 2 - w / 2, PISO - pie * e, w, w); }); // los dos pisan la misma línea y guardan su proporción real
     }
     lienzo.classList.toggle('am-par', par); raiz.querySelector('.am').classList.toggle('am-con-par', par); carga.hidden = true;
   }
-  var PISO = 462;
+  var PISO = 462, MASCOTA = { perro: [0.86, 457], gato: [0.86, 460], oso: [0.91, 440], conejo: [0.91, 439] }; // las mascotas se dibujaron más grandes en su cuadro: escala y línea del piso para que 15 cm midan lo mismo que en una persona
   function pedir() { if (!aviso) aviso = requestAnimationFrame(function () { aviso = 0; dibujar(); }); }
   function mover(n) { lado = ((lado + n) % N + N) % N; pedir(); }
   function mostrar() {
