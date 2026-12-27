@@ -115,4 +115,17 @@ try { X.leerPatron('F1: 2 cad; 1 pb', 'BLANCO', col); ok(false, 'filas en redond
 const dir = path.join(__dirname, 'pedidos/perrito-vaquita'), ult = fs.readdirSync(dir).filter(f => /^perrito-20cm-v3\.\d+/.test(f)).sort((a, b) => +a.match(/v3\.(\d+)/)[1] - +b.match(/v3\.(\d+)/)[1]).pop();
 fs.readFileSync(path.join(dir, ult), 'utf8').split('<h2>').slice(1).filter(x => /<th>[VF]1</.test(x)).forEach(x => { piezas++; const nom = x.split('</h2>')[0];
   const t = x.slice(x.indexOf('<table>')).replace(/<\/tr>/g, '\n').replace(/<[^>]+>/g, ' '); try { const enF = /<th>F1</.test(x), l = X.leerPatron(t, 'BLANCO', col, enF); ok(l.length + (l.tiras ? 1 : 0) === (x.match(/<th>[VF]/g) || []).length && (!enF || l.tiras === 30), nom + ': faltan vueltas'); } catch (e) { ok(false, ult + ' ' + nom + ': ' + e.message); } });
+// todos los errores juntos: qué avisa, qué arregla solo y qué deja como posible
+{ const rev = (t, f) => X.revisarPatron(t, 'BLANCO', col, f), corto = l => l.map(e => e.v + (e.arreglo ? e.arreglo.seguro ? '+' : '?' : '-')).join(' ');
+  const es = (t, q, f) => ok(corto(rev(t, f)) === q, 'errores de ' + JSON.stringify(t) + ': ' + corto(rev(t, f)) + ' y no ' + q);
+  const t = 'V1 (6): 6 pb\nV2 (12): 6 aum\n\nV3 (18): (1 pb, 1 aum ×6\nV4 (24): (2 pb, 1 aum) ×7\nV5 a V8 (24): 24 pb\nV9 (18): (3 pb, 1 dism) ×6\nV9 (12): (1 pb, 1 dism) ×6\nV10 (6): 6 dism';
+  es(t, '3+ 4+ 9+ 9+'); const z = X.arreglarTodo(t, 'BLANCO', col); ok(z.hechos === 4 && !rev(z.texto).length && X.leerPatron(z.texto, 'BLANCO', col).map(v => v.n).join() === '6,12,18,24,24,24,24,24,18,12,6' && /\n\nV3/.test(z.texto), 'arreglar todo: ' + z.texto);
+  es('V1: 6 pb\nV2: 5 aum\nV3: (1 pb, 1 aum) x6\nV5: 20 pb', '2+ 5-'); es('V1: 6 pb\nV2: 6 aun\nV3: 12 pb\nV4: 10 pb, 1 aum\nV5: 13 pb', '2+ 4?'); es('V1: 6 pb\nV2: 6 aum\nV1: 6 pb\nV2: 6 aum', '1-'); es('hola', 'null-');
+  es('R1: 6 sc (6)\nR2: inc x6 (12)\nR3: (sc, inc) x5 (18)\nR4: (2 sc, inc) x6 (22)\nR5: 24 sc (24)', '3+ 4+'); es('F1: 13 cad; 12 pb\nF2: 11 pb\nF3: 12 pb', '2+', true); es('V1: 6 pb\nV2: 6 aum\nV3: 11 pb', '3?'); es('V1: 6 pb\nV2: 6 aum\nV3: NEGRO 5 pb, BLANCO 6 pb\nV4: 12 pb', '3?');
+  // patrones buenos: sin falsas alarmas. Con un número dañado: si hay arreglo seguro, tiene que ser el original
+  const lee = q => { try { return X.leerPatron(q, 'BLANCO', n => n.toUpperCase()).map(v => v.ops + '|' + v.col).join(); } catch (e) { return ''; } }; let danos = 0, bien = 0;
+  Object.keys(M.FORMAS).map(f => M.generar({forma: f, ancho: 6, alto: 7, ancho2: 3, color: 'BLANCO'}, m)).forEach(p => [0, 1].forEach(tot => {
+    const L = p.vueltas.map((v, i) => `V${i + 1}${tot ? ` (${v.n})` : ''}: ` + v.texto.replace(/^V\d+[^:]*:\s*/, '')), T = L.join('\n'), r2 = q => X.revisarPatron(q, 'BLANCO', n => n.toUpperCase()); ok(lee(T) && !r2(T).length, 'falsa alarma: ' + JSON.stringify(r2(T)[0]));
+    L.forEach((ln, i) => { if (!i) return; const D = L.slice(); D[i] = ln.replace(/(: .*?)(\d+)/, (_, a, d) => a + (+d + 1)); const q = D.join('\n'); if (D[i] === ln || lee(q)) return; danos++; ok(r2(q).length, 'daño sin aviso: ' + D[i]); const s = X.arreglarTodo(q, 'BLANCO', n => n.toUpperCase()); if (s.hechos) { bien++; ok(lee(s.texto) === lee(T), 'arreglo que no es el original: ' + D[i] + ' -> ' + s.texto.split('\n')[i]); } });
+  })); ok(danos > 30 && bien > danos / 2, 'pocos arreglos: ' + bien + ' de ' + danos); }
 console.log(fallas ? fallas + ' fallas' : 'Todo bien (' + piezas + ' piezas leídas)'); process.exit(fallas ? 1 : 0);
