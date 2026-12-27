@@ -6,7 +6,7 @@
   function hayWebGL() {
     try { var c = document.createElement('canvas'); return !!(raiz.THREE && raiz.LRHilo3D && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; }
   }
-  function crear(lienzo, opciones) { // opciones.aspecto: 'mate' (de fábrica, puntos sin brillo) o 'brillo' (el anterior; lo usa el modo feria)
+  function crear(lienzo, opciones) { // opciones.aspecto: 'mate' (de fábrica, puntos sin brillo) o 'brillo' (el anterior; ya no lo usa ninguna página)
     var liv = raiz.LRVisor3D.crear(lienzo), hil = null, lienzoH = null, modo = 'liviano', ultimo = null, marca = null, pos = { y: null, p: null };
     var puede = hayWebGL();
     if (puede) {
