@@ -53,7 +53,7 @@ cambia('var sup = mate ? quads.map(', 'var sup = mate ? quads.concat(raiz.APOYO 
         if (g) { // hombre o mujer en su tamaño
           const pelo = /^pelo/.test(k), cm = +(pelo ? g[1] : g[2]), id = pelo ? g[3] || 'm-pantalon' : g[1], pl = LRMuneco.busca(id), zonas = {}; pl.zonas.forEach((z, i) => { zonas[z[0]] = hexDe(i); });
           const pz = LRMuneco.piezas({ plantilla: id, peinado: pelo ? g[2] : pl.pelo, alto: cm, pelo: PELO, zonas }, x => x), todas = LRVisor3D.armar(pz), de = x => (pz.find(q => q.papel === x) || {}).key, oreja = de('orejas-lados'), cabeza = de('cabeza');
-          const conPelo = f => String(f.c).toLowerCase() === PELO || (oreja && f.key === oreja), e = cm / 15;
+          const conPelo = f => String(f.c).toLowerCase() === PELO || (!!oreja && f.key === oreja), e = cm / 15;
           window.CAJA = [[-5.5 * e, 0, -5.5 * e], [5.5 * e, 18.8 * e, 5.5 * e]]; window.CA = todas.filter(f => conPelo(f) === pelo); window.FONDO = !pelo;
           if (pelo) window.TAPA = todas.filter(f => !f.tipo && f.key === cabeza);
           window.ZO = pelo ? [PELO, hexDe(0)] : pl.zonas.map((z, i) => hexDe(i));
