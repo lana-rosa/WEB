@@ -161,9 +161,19 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   .hoja-sencilla:not(#x) .pd-listo { width: 100%; min-height: 54px; justify-content: center; font-size: 1.0625rem; }
   .hoja-sencilla:not(#x) .pd-fin .ficha-borrar { display: flex; margin: 10px auto 0; border: 0; background: none; color: #B3261E; }
   #agenda #inv-resumen { margin: 0; padding: 0; background: none; } #agenda .iv-dentro { padding: 12px 14px; border-radius: 14px; background: #FEF2F7; } #agenda .iv-dentro[hidden] { display: none; }
+  /* cuadrito para marcar desde la lista (compras) */
+  .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check) { position: relative; } .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check:not([hidden])) .ficha-cab { padding-left: 66px; }
+  .hoja-sencilla:not(#x) .pd-check { position: absolute; left: 6px; top: 6px; width: 54px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; } .hoja-sencilla:not(#x) .pd-check[hidden] { display: none; }
+  .hoja-sencilla:not(#x) .pd-check::before { content: ''; position: absolute; left: 12px; top: 11px; box-sizing: border-box; width: 30px; height: 30px; border: 2.5px solid #C81B6D; border-radius: 9px; background: #fff; }
+  .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::before { background: #C81B6D; } .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::after { content: ''; position: absolute; left: 23px; top: 16px; width: 8px; height: 14px; border-right: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(45deg); }
+  .hoja-sencilla:not(#x) .pd-check:focus-visible { outline: 3px solid #C81B6D; outline-offset: -3px; border-radius: 12px; }
+  .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check[aria-checked="true"]) .ficha-titulo { text-decoration: line-through; color: #64646A; }
+  .hoja-sencilla:not(#x) #tabla-compras:not(#x) td.celda-check { display: none !important; }
+  .hoja-sencilla:not(#x) .compras-enviar a { width: 100%; justify-content: center; text-align: center; }
   .hoja-sencilla:not(#x) .hojas-pasos .paso-sig { background: none; border-color: transparent; color: #A8155A; } .hoja-sencilla:not(#x) .hojas-pasos .paso-sig small { color: #64646A; }
 }
 @media screen and (min-width: 821px) {
+  .hoja-sencilla:not(#x) .compras-enviar a { width: auto; }
   .hoja-sencilla:not(#x) .pd-agregar, .hoja-sencilla:not(#x) .pd-listo { width: auto; min-width: 240px; }
   .hoja-sencilla:not(#x) .pd-mas-que { text-align: left; } .hoja-sencilla:not(#x) .pd-fin .ficha-borrar { display: inline-flex; margin: 0 0 0 12px; }
 }

@@ -58,7 +58,7 @@ with sync_playwright() as p:
     T.v('1280 px: la ficha abierta usa dos columnas', pg.evaluate("getComputedStyle(document.querySelector('#tabla-pedidos tr[data-fila=\"3\"]')).display") == 'grid')
     cap(pg, 'fichas-pedidos-1280.png')
     pg.goto(BASE + '/agenda-rosina.html#lista-compras'); pg.wait_for_timeout(800)
-    T.v('lista de compras: la ficha con la casilla marcada muestra «Comprado»', 'Comprado' in pg.inner_text('#tabla-compras tr[data-fila="1"] .ficha-meta'))
+    T.v('lista de compras: la ficha con la casilla marcada muestra «Comprado»', pg.get_attribute('#tabla-compras tr[data-fila="1"] .pd-check', 'aria-checked') == 'true')
     # 3) buscador: abre la ficha cerrada donde está la coincidencia
     pg.goto(BASE + '/agenda-rosina.html#indice-agenda'); pg.wait_for_timeout(800)
     pg.click('#buscar-lupa'); pg.fill('#buscar-agenda', 'Marta'); pg.wait_for_timeout(500); pg.click('.bus-res >> nth=0'); pg.wait_for_timeout(700)

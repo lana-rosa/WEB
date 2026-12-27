@@ -34,4 +34,11 @@ FILAS = [
  ('Escribe qué lana es o de qué color.', 'Write which yarn it is or its color.', 'Escreva qual é a lã ou a cor.'),
  ('Toca la lana que gastaste y anota cuántos ovillos usaste.', 'Tap the yarn you used and write how many skeins you used.', 'Toque na lã que você gastou e anote quantos novelos usou.'),
  ('1 ovillo', '1 skein', '1 novelo'), ('{n#} ovillos', '{n} skeins', '{n} novelos'),
+ ('¿Qué necesitas?', 'What do you need?', 'Do que você precisa?'),
+ ('¿Cuánto?', 'How much?', 'Quanto?'),
+ ('Ya comprado', 'Already bought', 'Já comprado'),
+ ('Material guardado.', 'Item saved.', 'Material salvo.'),
+ ('Escribe qué necesitas.', 'Write what you need.', 'Escreva do que você precisa.'),
+ ('Cantidad: {n#}', 'Quantity: {n}', 'Quantidade: {n}'),
+ ('Sumado a tu inventario', 'Added to your inventory', 'Somado ao seu estoque'),
 ]

@@ -66,7 +66,7 @@
       if (hecho) {
         var p = el('p', 'iv-aviso bien', T('✔ Ya entró al inventario: +' + num(hecho.n) + ' de ' + hecho.lana + '.')); p.setAttribute('data-no-traducir', ''); td.appendChild(p);
         var u = el('button', 'enlace-copia', 'Deshacer'); u.type = 'button';
-        u.addEventListener('click', function () { window.lrInvMov.deshacerId(hecho.mov); delete mapa()['c' + k]; refrescar(); });
+        u.addEventListener('click', function () { deshacer(k); });
         td.appendChild(u); return;
       }
       var cand = parecidas(k), b = el('button', 'boton-secundario boton-chico', '🧶 Pasar al inventario'); b.type = 'button';
@@ -85,5 +85,6 @@
   new MutationObserver(programar).observe(tc, { childList: true });
   var h = document.getElementById('lista-compras'); if (h) new MutationObserver(programar).observe(h, { attributes: true, attributeFilter: ['class'] });
   programar();
-  window.lrComprasInv = { pintar: pintar };
+  function deshacer(k) { var h = mapa()['c' + k]; if (!h) return; window.lrInvMov.deshacerId(h.mov); delete mapa()['c' + k]; refrescar(); var p = document.querySelector('.compras-inv-ok'); if (p) p.remove(); }
+  window.lrComprasInv = { pintar: pintar, deshacer: deshacer };
 })();

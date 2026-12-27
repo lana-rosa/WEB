@@ -118,7 +118,7 @@ html body main#contenido-principal { padding-bottom: 12px !important; }
 html body .barra-agenda.flotante { position: fixed !important; z-index: 45; display: none; margin: 0; padding: 10px 14px; gap: 8px 16px; width: max-content; max-width: calc(100vw - 16px); border-radius: 16px; background: #fff; box-shadow: 0 10px 28px rgba(200, 27, 109, .22), 0 0 0 1.5px #F7C6DE; }
 html body .barra-agenda.flotante.abierta { display: flex; }
 html body .barra-agenda.flotante .ayuda-barra { display: none; }
-.color-chip, .voz-chip { white-space: nowrap; } .color-chip.compacto, .voz-chip.compacto { width: 34px; padding: 4px 8px; overflow: hidden; text-align: left; }
+.color-chip, .voz-chip { white-space: nowrap; } .color-chip.compacto, .voz-chip.compacto { width: 31px; padding: 4px 0 4px 6px; overflow: hidden; text-align: left; }
 @media print { .color-chip, .barra-agenda.flotante { display: none !important; } }
 
 /* Un poco más de aire al final de la hoja, debajo de «Imprimir esta hoja» (1-nov-2026, pedido de Jennifer) */
