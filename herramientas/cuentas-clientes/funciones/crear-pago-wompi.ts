@@ -38,6 +38,9 @@ const VERSION_CONDICIONES = '2026-10-29';
 // Casilla «sin derecho de retracto» de los amigurumis personalizados (abogada, 5-nov-2026). ENCENDIDA el 10-dic-2026 (texto final del chat 6, migración 43 aplicada); antes estaba apagada hasta confirmar
 const EXIGIR_SIN_RETRACTO = true;
 const VERSION_SIN_RETRACTO = '2026-12-10-v2';
+// «Recoger en tienda» CERRADO hasta que la tienda física abra al público (decisión de Jennifer, 27-dic-2026). Al abrir: poner true aquí y en
+// paypal-pagos, desplegar ambas, y poner la fecha en TIENDA_FISICA_ABRE de js/pago.js.
+const RECOGIDA_ABIERTA = false;
 // Membresía a la venta desde el 29-oct-2026 (pedido de Sara): prueba gratis de 7 días y, después, las tres primeras pestañas gratis; el resto con membresía.
 // (Estuvo apagada del 12 al 29-oct-2026.) Pendiente: revisión de las condiciones por la abogada.
 const MEMBRESIA_EN_VENTA = true;
@@ -177,6 +180,7 @@ Deno.serve(async (req) => {
   if (digital) pedidoItems.forEach((i) => { i.cantidad = 1; });
 
   const recoge = !digital && c.entrega === 'recogida';
+  if (recoge && !cotizando && !RECOGIDA_ABIERTA) return json({ error: 'Por ahora no se puede recoger en tienda. Elige envío a domicilio.' }, 409);
   const nombre = limpio(c.nombre, 120), correo = limpio(c.correo, 120).toLowerCase(), telefono = limpio(c.telefono, 20);
   const ciudad = digital ? TEXTO_DIGITAL : (recoge ? TEXTO_RECOGIDA : limpio(c.ciudad, 60));
   const direccion = digital ? TEXTO_DIGITAL : (recoge ? TEXTO_RECOGIDA : limpio(c.direccion, 250));
