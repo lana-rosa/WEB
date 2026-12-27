@@ -34,3 +34,16 @@ DIB_IDB = """() => new Promise(res => { const r = indexedDB.open('lrAgendaDib');
   c.onsuccess = () => { const x = c.result; if (x) { o[x.key] = x.value; x.continue(); } else res(o); }; c.onerror = () => res(o); } })"""
 def dib_idb(pg, esperar=600):
     pg.wait_for_timeout(esperar); return pg.evaluate(DIB_IDB)
+
+def anotar(pg, tipo='i', mas=False):
+    """Ventas y gastos (26-dic-2026): abre «Agregar venta o gasto», escoge Venta (i), Gasto (g) o Ahorro (a) y, si se pide, «Más datos»."""
+    if not pg.is_visible('#fin-panel'): pg.click('#fin-agregar')
+    pg.click('[data-fin-tipo="%s"]' % tipo)
+    if mas and not pg.is_visible('#fin-extras'): pg.click('#fin-mas')
+def frase(pg, texto):
+    """Escribe una frase en «Prefiero escribirlo en una frase»."""
+    if not pg.is_visible('#fin-panel'): pg.click('#fin-agregar')
+    if not pg.is_visible('#fin-texto'): pg.click('#fin-natural summary')
+    pg.fill('#fin-texto', texto); pg.press('#fin-texto', 'Enter'); pg.wait_for_timeout(400)
+def filtros(pg):
+    if not pg.is_visible('#fin-buscar'): pg.click('#fin-buscador summary')

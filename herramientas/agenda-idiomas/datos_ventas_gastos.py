@@ -36,11 +36,11 @@ FILAS = [
  ('1 movimientos', '1 entry', '1 lançamento'),
  ('Ahorro {n#} % de lo que entró', 'Savings {n} % of what came in', 'Poupança {n} % do que entrou'),
  ('Utilidad del negocio', 'Business profit', 'Lucro do negócio'),
+ ('Ventas e ingresos: {v}', 'Sales and income: {v}', 'Vendas e receitas: {v}'),   # antes de «Ventas {v}», que también coincide
  ('Ventas {v}', 'Sales {v}', 'Vendas {v}'),
  ('Paquete para WhatsApp (1,1 MB)', 'WhatsApp pack (1.1 MB)', 'Pacote para WhatsApp (1,1 MB)'),
  ('Paquete PNG (7 MB)', 'PNG pack (7 MB)', 'Pacote PNG (7 MB)'),
  ('Todas', 'All', 'Todas'),
- ('Ventas e ingresos: {v}', 'Sales and income: {v}', 'Vendas e receitas: {v}'),
  ('Gastos: {v}', 'Expenses: {v}', 'Despesas: {v}'),
  ('Ahorro/inversión: {v}', 'Savings/investment: {v}', 'Poupança/investimento: {v}'),
  ('Te quedó: {v}', 'You made: {v}', 'Sobrou: {v}'),

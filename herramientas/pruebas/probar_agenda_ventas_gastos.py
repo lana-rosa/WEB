@@ -30,15 +30,15 @@ with sync_playwright() as p:
         T.v(n + 'un enlace a «Mis ventas del mes» abre «Ventas y gastos»', pg.evaluate("document.getElementById('fin-movimientos').classList.contains('abierta')"))
         T.v(n + 'la lista muestra las ventas con producto y cliente', 'Osito · Ana' in pg.inner_text('#fin-tabla') and 'Gorro' in pg.inner_text('#fin-tabla') and 'Lana' in pg.inner_text('#fin-tabla'), pg.inner_text('#fin-tabla')[:200])
         # formulario de venta
-        pg.select_option('#fin-t', 'i'); pg.wait_for_timeout(150); pg.select_option('#fin-c', 'Ventas'); pg.wait_for_timeout(150)
+        anotar(pg, 'i', mas=True)
         T.v(n + 'al elegir Venta salen producto, cliente y costo de materiales', pg.is_visible('#fin-p') and pg.is_visible('#fin-cl') and pg.is_visible('#fin-cm'))
-        pg.select_option('#fin-t', 'g'); pg.wait_for_timeout(150); T.v(n + 'con un gasto esos campos se esconden', not pg.is_visible('#fin-p'))
-        pg.select_option('#fin-t', 'i'); pg.wait_for_timeout(150); pg.select_option('#fin-c', 'Ventas')
+        anotar(pg, 'g'); T.v(n + 'con un gasto esos campos se esconden', not pg.is_visible('#fin-p'))
+        anotar(pg, 'i')
         pg.fill('#fin-p', 'Llavero'); pg.fill('#fin-cl', 'Marta'); pg.fill('#fin-cm', '3000'); pg.fill('#fin-v', '12000'); pg.click('#fin-guardar'); pg.wait_for_timeout(500)
         mv = [x for x in (dato(pg).get('_fin') or {}).get('movs', []) if x.get('p') == 'Llavero']
         T.v(n + 'una venta nueva se guarda con producto, cliente, costo y valor', len(mv) == 1 and mv[0]['cl'] == 'Marta' and mv[0]['cm'] == 3000 and mv[0]['v'] == 12000 and mv[0]['c'] == 'Ventas', mv)
         T.v(n + 'aparece en la lista y suma al total', 'Llavero · Marta' in pg.inner_text('#fin-tabla') and '137.000' in pg.inner_text('#fin-totales'), pg.inner_text('#fin-totales'))
-        pg.fill('#fin-texto', 'vendí un osito por 85 mil'); pg.press('#fin-texto', 'Enter'); pg.wait_for_timeout(500)
+        frase(pg, 'vendí un osito por 85 mil')
         mv = [x for x in (dato(pg).get('_fin') or {}).get('movs', []) if x.get('p') == 'osito']
         T.v(n + '«vendí un osito por 85 mil» queda como venta de «osito»', len(mv) == 1 and mv[0]['v'] == 85000, mv)
         # el informe y el historial usan lo nuevo
@@ -65,16 +65,16 @@ with sync_playwright() as p:
     inf = pg.evaluate("(()=>{const x=window.lrInforme.datos(%d,%d);return [x.ingresos,x.gastos]})()" % (hoy.year, hoy.month)); T.v('el informe del mes solo trae el negocio', inf == [85000, 20000], inf)
     pg.evaluate("window.lrIrAHoja('fin-movimientos')"); pg.wait_for_timeout(500)
     T.v('la lista empieza en «Mi negocio» (no muestra el mercado personal)', 'Mercado' not in pg.inner_text('#fin-tabla') and 'Bolsas' in pg.inner_text('#fin-tabla'))
-    pg.select_option('#fin-fil-neg', 'p'); pg.wait_for_timeout(300)
+    filtros(pg); pg.select_option('#fin-fil-neg', 'p'); pg.wait_for_timeout(300)
     T.v('al elegir «Personal» sale el mercado con su marca «Personal»', 'Mercado' in pg.inner_text('#fin-tabla') and pg.locator('#fin-tabla .fin-personal').count() == 1 and 'Bolsas' not in pg.inner_text('#fin-tabla'), pg.inner_text('#fin-tabla')[:120])
-    pg.select_option('#fin-de', 'p'); pg.select_option('#fin-t', 'g'); pg.wait_for_timeout(200)
+    anotar(pg, 'g', mas=True); pg.select_option('#fin-de', 'p')
     cats = pg.evaluate("[...document.querySelectorAll('#fin-c option')].map(o => o.value)")
     T.v('con «De: Personal» las categorías son las personales y no salen los campos de venta', 'Vivienda' in cats and 'Mercado' in cats and 'Empaques' not in cats and not pg.is_visible('#fin-p'), cats)
     pg.select_option('#fin-c', 'Salud'); pg.fill('#fin-d', 'Droguería'); pg.fill('#fin-v', '45000'); pg.click('#fin-guardar'); pg.wait_for_timeout(500)
     mv = [x for x in (dato(pg).get('_fin') or {}).get('movs', []) if x.get('d') == 'Droguería']
     T.v('un gasto personal nuevo se guarda con neg = falso y deja la lista en «Personal»', len(mv) == 1 and mv[0].get('neg') is False and mv[0]['c'] == 'Salud' and pg.input_value('#fin-fil-neg') == 'p', mv)
     t = pg.evaluate("window.lrDinero.totalesMes(%d,%d).gastos" % (hoy.year, hoy.month)); T.v('y sigue sin tocar los gastos del negocio (20.000)', t == 20000, t)
-    pg.select_option('#fin-fil-neg', 'n'); pg.fill('#fin-texto', 'gasté 120 mil en mercado personal'); pg.press('#fin-texto', 'Enter'); pg.wait_for_timeout(500)
+    pg.select_option('#fin-fil-neg', 'n'); frase(pg, 'gasté 120 mil en mercado personal')
     mv = [x for x in (dato(pg).get('_fin') or {}).get('movs', []) if x.get('v') == 120000]
     T.v('«gasté 120 mil en mercado personal» queda como gasto personal de Mercado', len(mv) == 1 and mv[0].get('neg') is False and mv[0]['c'] == 'Mercado' and mv[0]['t'] == 'g', mv)
     pg.select_option('#fin-fil-neg', ''); pg.wait_for_timeout(300)
