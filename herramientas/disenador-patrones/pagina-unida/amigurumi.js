@@ -155,7 +155,7 @@
   tmp.width = tmp.height = LADO;
   function partes(f) { // capas que se piden: el muñeco y, si es persona, su cabello. z: cuántas hojas de datos trae cada una
     if (f.clase === 'mascota') return [{ k: f.animal, z: 1 }];
-    var m = MUN[f.muneco]; return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + (m.trenzas && f.peinado === 'trenzas' ? '-' + m.id : ''), z: 1 }];
+    var m = MUN[f.muneco]; return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + ((m.aparte || []).indexOf(f.peinado) >= 0 ? '-' + m.id : ''), z: 1 }];
   }
   function imagen(src) { return new Promise(function (ok, mal) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = mal; i.src = BASE + src + V; }); }
   function giro(p) { // pide primero la hoja 0 (nueve lados) y después las demás, para que se vea rápido
