@@ -171,7 +171,7 @@
     if (f.clase === 'mascota') return [{ k: f.animal, z: 1 }];
     var m = MUN[f.muneco], ap = m.ropa && (m.apoyo[f.tam] || {})[f.peinado];
     if (m.ropa) return [{ k: m.id + '-' + f.tam, z: Math.ceil((m.zonas.length + 1) / 3), p: 1 }, { k: 'pelo' + f.tam + '-' + f.peinado + (ap ? '-' + ap : ''), z: 1, p: 1 }]; // p: puede venir empacado
-    return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + (m.trenzas && f.peinado === 'trenzas' ? '-' + m.id : ''), z: 1 }];
+    return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + ((m.aparte || []).indexOf(f.peinado) >= 0 ? '-' + m.id : ''), z: 1 }];
   }
   function imagen(src) { return new Promise(function (ok, mal) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = mal; i.src = BASE + src + V; }); }
   var PAQ = {}, PEDIDOS = {}; window.LRCapa = function (k, hojas) { Object.keys(hojas).forEach(function (h) { PAQ[k + '-' + h] = hojas[h]; }); }; // paquetes de empacar.js: a trae la hoja 0 y b las otras tres
