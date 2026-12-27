@@ -1,5 +1,6 @@
 /* Muñecas de «Tu amigurumi en 3D»: escoge una plantilla (patrón propio sobre el cuerpo base) y un cabello, y arma el 3D desde esas cuentas.
    Las plantillas salen solas de plantillas-lr.js; aquí solo se suman las tres ropas del cuerpo base y la cabezona.
+   MODELOS: hombres y mujeres en 10, 13, 15 y 20 cm, con la misma forma que PLANTILLAS y además gen ('h' o 'm').
    PLANTILLAS: [{ id, t, tam, pelo, colorPelo, sin, zonas: [[clave, nombre, hilo de inicio]] }]   PELOS: { clave: nombre }
    piezas({ plantilla, peinado, alto, pelo, zonas: { clave: id de hilo } }, hex) -> piezas para LRVisor3D / LRHilo3D. hex(id) da el color.
    Navegador: window.LRMuneco; node: module.exports. */
@@ -16,7 +17,19 @@
   }).concat(Object.keys(PL.LISTA).map(function (k) {
     var d = PL.LISTA[k]; return { id: k, t: d.t, tam: [15], pelo: d.arma.pelo, colorPelo: d.h[1], sin: d.arma.sin, zonas: [['piel', 'Piel', d.h[0]]].concat(Object.keys(d.arma.zonas).map(function (n) { return [n, d.arma.zonas[n], n]; })) };
   }), [{ id: 'cabezona', t: 'Cabezona', tam: [11], pelo: 'monitos', colorPelo: 'café', sin: [], zonas: [['piel', 'Piel', 'piel claro'], ['vestido', 'Vestido', 'fucsia oscuro'], ['medias', 'Medias', 'blanco'], ['zapatos', 'Zapatos', 'lila']] }]);
-  function busca(id) { return PLANTILLAS.filter(function (p) { return p.id === id; })[0]; }
+  // Hombres y mujeres con cuentas propias en 10, 13, 15 y 20 cm (persona-lr.js). gen: cara de hombre o de mujer; la barba es una zona más de la cabeza
+  var RECOGIDOS = ['mono', 'monitos', 'coletas', 'trenza', 'trenzas'];
+  var MODELOS = [
+    ['m', 'vestido', 'Vestido', 'melena', 'café', { camisa: ['Vestido', 'rosa'] }, 'blanco'], ['m', 'falda', 'Blusa y falda', 'largo', 'café caramelo', { camisa: ['Blusa', 'blanco'], abajo: ['Falda', 'fucsia oscuro'] }, 'negro'],
+    ['m', 'pantalon', 'Blusa y pantalón', 'cola', 'negro', { camisa: ['Blusa', 'lila'], abajo: ['Pantalón', 'azul índigo'] }, 'blanco'], ['m', 'abrigo', 'Abrigo largo', 'lado', 'café', { camisa: ['Blusa', 'blanco'], abajo: ['Pantalón', 'gris claro'], abrigo: ['Abrigo', 'rosa antiguo'] }, 'café'],
+    ['m', 'largo', 'Vestido largo', 'mono', 'café', { camisa: ['Vestido', 'blanco'], lazo: ['Lazo', 'rosa'] }, 'blanco'],
+    ['h', 'pantalon', 'Camiseta y pantalón', 'corto', 'negro', { camisa: ['Camiseta', 'turquesa azulado'], abajo: ['Pantalón', 'azul índigo'] }, 'blanco'], ['h', 'camisa', 'Camisa de botones', 'corto', 'café', { camisa: ['Camisa', 'celeste claro'], abajo: ['Pantalón', 'camel'] }, 'café'],
+    ['h', 'bermuda', 'Camiseta y pantaloneta', 'corto', 'café caramelo', { camisa: ['Camiseta', 'amarillo'], abajo: ['Pantaloneta', 'verde oscuro'] }, 'blanco'], ['h', 'saco', 'Chaqueta', 'corto', 'negro', { camisa: ['Camiseta', 'blanco'], abajo: ['Pantalón', 'gris claro'], abrigo: ['Chaqueta', 'azul índigo'] }, 'café'],
+    ['h', 'traje', 'Traje con corbatín', 'corto', 'café', { camisa: ['Camisa', 'blanco'], abajo: ['Pantalón', 'negro'], abrigo: ['Saco', 'negro'], lazo: ['Corbatín', 'vino rojizo'] }, 'negro']
+  ].map(function (c) {
+    return { id: c[0] + '-' + c[1], gen: c[0], t: c[2], ropa: c[1], tam: [10, 13, 15, 20], pelo: c[3], colorPelo: c[4], sin: c[0] === 'h' ? RECOGIDOS : [], zonas: [['piel', 'Piel', 'piel claro']].concat(Object.keys(c[5]).map(function (z) { return [z].concat(c[5][z]); }), [['zapatos', 'Zapatos', c[6]]], c[0] === 'h' ? [['barba', 'Barba', 'piel claro']] : []) };
+  });
+  function busca(id) { return PLANTILLAS.concat(MODELOS).filter(function (p) { return p.id === id; })[0]; }
   // ojos, cejas, pestañas, nariz, rubor y gafas de la muñeca (igual que caraDe del diseñador, solo los tipos que usan estas plantillas)
   function cara(c, res) {
     var n = (res.vueltas[Math.round(c.v) - 1] || { n: 1 }).n, d = [], v = c.v, s = c.sep / 2 / n, mm = c.mm, h = mm / 10 / (4 / MUESTRA.v4), an = mm / 10 / (4 / MUESTRA.pb4) / n, el = c.tipo === 'muneco';
@@ -50,7 +63,7 @@
   }
   function piezas(o, hex) {
     var pl = busca(o.plantilla) || PLANTILLAS[0], pelo = PE.PELOS[o.peinado] && pl.sin.indexOf(o.peinado) < 0 ? o.peinado : pl.pelo, z = o.zonas;
-    var persona = function (ropa, alto) { return PE.crear({ pelo: pelo, ropa: ropa, alto: alto, hilos: { piel: z.piel, pelo: o.pelo, camisa: z.camisa || z.piel, abajo: z.abajo || z.piel, zapatos: z.zapatos || z.piel } }, X); };
+    var persona = function (ropa, alto) { return PE.crear({ pelo: pelo, ropa: ropa, alto: alto, gen: pl.gen, barba: !!z.barba, hilos: { piel: z.piel, pelo: o.pelo, camisa: z.camisa || z.piel, abajo: z.abajo || z.piel, zapatos: z.zapatos || z.piel, abrigo: z.abrigo || z.piel, lazo: z.lazo || z.piel, barba: z.barba } }, X); };
     if (pl.ropa) return geometria(persona(pl.ropa, o.alto), hex);
     if (pl.id !== 'cabezona') { var cambios = {}; pl.zonas.forEach(function (x) { cambios[x[2]] = z[x[0]]; }); return geometria(PL.crear(pl.id, X, function (n) { return n; }, { pelo: pelo, hiloPelo: o.pelo, cambios: cambios }), hex); }
     var L = CB.armar({ PIEL: hex(z.piel), VESTIDO: hex(z.vestido), MEDIAS: hex(z.medias), ZAPATOS: hex(z.zapatos), CABELLO: hex(o.pelo) }).lista;
@@ -62,6 +75,6 @@
     }
     return [{ key: 'cabezona', papel: 'armada', caras: L }];
   }
-  var api = { PLANTILLAS: PLANTILLAS, PELOS: PE.PELOS, busca: busca, piezas: piezas };
+  var api = { PLANTILLAS: PLANTILLAS, MODELOS: MODELOS, PELOS: PE.PELOS, busca: busca, piezas: piezas };
   if (nodo) module.exports = api; else raiz.LRMuneco = api;
 })(typeof window !== 'undefined' ? window : globalThis);
