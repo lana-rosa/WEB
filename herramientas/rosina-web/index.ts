@@ -2,7 +2,7 @@
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
 // v100 (27-dic-2026; pedido de Jennifer; la página ya está publicada; falta desplegar): GUIA_AGENDA: en el celular «Ayuda» está en la barra de abajo.
-// v99 (26-dic-2026; pedido de Jennifer; la página ya está publicada; falta desplegar): GUIA_AGENDA: «Ventas y gastos» más sencilla (Agregar venta o gasto, Venta/Gasto/Ahorro, Más datos, Listo, filtros plegados).
+// v99 (26-dic-2026; pedido de Jennifer; Desplegada el 27-dic-2026): GUIA_AGENDA: «Ventas y gastos» más sencilla (Agregar venta o gasto, Venta/Gasto/Ahorro, Más datos, Listo, filtros plegados).
 // v98 (26-dic-2026; pedido de Jennifer; Desplegada el 26-dic-2026): GUIA_AGENDA: «Proyectos» y «Seguir un proyecto» abren la lista «Por tejer»; la Ficha de proyecto queda en la pestaña de al lado.
 // v97 (26-dic-2026; pedido de Jennifer; Desplegada el 26-dic-2026): GUIA_AGENDA con Proyectos por tejer sencilla («Agregar proyecto» arriba, cuatro casillas, «Más datos», «Listo» y «Terminados»).
 // v96 (26-dic-2026; pedido de Jennifer; Desplegada el 26-dic-2026): GUIA_AGENDA con Mis clientas sencilla («Agregar clienta» arriba, nombre y WhatsApp, «Más datos» y «Listo»).
