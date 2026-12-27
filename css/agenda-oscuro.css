@@ -1125,6 +1125,8 @@ html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico textarea:f
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico select:focus { outline: 3px solid #ED97C0; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-mas-que { color: #CAC5CD; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-fin .ficha-borrar { background: none; border: 0; color: #ECA8A4; }
+html[data-modo="oscuro"] #agenda #inv-resumen { background: none; }
+html[data-modo="oscuro"] #agenda .iv-dentro { background: #331421; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .hojas-pasos .paso-sig { background: none; border-color: transparent; color: #F1ABCC; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .hojas-pasos .paso-sig small { color: #CAC5CD; }
 }

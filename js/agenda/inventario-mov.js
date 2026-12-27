@@ -66,6 +66,7 @@
       var k = +tr.getAttribute('data-fila'), nom = nombre(k), td = tr.querySelector('td.iv-mov');
       if (!nom) { if (td) td.remove(); return; }
       if (!td) { td = el('td', 'iv-mov no-imprimir'); td.setAttribute('data-col', 'movimientos'); var acc = tr.querySelector('td.celda-cal') || tr.querySelector('td.ficha-acciones'); tr.insertBefore(td, acc); }
+      td.classList.toggle('iv-pedido', !!sugerido);   // al venir de un proyecto terminado se ve sin abrir «Más datos»
       var ac = document.activeElement; if (ac && ac.tagName === 'INPUT' && td.contains(ac)) return;   // no se rehace mientras la persona escribe
       td.textContent = '';
       td.appendChild(el('p', 'iv-mov-t', 'Compré o usé ovillos'));
@@ -110,7 +111,7 @@
       if (aviso) return;
       var cuerpo = tr.querySelector('td.ficha-acciones') || tr.lastElementChild;
       var b = el('button', 'boton-secundario boton-chico iv-proy no-imprimir', '🧶 ¿Gastaste lana en este proyecto?'); b.type = 'button';
-      b.addEventListener('click', function () { sugerido = nom.trim().slice(0, 60); if (window.lrIrAHoja) window.lrIrAHoja('inventario-lanas'); setTimeout(pintarFichas, 200); });
+      b.addEventListener('click', function () { sugerido = nom.trim().slice(0, 60); if (window.lrIrAHoja) window.lrIrAHoja('inventario-lanas'); setTimeout(function () { pintarFichas(); var a = hoja.querySelector('.pd-aviso'); if (a) a.textContent = 'Toca la lana que gastaste y anota cuántos ovillos usaste.'; }, 200); });
       (cuerpo.parentNode === tr ? tr : cuerpo).insertBefore(b, cuerpo.parentNode === tr ? cuerpo : cuerpo.firstChild);
     });
   }
