@@ -377,7 +377,7 @@ Detalle en `herramientas/marketing-agenda/ESTRATEGIA-TEJER-PARA-VENDER.md`, `her
 
 - [x] (25-dic-2026) WhatsApp sin emojis: en el WhatsApp de computador los emojis salían como «�»; se quitaron de los mensajes de Rosina (chat, regalar, crear, pieza, botón de Universo), paletas, calculadoras y agenda (Mercería, recursos, informe). Verificado con un script: ningún enlace `wa.me?text=` conserva emoji; sintaxis de los JS correcta. Publicado (#1126). Falta que Jennifer lo pruebe en WhatsApp de computador.
 Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranque en `herramientas/memoria/agenda-casa-y-rosina.md`, al final).
-- [ ] **Guía de Rosina v100 (27-dic, chat de diseño):** en el celular «Ayuda» está en la barra de abajo. Escrita en el repositorio; desplegar solo cuando la página esté publicada (espera el sí de Jennifer).
+- [ ] **Guía de Rosina v100 (27-dic, chat de diseño):** en el celular «Ayuda» está en la barra de abajo. Escrita en el repositorio; la página ya está publicada (27-dic): se puede desplegar.
 - [ ] **Guía de Rosina v99 (26-dic, chat de diseño):** «Ventas y gastos» más sencilla; escrita en el repositorio. La página ya está publicada (27-dic): se puede desplegar. Revisar también inglés y portugués provisionales de `datos_ventas_sencillo.py`.
 - [ ] **Guía de Rosina v98 (26-dic, chat de diseño):** «Proyectos» y «Seguir un proyecto» abren la lista «Por tejer»; ya escrita en el repositorio. Ya está publicado (26-dic): se puede desplegar.
 - [ ] **Guía de Rosina v97 (26-dic, chat de diseño):** Proyectos por tejer sencilla; ya escrita en el repositorio. La hoja ya está publicada (26-dic): se puede desplegar. Revisar EN/PT nuevos de `datos_pedido_sencillo.py`.
