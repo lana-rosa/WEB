@@ -1102,28 +1102,63 @@ const visor = window.LRVista3D.crear($('lienzo'));
 // ---------- Mis diseños: la biblioteca (se guarda en este aparato y en la cuenta) ----------
 const CLAVE_B = 'lrBiblioteca';
 let BIB = {}; try { BIB = JSON.parse(localStorage.getItem(CLAVE_B)) || {}; } catch (e) { BIB = {}; }
-const guardaBib = () => { try { localStorage.setItem(CLAVE_B, JSON.stringify(BIB)); return true; } catch (e) { return false; } };
+// Las miniaturas van aparte de los diseños (pesan más que ellos): en este aparato, en IndexedDB; en la cuenta, en lists/minis.
+// Cada diseño solo lleva miniV, la hora de su miniatura: si es más nueva que la de aquí, se trae. Si no hay IndexedDB, siguen dentro de la biblioteca.
+const MINIS = {}, miniSucias = new Set(), miniPedidas = new Set(); let bdMinis = null, nubeMinis = null;
+const miniDe = k => MINIS[k] && /^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(MINIS[k].m || '') ? MINIS[k].m : '';
+const conMinis = () => Object.fromEntries(Object.entries(BIB).map(([k, v]) => [k, MINIS[k] && !v.borrado ? Object.assign({}, v, {mini: MINIS[k].m}) : v]));
+const guardaBib = () => { try { localStorage.setItem(CLAVE_B, JSON.stringify(bdMinis ? BIB : conMinis())); return true; } catch (e) { if (!bdMinis) try { localStorage.setItem(CLAVE_B, JSON.stringify(BIB)); return true; } catch (x) {} return false; } };
+function guardaMini(k) { if (bdMinis && MINIS[k]) try { bdMinis.transaction('minis', 'readwrite').objectStore('minis').put(MINIS[k], k); } catch (e) {} }
+function sacaMini(k, v) { // diseño guardado como antes, con la miniatura adentro: la pasa a su lugar
+  if (!v || !('mini' in v)) return v; const m = v.mini; delete v.mini; if (!m) return v;
+  v.miniV = v.miniV || v.actualizado || 1; if (!MINIS[k] || MINIS[k].v < v.miniV) { MINIS[k] = {m, v: v.miniV}; guardaMini(k); } miniSucias.add(k); return v;
+}
+Object.keys(BIB).forEach(k => sacaMini(k, BIB[k]));
+const minisListas = new Promise(ok => {
+  setTimeout(ok, 4000); let q; try { q = indexedDB.open('lrMinis', 1); } catch (e) { ok(); return; }
+  q.onupgradeneeded = () => q.result.createObjectStore('minis'); q.onerror = q.onblocked = () => ok();
+  q.onsuccess = () => { try {
+    const t = q.result.transaction('minis', 'readwrite'), a = t.objectStore('minis'), c = a.openCursor();
+    c.onsuccess = () => { const x = c.result; if (x) { const y = x.value; if (y && y.m && (!MINIS[x.key] || MINIS[x.key].v < y.v)) MINIS[x.key] = y; x.continue(); } else Object.keys(MINIS).forEach(k => a.put(MINIS[k], k)); };
+    t.oncomplete = () => { bdMinis = q.result; guardaBib(); pintaMinis(); ok(); }; t.onerror = t.onabort = () => ok(); // solo se sacan de la biblioteca cuando ya quedaron guardadas aquí
+  } catch (e) { ok(); } };
+});
+function pintaMinis() { document.querySelectorAll('#tarjetas .tarj').forEach(t => { const m = miniDe(t.dataset.k), c = t.querySelector('.mini'), i = c.querySelector('img'); if (!m || i && i.getAttribute('src') === m) return; const n = new Image(); n.alt = ''; n.src = m; c.replaceChildren(n); }); }
+async function traeMinis() { // las que faltan o cambiaron en otro aparato
+  const f = vivos().filter(([k, v]) => (v.miniV || 0) > (MINIS[k] ? MINIS[k].v : 0) && !miniPedidas.has(k + v.miniV)).map(([k, v]) => { miniPedidas.add(k + v.miniV); return k; });
+  if (!f.length || !nubeMinis) return;
+  const pon = (k, s) => { const x = s.exists === false ? null : s.data(); if (!x || !x.m || !BIB[k] || MINIS[k] && MINIS[k].v >= x.v) return; MINIS[k] = {m: x.m, v: x.v}; guardaMini(k); };
+  try {
+    if (f.length > 8) { const s = await nubeMinis.get(); s.docs.forEach(d => { if (f.includes(d.id)) pon(d.id, d); }); }
+    else for (const k of f) pon(k, await nubeMinis.doc(k).get());
+  } catch (e) { f.forEach(k => miniPedidas.delete(k + (BIB[k] || {}).miniV)); }
+  if (!bdMinis) guardaBib(); pintaMinis();
+}
 const sucios = new Set(); let enviando = false, tMini = null, abierta = null;
 function vacio() { const m = E && E.muestra || {pb4: 10, v4: 10}; return {muestra: {pb4: m.pb4, v4: m.v4}, linea: E && E.linea || LINEA0, piezas: [], activa: 0, progreso: {}, modo: 'libre', disenoId: 'd-' + nuevaId(), titulo: ''}; }
 function anotar() { // pasa el diseño abierto a la biblioteca
   if (!E.disenoId) E.disenoId = 'd-' + nuevaId();
   const v = BIB[E.disenoId] || {}, tipo = E.traduccion ? 'Traducción' : E.subida ? 'Patrón propio' : enDino() ? 'Dinosaurio' : enPersona() ? 'Persona' : enPlantilla() ? 'Animal' : '';
-  BIB[E.disenoId] = {titulo: E.titulo || '', nota: v.nota || '', mini: v.mini || '', actualizado: E.actualizado, dice: tipo || E.piezas.length + (E.piezas.length === 1 ? ' pieza' : ' piezas'), datos: JSON.stringify(E)};
+  BIB[E.disenoId] = {titulo: E.titulo || '', nota: v.nota || '', miniV: v.miniV || 0, actualizado: E.actualizado, dice: tipo || E.piezas.length + (E.piezas.length === 1 ? ' pieza' : ' piezas'), datos: JSON.stringify(E)};
   sucios.add(E.disenoId); guardaBib(); clearTimeout(tMini); tMini = setTimeout(miniatura, 900);
 }
 function miniatura(otraVez) {
   const v = BIB[E.disenoId]; if (!v || v.borrado || document.body.classList.contains('casa') && !otraVez) return;
-  if (peli || (modo === 'pieza' && v.mini && E.piezas.length > 1 && !v.miniPieza)) return; // la del muñeco armado vale más que la de una pieza
+  if (peli || (modo === 'pieza' && v.miniV && E.piezas.length > 1 && !v.miniPieza)) return; // la del muñeco armado vale más que la de una pieza
   const c = $('lienzo').parentNode.querySelector('canvas.lienzo:not([hidden])'); if (!c || !c.width || !c.clientWidth) return;
   const L = 300, o = document.createElement('canvas'), k = Math.min(c.width, c.height); o.width = o.height = L;
   o.getContext('2d').drawImage(c, (c.width - k) / 2, (c.height - k) / 2, k, k, 0, 0, L, L);
   let m; try { m = o.toDataURL('image/webp', 0.8); } catch (e) { return; }
-  if (m.length > 150000 || m === v.mini) return;
-  v.mini = m; v.miniPieza = modo === 'pieza' && E.piezas.length > 1; sucios.add(E.disenoId); guardaBib(); subir();
+  if (m.length > 150000 || m === miniDe(E.disenoId)) return;
+  v.miniV = Date.now(); MINIS[E.disenoId] = {m, v: v.miniV}; miniSucias.add(E.disenoId); guardaMini(E.disenoId); pintaMinis(); v.miniPieza = modo === 'pieza' && E.piezas.length > 1; sucios.add(E.disenoId); guardaBib(); subir();
+}
+async function subeMini(k) { // va antes que su diseño, para que otro aparato la encuentre
+  if (!miniSucias.has(k) || !MINIS[k] || BIB[k].borrado) return; miniSucias.delete(k);
+  try { await nubeMinis.doc(k).set({m: MINIS[k].m, v: MINIS[k].v}); } catch (e) { miniSucias.add(k); throw e; }
 }
 async function enviar() { // una por una, solo las que cambiaron
   if (!nubeLista || enviando) return; enviando = true; let mal = false;
-  while (sucios.size && !mal) { const k = sucios.values().next().value; sucios.delete(k); try { await nube.doc(k).set(JSON.parse(JSON.stringify(BIB[k]))); } catch (e) { sucios.add(k); mal = true; } }
+  while (sucios.size && !mal) { const k = sucios.values().next().value; sucios.delete(k); try { await subeMini(k); await nube.doc(k).set(JSON.parse(JSON.stringify(BIB[k]))); } catch (e) { sucios.add(k); mal = true; } }
   enviando = false; estadoNube(mal ? 'error' : 'ok');
 }
 const hace = t => { const m = Math.round((Date.now() - t) / 60000); return !t ? '' : m < 2 ? 'ahora' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : m < 2880 ? 'ayer' : m < 43200 ? `hace ${Math.round(m / 1440)} días` : new Date(t).toLocaleDateString('es-CO'); };
@@ -1133,7 +1168,7 @@ function casa() {
   const q = $('h-buscar').value.trim().toLowerCase(), l = vivos(), f = l.filter(([, v]) => !q || (nombreDe(v) + ' ' + (v.nota || '')).toLowerCase().includes(q));
   $('h-buscar').hidden = l.length < 5; $('h-cuantos').textContent = l.length ? `${l.length} ${l.length === 1 ? 'guardado' : 'guardados'}` : 'Aún no hay diseños';
   $('h-seguir').hidden = !l.length; if (l.length) $('h-seguir').textContent = 'Seguir con ' + nombreDe(l[0][1]);
-  $('tarjetas').innerHTML = f.map(([k, v]) => `<article class="tarj" data-k="${esc(k)}"><button type="button" class="abre" data-abre="${esc(k)}"><span class="mini">${/^data:image\/(webp|png|jpeg);base64,[\w+/=]+$/.test(v.mini || '') ? `<img alt="" src="${v.mini}">` : 'Sin vista todavía'}</span><b>${esc(nombreDe(v))}</b><small>${esc(v.dice || '')} · ${hace(v.actualizado)}</small>${v.nota ? `<small>${esc(v.nota)}</small>` : '<small>&nbsp;</small>'}</button>
+  $('tarjetas').innerHTML = f.map(([k, v]) => `<article class="tarj" data-k="${esc(k)}"><button type="button" class="abre" data-abre="${esc(k)}"><span class="mini">${miniDe(k) ? `<img alt="" src="${miniDe(k)}">` : 'Sin vista todavía'}</span><b>${esc(nombreDe(v))}</b><small>${esc(v.dice || '')} · ${hace(v.actualizado)}</small>${v.nota ? `<small>${esc(v.nota)}</small>` : '<small>&nbsp;</small>'}</button>
     <button type="button" class="mas" data-mas="${esc(k)}" aria-label="Más opciones de ${esc(nombreDe(v))}" aria-expanded="${abierta === k}">⋯</button>
     ${abierta === k ? `<div class="acciones"><label>Nombre<input data-nom="${esc(k)}" maxlength="60" value="${esc(v.titulo || '')}"></label><label>Nota<input data-nota="${esc(k)}" maxlength="120" value="${esc(v.nota || '')}" placeholder="De quién es, para quién va…"></label><button type="button" class="sec min" data-copia="${esc(k)}">Hacer una copia</button><button type="button" class="sec min" data-fuera="${esc(k)}">Borrar</button></div>` : ''}</article>`).join('')
     || (q ? '<p class="vacia">Ningún diseño tiene ese nombre.</p>' : '<p class="vacia">Toca «Nuevo diseño» para empezar. Aquí irán quedando tus muñecos.</p>');
@@ -1162,7 +1197,7 @@ $('casa').addEventListener('click', e => {
   else if (t.id === 'h-seguir') { const l = vivos()[0]; if (l) abrirDiseno(l[0]); }
   else if (d.abre) abrirDiseno(d.abre);
   else if (d.mas) { abierta = abierta === d.mas ? null : d.mas; casa(); }
-  else if (d.copia) { const v = BIB[d.copia], k = 'd-' + nuevaId(); BIB[k] = Object.assign({}, v, {titulo: nombreDe(v) + ' (copia)', actualizado: Date.now(), datos: conFichaDe(v.datos, d.copia)}); sucios.add(k); guardaBib(); subir(); abierta = null; casa(); }
+  else if (d.copia) { const v = BIB[d.copia], k = 'd-' + nuevaId(); BIB[k] = Object.assign({}, v, {titulo: nombreDe(v) + ' (copia)', actualizado: Date.now(), datos: conFichaDe(v.datos, d.copia), miniV: MINIS[d.copia] ? MINIS[d.copia].v : 0}); if (MINIS[d.copia]) { MINIS[k] = Object.assign({}, MINIS[d.copia]); miniSucias.add(k); guardaMini(k); } sucios.add(k); guardaBib(); subir(); abierta = null; casa(); }
   else if (d.fuera) { const k = d.fuera, v = BIB[k]; BIB[k] = {borrado: true, titulo: v.titulo, actualizado: Date.now()}; sucios.add(k); guardaBib(); subir(); abierta = null; casa(); aviso(`Borraste «${nombreDe(v)}».`, () => { BIB[k] = Object.assign({}, v, {actualizado: Date.now()}); sucios.add(k); guardaBib(); subir(); casa(); }); }
 });
 $('casa').addEventListener('change', e => { const d = e.target.dataset; if (d.nom) cambiaFicha(d.nom, {titulo: e.target.value.trim()}); else if (d.nota) cambiaFicha(d.nota, {nota: e.target.value.trim()}); else return; setTimeout(casa, 250); });
@@ -1628,7 +1663,7 @@ document.addEventListener('click', e => {
     const [db, user] = await Promise.all([window.claude?.use?.('db'), window.claude?.use?.('user')]);
     const uid = db && user ? await user.id() : null;
     if (!uid) { estadoNube('local'); return; }
-    nube = db.collection('data/users/' + uid); nubeFichas = db.collection('data/users/' + uid + '/lists/fichas');
+    nube = db.collection('data/users/' + uid); nubeFichas = db.collection('data/users/' + uid + '/lists/fichas'); nubeMinis = db.collection('data/users/' + uid + '/lists/minis'); await minisListas;
     const espera = setTimeout(() => { if (!nubeLista) estadoNube('local'); }, 10000);
     nube.onSnapshot(snap => {
       if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
@@ -1640,17 +1675,17 @@ document.addEventListener('click', e => {
         if (d.id === 'disenador') { // lo guardado antes de tener biblioteca pasa a ser un diseño más
           if (primera && !ya['d-antes'] && r && Array.isArray(r.piezas) && (!BIB['d-antes'] || (r.actualizado || 0) > (BIB['d-antes'].actualizado || 0)) && !snap.docs.some(x => x.id === 'd-antes')) {
             const q = JSON.parse(JSON.stringify(r)); q.disenoId = 'd-antes'; q.titulo = 'Mis piezas de antes';
-            BIB['d-antes'] = {titulo: q.titulo, nota: '', mini: '', actualizado: r.actualizado || 1, dice: q.piezas.length + ' piezas', datos: JSON.stringify(q)}; cambio = true; if (E.disenoId === 'd-antes') elMio = true;
+            BIB['d-antes'] = {titulo: q.titulo, nota: '', actualizado: r.actualizado || 1, dice: q.piezas.length + ' piezas', datos: JSON.stringify(q)}; cambio = true; if (E.disenoId === 'd-antes') elMio = true;
           }
           return;
         }
         if (!/^d-/.test(d.id) || !r) return; ya[d.id] = r.actualizado || 0;
-        const l = BIB[d.id]; if (l && (l.actualizado || 0) >= ya[d.id]) return;
-        BIB[d.id] = JSON.parse(JSON.stringify(r)); sucios.delete(d.id); cambio = true; if (d.id === E.disenoId) elMio = true;
+        const l = BIB[d.id]; if (l && (l.actualizado || 0) >= ya[d.id]) { if ((r.miniV || 0) > (l.miniV || 0)) { l.miniV = r.miniV; cambio = true; } return; }
+        BIB[d.id] = sacaMini(d.id, JSON.parse(JSON.stringify(r))); sucios.delete(d.id); cambio = true; if (d.id === E.disenoId) elMio = true;
       });
       nubeLista = true; lleganMuestras(misMuestras);
       if (primera) Object.keys(BIB).forEach(k => { if (!(k in ya) || (BIB[k].actualizado || 0) > ya[k]) sucios.add(k); });
-      if (cambio) guardaBib();
+      if (cambio) guardaBib(); traeMinis();
       if (document.body.classList.contains('casa')) { if (cambio && !(document.activeElement && document.activeElement.closest('.acciones'))) casa(); }
       else if (elMio) { if (BIB[E.disenoId].borrado || !BIB[E.disenoId].datos) irCasa(); else abrirDiseno(E.disenoId); }
       if (sucios.size) subir(); else estadoNube('ok');
