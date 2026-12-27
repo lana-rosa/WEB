@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v103 (27-dic-2026; pedido de Jennifer; SIN PUBLICAR la página, no desplegar antes): GUIA_AGENDA: Mis agujas más sencilla (medidas arriba con su cuenta, fechas tras un botón).
+// v103 (27-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Mis agujas más sencilla (medidas arriba con su cuenta, fechas tras un botón).
 // v102 (27-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Lista de compras más sencilla (cuadrito para marcar desde la lista, «Ya comprado» plegado, tres casillas).
 // v101 (27-dic-2026; pedido de Jennifer; Desplegada el 27-dic-2026): GUIA_AGENDA: Inventario de lanas más sencillo (tres casillas, «Más datos», «Listo» y resumen debajo de la lista).
 // v100 (27-dic-2026; pedido de Jennifer; Desplegada el 27-dic-2026): GUIA_AGENDA: en el celular «Ayuda» está en la barra de abajo.
