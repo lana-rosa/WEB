@@ -1127,6 +1127,7 @@ html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-mas-que { color: #CAC5CD; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-fin .ficha-borrar { background: none; border: 0; color: #ECA8A4; }
 html[data-modo="oscuro"] #agenda #inv-resumen { background: none; }
 html[data-modo="oscuro"] #agenda .iv-dentro { background: #331421; }
+html[data-modo="oscuro"] #mis-agujas .ag-pista { color: #D4CFD6; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check { background: none; border: 0; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check::before { background: #211D27; border: 2.5px solid #ED97C0; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::before { background: #C81B6D; }

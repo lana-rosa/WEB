@@ -123,7 +123,7 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 
 /* ===== Hojas sencillas: pedidos, clientas y proyectos (26-dic-2026, parte 4; js/agenda/hojas-sencillas.js; «:not(#x)» solo da peso a la regla). Solo en pantalla: impreso sale todo ===== */
 @media screen {
-  .hoja-sencilla:not(#x) > header p, .hoja-sencilla:not(#x) > .aviso-alarma, .hoja-sencilla:not(#x) > .ficha-barra { display: none; }
+  .hoja-sencilla:not(#x) > header p, .hoja-sencilla:not(#x) > .aviso-alarma, .hoja-sencilla:not(#x) > .ficha-barra, .hoja-sencilla:not(#x) > .ag-fechas > .ficha-barra { display: none; }
   .hoja-sencilla:not(#x) .pd-arriba { margin: 0 0 14px; }
   .hoja-sencilla:not(#x) .pd-agregar { width: 100%; min-height: 54px; justify-content: center; font-size: 1.0625rem; }
   .hoja-sencilla:not(#x) .pd-agregar::before { content: '+'; margin-right: 8px; font-size: 1.4em; line-height: 1; }
@@ -161,6 +161,9 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   .hoja-sencilla:not(#x) .pd-listo { width: 100%; min-height: 54px; justify-content: center; font-size: 1.0625rem; }
   .hoja-sencilla:not(#x) .pd-fin .ficha-borrar { display: flex; margin: 10px auto 0; border: 0; background: none; color: #B3261E; }
   #agenda #inv-resumen { margin: 0; padding: 0; background: none; } #agenda .iv-dentro { padding: 12px 14px; border-radius: 14px; background: #FEF2F7; } #agenda .iv-dentro[hidden] { display: none; }
+  /* agujas */
+  #mis-agujas .ag-pista { margin: 0 0 12px; color: #55555B; } #mis-agujas .ag-cuenta { margin: 12px 0 0; font-weight: 700; } #mis-agujas .ag-cuenta:empty { display: none; }
+  #mis-agujas .agujas-grid label { min-height: 48px; } #mis-agujas .ag-fechas .sub-hoja { margin-top: 24px; } #mis-agujas .ag-fechas.plegada, #agenda #ag-fechas-ver[hidden] { display: none; }
   /* cuadrito para marcar desde la lista (compras) */
   .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check) { position: relative; } .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check:not([hidden])) .ficha-cab { padding-left: 66px; }
   .hoja-sencilla:not(#x) .pd-check { position: absolute; left: 6px; top: 6px; width: 54px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; } .hoja-sencilla:not(#x) .pd-check[hidden] { display: none; }
