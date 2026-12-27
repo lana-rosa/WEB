@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
+    inputs:
+      prueba:
+        description: 'Mandar un correo de prueba a contacto@'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -23,6 +28,7 @@ jobs:
       KEY: sb_publishable_2TQ_piaHlSMHa79zjmOOXg_6bEwgkKD   # llave pública de Supabase (la misma que usa la web)
       CRM_KEY: sb_publishable_LLJSOMLvvKRHFe2HwaCG0Q_ajIbeG76   # llave pública del CRM
       ALERTA_TOKEN: ${{ secrets.ALERTA_TOKEN }}
+      PRUEBA: ${{ inputs.prueba }}
     steps:
       - name: Revisar servicios
         shell: bash
@@ -37,6 +43,11 @@ jobs:
             # CRM: la respuesta esperada es «permiso denegado» (42501): la base contestó y no entregó nada.
             c=$(curl -s -o /tmp/c.txt -w '%{http_code}' -m 25 -H "apikey: $CRM_KEY" "https://wcqdkccvtywiutzknskr.supabase.co/rest/v1/clientes?select=id&limit=1") ; grep -q '"42501"' /tmp/c.txt || echo "CRM (base de datos): respondió $c"
           }
+          if [ "$PRUEBA" = "true" ]; then   # solo comprueba que el correo de aviso sale
+            c=$(curl -s -o /tmp/a.txt -w '%{http_code}' -m 25 -X POST -H 'Content-Type: application/json' -H "apikey: $KEY" -H "x-alerta-token: $ALERTA_TOKEN" -d '{"fallos":[{"nombre":"PRUEBA","detalle":"todo está bien, solo se comprueba que este correo llega"}]}' "$SB/functions/v1/avisar-caida")
+            echo "Aviso de prueba: respondió $c $(cat /tmp/a.txt)"
+            [ "$c" = "200" ] && grep -q '"ok":true' /tmp/a.txt && ! grep -q omitido /tmp/a.txt; exit
+          fi
           F1=$(revisar)
           if [ -z "$F1" ]; then echo "Todo respondió bien."; exit 0; fi
           echo "Primera revisión con fallos:"; echo "$F1"; sleep 90
