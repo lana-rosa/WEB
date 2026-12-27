@@ -1,4 +1,4 @@
--- Migración 52 · ENCENDER la encuesta (E36). 🔴 NO CORRER sin el sí de Jennifer: desde aquí salen correos a clientes.
+-- Migración 52 · ENCENDER la encuesta (E36). APLICADA el 27-dic-2026 con el sí de Jennifer. No volver a correr.
 -- Antes: (1) migración 51 aplicada, (2) encuesta.html publicada y probada, (3) la finalidad de la encuesta publicada en politicas.html.
 
 -- 1. El recibo de compra deja de pedir la reseña de Google (ahora la pide la encuesta). Conserva el resto tal como esté (incluida la migración 50).
