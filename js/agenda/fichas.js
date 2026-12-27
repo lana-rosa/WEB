@@ -13,7 +13,7 @@
   var LISTAS = {
     'tabla-pedidos': { vacio: 'Pedido nuevo', agregar: '➕ Agregar pedido', titulo: ['pedido', 'cliente'], resumen: ['entrega'], extra: 'pedido', estado: 'estado', fecha: 'entrega', cerrados: ['Entregado', 'Cancelado'], alarmas: 'entrega' },
     'tabla-lanas': { vacio: 'Lana nueva', agregar: '➕ Agregar lana o hilo', titulo: ['marca', 'color'], resumen: ['grosor'], extra: 'lana' },
-    'tabla-compras': { vacio: 'Material nuevo', agregar: '➕ Agregar material', titulo: ['material', 'color'], resumen: ['cantidad'], checks: [['comprado', 'Comprado']], cumplida: 'comprado', alFinal: true },
+    'tabla-compras': { vacio: 'Material nuevo', agregar: '➕ Agregar material', titulo: ['material', 'color'], resumen: [], extra: 'compra', cumplida: 'comprado', alFinal: true },
     'tabla-fila': { vacio: 'Proyecto nuevo', agregar: '➕ Agregar proyecto', titulo: ['proyecto', 'para'], resumen: ['fecha'], estado: 'estado', fecha: 'fecha', cerrados: ['Terminado'], alarmas: 'fecha', ultimoAvance: 'avance', checks: [['cumplido', 'Cumplido']], cumplida: 'cumplido', alFinal: true, alCumplir: { estado: 'Terminado', fecha: 'cumplidoen' } },
     'tabla-patrones': { vacio: 'Patrón nuevo', agregar: '➕ Agregar patrón', titulo: ['patron'], resumen: ['dificultad'], checks: [['guardado', 'Guardado'], ['tejido', 'Ya lo tejí']] },
     'tabla-fechas': { vacio: 'Fecha nueva', agregar: '➕ Agregar fecha', titulo: ['ocasion', 'para'], resumen: ['fecha'], checks: [['listo', 'Listo']] },
@@ -121,6 +121,11 @@
     }
     L.resumen.forEach(function (c) { var v = valor(tabla, r, c); if (v) chips.push([corto(v, 18), '']); });
     if (L.extra === 'aguja') chips = chips.concat(chipsAguja(valor(tabla, r, 'material'), valor(tabla, r, 'compra')));
+    if (L.extra === 'compra') {
+      var ca = valor(tabla, r, 'cantidad'), enInv = (N.datos()._compraInv || {})['c' + r];
+      if (ca) chips.push([/^\d+([.,]\d+)?$/.test(ca) ? 'Cantidad: ' + ca : corto(ca, 24), '']);
+      if (enInv) chips.push(['Sumado a tu inventario', 'ok']);
+    }
     if (L.extra === 'lana') chips = chips.concat(chipOvillos(valor(tabla, r, 'ovillos'), valor(tabla, r, 'minimo')));
     if (L.extra === 'pedido') {
       var sal = dinero(valor(tabla, r, 'saldo')), tot = dinero(valor(tabla, r, 'totalcompra'));

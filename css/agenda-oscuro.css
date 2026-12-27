@@ -1127,6 +1127,12 @@ html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-mas-que { color: #CAC5CD; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-fin .ficha-borrar { background: none; border: 0; color: #ECA8A4; }
 html[data-modo="oscuro"] #agenda #inv-resumen { background: none; }
 html[data-modo="oscuro"] #agenda .iv-dentro { background: #331421; }
+html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check { background: none; border: 0; }
+html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check::before { background: #211D27; border: 2.5px solid #ED97C0; }
+html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::before { background: #C81B6D; }
+html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::after { border-right: 3px solid #3B3444; border-bottom: 3px solid #3B3444; }
+html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check:focus-visible { outline: 3px solid #ED97C0; }
+html[data-modo="oscuro"] .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check[aria-checked="true"]) .ficha-titulo { color: #CAC5CD; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .hojas-pasos .paso-sig { background: none; border-color: transparent; color: #F1ABCC; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .hojas-pasos .paso-sig small { color: #CAC5CD; }
 }
@@ -1639,5 +1645,7 @@ html[data-modo="oscuro"]:root { --marfil: #331421; }
 @media (max-width: 820px) {
   html[data-modo="oscuro"] body #agenda .fila-hojas, html[data-modo="oscuro"] body #agenda .fila-hojas:not(:has(.selector-hoja[hidden])), html[data-modo="oscuro"] body #agenda .selector-hoja:not([hidden]) { background: rgba(51, 20, 33, 0.96) !important; }
 }
+/* chulito del cuadrito «Comprado» (Lista de compras) */
+html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::after { border-right-color: #fff; border-bottom-color: #fff; }
 
 }
