@@ -148,10 +148,11 @@
       .replace(/\ben (un |el )?(anillo magico|anillo|am)\b/g, ' ').replace(/\ben (cada punto|toda la vuelta|toda volta)\b/g, ' ')
       .replace(/\)\s*(\d+)\s*veces\b/g, ') x $1').replace(/\b(repetir|repite|veces)\b/g, ' ').replace(/(\d)([a-z])/g, '$1 $2').replace(/\bx(\d)/g, 'x $1').replace(/\[/g, '(').replace(/\]/g, ')');
   }
+  var CAB_ES = /^\s*(?:v|vuelta|vta|r|carr|rnd|ronda|f|fila)\.?\s*(\d+)\s*(?:(?:-|–|—|a|al|hasta)\s*(?:v|r|f)?\s*(\d+))?\s*(?:\((\d+)\))?\s*[:.\-–]?\s*/i;
   // Quita «V5 (30):» del comienzo y el total del final; el total escrito se compara con la cuenta.
   function encabezado(t) {
     if (PORTUGUES.test(t)) t = dePortugues(t);
-    var m = /^\s*(?:v|vuelta|vta|r|carr|rnd|ronda|f|fila)\.?\s*(\d+)\s*(?:(?:-|–|—|a|al|hasta)\s*(?:v|r|f)?\s*(\d+))?\s*(?:\((\d+)\))?\s*[:.\-–]?\s*/i.exec(t);
+    var m = CAB_ES.exec(t);
     var o = { desde: null, hasta: null, total: null, resto: t };
     var en = m ? null : CAB_ING.exec(t);
     if (en) { o.desde = +(en[1] || en[3]); o.hasta = +(en[2] || en[4] || o.desde); o.resto = t.slice(en[0].length); }
@@ -229,6 +230,8 @@
       return out;
     }
     var arbol = lista(false), ops = [], col = [], heb = [], actH = '', act = color, usa = 0, resto = 0, ptos = arbol.filter(function (x) { return !x.c && x.hb == null; });
+    var sola = ptos.length === 1 && ptos[0].solo && ptos[0].k === 1;
+    if (op6.mide && sola) return { usa: null, n: null };
     if (ptos.length === 1 && (ptos[0].op === 'pb' || ptos[0].op === 'aum') && ptos[0].solo && ptos[0].k === 1 && prev) ptos[0].k = prev; // «pb» solo = toda la vuelta
     (function correr(l, fija) {
       l.forEach(function (x) {
@@ -245,6 +248,7 @@
         }
       });
     })(arbol);
+    if (op6.mide) return { usa: usa, n: col.length }; // solo contar, sin comparar con la vuelta anterior
     if (!ops.length) throw new Error('Falta decir los puntos, por ejemplo: 6 pb');
     if (prev == null && filas) {
       if (sc.cad != null && sc.cad - 1 !== usa) throw new Error('Con ' + sc.cad + ' cadenas se tejen ' + (sc.cad - 1) + ' puntos (la primera cadena no se teje), y aquí usas ' + usa + '.');
@@ -261,35 +265,135 @@
     var sale = { ops: ops, col: col, n: col.length }; if (resto) sale.resto = resto; if (heb.some(Boolean)) sale.heb = heb;
     return sale;
   }
-  function leerPatron(texto, color, buscar, filas) {
+  // ---------- todos los errores juntos, cada uno con su arreglo ----------
+  function cabeza(t) { var m = CAB_ES.exec(t) || CAB_ING.exec(t); return m ? m[0] : ''; }
+  var FIN_TOTAL = /(?:=\s*\(?\d+\)?\s*(?:pb|puntos|pts|sc|sts?)?|\s\(\d+\))\s*\.?\s*$/i;
+  function partes(t) { var c = cabeza(t), m = t.slice(c.length), f = FIN_TOTAL.exec(m); return { c: c, m: f ? m.slice(0, f.index) : m, f: f ? f[0] : '' }; }
+  function conTotal(x, n) { return x.c.replace(/\(\d+\)/, '(' + n + ')') + x.m + x.f.replace(/\d+/, n); }
+  function corre(t, d) { // cambia el número de la vuelta: «V5 a V7» con d = 1 da «V6 a V8»
+    var c = cabeza(t); return c.replace(/^(\D*)(\d+)(\s*(?:-|–|—|a|al|hasta|to)\s*(?:v|r|f)?\s*)?(\d+)?/i, function (_, a, x, b, y) { return a + (+x + d) + (b || '') + (y ? (b ? +y + d : y) : ''); }) + t.slice(c.length);
+  }
+  function casiIgual(a, b) { // una sola letra de más, de menos o cambiada
+    if (a === b || Math.abs(a.length - b.length) > 1) return false; var i = 0; while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i);
+  }
+  /* Busca cómo corregir un renglón. Prueba cambios pequeños (un número, un paréntesis, una letra, el total) y deja solo los que
+     cuadran con la vuelta anterior. «seguro»: además da lo que dice el total escrito o lo que gasta la vuelta siguiente, y no hay
+     otro cambio que también sirva. Si no hay con qué comparar queda como posible y no entra en «Arreglar todo». */
+  function buscaArreglo(t, prev, total, sig, lee) { // lee(renglón, soloContar) -> {usa, n} o {n, ops}; lanza un error si no cuadra
+    var x = partes(t), en = INGLES.test(x.m), van = {}, sale = [], m = x.m.replace(/[\s.;,]+$/, '');
+    function mide(q) { try { return lee(x.c + q, true); } catch (e) { return null; } }
+    function prueba(q) {
+      var c = mide(q); if (!c) return; if (c.n == null) c.n = prev;
+      var y = conTotal({ c: x.c, m: q, f: x.f }, c.n), r; if (van[y] || y === t) return; van[y] = 1;
+      try { r = lee(y); } catch (e) { return; }
+      if (q !== x.m && (total != null || sig != null) && r.n !== total && r.n !== sig) return; // corregir solo el total escrito siempre se puede ofrecer
+      sale.push({ texto: y, n: r.n, ops: r.ops + '|' + r.col, seguro: total != null && q !== x.m ? r.n === total : sig != null && r.n === sig });
+    }
+    prueba(x.m);
+    var c0 = mide(x.m);
+    if (c0 && c0.usa != null && prev != null && c0.usa !== prev) {
+      x.m.replace(/\d+/g, function (d, i) {
+        var pon = function (v) { return x.m.slice(0, i) + v + x.m.slice(i + d.length); }, c1 = mide(pon(+d + 1)), b = c1 && c1.usa != null ? c1.usa - c0.usa : 0, v = +d + (prev - c0.usa) / b;
+        if (b > 0 && v > 0 && v === Math.floor(v)) prueba(pon(v)); return d;
+      });
+      if (c0.usa < prev) prueba(m + ', ' + (prev - c0.usa) + (en ? ' sc' : ' pb'));
+    } else if (!c0) {
+      var ab = (m.match(/[(\[]/g) || []).length, ce = (m.match(/[)\]]/g) || []).length;
+      if (ab === ce + 1) { m.replace(/\s*(?:[×*]|\bx)\s*\d+/gi, function (d, i) { prueba(m.slice(0, i) + ')' + m.slice(i)); return d; }); prueba(m + ')'); }
+      if (ce === ab + 1) prueba('(' + m);
+      m.replace(/[a-zñ]+/gi, function (d, i) { (en ? ['sc', 'inc', 'dec', 'hdc'] : ['pb', 'aum', 'dism', 'mpa', 'pa']).forEach(function (o) { if (casiIgual(d.toLowerCase(), o)) prueba(m.slice(0, i) + o + m.slice(i + d.length)); }); return d; });
+      m.replace(/\d+(?=\s*(?:,|$))/g, function (d, i) { prueba(m.slice(0, i) + d + (en ? ' sc' : ' pb') + m.slice(i + d.length)); return d; });
+    }
+    if (!sale.length) return null;
+    sale.sort(function (a, b) { return b.seguro - a.seguro; });
+    var s0 = sale[0], otro = sale.some(function (o) { return o.seguro && String(o.ops) !== String(s0.ops); });
+    return { texto: s0.texto, n: s0.n, seguro: s0.seguro && !otro };
+  }
+  /* Todos los errores de un patrón pegado: [{v, hasta, i, texto, dice, arreglo}], o [] si cuadra. `i` es el renglón del texto (desde 0).
+     arreglo = {seguro, cambios: [{i, a}], antes, despues} o null si hay que corregirlo a mano. */
+  function revisarPatron(texto, color, buscar, filas) {
+    var L = String(texto).split(/\r?\n/), idx = [], av = [];
+    L.forEach(function (l, i) { if (l.trim()) idx.push(i); });
+    av.limpias = idx.map(function (i) { return L[i].trim(); });
+    try { leerPatron(texto, color, buscar, filas, av); } catch (e) { av.push({ v: null, dice: e.message, arreglo: null }); }
+    return av.map(function (a) {
+      if (av.traducido) { a.i = null; a.arreglo = null; } else if (a.i != null) a.i = idx[a.i];
+      if (a.arreglo) a.arreglo.cambios.forEach(function (c) { c.i = idx[c.i]; });
+      return a;
+    });
+  }
+  function arreglar(texto, arreglo) { var L = String(texto).split(/\r?\n/); arreglo.cambios.forEach(function (c) { L[c.i] = c.a; }); return L.join('\n'); }
+  // Aplica los arreglos seguros uno por uno, mirando otra vez después de cada uno. Devuelve {texto, hechos}.
+  function arreglarTodo(texto, color, buscar, filas) {
+    for (var hechos = 0; hechos < 200; hechos++) {
+      var a = revisarPatron(texto, color, buscar, filas).filter(function (x) { return x.arreglo && x.arreglo.seguro; })[0]; if (!a) break;
+      texto = arreglar(texto, a.arreglo);
+    }
+    return { texto: texto, hechos: hechos };
+  }
+  function leerPatron(texto, color, buscar, filas, avisos) { // con `avisos` (lista) no se detiene en el primer error: los anota todos
     texto = numerado(String(texto)); if (PORTUGUES.test(texto)) texto = dePortugues(texto);
     var cd = coloresDespues(texto); texto = cd.t;
     var bloques = [], out = [], cadIni = 0, tinte = null;
     // «With yellow yarn», «Connect brown yarn», «Con hilo negro», «Cambia a negro»: color de las vueltas que siguen
     function colorEn(l) { var m = /(?:with|connect|(?:change|swi?th?c?h?) to(?: the)?|con hilo|cambia a|hilo)\s+([a-zñáéíóú]+)/i.exec(l); return m && buscar ? buscar(sinTilde(m[1].toLowerCase())) : null; }
-    emparejar(String(texto).split(/\r?\n/)).forEach(function (l) {
+    var lineas = emparejar(String(texto).split(/\r?\n/)); if (avisos) avisos.traducido = lineas.join('\n') !== avisos.limpias.join('\n');
+    lineas.forEach(function (l, li) {
       if (!l.trim()) return;
       var ch = /^(?:ch\s*(\d+)|(\d+)\s*(?:ch|cad))\s*[.;,]?$/i.exec(l.trim()), cc = colorEn(l);
       if (ch && !bloques.length) { cadIni = +(ch[1] || ch[2]); return; }
       if (cc && !/\d\s*(?:pb|sc)/i.test(l)) { var sk = /(?:skip|salta)\s*(\d+)/i.exec(l), ub = bloques[bloques.length - 1]; if (ub) { ub.luego = cc; if (sk) ub.salta = +sk[1]; } else tinte = cc; return; } var e = encabezado(l);
-      if (e.desde != null) bloques.push({ e: e, l: [l] }); else if (bloques.length) bloques[bloques.length - 1].l.push(l);
+      if (e.desde != null) bloques.push({ e: e, l: [l], i: li }); else if (bloques.length) bloques[bloques.length - 1].l.push(l);
     });
     if (!bloques.length) throw new Error('No encontré vueltas. Cada una empieza con V y su número, por ejemplo: V1 (6): 6 pb');
     var conF = /^\s*f/i.test(bloques[0].l[0]);
     if (conF && !filas) throw new Error('Este patrón va en filas (F1, F2…). Pégalo en una «Pieza en filas».');
     out.tiras = 0;
-    var saltar = 0;
+    var saltar = 0, corta = false;
+    function cuenta(b, q) { // lo que gasta y deja un renglón, sin compararlo con nada; null si no se entiende
+      for (var k = 1; b && k <= Math.min(6, b.l.length); k++) try { return leerVuelta(q || b.l.slice(0, k).join(' '), 99, 'x', function () { return 'x'; }, filas, { mide: true }); } catch (e) {}
+      return null;
+    }
+    function numeroMalo(b, nb) { // la numeración se corre desde aquí hasta donde venía seguida
+      var esp = out.length + 1, d = esp - b.e.desde, ant = bloques[nb - 1], rep = d > 0, cambios = [], h = b.e.hasta, u = cuenta(b), usa = u && u.usa, dejo = ant ? out[out.length - 1].n + (out[out.length - 1].resto || 0) : null, dice, quien = 'V' + b.e.desde;
+      function va(arreglo) { avisos.push({ v: b.e.desde - (b.d || 0), hasta: b.e.hasta - (b.d || 0), i: b.i, texto: lineas[b.i], dice: dice, arreglo: arreglo }); }
+      if (rep && b.e.desde === 1) { dice = 'Aquí empieza otra pieza. Pega una sola pieza a la vez: la otra va aparte.'; va(null); corta = true; return; }
+      if (!rep && (!ant || (usa != null && usa !== dejo)) && b.e.desde <= 400) { // la cuenta tampoco sigue: falta una vuelta de verdad
+        dice = !ant ? 'El patrón empieza en la ' + quien + ': falta el comienzo.' : (d === -1 ? 'Antes de esta falta la V' + esp : 'Antes de esta faltan las vueltas V' + esp + ' a V' + (b.e.desde - 1)) + ': la V' + out.length + ' deja ' + dejo + ' puntos y esta necesita ' + usa + '.';
+        va(null); while (out.length < b.e.desde - 1) out.push({ ops: [], col: [], n: usa || 6 }); return;
+      }
+      dice = rep ? 'La ' + quien + ' está repetida: aquí va la V' + esp + '.' : 'Después de la V' + out.length + ' sigue la V' + esp + ', pero dice ' + quien + '. Mira si falta una vuelta o si es solo el número.';
+      for (var j = nb; j < bloques.length; j++) { var o = bloques[j]; if (j > nb && o.e.desde !== h + 1) break; h = o.e.hasta; o.e.desde += d; o.e.hasta += d; o.l[0] = corre(o.l[0], d); o.d = (o.d || 0) + d; cambios.push({ i: o.i, a: o.l[0] }); }
+      b.d -= d; b.e.desde -= d; b.e.hasta -= d; va({ seguro: rep && usa === dejo && partes(ant.l[0]).m.trim() !== partes(b.l[0]).m.trim(), cambios: cambios, antes: lineas[b.i], despues: b.l[0] }); b.d += d; b.e.desde += d; b.e.hasta += d;
+    }
+    function anota(b, nb, v, dice, parcial, saltar) { // apunta el error y dice con cuántos puntos seguir, para que uno solo no dañe todas las de arriba
+      var ant = out[b.e.desde - 2], prev = ant ? ant.n + (ant.resto || 0) : null, sg = bloques[nb + 1], u = sg && sg.e.desde === b.e.hasta + 1 ? cuenta(sg) : null, usaSig = u ? u.usa : null, c = cuenta(b), a = null;
+      var sigueAbajo = b.l.slice(1).some(function (l) { return /\d\s*(?:pb|aum|dism|mpa|pa|sc|inc|dec|hdc|dc)\b|\)\s*[x×*]/i.test(l); });
+      if (!parcial && !saltar && !sigueAbajo && !(b.e.desde === 1 && cadIni)) a = buscaArreglo(b.l[0], prev, b.e.total, usaSig, function (t, solo) {
+        if (solo) return leerVuelta(t, prev == null ? null : prev, 'x', buscar, filas, { mide: true });
+        var p = prev, r; for (var k = b.e.desde; k <= b.e.hasta; k++) { r = leerVuelta(t, p, tinte || color, buscar, filas); p = r.n + (r.resto || 0); } return { n: p, ops: r.ops, col: r.col };
+      });
+      var d = b.d || 0, nuevo = a && corre(a.texto, -d); // el renglón conserva su número: ese error va aparte
+      avisos.push({ v: b.e.desde - d, hasta: b.e.hasta - d, i: b.i, texto: lineas[b.i], dice: (v > b.e.desde ? 'En la V' + (v - d) + ': ' : '') + dice, arreglo: a && { seguro: a.seguro, cambios: [{ i: b.i, a: nuevo }], antes: lineas[b.i], despues: nuevo } });
+      return a && a.seguro ? a.n : c && c.n != null && c.usa === prev ? c.n : usaSig != null ? usaSig : b.e.total != null ? b.e.total : a ? a.n : c && c.n != null ? c.n : prev || 6;
+    }
     bloques.forEach(function (b, nb) {
+      if (corta) return;
       var sig = bloques[nb + 1], parcial = !filas && (b.salta || (sig && /^\W*(?:skip|salta)/i.test(encabezado(sig.l.join(' ')).resto)));
       var nom = 'V' + b.e.desde, todo = b.l.join(' '), ti = filas && out.length && /(\d+)\s*cad/i.exec(todo);
       if (ti && +ti[1] > 1 && /\d\s*pd\b/i.test(todo)) { out.tiras = Math.min(120, +ti[1] - 1); return; } // la última fila con las tiras para amarrar
       if (out.tiras) throw new Error('Después de las tiras no puede haber más filas.');
+      if (avisos && b.e.desde !== out.length + 1) { numeroMalo(b, nb); if (corta) return; }
       if (b.e.desde !== out.length + 1) throw new Error(b.e.desde <= out.length ? 'La ' + nom + ' está repetida. Pega una sola pieza a la vez.' : 'Después de la V' + out.length + ' sigue la V' + (out.length + 1) + ', pero encontré la ' + nom + '.');
       if (b.e.hasta < b.e.desde || b.e.hasta > 400) throw new Error('Revisa los números de vuelta de la ' + nom + '.');
       for (var v = b.e.desde; v <= b.e.hasta; v++) {
         var prev = out.length ? out[out.length - 1].n + (out[out.length - 1].resto || 0) : null, r = null, err = null;
         for (var k = 1; k <= Math.min(6, b.l.length) && !r; k++) { // una vuelta larga puede venir partida en varios renglones
           try { r = leerVuelta((v === 1 && cadIni && !filas ? 'V1: ' + cadIni + ' cad; ' + deIngles(b.l.slice(0, k).join(' ').replace(CAB_ING, '')) : b.l.slice(0, k).join(' ')), prev, tinte || color, buscar, filas, { salta: saltar, parcial: parcial && v === b.e.hasta }); } catch (e) { err = err || e; }
+        }
+        if (!r && avisos) { // se anota y se sigue con la próxima, como si esta ya estuviera corregida
+          var n = anota(b, nb, v, err.message, parcial, saltar); while (out.length < b.e.hasta) out.push({ ops: [], col: [], n: n }); saltar = 0; break;
         }
         if (!r) throw new Error('V' + v + ': ' + err.message);
         out.push(r); saltar = 0; if (cd.sigue) tinte = r.col[r.col.length - 1]; // en esos patrones el color sigue hasta el próximo cambio
@@ -381,6 +485,6 @@
     if (!parada) recostar(q);
     return { q: q, extras: [], alto: y, radio: rad, anillos: an, zonas: null, detalles: null };
   }
-  var api = { mechones: mechones, geoEsquinas: geoEsquinas, geoFilas: geoFilas, leerVuelta: leerVuelta, leerPatron: leerPatron };
+  var api = { mechones: mechones, geoEsquinas: geoEsquinas, geoFilas: geoFilas, leerVuelta: leerVuelta, leerPatron: leerPatron, revisarPatron: revisarPatron, arreglar: arreglar, arreglarTodo: arreglarTodo };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LREscrito = api;
 })(this);

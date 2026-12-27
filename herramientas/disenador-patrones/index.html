@@ -75,7 +75,10 @@ input[type=color]{padding:2px;width:64px}
 .pelicula output{font-weight:700;font-size:14px;color:var(--rosa);flex:0 0 auto}
 #tejer .chips{margin-top:10px}
 #te-cuenta{font-weight:700;margin:8px 0 0;font-size:15px;min-height:1.5em;color:var(--sub)}
-#te-cuenta.bien{color:var(--verde)}
+#te-cuenta.bien,#te-errores .bien{color:var(--verde)}
+#te-errores{margin-top:10px;scroll-margin-top:360px}#te-errores>p{margin:0 0 8px;font-weight:700}#te-errores ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+#te-errores li{background:light-dark(#fdeceb,#4a2020);box-shadow:inset 4px 0 0 #c5221f;border-radius:12px;padding:10px 12px 10px 16px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}#te-errores li p{margin:0 0 6px}
+#te-errores .ir{background:none;border:0;box-shadow:none;color:inherit;font:inherit;font-weight:700;text-align:left;text-decoration:underline;text-underline-offset:3px;padding:0;min-height:32px;overflow-wrap:anywhere}
 #te-cuenta.mal{color:light-dark(#b3261e,#ffb4ab)}
 textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border:1.5px solid var(--linea);border-radius:12px;background:var(--bg);color:var(--ink)}
 .barra-top{background:var(--rosa3);border-bottom:1px solid var(--linea);padding-block:8px}
@@ -416,6 +419,7 @@ main.grid{gap:0;padding:0;max-width:none}
         <div id="te-pegar-caja" hidden>
         <p class="nota" style="margin-top:0">Copia aquí las vueltas de <b>una sola pieza</b>. Cada una empieza con V y su número (o con F, si va en filas).</p>
         <textarea id="te-pegado" rows="6" placeholder="V1 (6): 6 pb&#10;V2 (12): 6 aum&#10;V3 (18): (1 pb, 1 aum) ×6&#10;V4 a V7 (18): 18 pb"></textarea>
+        <div id="te-errores" role="status" hidden></div>
         <p style="margin:10px 0 0;font-weight:600;font-size:14px">Color del tejido: <span class="pal-nombre"></span></p>
         <div class="paleta" data-pal="te" role="group" aria-label="Color del tejido"></div>
         <p class="nota" style="margin-top:4px">Es para las vueltas que no digan su color. Después lo puedes cambiar en «Forma y color».</p>
@@ -1454,14 +1458,54 @@ function abrirTejer(pega) {
   }
   if (visor.pincel) $('pincel').click();
   escribiendo = true; editando = null; colTejer = null; modo = 'pieza'; $('ver-pieza').setAttribute('aria-pressed', true); $('ver-muneco').setAttribute('aria-pressed', false);
-  diceTejer(''); $('te-texto').value = ''; $('te-pegado-dice').textContent = ''; todo(); window.scrollTo(0, 0);
+  diceTejer(''); $('te-texto').value = ''; $('te-pegado-dice').textContent = ''; quitaErrores(); todo(); window.scrollTo(0, 0);
 }
 function dosToques(b, dice, hacer) { if (b.dataset.ok) { delete b.dataset.ok; hacer(); } else { const antes = b.textContent; b.dataset.ok = 1; b.textContent = dice; setTimeout(() => { if (b.dataset.ok) { delete b.dataset.ok; b.textContent = antes; } }, 3500); } }
+// ---------- los errores de un patrón pegado, todos juntos ----------
+let erroresPeg = null, pegAntes = null, errT = null; // erroresPeg = lista a la vista; pegAntes = texto antes del último arreglo
+function idaDe(txt) { // F1 = filas; anillo mágico = en redondo
+  const w = escrita(activo().key); if (enPlantilla()) return !!w.ida;
+  return /(^|\n)\s*f(ila)?\.?\s*1\b/i.test(txt) ? true : /anillo|\bam\b/i.test(txt) ? false : !!w.ida;
+}
+function quitaErrores() { clearTimeout(errT); erroresPeg = pegAntes = null; $('te-errores').hidden = true; $('te-errores').innerHTML = ''; }
+function buscaErrores() {
+  const txt = $('te-pegado').value, pelo = window.LREscrito.mechones(txt), l = window.LREscrito.revisarPatron(pelo.resto, $('te-color').value, buscaHilo, idaDe(txt));
+  if (pelo.mechones) l.forEach(e => { e.i = null; e.arreglo = null; }); // los mechones van aparte: los renglones ya no son los del cuadro
+  return l;
+}
+function verErrores() {
+  if (!$('te-pegado').value.trim()) { quitaErrores(); return; }
+  const l = erroresPeg = buscaErrores(), ida = idaDe($('te-pegado').value), f = t => esc(ida ? enFilas(t) : t), seg = l.filter(e => e.arreglo && e.arreglo.seguro).length;
+  const vuelve = pegAntes != null ? '<button type="button" class="sec min" data-err="volver">Deshacer el arreglo</button>' : '';
+  $('te-errores').innerHTML = !l.length ? `<p class="bien">Ya cuadran todas las vueltas.</p><div class="chips"><button type="button" class="min" data-err="ver">Ver en 3D</button>${vuelve}</div>`
+    : `<p>${l.length === 1 ? 'Hay 1 cosa por corregir' : `Hay ${l.length} cosas por corregir`}</p>` + (seg > 1 || vuelve ? `<div class="chips">${seg > 1 ? `<button type="button" class="min" data-err="todo">Arreglar ${seg === l.length ? 'todo' : 'las ' + seg + ' seguras'}</button>` : ''}${vuelve}</div>` : '')
+      + '<ol>' + l.map((e, n) => '<li>' + (e.i != null ? `<button type="button" class="ir" data-err="ir" data-n="${n}">${esc(e.texto)}</button>` : e.texto ? `<b>${esc(e.texto)}</b>` : '') + `<p>${f(e.dice)}</p>`
+        + (e.arreglo ? `<p>${e.arreglo.seguro ? 'Quedaría así' : 'Podría ser así, compáralo con tu patrón'}: <b>${esc(e.arreglo.despues)}</b>${e.arreglo.cambios.length > 1 ? ' (y se corre el número de las que siguen)' : ''}</p><button type="button" class="sec min" data-err="uno" data-n="${n}">${e.arreglo.seguro ? 'Arreglar' : 'Usar este cambio'}</button>` : e.v != null ? '<p class="nota" style="margin:0">Esta la corriges tú arriba, mirando tu patrón.</p>' : '') + '</li>').join('') + '</ol>';
+  $('te-errores').hidden = false;
+}
+function tocaError(t) {
+  const q = t.dataset.err, c = $('te-pegado'), e = erroresPeg && erroresPeg[+t.dataset.n], X = window.LREscrito;
+  if (q === 'ver') { pegarPatron($('te-pegar')); return; }
+  if (q === 'ir') { // marca el renglón en el cuadro
+    const L = c.value.split('\n'), a = L.slice(0, e.i).join('\n').length + (e.i ? 1 : 0); c.focus({preventScroll: true}); c.setSelectionRange(a, a + L[e.i].length);
+    c.scrollTop = Math.max(0, c.scrollHeight * e.i / L.length - c.clientHeight / 3); c.scrollIntoView({block: 'nearest'}); return;
+  }
+  const antes = c.value;
+  if (q === 'volver') { c.value = pegAntes; pegAntes = null; }
+  else { c.value = q === 'todo' ? X.arreglarTodo(antes, $('te-color').value, buscaHilo, idaDe(antes)).texto : X.arreglar(antes, e.arreglo); pegAntes = antes; }
+  $('te-pegado-dice').textContent = ''; verErrores();
+}
 function pegarPatron(b) {
   const k = activo().key, w = escrita(k), txt = $('te-pegado').value, idaAntes = w.ida; let l;
-  if (!enPlantilla()) { if (/(^|\n)\s*f(ila)?\.?\s*1\b/i.test(txt)) w.ida = true; else if (/anillo|\bam\b/i.test(txt)) delete w.ida; } // F1 = filas; anillo mágico = en redondo
+  if (idaDe(txt)) w.ida = true; else delete w.ida;
   const pelo = window.LREscrito.mechones(txt), pz = pieza();
-  try { l = window.LREscrito.leerPatron(pelo.resto, $('te-color').value, buscaHilo, !!w.ida); } catch (e) { $('te-pegado-dice').textContent = w.ida ? enFilas(e.message) : e.message; if (idaAntes) w.ida = true; else delete w.ida; return; }
+  try { l = window.LREscrito.leerPatron(pelo.resto, $('te-color').value, buscaHilo, !!w.ida); } catch (e) {
+    if (idaAntes) w.ida = true; else delete w.ida;
+    $('te-pegado-dice').textContent = ''; pegAntes = null;
+    if (txt.trim()) { verErrores(); $('te-errores').scrollIntoView({block: 'start'}); } else $('te-pegado-dice').textContent = idaDe(txt) ? enFilas(e.message) : e.message;
+    return;
+  }
+  quitaErrores();
   const poner = () => { if (pelo.mechones && !enPlantilla() && pz) { pz.mechones = pelo.mechones; pz.papel = 'peluca'; } w.filas = l.map(f => guardaFila(f, igualId)); if (w.ida) w.tiras = l.tiras; else if (l[l.length - 1].n <= 6) w.cerrada = true; editando = null; colTejer = null; $('te-pegado').value = ''; pegando = false; terminarPuesta(k, `Listo: ${l.length} vueltas. Mira cómo se teje.`); $('te-pegado-dice').textContent = ''; verPeli(); };
   if (w.filas.length && !w.intacta && !b.dataset.ok) $('te-pegado-dice').textContent = `Se entendieron ${l.length} vueltas. Van a reemplazar las ${w.filas.length} que tiene la pieza.`;
   if (w.filas.length && !w.intacta) dosToques(b, 'Sí, reemplazar', poner); else poner();
@@ -1906,6 +1950,7 @@ document.addEventListener('click', e => {
   else if (t.id === 'te-quitar') { filasDe(it.key).pop(); terminarPuesta(it.key, filasDe(it.key).length ? `Destejida. Vas en la V${filasDe(it.key).length}.` : 'Destejida. Empieza otra vez.'); }
   else if (t.id === 'te-cancelar') { editando = null; seguroV = null; $('te-texto').value = ''; diceTejer(''); render(); }
   else if (t.id === 'te-pegar') pegarPatron(t);
+  else if (t.dataset.err) tocaError(t);
   else if (t.id === 'te-original') dosToques(t, '¿Seguro? Toca otra vez', () => { const w = escrita(it.key); if (w.nueva) { w.filas = []; w.tiras = 0; terminarPuesta(it.key, 'Borradas. Empieza otra vez.'); } else { if (!w.intacta) delete E.escritas[it.key]; cerrarEscribir(); todo(); } });
   else if (escribiendo && t.dataset.v && +t.dataset.v > filasDe(it.key).length) { $('te-tiras').closest('details').open = true; $('te-tiras').focus(); } // la fila de las tiras se cambia en su casilla
   else if (escribiendo && t.dataset.v) { const f = resultado.vueltas[+t.dataset.v - 1]; editando = f.v; seguroV = null; colEdit = abreFila(filasDe(it.key)[f.v - 1]).col[0]; $('te-texto').value = f.tramos.length === 1 ? f.tramos[0].texto : f.texto.replace(/^V\d+ \(\d+\): /, '').replace(' en am', ''); diceTejer(''); render(); window.scrollTo(0, 0); }
@@ -1943,7 +1988,7 @@ document.addEventListener('click', e => {
     navigator.clipboard.writeText(txt).then(() => { t.textContent = '¡Copiado!'; setTimeout(() => t.textContent = 'Copiar patrón', 2000); }, () => { t.textContent = 'No se pudo copiar'; });
   }
 });
-document.addEventListener('input', e => { if (e.target.id === 'te-texto') revisarTexto(); else if (e.target.id === 'pe-barra') { pararPeli(); cuadro(+e.target.value); } });
+document.addEventListener('input', e => { if (e.target.id === 'te-texto') revisarTexto(); else if (e.target.id === 'te-pegado') { if (erroresPeg) { pegAntes = null; clearTimeout(errT); errT = setTimeout(verErrores, 350); } } else if (e.target.id === 'pe-barra') { pararPeli(); cuadro(+e.target.value); } });
 $('te-texto').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('te-poner').click(); } });
 document.addEventListener('change', e => {
   const t = e.target, p = pieza();
