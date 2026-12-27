@@ -1703,7 +1703,7 @@ function nombrePedido(o) {
   const t = (o.tam || '') + ' cm';
   const propia = o.figura === 'persona' && LRPlantillasLR.LISTA[o.ropa], pelo = String(LRPersona.PELOS[o.cabello] || o.cabello).toLowerCase();
   if (propia) return `${propia.t}, cabello ${pelo}, ${t}`;
-  if (o.figura === 'persona') return `Persona cabello ${pelo} con ${{pantalon: 'pantalón', falda: 'falda', vestido: 'vestido'}[o.ropa] || o.ropa} ${t}`;
+  if (o.figura === 'persona') return `${{h: 'Hombre', m: 'Mujer'}[o.gen] || 'Persona'} cabello ${pelo}${o.barba === 'si' ? ' y barba' : ''} con ${LRPersona.ROPAS[o.ropa] || o.ropa} ${t}`;
   if (o.figura === 'dino') return `Dinosaurio ${t}`;
   const an = {perro: 'Perrito', gato: 'Gatito', oso: 'Osito', conejo: 'Conejito'}[o.figura] || 'Animal';
   return `${an} ${{uno: 'de un color', dos: 'con orejas y cola de otro color', manchas: 'con manchas'}[o.colores] || ''} ${t}`.replace(/\s+/g, ' ');
@@ -1728,8 +1728,8 @@ function cargarCodigo(o) {
     const r = LRPlantillasLR.crear(o.ropa, window.LREscrito, id, {pelo: LRPersona.PELOS[o.cabello] ? o.cabello : G.arma.pelo, hiloPelo: h('pelo') || id(G.h[1]), cambios});
     Object.assign(E, {piezas: r.piezas, escritas: r.escritas, ajustes: r.ajustes, armado: r.armado, modo: 'libre', activa: 0});
   } else if (o.figura === 'persona') { // la muñeca propia: piezas escritas, en un diseño nuevo
-    const H = {}; [['piel', 'piel claro'], ['pelo', 'café'], ['camisa', 'rosa fuerte'], ['abajo', 'azul índigo'], ['zapatos', 'blanco']].forEach(([k, d]) => H[k] = h(k) || hiloDe(d, MACRAME));
-    const r = window.LRPersona.crear({pelo: o.cabello, ropa: o.ropa, alto: tam, hilos: H}, window.LREscrito);
+    const H = {}; [['piel', 'piel claro'], ['pelo', 'café'], ['camisa', 'rosa fuerte'], ['abajo', 'azul índigo'], ['zapatos', 'blanco']].forEach(([k, d]) => H[k] = h(k) || hiloDe(d, MACRAME)); ['abrigo', 'lazo'].forEach(k => { if (o[k]) H[k] = h(k) || H.abajo; });
+    const r = window.LRPersona.crear({pelo: o.cabello, ropa: o.ropa, alto: tam, gen: o.gen, barba: o.barba === 'si', hilos: H}, window.LREscrito);
     Object.assign(E, {piezas: r.piezas, escritas: r.escritas, ajustes: r.ajustes, armado: r.armado, modo: 'libre', activa: 0});
   } else if (o.figura === 'dino') {
     E.dino = Object.assign(dino0(), {alto: tam}); COL_D.forEach(k => { const id = h(k); if (id) E.dino[k] = id; }); E.modo = 'dino';
@@ -1761,7 +1761,7 @@ function docPedido() {
     h += `<p><i>Revisa con la regla en la V${s2.vueltaMax}: unos ${s2.anchoReal.toFixed(1).replace('.', ',')} cm de ancho ${s2.plana ? '(plana)' : '(rellena)'}.</i></p><table border="1" cellpadding="4" style="border-collapse:collapse">`;
     it.res.vueltas.forEach(v => {
       const t = v.tramos.map(b => (b.color ? `<b>${e(col(b.color))}</b> ` : '') + e(b.texto)).join(' · ');
-      h += `<tr><td><b>V${v.v}</b></td><td>(${v.n})</td><td>${v.v === 1 ? t.replace('6 pb', '6 pb en anillo mágico') : t}</td></tr>`;
+      h += `<tr><td><b>V${v.v}</b></td><td>(${v.n})</td><td>${v.v === 1 && v.n === 6 && !/cad/.test(t) ? t.replace('6 pb', '6 pb en anillo mágico') : t}</td></tr>`;
     });
     h += '</table>';
   });
