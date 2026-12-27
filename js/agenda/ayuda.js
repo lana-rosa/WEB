@@ -1,5 +1,6 @@
 /* Agenda para tejedoras: UN solo botón flotante de ayuda (etapa 5, ola 3; 30-oct-2026, decisión de Sara).
    Antes había tres círculos sobre las hojas (Rosina, WhatsApp y, en pantallas pequeñas, otro más). Ahora hay uno que abre un menú con
+   (27-dic-2026: en el celular ya no flota sobre las hojas; tiene su puesto fijo, con el nombre «Ayuda», en la barra de abajo. Solo CSS: agenda-panel.css.)
    «Preguntar a Rosina» (abre el chat de siempre) y «Subir» (el WhatsApp salió el 31-oct-2026, pedido de Sara). Los otros botones flotantes se ocultan con CSS (agenda-panel.css). */
 (function () {
   'use strict';
@@ -15,12 +16,12 @@
   cont.innerHTML = '<div class="af-menu" id="af-menu" hidden role="menu" aria-label="Ayuda">' +
     '<button type="button" role="menuitem" data-af="rosina">' + svg(ICONOS.rosina) + 'Preguntar a Rosina</button>' +
     '<button type="button" role="menuitem" data-af="subir">' + svg(ICONOS.subir) + 'Subir</button></div>' +
-    '<button type="button" class="af-boton" id="af-boton" aria-expanded="false" aria-controls="af-menu" aria-label="Ayuda: Rosina y subir">' + svg(ICONOS.ayuda) + '</button>';
+    '<button type="button" class="af-boton" id="af-boton" aria-expanded="false" aria-controls="af-menu" aria-label="Ayuda: Rosina y subir"><span class="af-ic">' + svg(ICONOS.ayuda) + '</span><span class="af-txt">Ayuda</span></button>';
   document.body.appendChild(cont);
   var boton = document.getElementById('af-boton'), menu = document.getElementById('af-menu');
   function abrir(si) {
     menu.hidden = !si; boton.setAttribute('aria-expanded', String(si));
-    boton.innerHTML = svg(si ? ICONOS.cerrar : ICONOS.ayuda);
+    boton.querySelector('.af-ic').innerHTML = svg(si ? ICONOS.cerrar : ICONOS.ayuda);
     if (si) { var p = menu.querySelector('button, a'); if (p) p.focus(); }
   }
   boton.addEventListener('click', function () { abrir(menu.hidden); });

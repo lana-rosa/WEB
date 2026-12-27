@@ -47,10 +47,10 @@ body, #agenda.seccion-suave, #agenda { background: var(--marfil) !important; }
 /* Celular apaisado (poca altura): la barra de abajo pasa a un riel lateral delgado */
 @media (orientation: landscape) and (max-height: 520px) {
   body .agenda-layout { padding-bottom: 0 !important; padding-left: 64px; }
-  body .agenda-layout .pestanas-agenda { position: fixed; left: 0; top: 0; bottom: 0; right: auto; width: 60px; flex-direction: column; justify-content: center; padding: 6px 4px; border-radius: 0 16px 16px 0; border: 1px solid #F5D5E5; border-left: 0; background: #fff; box-shadow: 4px 0 18px rgba(142, 20, 87, .08); overflow-y: auto; gap: 2px; }
+  body .agenda-layout .pestanas-agenda { position: fixed; left: 0; top: 0; bottom: 0; right: auto; width: 60px; flex-direction: column; justify-content: safe center; height: 100vh; height: 100dvh; box-sizing: border-box; padding: 64px 4px 62px; border-radius: 0 16px 16px 0; border: 1px solid #F5D5E5; border-left: 0; background: #fff; box-shadow: 4px 0 18px rgba(142, 20, 87, .08); overflow-y: auto; gap: 2px; }
   body .pestana { min-height: 44px; flex: none; width: 100%; padding: 4px 0; } body .pestana .p-corto, body .pestana .p-largo { display: none !important; }
   body .pestana[aria-selected="true"] { flex: none; }
-  .ayuda-flotante { bottom: 16px !important; }
+  body:not(.config-sola) .ayuda-flotante { left: 0; right: auto; bottom: 0; width: 60px; padding: 4px; } body:not(.config-sola) .af-txt { display: none; } body:not(.config-sola) .af-menu { right: auto; left: 66px; bottom: 6px; }
   .pn-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pn-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 

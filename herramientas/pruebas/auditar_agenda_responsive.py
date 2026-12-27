@@ -33,7 +33,7 @@ MEDIR = """() => {
     if (e.tagName === 'CANVAS') lienzos.push(nom(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' (contenedor ' + Math.round(e.parentElement.getBoundingClientRect().width) + ')');
   });
   const barra = document.querySelector('.pestanas-agenda'), fab = document.getElementById('af-boton');
-  if (barra && fab) { const a = barra.getBoundingClientRect(), b = fab.getBoundingClientRect(); if (getComputedStyle(barra).position === 'fixed' && b.bottom > a.top && b.top < a.bottom) solapes.push('botón de ayuda sobre la barra'); }
+  if (barra && fab) { const b = fab.getBoundingClientRect(); [...barra.querySelectorAll('.pestana')].forEach(e => { const a = e.getBoundingClientRect(); if (a.width && getComputedStyle(barra).position === 'fixed' && b.bottom > a.top + 1 && b.top < a.bottom - 1 && b.right > a.left + 1 && b.left < a.right - 1) solapes.push('botón de ayuda sobre ' + e.textContent.trim()); }); }
   const hr = h.getBoundingClientRect();
   Object.assign(out, {ancho: Math.round(hr.width), altoHoja: Math.round(hr.height), fuera: fuera.slice(0, 8), nFuera: fuera.length, chicos: chicos.slice(0, 6), nChicos: chicos.length, letraInput: letraInput.slice(0, 4), nLetraInput: letraInput.length,
     letraChica: letraChica.slice(0, 4), nLetraChica: letraChica.length, tablas, lienzos, solapes});
