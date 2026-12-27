@@ -303,3 +303,5 @@
 - [x] **«Nuestra historia» y cargos del equipo; apertura sin fecha:** publicados el 18-dic-2026 (#947 y #950) con el sí de Jennifer. **Cerrado el 25-dic-2026:** se comprobó en la web publicada (Sobre nosotras, inicio y tienda física).
 
 - [x] **Monitoreo de la web (11-nov → 27-dic-2026):** `vigilar-servicios.yml` + `avisar-caida` encendidos; `ALERTA_TOKEN` guardado en Supabase y GitHub. Verificado: aviso de prueba 200 `ok` y Jennifer confirmó (27-dic) que el correo llegó a contacto@. También revisa el CRM (#1148).
+
+- [x] **Aviso de pedidos pagados sin llegar al CRM (27-dic-2026):** función `avisar-pedido-sin-crm` + migración 53. Verificado: seco 0, clave mala 401, correo de prueba 200 y Jennifer confirmó que llegó.
