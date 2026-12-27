@@ -9,7 +9,7 @@
   'use strict';
   var raiz = document.getElementById('tu-amigurumi'), LISTA = window.LRListaMunecos;
   if (!raiz || !LISTA) return;
-  var V = '?v=3', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
+  var V = '?v=4', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
   var HILOS = [ // hilo de macramé Miratex (el que usamos para tejer los personalizados)
     ['blanco', '#FBFAF6'], ['piel claro', '#F3D2B8'], ['beige rosado', '#E6C3B4'], ['camel', '#C1915E'], ['café claro', '#A9774F'], ['café caramelo', '#9B5E2E'], ['café', '#6F4A33'],
     ['gris claro', '#C9C9CC'], ['negro', '#232023'], ['amarillo', '#F5D130'], ['amarillo mostaza', '#C99A1E'], ['naranja', '#F08A24'], ['naranja caramelo', '#D9822B'],
@@ -169,15 +169,16 @@
   tmp.width = tmp.height = LADO;
   function partes(f) { // capas que se piden: el muñeco y, si es persona, su cabello. z: cuántas hojas de datos trae cada una
     if (f.clase === 'mascota') return [{ k: f.animal, z: 1 }];
-    var m = MUN[f.muneco], ap = m.ropa && (m.apoyo[f.tam] || {})[f.peinado];
-    if (m.ropa) return [{ k: m.id + '-' + f.tam, z: Math.ceil((m.zonas.length + 1) / 3), p: 1 }, { k: 'pelo' + f.tam + '-' + f.peinado + (ap ? '-' + ap : ''), z: 1, p: 1 }]; // p: puede venir empacado
-    return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + ((m.aparte || []).indexOf(f.peinado) >= 0 ? '-' + m.id : ''), z: 1 }];
+    var m = MUN[f.muneco], de = m.ropa && (m.apoyo[f.tam] || {})[f.peinado];
+    if (m.ropa) return [{ k: m.id + '-' + f.tam, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: 'pelo' + f.tam + '-' + f.peinado + (de ? '-' + de : ''), z: 1, orejas: 1 }]; // hombre o mujer en su tamaño; de: el muñeco en cuya ropa se apoya el cabello
+    var ap = (m.aparte || []).indexOf(f.peinado) >= 0; // ap: cabello apoyado en la ropa de este muñeco; trae sus 4 hojas en una sola imagen (0 1 / 2 3)
+    return [{ k: m.id, z: Math.ceil((m.zonas.length + 1) / 3) }, { k: m.capa + f.peinado + (ap ? '-' + m.id : ''), z: 1, junto: ap }];
   }
   function imagen(src) { return new Promise(function (ok, mal) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = mal; i.src = BASE + src + V; }); }
   var PAQ = {}, PEDIDOS = {}; window.LRCapa = function (k, hojas) { Object.keys(hojas).forEach(function (h) { PAQ[k + '-' + h] = hojas[h]; }); }; // paquetes de empacar.js: a trae la hoja 0 y b las otras tres
   function paquete(k, l) { var u = BASE + 'p/' + k + '-' + l + '.js' + V; return PEDIDOS[u] || (PEDIDOS[u] = new Promise(function (ok, mal) { var e = document.createElement('script'); e.onload = ok; e.onerror = function () { delete PEDIDOS[u]; mal(); }; e.src = u; document.head.appendChild(e); })); }
   function traer(p, n, h) { // una imagen suelta o la que viene dentro del paquete
-    if (!p.p || !LISTA.paquetes) return imagen(p.k + '-' + n + h + '.webp');
+    if (!LISTA.paquetes) return imagen(p.k + '-' + n + h + '.webp');
     return paquete(p.k, h ? 'b' : 'a').then(function () { var c = p.k + '-' + n + h, i = new Image(); return new Promise(function (ok, mal) { i.onload = function () { delete PAQ[c]; ok(i); }; i.onerror = mal; i.src = 'data:image/webp;base64,' + PAQ[c]; }); });
   }
   function giro(p) { // pide primero la hoja 0 (nueve lados) y después las demás, para que se vea rápido
@@ -186,7 +187,8 @@
       var pide = [traer(p, 'luz', h)]; for (var s = 0; s < p.z; s++) pide.push(traer(p, 'z' + s, h));
       return Promise.all(pide).then(function (x) { g.hojas[h] = x; dibujar(); });
     }
-    hoja(0).then(function () { return hoja(2); }).then(function () { return Promise.all([hoja(1), hoja(3)]); })
+    function todas() { return Promise.all([imagen(k + '-luz.webp'), imagen(k + '-z0.webp')]).then(function (x) { g.hojas = [x, x, x, x]; dibujar(); }); }
+    (p.junto ? todas() : hoja(0).then(function () { return hoja(2); }).then(function () { return Promise.all([hoja(1), hoja(3)]); }))
       .catch(function () { if (!g.hojas[0]) { delete giros[k]; carga.textContent = 'No pudimos cargar la imagen. Revisa tu conexión y vuelve a tocar el muñeco; también puedes pedirlo así.'; carga.hidden = false; } });
     return g;
   }
@@ -217,7 +219,7 @@
       tenir(L, i, t, r, g, b);
     }
     if (hs[1]) { // el cabello va encima donde queda más adelante; si no, lo tapan la ropa o los brazos
-      var P = recorte(hs[1][0], x, y).data, Q = recorte(hs[1][1], x, y).data, B = D[n / 3 | 0], cb = n % 3, H = hilo(HEX[f.pelo]), G = gorro(f), oreja = ps[1].p ? hilo(HEX[color(f, 'piel')]) : null, cp = oreja ? 2 : 1; // en los tamaños nuevos, las orejas van con el cabello corto
+      var oreja = ps[1].orejas ? hilo(HEX[color(f, 'piel')]) : null, cp = oreja ? 2 : 1, jx = ps[1].junto ? h % 2 * 3 * LADO : 0, jy = ps[1].junto ? (h >> 1) * 3 * LADO : 0, P = recorte(hs[1][0], x + jx, y + jy).data, Q = recorte(hs[1][1], x + jx, y + jy).data, B = D[n / 3 | 0], cb = n % 3, H = hilo(HEX[f.pelo]), G = gorro(f); // orejas: van con el cabello corto, en su propio canal
       for (i = 0; i < P.length; i += 4) {
         var a = P[i + 3] / 255; if (!a || (B[i + cb] && L[i + 3] > 128 && Q[i + cp] > B[i + cb] + 4)) continue;
         if (G.some(function (z) { return D[z / 3 | 0][i + z % 3] > 128; }) && Q[i + cp] > B[i + cb] - 40) continue; // el gorro y la boina se ponen encima del cabello
@@ -239,8 +241,8 @@
     if (!par) { if (lienzo.width !== LADO) { lienzo.width = LADO; lienzo.height = LADO; } cx.clearRect(0, 0, LADO, LADO); cx.drawImage(cuadro(vs[0], l), 0, 0); }
     else {
       if (lienzo.width !== PAR) { lienzo.width = PAR; lienzo.height = LADO; } cx.clearRect(0, 0, PAR, LADO); var mayor = Math.max(+tamDe(vs[0]), +tamDe(vs[1]));
-      var es = vs.map(function (f) { return tamDe(f) / mayor; }), junto = 122 * (es[0] + es[1]); // cuanto más pequeños, más cerca: quedan uno al lado del otro
-      vs.forEach(function (f, i) { var e = es[i], w = LADO * e; cx.drawImage(cuadro(f, l), PAR / 2 + (i ? 1 : -1) * junto / 2 - w / 2, PISO - PISO * e, w, w); }); // los dos pisan la misma línea y guardan su proporción real
+      var es = vs.map(function (f) { return tamDe(f) / mayor; }), lejos = 122 * (es[0] + es[1]); // cuanto más pequeños, más cerca: quedan uno al lado del otro
+      vs.forEach(function (f, i) { var e = es[i], w = LADO * e; cx.drawImage(cuadro(f, l), PAR / 2 + (i ? 1 : -1) * lejos / 2 - w / 2, PISO - PISO * e, w, w); }); // los dos pisan la misma línea y guardan su proporción real
     }
     lienzo.classList.toggle('am-par', par); raiz.querySelector('.am').classList.toggle('am-con-par', par); carga.hidden = true;
   }

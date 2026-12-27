@@ -13,7 +13,7 @@ global.window = global; const MU = require(path.join(D, 'muneco-lr.js'));
 const LADO = 500, N = 36, HOJAS = 4, AN = ['perro', 'gato', 'oso', 'conejo'], PELOS = Object.keys(MU.PELOS);
 const TODO = AN.concat(MU.PLANTILLAS.map(p => p.id), PELOS.map(p => 'pelo-' + p), PELOS.map(p => 'cpelo-' + p));
 const CAEN = ['trenzas', 'trenza', 'largo', 'rizado', 'crespo']; // cabellos que llegan a la ropa: se dibujan apoyados en la de cada muñeco que lo necesite
-MU.PLANTILLAS.filter(p => p.id !== 'cabezona' && p.id !== 'pantalon').forEach(p => CAEN.filter(c => !p.sin.includes(c)).forEach(c => TODO.push(`pelo-${c}-${p.id}`)));
+const JUNTOS = [].concat(...MU.PLANTILLAS.filter(p => p.id !== 'cabezona' && p.id !== 'pantalon').map(p => CAEN.filter(c => !p.sin.includes(c)).map(c => `pelo-${c}-${p.id}`))); TODO.push(...JUNTOS); // sus 4 hojas van en una sola imagen: la página publicada admite hasta 512 archivos
 const { MODELOS, apoyos } = require('./tamanos.js'), AP = apoyos(), TAMANOS = [];
 MODELOS[0].tam.forEach(t => { MODELOS.forEach(m => TAMANOS.push(m.id + '-' + t)); PELOS.forEach(p => TAMANOS.push(`pelo${t}-${p}`)); Object.values(AP[t]).forEach(x => Object.entries(x).forEach(([p, id]) => { const k = `pelo${t}-${p}-${id}`; if (!TAMANOS.includes(k)) TAMANOS.push(k); })); });
 TODO.push(...TAMANOS);
@@ -22,7 +22,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const pide = args[0] === 'todo' ? TODO : args[0] === 'tamanos' ? TAMANOS : args; pide.forEach(k => { if (!TODO.includes(k)) throw Error('No conozco ' + k); });
 // lista.js: lo que ya tiene imágenes en la carpeta, sin cuentas
 function lista() {
-  const hay = k => [0, 1, 2, 3].every(h => fs.existsSync(path.join(OUT, `${k}-luz${h}.webp`)));
+  const hay = k => fs.existsSync(path.join(OUT, k + '-luz.webp')) || [0, 1, 2, 3].every(h => fs.existsSync(path.join(OUT, `${k}-luz${h}.webp`)));
   const m = MU.PLANTILLAS.filter(p => hay(p.id)).map(p => ({ id: p.id, t: p.t, tam: p.tam, pelo: p.pelo, colorPelo: p.colorPelo, sin: p.sin, capa: p.id === 'cabezona' ? 'cpelo-' : 'pelo-', zonas: p.zonas, aparte: CAEN.filter(c => hay(`pelo-${c}-${p.id}`)) }));
   const c = {}; PELOS.forEach(p => { const en = ['pelo-', 'cpelo-'].filter(x => hay(x + p)); if (en.length) c[p] = { t: MU.PELOS[p], en }; });
   fs.writeFileSync(path.join(OUT, 'lista.js'), '/* Lo escribe hornear.js; no se edita a mano. */\nwindow.LRListaMunecos = ' + JSON.stringify({ animales: AN.filter(hay), munecos: m, cabellos: c, modelos: MODELOS.map(p => ({ id: p.id, gen: p.gen, t: p.t, ropa: p.ropa, tam: p.tam.filter(t => hay(p.id + '-' + t)), pelo: p.pelo, colorPelo: p.colorPelo, sin: p.sin, zonas: p.zonas, apoyo: Object.fromEntries(p.tam.map(t => [t, AP[t][p.id] || {}])) })).filter(p => p.tam.length) }) + ';\n');
@@ -75,7 +75,7 @@ cambia('var sup = mate ? quads.map(', 'var sup = mate ? quads.concat(raiz.APOYO 
       const zq = AN.includes(k) ? 0.96 : 1.12; V.zoom(zq / (window.ZQ || 1)); window.ZQ = zq; // las muñecas dejan más aire alrededor
       return ZO.length;
     }, { k, AN });
-    const prof = !AN.includes(k), hojas = await p.evaluate(({ n, prof, LADO, N, HOJAS }) => {
+    const prof = !AN.includes(k), junto = JUNTOS.includes(k), hojas = await p.evaluate(({ n, prof, junto, LADO, N, HOJAS }) => {
       const I = V.interno, T = THREE, r = I.r, ID = ['#ff0000', '#00ff00', '#0000ff'], canal = n + (prof ? 1 : 0), G = Math.ceil(canal / 3), lz = document.getElementById('c');
       const nueva = () => { const l = []; for (let h = 0; h < HOJAS; h++) { const c = document.createElement('canvas'); c.width = c.height = LADO * 3; l.push(c.getContext('2d', { willReadFrequently: true })); } return l; };
       const pinta = modo => { // 'luz', número de grupo de zonas, o 'd' (profundidad)
@@ -98,7 +98,8 @@ cambia('var sup = mate ? quads.map(', 'var sup = mate ? quads.concat(raiz.APOYO 
         for (let i = 0; i < N; i++) { V.vista(-i * 2 * Math.PI / N, 0.12); r.shadowMap.autoUpdate = false; const h = i % HOJAS, j = (i - h) / HOJAS; l[h].drawImage(lz, (j % 3) * LADO, Math.floor(j / 3) * LADO, LADO, LADO); }
         r.shadowMap.autoUpdate = true; return l;
       };
-      const sal = {}, dato = (l, q) => l.map(x => x.canvas.toDataURL('image/webp', q).split(',')[1]), luz = pinta('luz');
+      const una = l => { const t = LADO * 3, c = document.createElement('canvas'); c.width = c.height = t * 2; const x = c.getContext('2d'); l.forEach((y, h) => x.drawImage(y.canvas, h % 2 * t, (h >> 1) * t)); return x; }; // las 4 hojas en una: 0 1 / 2 3
+      const sal = {}, dato = (l, q) => (junto ? [una(l)] : l).map(x => x.canvas.toDataURL('image/webp', q).split(',')[1]), luz = pinta('luz');
       if (FONDO || !prof) luz.forEach(g => { g.globalCompositeOperation = 'destination-in'; const t = document.createElement('canvas'), m = t.getContext('2d'), F = 12; t.width = t.height = LADO * 3; // la sombra se desvanece en los bordes
         for (let k = 0; k <= F; k++) { m.fillStyle = 'rgba(0,0,0,' + 1 / (F - k + 1) + ')'; for (let j = 0; j < 9; j++) m.fillRect((j % 3) * LADO + k, Math.floor(j / 3) * LADO + k, LADO - 2 * k, LADO - 2 * k); } g.drawImage(t, 0, 0); });
       sal.luz = dato(luz, 0.8); const d = prof ? pinta('d') : null;
@@ -110,8 +111,8 @@ cambia('var sup = mate ? quads.map(', 'var sup = mate ? quads.concat(raiz.APOYO 
         sal['z' + g] = dato(z, 1); // sin pérdida
       }
       return sal;
-    }, { n, prof, LADO, N, HOJAS });
-    let peso = 0; const pp = [], G = Object.keys(hojas).length - 2; for (const g in hojas) { let s = 0; const hs = hojas[g].map((d, h) => path.join(OUT, `${k}-${g}${h}.webp`)); hojas[g].forEach((d, h) => fs.writeFileSync(hs[h], Buffer.from(d, 'base64')));
+    }, { n, prof, junto, LADO, N, HOJAS });
+    let peso = 0; const pp = [], G = Object.keys(hojas).length - 2; for (const g in hojas) { let s = 0; const hs = hojas[g].map((d, h) => path.join(OUT, `${k}-${g}${junto ? '' : h}.webp`)); hojas[g].forEach((d, h) => fs.writeFileSync(hs[h], Buffer.from(d, 'base64')));
       if (g !== 'luz') require('child_process').execFileSync('python3', [path.join(__dirname, 'apretar.py'), prof && g === 'z' + G ? n % 3 : -1, ...hs]); hs.forEach(x => { s += fs.statSync(x).size; }); peso += s; pp.push(g + ' ' + Math.round(s / 1024)); }
     console.log(k, Math.round(peso / 1024) + ' KB (' + pp.join(', ') + ')', Math.round((Date.now() - t0) / 1000) + ' s');
   }

@@ -24,8 +24,8 @@
     if (!chip) return; var el = ultimo;
     if (!el || !document.body.contains(el) || !(el === document.activeElement || activo) || el.offsetParent === null) { if (!activo) chip.hidden = true; return; }
     var r = el.getBoundingClientRect(); if (r.bottom < 60 || r.top > innerHeight - 40) { chip.hidden = true; return; }
-    chip.hidden = false; var w = chip.offsetWidth || 96, top = r.top - 34 > 70 ? r.top - 34 : r.bottom + 4;
-    chip.style.top = Math.round(top) + 'px'; chip.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, r.right - w))) + 'px';
+    chip.hidden = false; var L = window.lrColorCasilla ? window.lrColorCasilla.lugar(el) : { right: r.right, top: r.top - 34 > 70 ? r.top - 34 : r.bottom + 4 }, w = chip.offsetWidth || 96, top = L.top;
+    chip.style.top = Math.round(top) + 'px'; chip.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, L.right - w))) + 'px';
   }
   if (chip) {
     zona.addEventListener('focusin', function () { setTimeout(ubicarChip, 0); });
