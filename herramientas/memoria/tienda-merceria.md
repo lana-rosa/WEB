@@ -95,10 +95,10 @@
 ## Estado al 26-dic-2026 (chat renovado a pedido del Orquestador; sigue «Tienda y Mercería 2»)
 - **Hecho y publicado (14 a 22-dic):** orden de productos desde el ERP (`orden_web`, ya funcionaba); plazo de entrega en la ficha según la regla (#995); nombre de la tarjeta enlaza a `/productos/` + ItemList con esas URL (#1052); piezas de personajes con `web_productos_personaje.personaje`, subtítulo «Inspirado en X» y aviso (#1057); 31 piezas en el ItemList (#1060, decisión de Jennifer); textos nuevos de 74 productos (22-dic, respaldo `respaldo_textos_productos_20261222`); segundo cambio de 60 nombres (22-dic, respaldo `respaldo_nombres_productos_20261222b`). `probar_regalar.py`: 112 ok, 2 fallas previas de «Por encargo» (chat 7). Para correrla: `pip install playwright==1.63.0` y `PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers`.
 - **Abierto:**
-  - **Amigurumi personalizado 10 cm ($65.000):** no existe en la base (26-dic: solo 13, 15 y 20 cm). Crearlo copiando el de 13 cm (🔴, sí de Jennifer) para pagarlo en línea; el sitio ya anuncia el precio (#1011).
+  - **10 cm: cerrado** (Jennifer, 28-dic): sin ficha ni producto; solo se teje si el cliente lo pide. No volver a proponerlo.
   - **Nombres que nombran la serie:** 6 piezas (Zoro, Sanji, Nami, Usopp, Ace «de One Piece»; «estilo Barbie»), decisión de Jennifer del 22-dic contra el diseño aprobado con la abogada. Recordárselo una vez; no cambiar sin su sí.
   - **Descripciones sin marcas:** revisado 26-dic, ninguna de las 31 nombra marca o serie (quedan opcionales 3 frases célebres). 3 piezas fuera de la web aún «inspirado en» (Pikachu, Conejo Blanco, Luffy amigurumi).
-  - **Pedidos:** Miratex ($3.901.200) y Mega Import (~$2M) pedidos el 19-dic con dinero propio; falta el resumen del carrito de Mega Import (Drive «Cotizaciones compras») y la llegada para cargar con `cargar_merceria.py` (🔴). Texmundo: cotización nueva el 12-ene-2027.
+  - **Pedidos:** Miratex ($3.901.200) y Mega Import (~$2M) pedidos el 19-dic con dinero propio; falta el resumen del carrito de Mega Import (Drive «Cotizaciones compras») y la llegada para cargar con `cargar_merceria.py` (🔴); ambas de vacaciones hasta el 4-ene-2027. Texmundo: cotización nueva el 12-ene-2027.
   - **Inventario único:** prueba con 1 producto (ERP → web → venta web y caja → se agota), Jennifer dio el sí el 22-dic; hacerla cuando llegue mercancía (coordinar caja con ERP Ventas).
   - **Merchant Center y Perfil de Google:** envío en Merchant (`ENVIOS-MERCHANT.md`, Jennifer); horario y tienda física esperan fecha de apertura (aplazada sin fecha); vigilar rechazos de las piezas de personajes.
   - Fotos de amigurumis nuevos (`generar_miniaturas_productos.py`, `generar_extras_productos.py`) cuando Jennifer las mande.
@@ -106,7 +106,7 @@
 ## Texto de arranque (26-dic-2026, «Tienda y Mercería 2»)
 Tema: Tienda y Mercería. Lee CLAUDE.md, herramientas/memoria/estado-actual.md y el bloque «Estado al 26-dic-2026» de herramientas/memoria/tienda-merceria.md; de PENDIENTES.md lee solo la sección 🔴 1. Trabaja solo en este tema.
 Contexto: apertura de la tienda física aplazada sin fecha; plan B vigente (Mercería «Muy pronto» + «Avísame cuando abra»). Pedidos a Miratex y Mega Import hechos el 19-dic con dinero propio; Texmundo vuelve el 12-ene-2027.
-Primera tarea: pregunta a Jennifer si ya llegó la mercancía de Miratex o Mega Import. Si sí: pide el resumen del carrito de Mega Import, pon precios, muéstrale el resumen y carga con cargar_merceria.py (🔴, su sí); luego la prueba del inventario único. Si no: propón crear el «Amigurumi personalizado 10 cm» ($65.000) en la base (🔴).
+Primera tarea: pregunta a Jennifer si ya llegó la mercancía de Miratex o Mega Import. Si sí: pide el resumen del carrito de Mega Import, pon precios, muéstrale el resumen y carga con cargar_merceria.py (🔴, su sí); luego la prueba del inventario único. Si no: esperar; el de 10 cm no se crea (28-dic).
 Habla con Jennifer en palabras sencillas, una pregunta de sí o no, con una captura por cambio visible (🟡); lo legal, precios, pagos y base de datos 🔴. Gasta lo mínimo de tokens.
 
 ## Texto de arranque anterior (8-dic-2026, reemplazado el 26-dic)
