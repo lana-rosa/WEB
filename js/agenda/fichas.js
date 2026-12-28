@@ -19,7 +19,7 @@
     'tabla-fechas': { vacio: 'Fecha nueva', agregar: '➕ Agregar fecha', titulo: ['ocasion', 'para'], resumen: ['fecha'], checks: [['listo', 'Listo']] },
     'tabla-clientas': { vacio: 'Clienta nueva', agregar: '➕ Agregar clienta', titulo: ['nombre'], resumen: ['whatsapp'] },
     'tabla-ventas': { vacio: 'Venta nueva', agregar: '➕ Agregar venta', titulo: ['producto', 'cliente'], resumen: ['fecha', 'precio'] },
-    'tabla-catalogo': { vacio: 'Producto nuevo', agregar: '➕ Agregar producto', titulo: ['producto', 'tamano'], resumen: ['precio'] },
+    'tabla-catalogo': { vacio: 'Producto nuevo', agregar: '➕ Agregar producto', titulo: ['producto', 'tamano'], resumen: ['precio'], extra: 'producto' },
     'tabla-diario': { vacio: 'Día nuevo', agregar: '➕ Agregar día', titulo: ['fecha', 'teji'], resumen: [], estado: 'animo' },
     'tabla-agujas': { vacio: 'Aguja nueva', agregar: '➕ Agregar una aguja', titulo: ['medida', 'material'], resumen: ['compra'], extra: 'aguja' },
     'tabla-ideas': { vacio: 'Idea nueva', agregar: '➕ Agregar una idea', titulo: ['tema'], resumen: ['fecha'] },
@@ -121,6 +121,10 @@
     }
     L.resumen.forEach(function (c) { var v = valor(tabla, r, c); if (v) chips.push([corto(v, 18), '']); });
     if (L.extra === 'aguja') chips = chips.concat(chipsAguja(valor(tabla, r, 'material'), valor(tabla, r, 'compra')));
+    if (L.extra === 'producto' && tieneDatos(tabla, r)) {
+      if (!valor(tabla, r, 'precio')) chips.push(['Sin precio', 'aviso']);
+      else if (window.lrCostos && window.lrCostos.pierde(r)) chips.push(['No cubre lo que te cuesta', 'alarma']);
+    }
     if (L.extra === 'compra') {
       var ca = valor(tabla, r, 'cantidad'), enInv = (N.datos()._compraInv || {})['c' + r];
       if (ca) chips.push([/^\d+([.,]\d+)?$/.test(ca) ? 'Cantidad: ' + ca : corto(ca, 24), '']);
