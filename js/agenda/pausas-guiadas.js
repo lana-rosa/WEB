@@ -1,6 +1,6 @@
 /* Agenda para tejedoras: pausa guiada «Tejer con responsabilidad» (23-nov-2026).
    Rutina corta paso a paso (respirar, cuello, hombros, manos y muñecas, descanso visual, celebrar), con cuenta regresiva en cada paso.
-   Al terminar ofrece marcar el día de hoy en «Registro de pausas activas» (casilla `ag-pa<día>`, el mismo dato de siempre; no guarda nada nuevo).
+   Al terminar ofrece marcar el día de hoy en «Registro de pausas activas» (casilla `ag-pa<día>`).
    Se abre desde esa hoja y desde el aviso de pausa de los ciclos de tejido (cronometro.js). Los ejercicios son los de la Revista («Pausas activas para tejedoras»).
    API: window.lrPausas.abrir(). */
 (function () {
@@ -23,7 +23,7 @@
     if (e.key === 'Escape') { cerrar(); return; }
     if (e.key === 'Tab' && caja) { var f = caja.querySelectorAll('button'); if (!f.length) return; var a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
   }
-  function marcarHoy() { var c = document.getElementById('ag-pa' + new Date().getDate()); if (c && !c.checked) { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); } return !!c; }
+  function marcarHoy() { return marcar(true); }
   function pintar() {
     var cu = caja.querySelector('.pg-cuerpo'); cu.textContent = ''; clearInterval(reloj);
     if (paso >= PASOS.length) {
@@ -50,10 +50,45 @@
     d.appendChild(el('p', 'pg-aviso', T('Muévete despacio, sin rebotar y sin llegar al dolor. Si tienes alguna lesión o molestia, consulta primero con un profesional de la salud.')));
     caja.appendChild(d); document.body.appendChild(caja); document.addEventListener('keydown', tecla); pintar();
   }
-  /* botón dentro de la hoja del registro */
-  var enc = hoja.querySelector('.dias-pausas'), tarj = el('div', 'pg-tarjeta no-imprimir');
-  tarj.appendChild(el('p', 'pg-tarjeta-t', 'Pausa guiada de 3 minutos')); tarj.appendChild(el('p', 'pg-tarjeta-s', 'Respira, estira cuello, hombros y manos, y descansa la vista.'));
+  /* La hoja (30-dic-2026, pedido de Jennifer): la pausa guiada, «Hoy hice mi pausa» y los días del mes plegados.
+     Las casillas ag-pa1…31 no dicen de qué mes son: datos._pausas = { mes: 'AAAA-MM', antes: { 'AAAA-MM': [días] } } lo guarda. Al empezar otro mes, los días marcados pasan a `antes` (se ven en «Meses anteriores») y la hoja queda limpia. */
+  var N = window.lrAgendaNucleo, rej = hoja.querySelector('.dias-pausas'), texto = rej.previousElementSibling, campoMes = document.getElementById('ag-pa-mes'), linea = campoMes.closest('.linea');
+  var MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  function esteMes() { var h = new Date(); return h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2); }
+  function P() { var d = N.datos(), x = d._pausas; if (!x || typeof x !== 'object' || Array.isArray(x)) x = d._pausas = {}; if (!x.antes || typeof x.antes !== 'object') x.antes = {}; return x; }
+  function casilla(i) { return document.getElementById('ag-pa' + i); }
+  function marcados() { var a = []; for (var i = 1; i <= 31; i++) if (casilla(i).checked) a.push(i); return a; }
+  function mesAnterior() { var h = new Date(), a = new Date(h.getFullYear(), h.getMonth() - 1, 1); return a.getFullYear() + '-' + ('0' + (a.getMonth() + 1)).slice(-2); }
+  function mesNuevo() {
+    var d = N.datos(), hay = marcados(), ya = d._pausas && d._pausas.mes, hoyK = esteMes(); if (!hay.length && !ya) return;
+    if (ya === hoyK || (ya && ya > hoyK)) return;
+    var x = P(), viejo = ya || (hay[hay.length - 1] > new Date().getDate() ? mesAnterior() : '');   // sin mes anotado: un día que aún no llega solo puede ser del mes pasado
+    if (viejo && hay.length) {
+      x.antes[viejo] = (x.antes[viejo] || []).concat(hay).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+      hay.forEach(function (i) { casilla(i).checked = false; d['ag-pa' + i] = false; });
+      campoMes.value = ''; d['ag-pa-mes'] = '';
+    }
+    x.mes = hoyK; N.guardar();
+  }
+  function marcar(si) { mesNuevo(); var c = casilla(new Date().getDate()); if (c.checked !== si) { c.checked = si; c.dispatchEvent(new Event('change', { bubbles: true })); } return true; }
+  var tarj = el('div', 'pg-tarjeta no-imprimir'); tarj.appendChild(el('p', 'pg-tarjeta-t', 'Pausa guiada de 3 minutos')); tarj.appendChild(el('p', 'pg-tarjeta-s', 'Respira, estira cuello, hombros y manos, y descansa la vista.'));
   tarj.appendChild(boton('Empezar mi pausa guiada', 'boton-primario', abrir));
-  if (enc) enc.parentNode.insertBefore(tarj, enc.previousElementSibling && enc.previousElementSibling.tagName === 'P' ? enc.previousElementSibling : enc);
+  var hoyB = el('button', 'pg-hoy no-imprimir'), cuenta = el('span', 'pg-cuenta'); hoyB.type = 'button'; hoyB.setAttribute('role', 'checkbox'); hoyB.appendChild(el('span', 'pg-hoy-t', 'Hoy hice mi pausa')); hoyB.appendChild(cuenta);
+  hoyB.addEventListener('click', function () { marcar(hoyB.getAttribute('aria-checked') !== 'true'); pintarHoja(); });
+  var ver = el('button', 'vs-mas pg-ver no-imprimir', 'Ver los días del mes'), dias = el('div', 'pg-dias'), antes = el('div', 'pg-antes'); ver.type = 'button'; ver.setAttribute('aria-expanded', 'false'); dias.id = 'pg-dias'; ver.setAttribute('aria-controls', 'pg-dias');
+  ver.addEventListener('click', function () { ver.setAttribute('aria-expanded', dias.classList.toggle('ver') ? 'true' : 'false'); });
+  linea.parentNode.insertBefore(tarj, linea); [hoyB, ver, dias].forEach(function (e) { linea.parentNode.insertBefore(e, linea); }); [linea, texto, rej, antes].forEach(function (e) { dias.appendChild(e); });
+  function pintarHoja() {
+    var n = marcados().length, x = N.datos()._pausas, a = x && x.antes || {}, ks = Object.keys(a).filter(function (k) { return a[k] && a[k].length; }).sort().reverse();
+    hoyB.setAttribute('aria-checked', String(casilla(new Date().getDate()).checked)); cuenta.textContent = ''; if (n) { cuenta.appendChild(el('b', '', n + ' ')); cuenta.appendChild(el('span', '', n === 1 ? 'día este mes' : 'días este mes')); }   // las palabras en su propio <span>: el traductor las alcanza aunque el diccionario llegue después
+    antes.textContent = ''; if (!ks.length) return;
+    antes.appendChild(el('h4', 'pg-antes-t', T('Meses anteriores')));
+    ks.forEach(function (k) { var p = el('p', 'pg-antes-l'), x = k.split('-'), s = el('strong'); s.appendChild(el('span', '', MESES[+x[1] - 1])); s.appendChild(document.createTextNode(' ' + x[0] + ': ')); p.appendChild(s); p.appendChild(el('span', '', a[k].join(', '))); antes.appendChild(p); });
+  }
+  rej.addEventListener('change', function () { if (!(N.datos()._pausas || {}).mes) { P().mes = esteMes(); N.guardar(); } pintarHoja(); });
+  function revisar() { mesNuevo(); pintarHoja(); }
+  new MutationObserver(function () { if (hoja.classList.contains('abierta')) revisar(); }).observe(hoja, { attributes: true, attributeFilter: ['class'] });
+  document.addEventListener('agenda-guardada', function () { setTimeout(pintarHoja, 0); });
+  revisar();
   window.lrPausas = { abrir: abrir };
 })();

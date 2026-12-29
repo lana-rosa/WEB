@@ -1203,6 +1203,22 @@ html[data-modo="oscuro"] #disena-patron .dp-parte { border-color: #6B3B52; }
 html[data-modo="oscuro"] #disena-patron .dp-parte summary::after { border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; }
 html[data-modo="oscuro"] #disena-patron .dp-parte-nom { color: #DEDBE0; }
 }
+html[data-modo="oscuro"] #agenda .bj-tarjeta { background: #211D27; border-color: #8D496B; }
+html[data-modo="oscuro"] #agenda .bj-abrir { background: none; border: 0; color: #E4E2E6; }
+html[data-modo="oscuro"] #agenda .bj-que { color: #CFCBD1; }
+html[data-modo="oscuro"] #agenda .bj-n { color: #F1ABCC; }
+html[data-modo="oscuro"] #agenda .bj-abrir::after { border-right: 2.5px solid #ED97C0; border-bottom: 2.5px solid #ED97C0; }
+html[data-modo="oscuro"] #agenda .bj-abrir:focus-visible,
+html[data-modo="oscuro"] #agenda .pg-hoy:focus-visible,
+html[data-modo="oscuro"] #agenda .hb-check:focus-visible { outline: 3px solid #ED97C0; }
+html[data-modo="oscuro"] #agenda .bj-cancelar { background: none; border: 0; color: #F1ABCC; }
+html[data-modo="oscuro"] #agenda .pg-hoy { background: #211D27; border: 1.5px solid #8D496B; color: #E4E2E6; }
+html[data-modo="oscuro"] #agenda .pg-cuenta { color: #CFCBD1; }
+html[data-modo="oscuro"] #agenda .hb-check { background: none; border: 0; }
+html[data-modo="oscuro"] #agenda .pg-hoy::before,
+html[data-modo="oscuro"] #agenda .hb-check::before { background: #211D27; border: 2.5px solid #ED97C0; }
+html[data-modo="oscuro"] #agenda :is(.pg-hoy, .hb-check)[aria-checked="true"]::before { background: #C81B6D; }
+html[data-modo="oscuro"] #agenda :is(.pg-hoy, .hb-check)[aria-checked="true"]::after { border-right: 3px solid #3B3444; border-bottom: 3px solid #3B3444; }
 /* ---- de <style> de agenda-rosina.html ---- */
 html[data-modo="oscuro"] { --rosa-suave: #3A1B2A; --lila-suave: #151735; --lila-claro: #17193A; --blanco-hueso: #16131A; --tinta: #DEDBE0; --tinta-suave: #CAC5CD; --blanco: #211D27; }
 html[data-modo="oscuro"] body { background: var(--blanco-hueso); color: #DEDBE0; }
@@ -1688,5 +1704,6 @@ html[data-modo="oscuro"]:root { --marfil: #331421; }
 }
 /* chulito del cuadrito «Comprado» (Lista de compras) */
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::after { border-right-color: #fff; border-bottom-color: #fff; }
+html[data-modo="oscuro"] #agenda :is(.pg-hoy, .hb-check)[aria-checked="true"]::after { border-right-color: #fff; border-bottom-color: #fff; }
 
 }

@@ -20,6 +20,10 @@ with sync_playwright() as p:
     T.v('un hábito sugerido se agrega', pg.locator('.hb-fila').count() == 1 and len(guardado(pg)['_habitos']['lista']) == 1)
     pg.fill('.hb-nuevo input', 'Beber té'); pg.press('.hb-nuevo input', 'Enter'); pg.wait_for_timeout(200)
     T.v('se escribe otro hábito', pg.locator('.hb-fila').count() == 2)
+    ck = '.hb-fila >> nth=0 >> .hb-check'
+    pg.click(ck); pg.wait_for_timeout(150); T.v('el cuadrito marca el hábito de hoy sin abrir el mes (30-dic-2026)', pg.get_attribute(ck, 'aria-checked') == 'true' and len(guardado(pg)['_habitos']['marcas'].get(hoy.isoformat(), [])) == 1 and pg.locator('.hb-dia').count() == 0)
+    pg.click(ck); pg.wait_for_timeout(150); T.v('y se desmarca igual', not guardado(pg)['_habitos']['marcas']); pg.click('.hb-ver'); pg.wait_for_timeout(150)
+    T.v('los días no se pisan entre sí', pg.evaluate("(() => { const d = [...document.querySelector('.hb-dias').children].map(e => e.getBoundingClientRect()); return d.every((r, i) => !i || d[i-1].top !== r.top || d[i-1].right <= r.left + .5) })()"))
     dia = '.hb-fila >> nth=0 >> .hb-dia.hoy'
     pg.click(dia); pg.wait_for_timeout(200)
     g = guardado(pg)['_habitos']

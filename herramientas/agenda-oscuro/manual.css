@@ -55,3 +55,4 @@ html[data-modo="oscuro"]:root { --marfil: #331421; }
 }
 /* chulito del cuadrito «Comprado» (Lista de compras) */
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::after { border-right-color: #fff; border-bottom-color: #fff; }
+html[data-modo="oscuro"] #agenda :is(.pg-hoy, .hb-check)[aria-checked="true"]::after { border-right-color: #fff; border-bottom-color: #fff; }
