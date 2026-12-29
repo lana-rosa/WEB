@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v108 (29-dic-2026; pedido de Jennifer; página publicada): Ferias y mercados más sencilla (nombre, fecha y lugar; tres botones para lo demás).
+// v108 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): Ferias y mercados más sencilla (nombre, fecha y lugar; tres botones para lo demás).
 // v107 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): Ficha de proyecto más corta (lo básico primero, el resto en «Más datos»).
 // v106 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): GUIA_AGENDA: Mi emprendimiento pasa de 8 entradas a 4 («Mi dinero» y «Precios y ferias»), con pestañas.
 // v105 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): GUIA_AGENDA: Mis proyectos pasa de 11 entradas a 5, con pestañas.
