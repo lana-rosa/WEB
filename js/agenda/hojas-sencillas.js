@@ -5,6 +5,7 @@
    Agujas (27-dic-2026): por medida; las medidas que se tocan y el botón para anotar fechas están en agujas.js.
    Catálogo (27-dic-2026): en orden alfabético; lo que era «Más datos» se llama «¿Cuánto debo cobrar?» y trae el cálculo de costos.js; las reglas de precio van debajo de la lista, tras un botón.
    Ideas (29-dic-2026): la más nueva primero (`reciente`, la fecha se pone sola al empezar a escribir); «Hablar para escribir» queda junto a «Agregar idea» (`junto`).
+   Patrones (29-dic-2026): el cuadrito marca «Ya lo tejí»; «Patrones que diseñé» va debajo de la lista y solo sale si hay alguno (patrones-propios.js).
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -34,7 +35,9 @@
       agregar: 'Agregar producto', masBoton: '¿Cuánto debo cobrar?', mas: 'Anota horas, materiales y empaque, y la agenda te lo calcula', listo: 'Producto guardado.', falta: 'Escribe qué vendes.' },
     /* reciente: casilla de fecha que da el orden, de la más nueva a la más vieja; junto: lo que acompaña a «Agregar» arriba */
     { hoja: 'mis-ideas', tabla: 'tabla-ideas', basicos: [['nota', '¿Qué idea tienes?'], ['tema', '¿Para qué es?']], solos: ['fecha'], reciente: 'fecha', junto: '.voz-barra', abajo: ['.tip-agenda', '.promo-eco'],
-      agregar: 'Agregar idea', masBoton: 'Cambiar la fecha', mas: 'La fecha se pone sola', listo: 'Idea guardada.', falta: 'Escribe tu idea.' }
+      agregar: 'Agregar idea', masBoton: 'Cambiar la fecha', mas: 'La fecha se pone sola', listo: 'Idea guardada.', falta: 'Escribe tu idea.' },
+    { hoja: 'coleccion-patrones', tabla: 'tabla-patrones', basicos: [['patron', '¿Cómo se llama el patrón?'], ['fuente', '¿Dónde lo encontraste?']], hecho: ['tejido', 'Ya lo tejí'], abajo: ['#patrones-propios', '.tienda-plegable', '.herr-plegable'],
+      titulo: 'Por tejer', cerrados: 'Ya tejidos', agregar: 'Agregar patrón', mas: 'Dificultad, dónde lo guardaste y si ya lo tejiste', listo: 'Patrón guardado.', falta: 'Escribe cómo se llama el patrón.' }
   ];
   HOJAS.forEach(montar);
 
@@ -75,7 +78,7 @@
   function hecho(r) { return !!(C.hecho && val(r, C.hecho[0])); }
   function marcar(tr) {
     var r = +tr.dataset.fila, ck = document.getElementById(P.prefijo + r + '-' + C.hecho[0]); if (!ck) return;
-    if (ck.checked && recien[r] && window.lrComprasInv) window.lrComprasInv.deshacer(r);   // la lana que se sumó sola al inventario también se devuelve
+    if (TABLA === 'tabla-compras' && ck.checked && recien[r] && window.lrComprasInv) window.lrComprasInv.deshacer(r);   // la lana que se sumó sola al inventario también se devuelve
     recien[r] = !ck.checked; ck.checked = !ck.checked; ck.dispatchEvent(new Event('change', { bubbles: true })); ordenar();
   }
   if (C.hecho) new MutationObserver(function () { if (!hoja.classList.contains('abierta') && Object.keys(recien).length) { recien = {}; ordenar(); } }).observe(hoja, { attributes: true, attributeFilter: ['class'] });

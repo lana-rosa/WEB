@@ -14,7 +14,9 @@ vis = lambda pg, sel: pg.evaluate("(s => { const e = document.querySelector(s); 
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
     ctx = contexto(b, 1280, 900, datos=DATOS, config_abierta=False); pg = abrir(ctx, 'ficha-proyecto', 2200, config=False)
-    # ---- dibujo cerrado
+    # ---- dibujo cerrado (desde el 29-dic-2026 está en la ficha, dentro de «Más datos»)
+    if not pg.locator('#ficha-proyecto .vs-mas').is_visible(): pg.click('#ficha-proyecto .vers-item .ficha-cab >> nth=0'); pg.wait_for_timeout(400)
+    pg.click('#ficha-proyecto .vs-mas'); pg.wait_for_timeout(300)
     T.v('el dibujo del diseño empieza cerrado, con miniatura y botón «Abrir dibujo»', not vis(pg, '#dibujo-proyecto') and vis(pg, '.dib-mini') and 'Abrir dibujo' in pg.inner_text('.dib-abrir'), pg.inner_text('.dib-resumen'))
     pg.click('.dib-abrir'); pg.wait_for_timeout(500)
     T.v('«Abrir dibujo» muestra el lienzo con sus herramientas', vis(pg, '#dibujo-proyecto .dib-caja') and vis(pg, '#dibujo-proyecto .dib-barra') and 'Cerrar dibujo' in pg.inner_text('.dib-abrir'))

@@ -11,7 +11,8 @@
   var ul = caja.querySelector('.pp-lista'), vacio = caja.querySelector('.pp-vacio'), nuevo = caja.querySelector('.pp-nuevo');
   function pintar() {
     var fichas = V.lista('disena-patron').filter(function (f) { return Object.keys(V.valores('disena-patron', f.k)).length > 0; });
-    ul.textContent = ''; vacio.hidden = fichas.length > 0; nuevo.textContent = fichas.length ? '➕ Diseñar otro patrón' : '➕ Diseñar mi primer patrón';
+    ul.textContent = ''; vacio.hidden = fichas.length > 0; caja.hidden = !fichas.length;   // sin patrones diseñados no sale: para diseñar está la pestaña «Diseñar» (29-dic-2026)
+    nuevo.textContent = fichas.length ? '➕ Diseñar otro patrón' : '➕ Diseñar mi primer patrón';
     fichas.forEach(function (f) {
       var li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.className = 'pp-item';
       var n = document.createElement('span'); n.className = 'pp-nombre'; n.textContent = f.nombre; b.appendChild(n);

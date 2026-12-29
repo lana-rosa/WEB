@@ -1193,6 +1193,10 @@ html[data-modo="oscuro"] .anio-corto .lo-preg { color: #DEDBE0; }
 @media screen {
 html[data-modo="oscuro"] #mis-ideas .voz-barra .boton-primario:not([aria-pressed="true"]) { background: #211D27; color: #F1AFCF; border: 1.5px solid #ED97C0; }
 }
+@media screen {
+html[data-modo="oscuro"] #coleccion-patrones .pp-propios { border-color: #6B3B52; }
+html[data-modo="oscuro"] #coleccion-patrones .pp-item { background: #211D27; border-color: #6B3B52; }
+}
 /* ---- de <style> de agenda-rosina.html ---- */
 html[data-modo="oscuro"] { --rosa-suave: #3A1B2A; --lila-suave: #151735; --lila-claro: #17193A; --blanco-hueso: #16131A; --tinta: #DEDBE0; --tinta-suave: #CAC5CD; --blanco: #211D27; }
 html[data-modo="oscuro"] body { background: var(--blanco-hueso); color: #DEDBE0; }
