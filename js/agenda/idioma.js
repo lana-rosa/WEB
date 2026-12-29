@@ -11,7 +11,7 @@
   'use strict';
   var CLAVE = 'lrAgendaIdioma', PERMITIDOS = { es: 'es-CO', en: 'en', pt: 'pt-BR' };
   var ATRIBUTOS = ['aria-label', 'title', 'placeholder', 'alt', 'data-label', 'data-titulo'];   // data-label lo pinta el CSS (content: attr(data-label)); data-titulo es el nombre de los pasos de «Diseña tu patrón»
-  var SALTAR = 'script, style, noscript, svg, textarea, [contenteditable], [data-no-traducir], #menu-hojas-lista, .ficha-titulo:not(.vacia), .agenda-idioma';
+  var SALTAR = 'script, style, noscript, svg, textarea, [contenteditable], [data-no-traducir], #menu-hojas-lista, .ficha-titulo:not(.vacia):not([data-trad]), .agenda-idioma';
   var lang = 'es';
   try {
     var q = new URLSearchParams(location.search).get('idioma');
@@ -162,7 +162,7 @@
   function iniciar() {
     selector();
     if (lang === 'es') { listo = true; return; }
-    var s = document.createElement('script'); s.src = '/js/agenda/i18n/' + lang + '.js?v=87';
+    var s = document.createElement('script'); s.src = '/js/agenda/i18n/' + lang + '.js?v=88';
     s.onload = s.onerror = function () { listo = true; pasar(document.body); observar(); document.title = tr(document.title); };
     document.head.appendChild(s);
   }
