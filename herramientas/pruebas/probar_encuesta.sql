@@ -22,6 +22,7 @@ grant usage on schema public to anon, authenticated;
 \ir ../cuentas-clientes/migracion-51-encuesta-posventa.sql
 \ir ../cuentas-clientes/migracion-54-correo-encuesta-sencillo.sql
 \ir ../cuentas-clientes/migracion-55-correo-encuesta-sin-google.sql
+\ir ../cuentas-clientes/migracion-56-correo-encuesta-con-google.sql
 
 create function ped(p_correo text, p_dias numeric, p_tipo text default 'recogida', p_desc text default 'Osito', p_estado text default 'entregado', p_crm uuid default null) returns uuid language plpgsql as $$
 declare t uuid; p uuid; begin
