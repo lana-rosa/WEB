@@ -1,0 +1,104 @@
+/* Cuerpo base de Lana Rosa para vestir como en un juego («Tu amigurumi en 3D», 28-dic-2026): mujer u hombre en 13, 15 o 20 cm, con cachetes, orejas,
+   piernas que suben parejas hasta la cadera y torso que se angosta hacia el cuello. La ropa va en un solo color por prenda.
+   crear({ gen: 'm'|'h', pelo, arriba, abajo, alto, barba, hilos: { piel, pelo, arriba, abajo, zapatos } }, LREscrito) -> { piezas, escritas, ajustes, armado, alto, titulo }
+   arriba: '' (sin ropa), sisa, larga, camisa (mujer) · camiseta, camisa (hombre).  abajo: '' , corta, falda, pantalon (mujer) · pantalon, pantaloneta (hombre).
+   Las vueltas se escriben como patrón y las lee escrito.js, que comprueba las cuentas. Muestra: macramé Miratex, aguja 2,5 mm, 10 × 10 en 4 cm.
+   El dibujo de este cuerpo y de sus cabellos está en cuerpo3d.js («parejo» y «estilo»). Navegador: window.LRCuerpo; node: module.exports. */
+(function (raiz) {
+  'use strict';
+  // cab: puntos de la cabeza; der: vueltas derechas antes de los cachetes; ca: [puntos antes, aumentos, puntos entre los dos]; can: vueltas derechas del cachete
+  // tor: vueltas del cuerpo, de la cadera al cuello; cad: cuántas son cadera; pie/pier: zapato y pierna; br: mano, antebrazo, brazo y sus vueltas; fc/fl: vueltas de la falda corta y larga
+  var T = {
+    13: { cab: 48, der: 6, ca: [17, 3, 8], can: 2, cue: 18, tor: [26, 26, 26, 26, 24, 24, 22, 22, 20, 20, 18], cad: 4, ojo: [9, 8], pie: ['4ch, 2sc,1w,1sc,1inc (8)', '1inc,1sc,3inc,1sc,2inc (14)', 14, 2, '4sc,3dec,4sc (11)'], pier: [11, 11, 13, 13, 13], br: [9, 6, 7, 4, 5], fc: 5, fl: 8, ore: 9 },
+    15: { cab: 54, der: 7, ca: [18, 4, 10], can: 2, cue: 18, tor: [30, 30, 30, 30, 28, 28, 26, 26, 24, 22, 22, 20, 18], cad: 4, ojo: [10, 9], pie: ['5ch, 3sc,1w,2sc,1inc (10)', '1inc,2sc,3inc,2sc,2inc (16)', 16, 2, '5sc,3dec,5sc (13)'], pier: [13, 13, 13, 15, 15, 15], br: [9, 7, 8, 5, 6], fc: 6, fl: 10, ore: 9 },
+    20: { cab: 72, der: 8, ca: [25, 5, 12], can: 3, cue: 24, tor: [38, 38, 38, 38, 38, 36, 36, 34, 32, 32, 30, 28, 28, 26, 24], cad: 5, ojo: [13, 12], pie: ['6ch, 4sc,1w,3sc,1inc (12)', '1inc,3sc,3inc,3sc,2inc (18)', 18, 3, '6sc,3dec,6sc (15)'], pier: [15, 15, 15, 17, 17, 17, 19, 19, 19], br: [12, 8, 9, 6, 8], fc: 8, fl: 14, ore: 12 }
+  };
+  // Cabellos: cada uno dice cómo se peina en el 3D (estilo) y cuántos mechones lleva a 15 cm: [cuántos, cadenetas]
+  var PELOS = {
+    m: { melena: 'A los hombros con flequillo', largo: 'Largo con raya', lado: 'Raya al lado', crespo: 'Crespo', rizado: 'Largo rizado', cola: 'Cola de caballo', coletas: 'Dos coletas', trenza: 'Una trenza', trenzas: 'Dos trenzas', mono: 'Moño recogido', monitos: 'Dos moñitos' },
+    h: { clasico: 'Corto de lado', copete: 'Copete hacia atrás', flequillo: 'Corto con flequillo', rizos: 'Crespo corto', ras: 'Al ras', suelto: 'Largo a los hombros' }
+  };
+  var LARGO = { melena: 20, largo: 34, lado: 24, crespo: 30, rizado: 46, cola: 15, coletas: 13, trenza: 17, trenzas: 14, mono: 13, monitos: 11, clasico: 13, copete: 20, flequillo: 10, rizos: 6, suelto: 20 }, CUANTOS = { crespo: 26, rizado: 26, rizos: 90, melena: 40, flequillo: 30 };
+  var COLA = { cola: [1, 22], coletas: [2, 17], trenza: [1, 24], trenzas: [2, 20] };
+  var ARRIBA = { m: { sisa: 'Blusa manga sisa', larga: 'Blusa manga larga', camisa: 'Camisa' }, h: { camiseta: 'Camiseta', camisa: 'Camisa' } };
+  var ABAJO = { m: { corta: 'Falda corta', falda: 'Falda larga', pantalon: 'Pantalón' }, h: { pantalon: 'Pantalón', pantaloneta: 'Pantaloneta' } };
+  // Referencia corta del pedido de «Tu amigurumi en 3D»: LRV1-m15-largo-sisa-corta-0-1.6.18.24.0 (o LRV1-perro15-manchitas-0.6). Los números son el puesto del hilo en esta lista: los nuevos van al final
+  var HILOS = ['blanco', 'piel claro', 'beige rosado', 'camel', 'café claro', 'café caramelo', 'café', 'gris claro', 'negro', 'amarillo', 'amarillo mostaza', 'naranja', 'naranja caramelo', 'rojo', 'rojo carmín', 'vino rojizo', 'rosa', 'rosa fuerte', 'fucsia oscuro', 'rosa antiguo', 'lila', 'celeste claro', 'azul pálido', 'turquesa azulado', 'azul índigo', 'verde lima', 'verde limón', 'verde oscuro'];
+  function leerReferencia(t) { // -> el mismo objeto que el código [LR3D …], o null
+    var p = String(t).split('-'), m = /^(m|h|perro|gato|conejo|oso)(\d+)$/.exec(p[1] || ''); if (p[0] !== 'LRV1' || !m) return null; var h = String(p[p.length - 1]).split('.').map(function (n) { return HILOS[+n]; });
+    if (m[1].length > 1) return { figura: m[1], diseno: p[2], tam: m[2], base: h[0], dos: h[1] };
+    return { figura: 'persona', vestir: 'si', gen: m[1], tam: m[2], cabello: p[2], arriba: p[3], abajo: p[4], barba: p[5] === 'barba' ? 'si' : '', piel: h[0], pelo: h[1], hiloArriba: h[2], hiloAbajo: h[3], zapatos: h[4] };
+  }
+  function anillo(hasta) { var L = ['Mr 6sc', '6inc (12)']; for (var k = 3; k * 6 <= hasta; k++) L.push('(' + (k - 2) + 'sc,1inc)*6 (' + k * 6 + ')'); return L; }
+  function reparte(a, b) { // de a puntos a b, con aumentos o disminuciones repartidos
+    if (a === b) return a + 'sc';
+    var d = Math.abs(b - a), gasta = b > a ? 1 : 2, x = Math.floor(a / d) - gasta, sobra = a - d * (x + gasta), op = b > a ? '1inc' : '1dec';
+    return '(' + (x ? x + 'sc,' : '') + op + ')*' + d + (sobra ? ',' + sobra + 'sc' : '') + ' (' + b + ')';
+  }
+  function cuentas(l, desde) { return l.map(function (n, i) { return reparte(i ? l[i - 1] : desde || n, n); }); }
+  function escribe(tramos) { var v = 0, t = []; tramos.forEach(function (x) { x[1].forEach(function (l) { t.push(++v + ': ' + x[0] + ' ' + l); }); }); return t.join('\n'); }
+  // Hasta qué vuelta llega el cabello en la cabeza, según el ángulo desde el centro de la cara (0 = frente, π = nuca). La usa también el dibujo del cabello.
+  function borde(a, ojo, total, gen) {
+    a = Math.abs(a); var sua = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }, f = ojo * (gen === 'h' ? 0.6 : 0.64), nuca = total - (gen === 'h' ? 5 : 4) - ojo * 0.07;
+    return f + ojo * 0.05 * Math.min(1.44, a * a) + (ojo * 0.86 - f) * sua((a - 0.7) / 0.62) + (nuca - ojo * 0.92) * sua((a - 1.6) / 0.35);
+  }
+  function crear(o, X) {
+    var alto = [13, 15, 20].sort(function (a, b) { return Math.abs(a - o.alto) - Math.abs(b - o.alto); })[0], c = T[alto], g = o.gen === 'h' ? 'h' : 'm', f = c.cab / 54;
+    var pelo = PELOS[g][o.pelo] ? o.pelo : o.pelo === '' ? '' : g === 'h' ? 'clasico' : 'melena', arr = ARRIBA[g][o.arriba] ? o.arriba : '', aba = ABAJO[g][o.abajo] ? o.abajo : '', H = o.hilos;
+    var Z = { piel: 'zpiel', pelo: 'zpelo', arriba: 'zarriba', abajo: 'zabajo', zapatos: 'zzapatos' }, conFalda = aba === 'corta' || aba === 'falda', rep = function (n, k) { var l = []; while (k-- > 0) l.push(n + 'sc'); return l; };
+    // cabeza: tres aumentos juntos a cada lado, debajo del ojo, hacen el cachete; después se quitan con tres disminuciones
+    var q = c.ca, sube = c.cab + 2 * q[1], cab = anillo(c.cab).concat(rep(c.cab, c.der), [q[0] + 'sc,' + q[1] + 'inc,' + q[2] + 'sc,' + q[1] + 'inc,' + q[0] + 'sc (' + sube + ')'], rep(sube, c.can), [q[0] + 'sc,' + q[1] + 'dec,' + q[2] + 'sc,' + q[1] + 'dec,' + q[0] + 'sc (' + c.cab + ')']);
+    var ojo = c.cab / 6 + c.der; for (var n = c.cab - 6; n >= c.cue; n -= 6) cab.push('(' + (n / 6 - 1) + 'sc,1dec)*6 (' + n + ')');
+    var tor = cuentas(c.tor), tronco = [[aba ? 'abajo' : 'piel', tor.slice(0, c.cad)], [arr ? 'arriba' : 'piel', tor.slice(c.cad)], ['piel', rep(c.cue, alto === 20 ? 3 : 2)]];
+    var b = c.br, mano = b[0] === 12 ? ['Mr 6sc', '6inc (12)', '12sc', '12sc', reparte(12, b[1])] : ['Mr 6sc', '(1sc,1inc)*3 (9)', '9sc', reparte(9, b[1])], ante = rep(b[1], b[3]), hombro = [reparte(b[1], b[2])].concat(rep(b[2], b[4] - 1)), largaM = arr === 'larga' || arr === 'camisa';
+    var brazo = [['piel', mano.concat(ante.slice(0, 1))], [largaM ? 'arriba' : 'piel', ante.slice(1)], [arr && arr !== 'sisa' ? 'arriba' : 'piel', hombro]];
+    var p = c.pie, pier = cuentas(c.pier), corta = aba === 'pantaloneta' ? Math.ceil(pier.length / 2) : 0, tela = aba === 'pantalon' || corta ? 'abajo' : 'piel';
+    var pie = [['zapatos', [p[0], p[1]].concat(rep(p[2], p[3]), [p[4]])], ['piel', pier.slice(0, corta)], [tela, pier.slice(corta)]];
+    var tr = c.tor[0], nf = aba === 'falda' ? c.fl : c.fc, fin = tr * (aba === 'falda' ? 1.9 : 1.75), fal = []; for (var k = 0; k < nf; k++) { var u = k / (nf - 1); fal.push(k % 2 && k < nf - 1 ? fal[k - 1] : 2 * Math.round((tr + (fin - tr) * Math.pow(u, 0.85)) / 2)); }
+    var cuantos = Math.round((CUANTOS[pelo] || 36) * f), cads = Math.round((LARGO[pelo] || 0) * f), cola = COLA[pelo], tren = /^trenza/.test(pelo);
+    var L = [['Cabeza', 'cabeza', [['piel', cab]], { cara: { v: ojo, mm: c.ojo[0], sep: c.ojo[1], tipo: g === 'h' ? 'muneco' : 'muneca', carita: { quita: o.barba && g === 'h', t: (q[2] / 2 + q[1]) / sube, v: ojo + 1.7 } } }],
+      ['Cuerpo (se teje sobre las dos piernas)', 'cuerpo', tronco, { aj: { parejo: 1 } }], ['Brazo', 'brazos', brazo, { par: 1 }], ['Pierna con zapato', 'piernas-largas', pie, { par: 1 }],
+      ['Oreja', 'orejas-lados', [['piel', ['Mr 6sc', c.ore === 12 ? '6inc (12)' : '(1sc,1inc)*3 (9)']]], { par: 1 }]];
+    if (pelo && pelo !== 'ras') L.push(['Cabello (coronilla y mechones)', 'peluca', [['pelo', ['Mr 6sc', '6inc (12)']]], { mechones: cuantos + ' x ' + cads + (/^(crespo|rizado|rizos)$/.test(pelo) ? ' riz' : '') + ', estilo ' + pelo }]);
+    if (pelo === 'mono') { var gr = { 13: 18, 15: 24, 20: 30 }[alto]; L.push(['Moño recogido', 'chongo', [['pelo', anillo(gr).concat(rep(gr, 2), [reparte(gr, gr - 6)])]], {}]); }
+    if (pelo === 'monitos') { var ch = alto === 20 ? 24 : 18; L.push(['Moñito', 'chongo', [['pelo', anillo(ch).concat(rep(ch, alto < 15 ? 1 : 2), [reparte(ch, ch - 6)])]], { par: 1 }]); }
+    if (conFalda) L.push([ABAJO.m[aba], 'ropa-cintura', [['abajo', cuentas(fal)]], {}]);
+    if (arr === 'camisa') L.push(['Cuello de la camisa', 'cuello-camisa', [['arriba', [c.cue + 'sc', reparte(c.cue, c.cue + 4)].concat(alto === 20 ? [c.cue + 4 + 'sc'] : [])]], { bordado: 'botones' }]);
+    var piezas = [], escritas = {}, ajustes = {}, junta = function (l) { var s = []; l.forEach(function (x) { if (s.length && s[s.length - 1][1] === x) s[s.length - 1][0]++; else s.push([1, x]); }); return s; };
+    L.forEach(function (x, i) {
+      var id = 'lr' + i, ex = x[3], zona = x[2][0][0], txt = escribe(x[2].filter(function (t) { return t[1].length; }).map(function (t) { return [Z[t[0]], t[1]]; }));
+      var filas = X.leerPatron(txt, H[zona], function (nom) { for (var k in Z) if (Z[k] === String(nom).toLowerCase()) return H[k] || H.piel; return null; });
+      txt.split('\n').forEach(function (l, j) { var m = /\((\d+)\)$/.exec(l) || /(\d+)sc$/.exec(l), n = filas[j] && (filas[j].n || filas[j].col.length); if (m && +m[1] !== n) throw new Error(x[0] + ', V' + (j + 1) + ': debía dar ' + m[1] + ' y da ' + n); });
+      if (x[1] === 'cabeza') filas.forEach(function (fi, j) { // la parte del cabello se teje de una vez con ese hilo: así nunca se ve la piel entre los mechones
+        var V = j + 1, n = fi.col.length, h = c.ojo[0] / 4; for (var i = 0; i < n; i++) { var a = Math.abs((i + 0.5) / n - 0.5) * 2 * Math.PI, w = Math.min(1, a / 1.25);
+          if (pelo && V <= borde(a, ojo, filas.length, g)) fi.col[i] = H.pelo;
+          else if (o.barba && g === 'h' && ((a < 1.5 && V >= ojo + h * (1.35 - 1.1 * w * w) && V <= ojo + h * 3.4) || (V === Math.round(ojo + h * 0.8) && a < 0.3))) fi.col[i] = H.barba || H.pelo; }
+      });
+      var pz = { id: id, nombre: x[0], forma: 'bola', ancho: 6, alto: 6, color: H[zona] || H.piel, cantidad: ex.par ? 2 : 1, papel: x[1], cerrada: false, franjas: [], manchas: [] };
+      if (ex.cara) pz.cara = ex.cara; if (ex.mechones) pz.mechones = ex.mechones; if (ex.bordado) { pz.bordado = ex.bordado; pz.bordadoColor = H.arriba; } if (ex.aj) ajustes[id] = ex.aj;
+      piezas.push(pz);
+      escritas[id] = { filas: filas.map(function (f) { var r = { o: junta(f.ops).map(function (y) { return y.join(' '); }).join(','), c: JSON.stringify(junta(f.col)) }; if (f.cad) r.k = f.cad; if (f.resto) r.r = f.resto; return r; }), cerrada: false, plana: false, nueva: true };
+    });
+    var vc = c.tor.length, armado = [
+      'Teje las dos piernas. La primera va con el zapato: empieza en cadeneta y se teje por los dos lados. Rellena firme los pies.',
+      'Une las piernas: la V1 del cuerpo tiene ' + tr + ' pb, ' + tr / 2 + ' de cada pierna, sin cadenetas entre las dos. Así la cadera sale pareja. Rellena mientras subes.',
+      'El cuerpo se va angostando desde la cadera hasta el cuello (' + c.cue + ' pb). Rellena firme el cuello para que la cabeza no se vaya de lado.',
+      'Brazos: con poquito relleno, cosidos a los lados del cuerpo entre la V' + (vc - 3) + ' y la V' + (vc - 2) + '.',
+      'Ojos de ' + c.ojo[0] + ' mm entre la V' + ojo + ' y la V' + (ojo + 1) + ' de la cabeza, con ' + c.ojo[1] + ' puntos entre los dos. Ponlos antes de cerrar el relleno. Si es para un niño menor de 3 años, bórdalos.',
+      'Cachetes: son los ' + q[1] + ' aumentos juntos de cada lado en la V' + (ojo + 1) + '. Empuja ahí un poquito más de relleno y ponles rubor.',
+      'Orejas: una a cada lado, a la altura de los ojos.'
+    ];
+    if (pelo) armado.push('Cabeza: la parte del cabello se teje de una vez con el hilo del cabello; los puntos de cada color están en cada vuelta. El centro de la cara queda en la mitad de la vuelta.');
+    if (pelo && pelo !== 'ras') armado.push('Cabello: teje unos ' + cuantos + ' mechones de ' + (cads + 1) + ' cadenetas con regreso de 1 pb' + (/^(crespo|rizado|rizos)$/.test(pelo) ? ' alternando 1 pb y 1 aumento, para que se enrosquen' : ' desde la segunda') + '. ' + ({ clasico: 'Abre la raya a un lado y cósela; peina los mechones hacia los dos lados y asegúralos en el borde.', copete: 'Cósele la punta en la frente, levántalos un poco y péinalos hacia atrás hasta la nuca.', flequillo: 'Sácalos de la coronilla en todas las direcciones y asegúralos en el borde; adelante hacen el flequillo.', rizos: 'Cose cada rizo enroscado, uno junto al otro, hasta cubrir la parte del cabello.', suelto: 'Cósele la raya en el centro, pásalos por detrás de las orejas y déjalos caer.' }[pelo] || (cola || /^mon/.test(pelo) ? 'Cósele la punta en el borde del cabello y llévalos todos hasta donde se amarra.' : 'Cósele la raya, pásalos por detrás de las orejas y déjalos caer.' + (pelo === 'melena' ? ' Los del flequillo son más cortos y van al frente.' : ''))).replace('Cósele', 'Cose'));
+    if (cola) armado.push((tren ? 'Trenza' : 'Coleta') + (cola[0] > 1 ? 's: haz dos iguales. Para cada una teje ' : ': teje ') + (tren ? '3' : '9') + ' mechones de ' + (Math.round(cola[1] * f) + 1) + ' cadenetas con regreso' + (tren ? ', trénzalos y amarra el final' : '') + '. Cose' + (cola[0] > 1 ? ' una a cada lado, detrás de la oreja.' : (tren ? ' sobre la nuca.' : ' atrás, en la parte alta.')));
+    if (pelo === 'mono') armado.push('Moño recogido: poco relleno, cosido en la coronilla, un poquito hacia atrás.');
+    if (pelo === 'monitos') armado.push('Moñitos: teje dos, con poco relleno. Cose uno a cada lado de la coronilla, a la misma altura.');
+    if (conFalda) armado.push(ABAJO.m[aba] + ': se teje aparte desde la cintura y se cose alrededor del cuerpo, en la V' + (c.cad + 1) + ', antes de coser los brazos.');
+    if (arr === 'camisa') armado.push('Cuello de la camisa: se teje aparte, abierto adelante, y se cose alrededor del cuello. Borda los botones con el mismo hilo.');
+    if (o.barba && g === 'h') armado.push('Barba y bigote: van tejidos en la cabeza con el hilo del cabello.');
+    armado.push('Borda la sonrisa, las cejas' + (g === 'h' ? '' : ', las pestañas') + ' y el rubor.', 'Medidas aproximadas: cambian si se teje más apretado o más flojo. Todavía no se ha tejido: haz primero la cabeza y mide.');
+    return { piezas: piezas, escritas: escritas, ajustes: ajustes, armado: armado, alto: alto, titulo: (g === 'h' ? 'Hombre' : 'Mujer') + (pelo ? ', ' + PELOS[g][pelo].toLowerCase() : '') + (o.barba && g === 'h' ? ' y barba' : '') + ', ' + (arr || aba ? [ARRIBA[g][arr], ABAJO[g][aba]].filter(Boolean).join(' y ').toLowerCase() : 'cuerpo base') + ', ' + alto + ' cm' };
+  }
+  var api = { crear: crear, PELOS: PELOS, ARRIBA: ARRIBA, ABAJO: ABAJO, borde: borde, HILOS: HILOS, leerReferencia: leerReferencia, TAM: [13, 15, 20] };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRCuerpo = api;
+})(typeof window !== 'undefined' ? window : this);

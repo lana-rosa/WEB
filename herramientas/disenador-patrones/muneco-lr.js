@@ -8,7 +8,7 @@
   'use strict';
   var nodo = typeof module !== 'undefined' && module.exports;
   var X = nodo ? require('./escrito.js') : raiz.LREscrito, M = nodo ? require('./motor.js') : raiz.LRMotor, V3 = nodo ? require('./visor3d.js') : raiz.LRVisor3D;
-  var PE = nodo ? require('./persona-lr.js') : raiz.LRPersona, PL = nodo ? require('./plantillas-lr.js') : raiz.LRPlantillasLR, CB = nodo ? require('./propios/base-cabezona/cabezona.js') : raiz.LRCabezona;
+  var PE = nodo ? require('./persona-lr.js') : raiz.LRPersona, C3 = nodo ? require('./cuerpo3d.js') : raiz.LRCuerpo3D, CU = nodo ? require('./cuerpo-lr.js') : raiz.LRCuerpo, PL = nodo ? require('./plantillas-lr.js') : raiz.LRPlantillasLR, CB = nodo ? require('./propios/base-cabezona/cabezona.js') : raiz.LRCabezona;
   var MUESTRA = { pb4: 10, v4: 10 };
   var PLANTILLAS = [
     { id: 'vestido', t: 'Vestido', pelo: 'melena', camisa: 'Vestido' }, { id: 'pantalon', t: 'Blusa y pantalón', pelo: 'corto', abajo: 'Pantalón' }, { id: 'falda', t: 'Blusa y falda', pelo: 'largo', abajo: 'Falda' }
@@ -38,11 +38,13 @@
       var x = function (z) { return 0.5 + k * (s + z * an); };
       d.push({ tipo: 'ojo', v: v, t: x(0), mm: mm, hundido: true });
       if (!el) b([[v - h * 0.45, x(-0.35)], [v - h * 0.62, x(0.1)], [v - h * 0.42, x(0.55)], [v - h * 0.5, x(0.95)]], 0.11, '#1d1a1c', 0.12);
-      b([[v + h * 0.35, x(0.45)], [v + h * 0.1, x(0.66)], [v - h * 0.25, x(0.66)]], 0.09, '#ffffff', 0.1);
+      if (!c.carita) b([[v + h * 0.35, x(0.45)], [v + h * 0.1, x(0.66)], [v - h * 0.25, x(0.66)]], 0.09, '#ffffff', 0.1);
       b([[v - h * 1.35, x(-0.3)], [v - h * 1.6, x(0.15)], [v - h * 1.4, x(0.7)]], el ? 0.15 : 0.09, el ? '#3b2618' : '#7a4a2c');
-      d.push({ tipo: 'rubor', v: v + h * 1.25, t: x(0.75), r: mm / 20 * 1.15, color: '#F2A0A8' });
+      if (c.carita) { if (!c.carita.quita) d.push({ tipo: 'rubor', v: c.carita.v, t: 0.5 + k * c.carita.t, r: mm / 20 * 1.7, color: '#EA7488' }); }
+      else d.push({ tipo: 'rubor', v: v + h * 1.25, t: x(0.75), r: mm / 20 * 1.15, color: '#F2A0A8' });
     });
-    b([[v + h * 0.95, 0.5 - 0.45 * an], [v + h * 1.02, 0.5], [v + h * 0.95, 0.5 + 0.45 * an]], 0.16, '#f0a08c');
+    if (c.carita) b([[v + h * 0.78, 0.5 - 0.72 * an], [v + h * 1.06, 0.5 - 0.42 * an], [v + h * 1.16, 0.5], [v + h * 1.06, 0.5 + 0.42 * an], [v + h * 0.78, 0.5 + 0.72 * an]], 0.15, '#c8585a');
+    else b([[v + h * 0.95, 0.5 - 0.45 * an], [v + h * 1.02, 0.5], [v + h * 0.95, 0.5 + 0.45 * an]], 0.16, '#f0a08c');
     if (c.gafas) {
       var R = Math.min(1.15, s / an * 0.86), g = function (p, w) { b(p, w || 0.24, c.gafas, 0.34); };
       [-1, 1].forEach(function (k) { var x = function (z) { return 0.5 + k * (s + z * an); }; for (var i = 0; i < 8; i++) g([0, 0.5, 1].map(function (u) { var a = (i + u) / 8 * 2 * Math.PI; return [v - h * 1.05 * Math.sin(a), x(R * Math.cos(a))]; })); g([[v - h * 0.35, x(R * 0.95)], [v - h * 0.4, x(R + 0.6)]], 0.2); });
@@ -53,12 +55,13 @@
   // piezas escritas (persona-lr.js o plantillas-lr.js) -> piezas con geometría para el visor
   function geometria(r, hex) {
     return r.piezas.map(function (p) {
+      var cach = p.papel === 'cabeza' && p.cara && p.cara.carita;
       var w = r.escritas[p.id], vs = w.filas.map(function (f) {
         var ops = [], col = []; f.o.split(',').forEach(function (x) { var a = x.split(' '); for (var i = 0; i < +a[0]; i++) ops.push(a[1]); }); JSON.parse(f.c).forEach(function (a) { for (var i = 0; i < a[0]; i++) col.push(a[1]); });
         return { ops: ops, col: col, cad: f.k, resto: f.r };
       }), res = M.desdeVueltas({ nombre: p.nombre, plana: w.plana, filas: false, tiras: 0, cerrada: false, vueltas: vs }, MUESTRA);
       return { nombre: p.nombre, letra: 'V', vueltas: res.vueltas.length, key: p.id, cantidad: p.cantidad, escrita: true, w: res.anchoPunto, h: res.altoVuelta, altos: res.vueltas.map(function (v) { return v.alto || 1; }), ovalo: res.resumen.ovalo || 0, mechones: p.mechones || '', cara: p.cara, bordado: p.bordado || '', bordadoColor: p.bordadoColor, papel: p.papel, ajuste: r.ajustes[p.id],
-        geo: V3.cuadritos(res, hex, p.cara && p.papel === 'cabeza' ? cara(p.cara, res) : undefined, /^orejas/.test(p.papel) ? 'suelta' : 'relleno') };
+        geo: (cach ? function (g) { return C3.abomba(g, cach, p.cara.mm); } : function (g) { return g; })(V3.cuadritos(res, hex, p.cara && p.papel === 'cabeza' ? cara(p.cara, res) : undefined, /^orejas/.test(p.papel) ? 'suelta' : 'relleno')) };
     });
   }
   function piezas(o, hex) {
@@ -75,6 +78,8 @@
     }
     return [{ key: 'cabezona', papel: 'armada', caras: L }];
   }
-  var api = { PLANTILLAS: PLANTILLAS, MODELOS: MODELOS, PELOS: PE.PELOS, busca: busca, piezas: piezas };
+  // El juego de vestir: cuerpo base con piel, cabello, ropa y zapatos a gusto. o: { gen, peinado, arriba, abajo, alto, barba, hilos: { piel, pelo, arriba, abajo, zapatos } }
+  function vestir(o, hex) { return geometria(CU.crear({ gen: o.gen, pelo: o.peinado, arriba: o.arriba, abajo: o.abajo, alto: o.alto, barba: o.barba, hilos: o.hilos }, X), hex); }
+  var api = { CUERPO: CU, vestir: vestir, PLANTILLAS: PLANTILLAS, MODELOS: MODELOS, PELOS: PE.PELOS, busca: busca, piezas: piezas };
   if (nodo) module.exports = api; else raiz.LRMuneco = api;
 })(typeof window !== 'undefined' ? window : globalThis);

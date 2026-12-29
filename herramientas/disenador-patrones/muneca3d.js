@@ -46,6 +46,7 @@
   }
   function poner(piezas) {
     var de = function (x) { return piezas.filter(function (p) { return p.papel === x; }); }, out = {}, pi = de('piernas-largas')[0], cu = de('cuerpo')[0], ca = de('cabeza')[0];
+    if (cu && (cu.ajuste || {}).parejo) return (raiz.LRCuerpo3D || require('./cuerpo3d.js')).poner(piezas, { vueltas: vueltas, malla: malla, pierna: pierna }); // cuerpo base para vestir (cuerpo-lr.js)
     var k, vp = vueltas(pi), pr = pierna(vp, (pi.ovalo || 0) / 2, null, 0, 0), Lp = pr.alto, rt = pr.A[pr.A.length - 1].r, xp = rt * 1.04;
     out[pi.key] = { par: true, g: malla(vp, function (k, t) { return pr.pos(k, t, xp); }, function (k) { return [xp, pr.A[k].y + (k < 3 ? 1 : 0), pr.A[k].z]; }) };
     // cuerpo: óvalo ancho sobre las dos piernas, que se va redondeando hasta el cuello
