@@ -99,7 +99,7 @@ details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;alig
         <div class="campos" id="campos-perro">
           <label for="t-especie">Animal<select id="t-especie"><option value="perro">Perro</option><option value="gato">Gato</option><option value="oso">Oso</option><option value="conejo">Conejo</option></select></label>
         <label for="t-alto">Tamaño<select id="t-alto"><option value="15">15 cm</option><option value="20">20 cm</option><option value="25">25 cm</option></select></label>
-          <label for="t-hocico">Hocico<select id="t-hocico"><option value="muycorto">Muy corto</option><option value="corto">Corto</option><option value="medio">Medio</option><option value="largo">Largo</option></select></label>
+          <label for="t-hocico">Hocico<select id="t-hocico"><option value="plano">Sin hocico (carita redonda)</option><option value="muycorto">Muy corto</option><option value="corto">Corto</option><option value="medio">Medio</option><option value="largo">Largo</option></select></label>
           <label for="t-orejas">Orejas<select id="t-orejas"><option value="caidas">Caídas</option><option value="paradas">Paradas</option><option value="gato">De gato</option><option value="redondas">Redondas (oso)</option><option value="largas">Largas (conejo)</option></select></label>
           <span></span>
           <label class="full" for="t-base">Color principal<span class="conColor"><span class="sw" id="sw-base"></span><select id="t-base"></select></span></label>
@@ -305,7 +305,7 @@ async function crear(btn) {
   const pedido = 'Eres Rosina, de Lana Rosa Crochet. Mira la foto y propone cómo tejerla como amigurumi. Primero decide el tipo: "persona" (una persona) o "animal" (una mascota o animal de cuatro patas). Si en la foto hay DOS protagonistas (una pareja, una persona con su mascota o dos mascotas), responde {"pareja": true, "figuras": [figura de la izquierda, figura de la derecha], "nota", "detalles"}, con cada figura en el formato de abajo. '
     + 'Responde SOLO un JSON con: tipo ("persona" o "perro"), nota (una frase alegre y corta en español de Colombia, sin precios ni promesas), detalles (máximo 40 palabras en español que describan lo que hace especial a esta persona o mascota para tejerlo: peinado, accesorios, gafas, collar, forma de las manchas, expresión; sin nombres ni datos personales). '
     + 'Si es persona agrega: piel, pelo, camisa, abajo, zapatos (colores en hex #rrggbb), peinado (el más parecido: "corto", "melena" (liso a los hombros), "largo", "crespo" (rizado a los hombros), "rizado" (rizado largo), "lado" (raya al lado), "cola" (cola de caballo), "coletas", "trenza", "trenzas", "mono" (moño recogido) o "monitos" (dos moñitos)), ropa ("pantalon", "falda" o "vestido"), manga ("corta" o "larga"). '
-    + 'Si es animal agrega: especie ("perro", "gato", "oso" o "conejo"; elige el más parecido), hocico ("muycorto", "corto", "medio" o "largo"), orejas ("caidas", "paradas", "gato", "redondas" o "largas"), cola ("normal", "larga" o "bolita"), base y dos (colores del pelo y de las manchas, hex), cara (antifaz con línea clara en la frente, true/false), lomo (espalda del color de manchas, true/false), pintas (true/false), orejasColor y colaColor ("dos" o "base") (colaColor también puede ser "punta": color principal con la punta del color de las manchas). '
+    + 'Si es animal agrega: especie ("perro", "gato", "oso" o "conejo"; elige el más parecido), hocico ("plano" si la cara es redonda sin hocico, "muycorto", "corto", "medio" o "largo"), orejas ("caidas", "paradas", "gato", "redondas" o "largas"), cola ("normal", "larga" o "bolita"), base y dos (colores del pelo y de las manchas, hex), cara (antifaz con línea clara en la frente, true/false), lomo (espalda del color de manchas, true/false), pintas (true/false), orejasColor y colaColor ("dos" o "base") (colaColor también puede ser "punta": color principal con la punta del color de las manchas). '
     + 'Hilos disponibles: ' + hilos;
   try {
     const r = await sample.json(pedido, {images: [foto], modelTier: 'default'});
@@ -320,7 +320,7 @@ async function crear(btn) {
     } else {
       tipo = 'perro';
       if (PL.ESPECIES[r.especie]) { O.especie = r.especie; Object.assign(O, PL.ESPECIES[r.especie]); }
-      if (['muycorto', 'corto', 'medio', 'largo'].includes(r.hocico)) O.hocico = r.hocico;
+      if (['plano', 'muycorto', 'corto', 'medio', 'largo'].includes(r.hocico)) O.hocico = r.hocico;
       if (['caidas', 'paradas', 'gato', 'redondas', 'largas'].includes(r.orejas)) O.orejas = r.orejas;
       if (['normal', 'larga', 'bolita'].includes(r.cola)) O.cola = r.cola;
       const b = hilo(r.base), d = hilo(r.dos); if (b) O.base = b; if (d) O.dos = d;
@@ -358,7 +358,7 @@ function descripcion() {
   } else {
     const an = {perro: 'perrito', gato: 'gatito', oso: 'osito', conejo: 'conejito'}[O.especie] || 'perrito';
     const orejas = {caidas: 'orejas caídas', paradas: 'orejas paradas', gato: 'orejas de gato en punta', redondas: 'orejas redondas', largas: 'orejas largas de conejo'}[O.orejas];
-    const hoc = {muycorto: 'hocico muy corto', corto: 'hocico corto', medio: 'hocico mediano', largo: 'hocico largo'}[O.hocico];
+    const hoc = {plano: 'carita redonda sin hocico, con nariz bordada', muycorto: 'hocico muy corto', corto: 'hocico corto', medio: 'hocico mediano', largo: 'hocico largo'}[O.hocico];
     const marcas = [O.cara && `antifaz de color ${col(O.dos)} alrededor de los ojos con una línea de color ${col(O.base)} en la frente`, O.lomo && `la espalda de color ${col(O.dos)}`, O.pintas && `pintitas de color ${col(O.dos)}`].filter(Boolean);
     sujeto = `Un ${an} sentado, de unos ${O.alto} cm, color ${col(O.base)}` + (marcas.length ? ` con ${marcas.join(', ')}` : '') + `, ${orejas} color ${col(O.orejasColor === 'dos' ? O.dos : O.base)}, ${hoc}, nariz bordada.`;
   }
