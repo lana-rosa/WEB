@@ -24,13 +24,15 @@
   /* qué hoja tiene versiones, cómo se llama cada una, qué se ve a la derecha y cómo se propone la siguiente */
   var HOJAS = {
     'prioridades-mes': {
-      nuevo: '➕ Agregar el mes siguiente', unidad: 'mes', vacio: 'Mes sin nombre',
+      nuevo: 'Agregar mes', unidad: 'mes', recientes: true, vacio: 'Mes sin nombre',
       nombre: function (c) { return String(c['ag-pm-mes'] || '').trim() || 'Mes sin nombre'; },
-      chips: function (c) { var t = 0, ok = 0; [1, 2, 3].forEach(function (j) { if (String(c['ag-pm-p' + j] || '').trim()) { t++; if (c['ag-pm-ok' + j]) ok++; } }); return t ? [[ok + ' de ' + t + ' prioridades', ok === t ? 'ok' : '']] : []; },
+      chips: function (c) { var t = 0, ok = 0; [1, 2, 3].forEach(function (j) { if (String(c['ag-pm-p' + j] || '').trim()) { t++; if (c['ag-pm-ok' + j]) ok++; } }); return t ? [['Lograste ' + ok + ' de ' + t, ok === t ? 'ok' : '']] : []; },
       inicial: function () { var h = new Date(); return { 'ag-pm-mes': mesAnio(h.getFullYear(), h.getMonth()) }; },
       siguiente: function (c) {
         var m = leerMes(c['ag-pm-mes']), h = new Date(), a = m ? m.y : h.getFullYear(), mm = m ? m.m + 1 : h.getMonth() + 1;
-        if (mm > 11) { mm = 0; a++; } return { 'ag-pm-mes': mesAnio(a, mm) };
+        if (mm > 11) { mm = 0; a++; }
+        if (a * 12 + mm < h.getFullYear() * 12 + h.getMonth()) { a = h.getFullYear(); mm = h.getMonth(); }   // nunca propone un mes que ya pasó
+        return { 'ag-pm-mes': mesAnio(a, mm) };
       }
     },
     'ficha-proyecto': {
@@ -221,7 +223,7 @@
   ampliables();
   Object.keys(HOJAS).forEach(montar);
   window.lrVersiones = {
-    paraExcel: paraExcel, valor: valor, claves: claves, actual: function (id) { return ver(id).actual; },
+    leerMes: leerMes, paraExcel: paraExcel, valor: valor, claves: claves, actual: function (id) { return ver(id).actual; },
     /* lista de fichas de una hoja: [{k, nombre, chips}] (la que está abierta se lee de la pantalla); `valores` devuelve lo escrito en una ficha; `abrir` la pone a la vista (E-patrones, 6-nov-2026) */
     lista: function (id) { var H = HOJAS[id], V = ver(id); if (!H) return []; return V.orden.map(function (k) { var c = k === V.actual ? captura(id) : (V.v[k] || {}); return { k: k, nombre: H.nombre(c), chips: H.chips(c) }; }); },
     valores: function (id, k) { var V = ver(id); return k === V.actual ? captura(id) : Object.assign({}, V.v[k] || {}); },

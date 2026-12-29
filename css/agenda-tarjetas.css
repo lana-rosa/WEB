@@ -243,7 +243,7 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 @media print { .ficha-corta .fs-preg { display: none !important; } .ficha-corta .fs-resto { margin-top: 10px; } }
 @media screen { .pr-resultado.sin-prenda > :not(.pr-aviso) { display: none; } .pr-resultado .pr-nota { margin-top: 14px; } }
 @media screen {   /* Mi semana tejiendo: un día por renglón */
-  .ficha-corta:not(#x) .sem-dias { grid-column: 1 / -1; }
+  .ficha-corta:not(#x) .sem-dias, .ficha-corta:not(#x) .pm-tres { grid-column: 1 / -1; }
   .ficha-corta:not(#x) .semana { grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
   .ficha-corta:not(#x) .semana .dia { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 10px; padding: 0; border: 0; background: none; }
   .ficha-corta:not(#x) .semana .dia strong { font-family: var(--fuente-cuerpo); font-size: 1rem; font-weight: 600; color: #45454A; }

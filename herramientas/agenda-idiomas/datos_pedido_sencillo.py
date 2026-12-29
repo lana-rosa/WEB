@@ -98,4 +98,8 @@ FILAS = [
  ('Agregar semana', 'Add week', 'Adicionar semana'), ('¿Qué quieres lograr esta semana?', 'What do you want to achieve this week?', 'O que você quer alcançar esta semana?'), ('¿Qué vas a tejer cada día?', 'What will you crochet each day?', 'O que você vai crochetar em cada dia?'),
  ('Tu meta y lo que tejes cada día.', 'Your goal and what you crochet each day.', 'Sua meta e o que você crocheta em cada dia.'), ('Lo que te falta para esta semana', 'What you still need for this week', 'O que falta para esta semana'),
  ('Cambiar la fecha', 'Change the date', 'Mudar a data'), ('La semana se pone sola', 'The week is filled in for you', 'A semana é preenchida sozinha'),
+ # Prioridades del mes más sencilla (29-dic-2026)
+ ('Agregar mes', 'Add month', 'Adicionar mês'), ('¿Qué es lo más importante este mes?', 'What matters most this month?', 'O que é mais importante este mês?'), ('¿Cuánto quieres vender?', 'How much do you want to sell?', 'Quanto você quer vender?'),
+ ('Planes del mes', 'Plans for the month', 'Planos do mês'), ('Proyectos, lo que quieres terminar, hábito y frase', 'Projects, what you want to finish, habit and phrase', 'Projetos, o que quer terminar, hábito e frase'),
+ ('Para el final del mes', 'For the end of the month', 'Para o fim do mês'), ('Cambiar el mes', 'Change the month', 'Mudar o mês'), ('El mes se pone solo', 'The month is filled in for you', 'O mês é preenchido sozinho'),
 ]
