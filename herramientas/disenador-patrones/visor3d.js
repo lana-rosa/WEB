@@ -293,6 +293,7 @@
     var maxR = 0; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
     // Ojos, nariz y uñitas: v = vuelta (van entre la V v y la siguiente), t = lugar en la vuelta (0,5 = frente).
     var extras = [];
+    function deLaPieza(p) { var u = res.vueltas[Math.max(0, Math.min(res.vueltas.length, Math.round(p[0])) - 1)]; return hexDe(u.col[Math.min(u.n - 1, Math.floor(p[1] * u.n))]); } // bordado con el mismo hilo de la pieza (la nariz)
     function sobre(k, t, sale) { var a = an[Math.max(0, Math.min(an.length - 1, k))], p0 = pt(a.r, a.y, t, null, k), nn = normal(Math.min(an.length - 2, k), t); return [p0[0] + nn[0] * sale, p0[1] + nn[1] * sale, p0[2] + nn[2] * sale]; }
     function sobreF(v, t, sale) {
       var k0 = Math.max(0, Math.min(an.length - 1, Math.floor(v))), k1 = Math.min(an.length - 1, k0 + 1), f = Math.max(0, Math.min(1, v - k0));
@@ -307,7 +308,7 @@
       else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: d.w || 0.09, color: d.color || '#2b2729' });
       // Bordados de la cara: rubor (cachete rosado), boca y cejas (puntos [v, t] sobre la pieza, con v decimal).
       else if (d.tipo === 'rubor') extras.push({ tipo: 'rubor', p: sobreF(d.v, d.t, d.sale || 0.03), solido: d.solido, n: normalF(d.v, d.t), r: d.r || 0.45, color: d.color || '#F28FC0' });
-      else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sale || (d.sombra ? 0.07 : 0.03)); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color || '#3b2a31', sombra: !!d.sombra, encima: d.encima || 0 });
+      else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sale || (d.sombra ? 0.07 : 0.03)); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color === 'tejido' ? deLaPieza(d.puntos[0]) : d.color || '#3b2a31', sombra: !!d.sombra, encima: d.encima || 0, toque: d.color === 'tejido' });
     });
     var zonas = (detalles || []).filter(function (d) { return d.tipo === 'zonas'; })[0] || null;
     return { q: q, extras: extras, adentro: res.resumen.adentro || 0, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an, zonas: zonas, detalles: detalles || null };
@@ -554,7 +555,7 @@
           if (x.tipo === 'bola') salida.push({ tipo: 'bola', p: [tr(x.p)], r: x.r, c: x.color, ancho: x.ancho || 1 });
           else if (x.tipo === 'rubor' || x.tipo === 'curva') {
             var base = x.tipo === 'rubor' ? x.p : x.pts[Math.floor(x.pts.length / 2)], b0 = tr(base);
-            salida.push({ tipo: x.tipo, p: x.tipo === 'rubor' ? [b0] : x.pts.map(tr), r: x.r, w: x.w, c: x.color, sombra: x.sombra, encima: x.encima, solido: x.solido, n: sub(tr([base[0] + x.n[0], base[1] + x.n[1], base[2] + x.n[2]]), b0) });
+            salida.push({ tipo: x.tipo, p: x.tipo === 'rubor' ? [b0] : x.pts.map(tr), r: x.r, w: x.w, c: x.color, sombra: x.sombra, encima: x.encima, toque: x.toque, solido: x.solido, n: sub(tr([base[0] + x.n[0], base[1] + x.n[1], base[2] + x.n[2]]), b0) });
           }
           else salida.push({ tipo: 'linea', p: [tr(x.a), tr(x.b)], w: x.w, c: x.color });
         });

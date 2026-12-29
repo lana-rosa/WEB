@@ -179,7 +179,8 @@
         } else if ((x.tipo === 'curva' && !x.sombra) || x.tipo === 'linea') {
           var pts = x.p.map(V); if (pts.length < 2) return; if (mate && x.p.length < 60) pts.forEach(function (P) { apoya(P, 0.62); if (x.encima) P.add(V(x.n).normalize().multiplyScalar(x.encima)); }); // «encima»: bordado sobre otro bordado
           var tubo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length > 40 ? pts.length * 2 : 16, (x.w || 0.07) * 0.5, 6, false);
-          grupo.add(new THREE.Mesh(tubo, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.9 })));
+          var ct = new THREE.Color(x.c).convertSRGBToLinear(); if (x.toque) { ct.r *= 0.94; ct.g *= 0.7; ct.b *= 0.68; } // nariz: hilo de la piel con un toque de rubor
+          grupo.add(new THREE.Mesh(tubo, new THREE.MeshStandardMaterial({ color: ct, roughness: 0.9 })));
         } else if (x.tipo === 'rubor' && x.solido) { // disco tejido o fieltro: plano, mate y pegado a la pieza
           var ds = new THREE.Mesh(esfera, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.95 }));
           ds.position.copy(V(x.p[0])); ds.lookAt(V(x.p[0]).add(V(x.n))); ds.scale.set(x.r, x.r, x.r * 0.3); grupo.add(ds);
