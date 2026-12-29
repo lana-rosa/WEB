@@ -45,7 +45,7 @@ with sync_playwright() as p:
     T.v('Fechas y bienestar: el ánimo del diario', 'Feliz' in a, a)
     T.v('cada gráfica tiene descripción para lector de pantalla', pg.evaluate("[...document.querySelectorAll('.vs-dash svg')].every(s => s.getAttribute('aria-label'))"))
     T.v('no se imprime', pg.evaluate("getComputedStyle(document.querySelector('.vs-dash')) && true"))
-    T.v('las tarjetas de las hojas siguen a la vista', pg.locator('.vs-hojas .vs-hoja').count() >= 3)
+    T.v('las tarjetas de las hojas siguen a la vista', pg.locator('.vs-hojas .vs-hoja').count() >= 2)   # Fechas y bienestar: 2 entradas desde el 29-dic-2026
     pg.evaluate("document.getElementById('control-pedidos').classList.add('sin-membresia')"); a = seccion(pg, 4)
     T.v('con la membresía vencida, Mi emprendimiento no muestra su tablero', 'Cómo vas' not in a)
     pg.close()
