@@ -51,7 +51,7 @@
     var P = PASOS[paso]; tarjeta.textContent = '';
     var objetivo = buscar(P.sel);
     window.scrollTo({ top: 0, behavior: 'instant' });   // el menú, el buscador y la cuenta están fijos: solo se baja si debajo de lo señalado no cabe la tarjeta
-    if (objetivo) { var c = objetivo.getBoundingClientRect(); if (c.bottom > window.innerHeight - 290 && !fijo(objetivo)) window.scrollTo({ top: Math.max(0, c.top - 80), behavior: 'instant' }); }
+    if (objetivo) { var c = objetivo.getBoundingClientRect(); if (c.bottom > window.innerHeight - 290 && !fijo(objetivo)) window.scrollTo({ top: Math.max(0, c.top - 62), behavior: 'instant' }); }
     var cab = el('p', 'tour-paso', 'Paso ' + (paso + 1) + ' de ' + PASOS.length), h = el('h2', 'tour-titulo', P.t), p = el('div', 'tour-texto');
     P.x.split('\n').forEach(function (linea) { p.appendChild(el('p', null, linea)); });
     h.id = 'tour-titulo'; p.id = 'tour-texto';
