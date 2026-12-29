@@ -310,3 +310,11 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 @media print { #agenda .bj-abrir { min-height: 0; } #agenda .bj-abrir::after, #agenda .bj-que { display: none; } }
 #agenda .hb-dias { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); } #agenda .hb-dia { min-width: 0; min-height: 44px; } #agenda .hb-raiz { margin-top: 0; }
 #mi-brujula.hoja-agenda .hoja-ic :is(img, svg) { width: 52px; height: 52px; }
+
+/* «Más en Inicio» y sus hojas más cortas (30-dic-2026, pedido de Jennifer; inicio-sencillo.js) */
+#agenda .pn-irs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } @media (min-width: 821px) { #agenda .pn-irs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+#agenda .pn-ir { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 76px; padding: 12px 14px; border: 1.5px solid #F28FC0; border-radius: 16px; background: #fff; color: #3B3B40; font: 700 1rem/1.25 'Hanken Grotesk', sans-serif; text-align: left; cursor: pointer; }
+#agenda .pn-ir small { font-weight: 400; font-size: .88rem; color: #5B5B63; } #agenda .pn-ir:hover { background: #FBE4EF; } #agenda .pn-ir:focus-visible { outline: 3px solid #C81B6D; outline-offset: 2px; }
+#agenda #aprende-compra .bj-ic .ic-l { width: 34px; height: 34px; margin: 0; } #agenda .pn-otras { margin-bottom: 18px; }
+#agenda .is-mas { margin: 0 0 12px; } #agenda .is-mas[hidden], #agenda #pl-hoy[hidden], #agenda .pl-vistas[hidden], #agenda .portada-opciones[hidden] { display: none !important; }
+@media screen { #agenda .is-plegado:not(.ver), #agenda #tablero-agenda.is-corto #tab-grupos { display: none; } #agenda #tablero-agenda.is-corto .tab-lectura { float: none; width: auto; margin: 0 0 14px; } }

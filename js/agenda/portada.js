@@ -39,6 +39,7 @@
     var e = document.getElementById(id); e.value = valor; e.dispatchEvent(new Event('input', { bubbles: true }));
     N.datos()[id] = valor; pintar();
   }
+  if (Object.keys(FONDOS).length < 2) document.getElementById('portada-fondos').closest('fieldset').hidden = true;   // con una sola opción no hay nada que elegir (30-dic-2026)
   var fb = document.getElementById('portada-fondos'), cb = document.getElementById('portada-colores');
   Object.keys(FONDOS).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.dataset.v = k; b.className = 'portada-op'; if (IMAGENES[k]) { var mi = document.createElement('span'); mi.className = 'portada-mini'; mi.setAttribute('aria-hidden', 'true'); mi.style.backgroundImage = 'url("/img/agenda/fondo-' + k + '-mini.webp?v=4")'; b.appendChild(mi); } b.appendChild(document.createTextNode(FONDOS[k])); b.addEventListener('click', function () { elegir('ag-portada-fondo', k); }); fb.appendChild(b); });
   Object.keys(COLORES).forEach(function (k) { var b = document.createElement('button'); b.type = 'button'; b.dataset.v = k; b.className = 'portada-color'; b.style.setProperty('--c', COLORES[k].a); b.setAttribute('aria-label', COLORES[k].n); b.title = COLORES[k].n; b.addEventListener('click', function () { elegir('ag-portada-color', k); }); cb.appendChild(b); });

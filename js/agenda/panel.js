@@ -12,7 +12,7 @@
   var HOJA_DE = { pedido: 'control-pedidos', pedidoEnvio: 'control-pedidos', ficha: 'ficha-proyecto', proyecto: 'proyectos-fila', fecha: 'fechas-especiales', feria: 'ferias-mercados', clienta: 'mis-clientas' };
   /* 26-dic-2026, «agenda más sencilla», parte 3: las cuatro cosas que más se hacen, con palabras y sin íconos */
   var ACCIONES = [['Anotar un pedido', 'control-pedidos', 'tabla-pedidos'], ['Anotar una venta o gasto', 'fin-movimientos', ''], ['Seguir un proyecto', 'proyectos-fila', ''], ['Ver mi calendario', 'calendario-anual', '']];
-  var MAS_INICIO = [['Planeador del día', 'planeador-dia'], ['Mi tablero', 'tablero-agenda'], ['Portada', 'portada-agenda'], ['Aprende y compra', 'aprende-compra']];
+  var MAS_INICIO = [['Planeador del día', 'planeador-dia', 'Tus tareas y notas de hoy'], ['Mi tablero', 'tablero-agenda', 'Cómo va toda tu agenda'], ['Aprende y compra', 'aprende-compra', 'Clases, patrones y más'], ['Portada', 'portada-agenda', 'Para imprimir tu cuaderno']];
   function el(id) { return document.getElementById(id); }
   function dd(n) { return ('0' + n).slice(-2); }
   function iso(d) { return d.getFullYear() + '-' + dd(d.getMonth() + 1) + '-' + dd(d.getDate()); }
@@ -259,8 +259,8 @@
     var cc = txt('div', 'pn-card'); cc.appendChild(cabecera(MESES[hoy.getMonth()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + hoy.getFullYear(), 'Ver calendario', 'calendario-anual')); cc.appendChild(calendarioMini(hoy, evs)); gr.appendChild(cc);
     gx.appendChild(gr);
 
-    var mi = bloque('Más en Inicio', 'pn-otras'), lm = txt('div', 'pn-enlaces');
-    MAS_INICIO.forEach(function (a) { var b = txt('button', 'pn-enlace', a[0]); b.type = 'button'; b.addEventListener('click', function () { ir(a[1]); }); lm.appendChild(b); });
+    var mi = bloque('Más en Inicio', 'pn-otras'), lm = txt('div', 'pn-irs');
+    MAS_INICIO.forEach(function (a) { var b = txt('button', 'pn-ir'); b.appendChild(txt('strong', '', a[0])); b.appendChild(txt('small', '', a[2])); b.type = 'button'; b.addEventListener('click', function () { ir(a[1]); }); lm.appendChild(b); });
     mi.appendChild(lm); cont.appendChild(mi);
   }
   window.lrPintarPanel = pintar;

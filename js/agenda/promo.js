@@ -21,6 +21,7 @@
   function hash(t) { var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 100003; return h; }
   function diaDelAnio() { var h = new Date(), ini = new Date(h.getFullYear(), 0, 0); return Math.floor((h - ini) / 86400000); }
   function ir(hoja) { var a = document.querySelector('#menu-hojas-lista a[data-hoja="' + hoja + '"]'); if (a) a.click(); else location.hash = '#' + hoja; }
+  function entrar(p) { ir(p.hoja); if (window.lrInicio) setTimeout(function () { window.lrInicio.abrir(p.id === 'clases' ? 'clase' : p.id); }, 80); }   // la hoja abre en su parte (inicio-sencillo.js)
   function medir(p, hoja) { (window.dataLayer = window.dataLayer || []).push({ event: 'promo_agenda_click', promo: p.id, hoja: hoja || '' }); }
 
   function tarjeta(p, hoja) {
@@ -32,7 +33,7 @@
     var t = document.createElement('strong'); t.textContent = p.t; var x = document.createElement('small'); x.textContent = p.x;
     var b = document.createElement('span'); b.className = 'promo-btn'; b.textContent = p.b + ' →';
     c.appendChild(t); c.appendChild(x); c.appendChild(b); a.appendChild(ic); a.appendChild(c);
-    a.addEventListener('click', function () { medir(p, hoja); if (p.hoja) ir(p.hoja); });
+    a.addEventListener('click', function () { medir(p, hoja); if (p.hoja) entrar(p); });
     return a;
   }
   function montar(caja) {
@@ -48,7 +49,7 @@
       var fila = document.createElement('p'); fila.className = 'promo-linea'; var et = document.createElement('span'); et.className = 'promo-etq'; et.textContent = 'Del mundo Lana Rosa'; fila.appendChild(et);
       var a = document.createElement(p.hoja ? 'button' : 'a'); a.className = 'promo-enlace'; a.dataset.promo = p.id; a.title = p.x;
       if (p.hoja) a.type = 'button'; else { a.href = p.u; if (p.ext) { a.target = '_blank'; a.rel = 'noopener'; } }
-      a.textContent = p.ic + ' ' + p.t + ' →'; a.addEventListener('click', function () { medir(p, hoja); if (p.hoja) ir(p.hoja); });
+      a.textContent = p.ic + ' ' + p.t + ' →'; a.addEventListener('click', function () { medir(p, hoja); if (p.hoja) entrar(p); });
       fila.appendChild(a); caja.appendChild(fila); return;
     }
     var g = document.createElement('div'); g.className = 'promo-grid';
