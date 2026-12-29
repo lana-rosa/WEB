@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v110 (29-dic-2026; pedido de Jennifer; SIN PUBLICAR la página, no desplegar antes): Mi semana tejiendo más sencilla (meta y un día por renglón; compras y fecha en botones).
+// v110 (29-dic-2026; pedido de Jennifer; página publicada): Mi semana tejiendo más sencilla (meta y un día por renglón; compras y fecha en botones).
 // v109 (29-dic-2026; pedido de Jennifer; página publicada): Prendas a medida más sencilla (cinco preguntas, resultado a la vista, lo demás en botones).
 // v108 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): Ferias y mercados más sencilla (nombre, fecha y lugar; tres botones para lo demás).
 // v107 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): Ficha de proyecto más corta (lo básico primero, el resto en «Más datos»).
