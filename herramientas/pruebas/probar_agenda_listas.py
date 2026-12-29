@@ -32,7 +32,7 @@ with sync_playwright() as p:
     # patrones
     ctx = contexto(b, 390, datos={'ag-pt1-patron': 'Zorro', 'ag-pt1-fuente': 'Ravelry\nlink largo https://x.co/abc'}); pg = abrir(ctx, 'coleccion-patrones'); pg.evaluate("document.querySelectorAll('.tienda-plegable,.herr-plegable').forEach(d => d.open = true)")
     T.v('patrones: cada pregunta es un renglón (ya lo guardé y dónde lo guardé)', pg.locator('#ag-pt1-guardado').count() == 1 and pg.evaluate("document.getElementById('ag-pt1-dondeguardo').tagName") == 'TEXTAREA')
-    pg.click('#tabla-patrones tr[data-fila="1"] .ficha-cab'); pg.wait_for_timeout(200)
+    pg.click('#tabla-patrones tr[data-fila="1"] .ficha-cab'); pg.wait_for_timeout(200); pg.click('#tabla-patrones tr[data-fila="1"] .vs-mas'); pg.wait_for_timeout(200)
     pg.check('#ag-pt1-guardado'); pg.fill('#ag-pt1-dondeguardo', 'Carpeta Patrones en el celular'); pg.wait_for_timeout(300)
     T.v('se guarda si ya guardó el patrón y dónde', json.loads(pg.evaluate("localStorage.getItem('rosinaAgenda')")).get('ag-pt1-dondeguardo') == 'Carpeta Patrones en el celular' and 'Guardado' in meta(pg, 'tabla-patrones', 1))
     alto = pg.evaluate("document.getElementById('ag-pt1-fuente').getBoundingClientRect().height")
