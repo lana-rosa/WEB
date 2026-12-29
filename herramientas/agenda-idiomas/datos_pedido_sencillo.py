@@ -82,5 +82,5 @@ FILAS = [
  ('¿Qué número de aguja?', 'What hook size?', 'Qual número de agulha?'), ('¿Qué quieres recordar?', 'What do you want to remember?', 'O que você quer lembrar?'), ('Fotos del proyecto', 'Project photos', 'Fotos do projeto'),
  ('Para quién, fechas, colores, medidas, puntos, dibujo y contador de vueltas', 'Who it is for, dates, colors, measurements, stitches, drawing and row counter', 'Para quem, datas, cores, medidas, pontos, desenho e contador de voltas'),
  ('Ya tienes 1 dato escrito aquí', 'You already have 1 detail written here', 'Você já tem 1 dado escrito aqui'), ('Ya tienes {n#} datos escritos aquí', 'You already have {n} details written here', 'Você já tem {n} dados escritos aqui'),
- ('Para quién y fechas', 'Who for and dates', 'Para quem e datas'), ('Lana y muestra', 'Yarn and gauge', 'Lã e amostra'), ('Patrón y medidas', 'Pattern and measurements', 'Receita e medidas'), ('Dibujo y contador', 'Drawing and counter', 'Desenho e contador'),
+ ('Para quién y fechas', 'Who it is for and dates', 'Para quem e datas'), ('Lana y muestra', 'Yarn and gauge', 'Lã e amostra'), ('Patrón y medidas', 'Pattern and measurements', 'Receita e medidas'), ('Dibujo y contador', 'Drawing and counter', 'Desenho e contador'),
 ]
