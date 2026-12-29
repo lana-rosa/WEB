@@ -39,7 +39,17 @@
     cab = cab.concat(veces(Hm, S)); var sFin = cab.length;
     cab = cab.concat(hasta(Hm - 6, 6, -6));
     var ventanas = {}; for (var v = mFin + 1; v <= fFin; v++) ventanas[v] = { centro: 0.5, ancho: 0.6 };
+    // marcas (28-dic-2026): 'mascara' (hocico), 'rayas', 'botas' (paticas), 'pecho', 'media' (parte de atrás), 'hombros' y 'brazos', 'parches' (los dos ojos), 'parche' (un ojo). Sin marcas todo queda como antes
+    var marca = function (x) { return (o.marcas || '').split(' ').indexOf(x) >= 0; };
+    function marcaCabeza(v, n, i) {
+      var am = aMitad(n, i), lado = i + 0.5 - n / 2, s0 = par(12 * sW) / 2;
+      if (marca('mascara') && v <= mFin + 1) return true;
+      if (marca('botas') && v <= mFin) return true;
+      if ((marca('parches') || (marca('parche') && lado > 0)) && v >= mFin + 1 && v <= mFin + Math.round(6 * sH) && Math.pow((Math.abs(lado) - s0 * 1.12) / (3.6 * sW), 2) + Math.pow((v - mFin - 3) / (3.6 * sH), 2) < 1) return true;
+      return marca('rayas') && v > fFin && v < sFin + 4 * sH && (v - fFin) % Math.max(3, Math.round(4 * sH)) < Math.max(1, Math.round(1.6 * sH)) && am < n * 0.22;
+    }
     function colorCabeza(v, n, i) {
+      if (marcaCabeza(v, n, i)) return dos;
       if (!o.cara || v <= mFin) return base;
       var B, W;
       if (v <= fFin) { // el negro aparece primero junto a los ojos y baja en diagonal por los cachetes (Jennifer, 20-dic)
@@ -79,6 +89,10 @@
     if (o.pintas) for (var f = dFin + 5, q = 0; f < cue.length - 3; f += cadaPinta, q++) filasPinta[f] = PINTAS[q % PINTAS.length].map(function (d) { return d * Bm / 60; });
     function lomo(v, n) { if (!o.lomo || v < inicioLomo) return 0; return par(Math.min(0.38, 0.1 + 0.07 * (v - inicioLomo) / sH) * n); }
     function colorCuerpo(v, n, i) {
+      if (marca('pecho') && v > dFin - 2 && aMitad(n, i) < n * 0.15) return dos;
+      if (marca('media') && v <= dFin + Math.round(5 * sH)) return dos;
+      if (marca('hombros') && v > cue.length - Math.round(9 * sH)) return dos;
+      if (marca('rayas') && v > dFin && (v - dFin) % Math.max(3, Math.round(5 * sH)) < Math.max(1, Math.round(1.6 * sH)) && aMitad(n, i) > n * 0.17) return dos;
       var S2 = lomo(v, n);
       if (aInicio(n, i) < S2 / 2) return dos;
       var ds = (filasPinta[v] || []).filter(function (d) { var jj = ((Math.round(n / 2 + d - 0.5) % n) + n) % n; return aInicio(n, jj) >= S2 / 2 + 2; });
@@ -98,7 +112,7 @@
     while (pat.length < largoPata) pat.push(L);
     var filasPata = {}, iniP = Math.round(largoPata * 0.46), pasoP = Math.max(2, Math.round(largoPata / 6));
     if (o.pintas) [[1], [-3], [1], [-1]].forEach(function (d, x) { var f = iniP + x * pasoP; if (f <= largoPata) filasPata[f] = d; }); // como la versión 3: V11, V15, V19 y V23
-    var resPat = M.desdeCuentas({ nombre: 'Pata delantera', cuentas: pat, ventanas: vd, color: function (v, n, i) { return pintaEn(n, i, filasPata[v] || []) ? dos : base; } }, m);
+    var resPat = M.desdeCuentas({ nombre: 'Pata delantera', cuentas: pat, ventanas: vd, color: function (v, n, i) { return pintaEn(n, i, filasPata[v] || []) || (marca('botas') && v <= largoPata * 0.36) || marca('brazos') ? dos : base; } }, m);
     var vU = P / 6, detPat = [-0.07, 0, 0.07].map(function (d) { return { tipo: 'una', v: Math.max(1, vU - 1), v2: vU + 1, t: 0.5 + d }; });
     detPat.push({ tipo: 'aplanar' }); // arriba se aplana y se une con pb: en el 3D queda cerrada
     piezas.push({ parte: 'patad', nombre: 'Patas delanteras', papel: 'patas-delanteras', cantidad: 2, res: resPat, detalles: detPat,
@@ -110,7 +124,7 @@
     for (var nt = Tq; nt > Tt; nt -= 6) { tra.push(nt - 6); vt[tra.length] = { centro: 0.5, ancho: (nt - 6 === Tt ? 12 : 18) / nt }; }
     tra = tra.concat(veces(Tt, Math.max(2, Math.round(4 * sH))));
     var fm = {}; if (o.pintas) { fm[Math.round(finPie * 0.7)] = [-6 * Tq / 36]; fm[Math.max(finPie + 2, tra.length - Math.round(2 * sH))] = [5 * Tt / 24]; }
-    var resTra = M.desdeCuentas({ nombre: 'Pata trasera', cuentas: tra, ventanas: vt, color: function (v, n, i) { return pintaEn(n, i, fm[v] || []) ? dos : base; } }, m);
+    var resTra = M.desdeCuentas({ nombre: 'Pata trasera', cuentas: tra, ventanas: vt, color: function (v, n, i) { return pintaEn(n, i, fm[v] || []) || (marca('botas') && v <= finPie + 1) || marca('brazos') ? dos : base; } }, m);
     var vT = Tq / 6, detTra = [-1, 0, 1].map(function (d) { return { tipo: 'ceja', w: 0.1 * o.alto / 20, color: '#2b2729', puntos: [0.35, 0.5, 0.65, 0.8].map(function (f) { return [f * vT, 0.5 + d * (0.16 - 0.1 * f)]; }) }; });
     detTra.push({ tipo: 'pie' });
     piezas.push({ parte: 'patat', nombre: 'Patas traseras', papel: 'muslos', cantidad: 2, res: resTra, detalles: detTra,
@@ -118,8 +132,8 @@
 
     // ---------- OREJAS ----------
     var E = r6(24 * sW), ore, tipoO = o.orejas || 'caidas';
-    var NOMBRE_O = { caidas: 'Orejas caídas', paradas: 'Orejas paradas', gato: 'Orejas de gato', redondas: 'Orejas redondas', largas: 'Orejas largas' };
-    var PAPEL_O = { caidas: 'orejas-caidas', paradas: 'orejas-paradas', gato: 'orejas-paradas', redondas: 'orejas-redondas', largas: 'orejas-paradas' };
+    var NOMBRE_O = { caidas: 'Orejas caídas', paradas: 'Orejas paradas', gato: 'Orejas de gato', redondas: 'Orejas redondas', largas: 'Orejas largas', cortas: 'Orejas cortas', lacias: 'Orejas largas caídas' };
+    var PAPEL_O = { caidas: 'orejas-caidas', paradas: 'orejas-paradas', gato: 'orejas-paradas', redondas: 'orejas-redondas', largas: 'orejas-paradas', cortas: 'orejas-paradas', lacias: 'orejas-caidas' };
     if (tipoO === 'paradas') {
       ore = [6]; for (var x = 9; x < E; x += 3) ore.push(x); ore.push(E);
       ore = ore.concat(veces(E, Math.max(2, Math.round(4 * sH))));
@@ -128,6 +142,13 @@
       ore = ore.concat(veces(Eg, Math.max(1, Math.round(2 * sH))));
     } else if (tipoO === 'redondas') { // medio círculo
       var Er = r6(24 * sW); ore = hasta(6, Er, 6).concat(veces(Er, Math.max(1, Math.round(2 * sH))));
+    } else if (tipoO === 'cortas') { // conejo enano: orejitas cortas y redondas
+      var Ec = r3(18 * sW); ore = [6]; for (var xc = 9; xc <= Ec; xc += 3) ore.push(xc);
+      ore = ore.concat(veces(Ec, Math.max(3, Math.round(7 * sH)))).concat([r3(Ec * 0.84)]);
+    } else if (tipoO === 'lacias') { // conejo de orejas caídas: anchas abajo, largas y angostas arriba
+      var Ea = Math.max(12, r6(30 * sW)), Ed = Math.min(Ea - 6, Math.max(12, r6(18 * sW)));
+      ore = hasta(6, Ea, 6).concat(veces(Ea, Math.max(3, Math.round(9 * sH))));
+      for (var na = Ea - 6; na >= Ed; na -= 6) ore = ore.concat(veces(na, Math.max(1, Math.round(4 * sH))));
     } else if (tipoO === 'largas') { // conejo: largas y angostas
       var El = r3(18 * sW); ore = [6]; for (var xl = 9; xl <= El; xl += 3) ore.push(xl);
       ore = ore.concat(veces(El, Math.max(6, Math.round(16 * sH)))).concat([r3(El * 0.84), r3(El * 0.67)]);
@@ -140,8 +161,8 @@
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
     piezas.push({ parte: 'oreja', nombre: NOMBRE_O[tipoO] || 'Orejas', papel: PAPEL_O[tipoO] || 'orejas-caidas', cantidad: 2, res: resOre,
-      detalles: tipoO === 'redondas' ? [{ tipo: 'redonda' }] : tipoO === 'caidas' ? [{ tipo: 'ovalada' }] : undefined,
-      nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. ' + (tipoO === 'caidas' ? 'Dobla ese borde por la mitad y asegúralo con una puntada: así cae con forma. ' : '') + 'Deja hebra larga para coser.' });
+      detalles: tipoO === 'redondas' ? [{ tipo: 'redonda' }] : PAPEL_O[tipoO] === 'orejas-caidas' ? [{ tipo: 'ovalada' }] : undefined,
+      nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. ' + (PAPEL_O[tipoO] === 'orejas-caidas' ? 'Dobla ese borde por la mitad y asegúralo con una puntada: así cae con forma. ' : '') + 'Deja hebra larga para coser.' });
 
     // ---------- COLA ----------
     var tipoC = o.cola || { gato: 'larga', oso: 'bolita', conejo: 'bolita' }[esp] || 'normal';
@@ -149,17 +170,20 @@
       var Bc = r6(Math.max(12, (esp === 'conejo' ? 24 : 18) * sW)), colB = hasta(6, Bc, 6).concat(veces(Bc, Math.max(1, Math.round(2 * sH)))).concat(hasta(Bc - 6, 6, -6));
       var resColB = M.desdeCuentas({ nombre: 'Cola', cuentas: colB, color: function () { return cCola; }, cerrada: true }, m);
       piezas.push({ parte: 'cola', nombre: 'Cola (bolita)', papel: 'cola-bolita', cantidad: 1, res: resColB, nota: 'Bolita: rellena un poquito y cierra. Se cose atrás, abajo.' });
+    } else if (tipoC === 'esponjosa') { // gato de pelo largo: gordita y rellena
+      var Te = Math.max(12, r3(21 * sW)), te = Math.max(9, r3(12 * sW)), colE = [6]; for (var ze = 9; ze <= Te; ze += 3) colE.push(ze); colE = colE.concat(veces(Te, Math.max(3, Math.round(11 * sH)))); for (ze = Te - 3; ze >= te; ze -= 3) colE.push(ze); colE = colE.concat(veces(te, Math.max(1, Math.round(2 * sH))));
+      piezas.push({ parte: 'cola', nombre: 'Cola esponjosa', papel: 'cola', cantidad: 1, res: M.desdeCuentas({ nombre: 'Cola', cuentas: colE, color: function () { return cCola; } }, m), detalles: [{ tipo: 'sube' }], nota: 'Empieza por la punta. Rellénala suave, aplana y une con ' + Math.floor(te / 2) + ' pb. Para que se vea peluda, cepíllala un poquito.' });
     } else {
       var tc = r3((tipoC === 'larga' ? 9 : 12) * sW), col = [6]; for (var z = 9; z < tc; z += 3) col.push(z); col.push(tc);
       var punta = o.colaColor === 'punta' ? Math.max(2, Math.round(4 * sH)) : 0, colN = tipoC !== 'larga'; // color de manchas solo en la punta
       if (colN) { var yaC = col.length; col = col.concat(veces(tc, Math.max(3, Math.round(21 * sH) - yaC))).concat([tc * 2 / 3]); } // perrito 3.14: más larga y recogida al final
       else col = col.concat(veces(tc, Math.max(3, Math.round(22 * sH))));
-      var resCol = M.desdeCuentas({ nombre: 'Cola', cuentas: col, color: function (v) { return punta ? (v <= punta ? dos : base) : cCola; } }, m), ultC = col[col.length - 1];
+      var resCol = M.desdeCuentas({ nombre: 'Cola', cuentas: col, color: function (v) { return punta ? (v <= punta ? dos : base) : marca('rayas') ? (v % Math.max(3, Math.round(4 * sH)) < Math.max(1, Math.round(1.6 * sH)) ? dos : base) : cCola; } }, m), ultC = col[col.length - 1];
       piezas.push({ parte: 'cola', nombre: tipoC === 'larga' ? 'Cola larga' : 'Cola', papel: 'cola', cantidad: 1, res: resCol, detalles: colN ? [{ tipo: 'sube' }] : undefined, nota: 'Empieza por la punta. ' + (colN ? 'Rellénala muy poquito.' : 'No la rellenes.') + ' Aplana y une con ' + Math.floor(ultC / 2) + ' pb; deja hebra para coser.' });
     }
 
     var o1 = fFin + Math.round(3 * sH), o2 = fFin + Math.round(7 * sH);
-    if (tipoO === 'caidas') { o1 = fFin + Math.round(2 * sH); o2 = fFin + Math.round(6 * sH); var dO = Math.round(10 * Hm / 72); }
+    if (PAPEL_O[tipoO] === 'orejas-caidas') { o1 = fFin + Math.round(2 * sH); o2 = fFin + Math.round(6 * sH); var dO = Math.round(10 * Hm / 72); }
     armado.push((dO ? 'Orejas caídas a los lados de la cabeza (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - dO) + ' y ' + (Hm / 2 - dO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + dO) + ' y ' + (Hm / 2 + dO + 1) + ')' : 'Orejas a los lados de la cabeza') + ', entre V' + o1 + ' y V' + o2 + (o.cara ? ', sobre el color de la cara.' : '.'));
     armado.push('Cabeza al cuerpo: el mentón sobre el pecho y la nuca sobre la espalda (columna del marcador).');
     armado.push('Patas delanteras arriba, a los lados del pecho, entre V' + Math.round(V * 0.81) + ' y V' + Math.round(V * 0.92) + ' del cuerpo, con unos ' + par(10 * sW) + ' pb de separación; bajan derechas hasta el piso con la patita hacia adelante.');
@@ -289,6 +313,14 @@
     conejo: { hocico: 'muycorto', orejas: 'largas', cola: 'bolita' }
   };
 
+  // Diseños de cada mascota para «Tu amigurumi en 3D»: [nombre, opciones, hilo principal, segundo hilo]. Van en el código del pedido.
+  var DISENOS = {
+    perro: { manchitas: ['Manchitas', { cara: true, lomo: true, pintas: true, orejasColor: 'dos', colaColor: 'dos' }, 'blanco', 'café'], liso: ['De un color', { orejasColor: 'base', colaColor: 'base' }, 'camel', 'camel'], pastor: ['Orejas paradas', { hocico: 'largo', orejas: 'paradas', lomo: true, marcas: 'mascara', orejasColor: 'dos', colaColor: 'dos' }, 'camel', 'negro'], parche: ['Parche en el ojo', { hocico: 'corto', marcas: 'parche', orejasColor: 'dos', colaColor: 'base' }, 'blanco', 'café claro'], carita: ['Carita oscura', { hocico: 'muycorto', marcas: 'mascara', orejasColor: 'dos', colaColor: 'base' }, 'beige rosado', 'negro'] },
+    gato: { liso: ['De un color', { orejasColor: 'base', colaColor: 'base' }, 'gris claro', 'gris claro'], atigrado: ['Atigrado', { marcas: 'rayas', orejasColor: 'base', colaColor: 'base' }, 'naranja', 'café caramelo'], siames: ['Siamés', { marcas: 'mascara botas', orejasColor: 'dos', colaColor: 'dos' }, 'piel claro', 'café'], botas: ['Con botas y pecho', { marcas: 'botas pecho', orejasColor: 'base', colaColor: 'punta' }, 'negro', 'blanco'], peludo: ['Cola esponjosa', { cola: 'esponjosa', marcas: 'pecho', orejasColor: 'base', colaColor: 'dos' }, 'gris claro', 'blanco'] },
+    conejo: { largas: ['Orejas largas', { orejasColor: 'base', colaColor: 'dos' }, 'rosa', 'blanco'], lacias: ['Orejas caídas', { orejas: 'lacias', orejasColor: 'dos', colaColor: 'base' }, 'blanco', 'camel'], enano: ['Orejas cortas', { orejas: 'cortas', orejasColor: 'base', colaColor: 'dos', marcas: 'pecho' }, 'café claro', 'blanco'], tonos: ['De dos tonos', { cara: true, marcas: 'media', orejasColor: 'dos', colaColor: 'dos' }, 'blanco', 'negro'] },
+    oso: { liso: ['De un color', { orejasColor: 'base', colaColor: 'base' }, 'café claro', 'café claro'], pecho: ['Hocico y pecho claros', { marcas: 'mascara pecho', orejasColor: 'base', colaColor: 'base' }, 'café', 'beige rosado'], panda: ['Panda', { marcas: 'parches hombros brazos', orejasColor: 'dos', colaColor: 'dos' }, 'blanco', 'negro'] }
+  };
+
   /* «Dinosaurio de pie» (pedido de un cliente, diseño propio del cliente; patrón de Lana Rosa del 20-dic-2026).
      Base: 30 cm en chenille con muestra de 6 pb × 4,5 vueltas en 4 cm; todo se escala con el alto y la muestra.
      v15 (22-dic-2026): el alto pedido es el REAL, CON la cresta (Jennifer). La v14 medía unos 21 a 26 cm (se vio en 3D Builds); se alargó el cuerpo,
@@ -408,6 +440,6 @@
     return { piezas: piezas, armado: armado, esBase: esBase };
   }
 
-  var exp = { perritoSentado: perritoSentado, animalSentado: perritoSentado, personaDePie: personaDePie, dinosaurioDePie: dinosaurioDePie, ESPECIES: ESPECIES };
+  var exp = { perritoSentado: perritoSentado, animalSentado: perritoSentado, personaDePie: personaDePie, dinosaurioDePie: dinosaurioDePie, ESPECIES: ESPECIES, DISENOS: DISENOS };
   if (typeof module !== 'undefined' && module.exports) module.exports = exp; else raiz.LRPlantillas = exp;
 })(this);
