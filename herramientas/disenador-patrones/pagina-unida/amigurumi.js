@@ -9,7 +9,7 @@
   'use strict';
   var raiz = document.getElementById('tu-amigurumi'), LISTA = window.LRListaVestir;
   if (!raiz || !LISTA) return;
-  var V = '?v=5', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
+  var V = '?v=6', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
   var HILOS = [ // hilo de macramé Miratex (el que usamos para tejer los personalizados)
     ['blanco', '#FBFAF6'], ['piel claro', '#F3D2B8'], ['beige rosado', '#E6C3B4'], ['camel', '#C1915E'], ['café claro', '#A9774F'], ['café caramelo', '#9B5E2E'], ['café', '#6F4A33'],
     ['gris claro', '#C9C9CC'], ['negro', '#232023'], ['amarillo', '#F5D130'], ['amarillo mostaza', '#C99A1E'], ['naranja', '#F08A24'], ['naranja caramelo', '#D9822B'],
@@ -219,7 +219,7 @@
   }
   function tenir(L, i, t, r, g, b) { // tiñe un punto: t = cuánto es hilo; r, g, b = color de hilo ya pesado
     var r0 = L[i], rub = Math.max(0, r0 - L[i + 1] - 14) * t, c = [r, g, b]; // cachetes: donde el hilo gris salió rosado
-    for (var n = 0; n < 3; n++) { var v = L[i + n]; L[i + n] = v * (1 - t) + c[n] * CURVA[rub ? r0 : v] * (rub && n ? 1 - Math.min(0.42, rub * (n === 1 ? 0.011 : 0.007)) : 1); }
+    for (var n = 0; n < 3; n++) { var v = L[i + n]; L[i + n] = v * (1 - t) + c[n] * CURVA[rub ? Math.round(r0 - rub * 0.35) : v] * (rub && n ? 1 - Math.min(0.24, rub * (n === 1 ? 0.0065 : 0.004)) : 1); }
   }
   function componer(f, l) {
     var LD = cuadroDe(f), ps = capas(f), h = l % HOJAS, j = (l - h) / HOJAS, x = j % 3 * LD, y = Math.floor(j / 3) * LD, hs = ps.map(function (p) { return giros[p.k].hojas[h]; });
