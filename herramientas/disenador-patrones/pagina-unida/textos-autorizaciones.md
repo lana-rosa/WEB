@@ -1,0 +1,21 @@
+# Textos de Jennifer para «Tu amigurumi en 3D» (29-dic-2026)
+
+No se cambian sin su sí. Falta que confirme si ya los aprobó la abogada. Los cuatro primeros están tal cual en `amigurumi.js`; si cambian, sube `VERSION_PERMISO`.
+
+1. Tratamiento de datos personales: ventana antes de cargar la foto, casilla obligatoria y sin marcar.
+2. Procesamiento con inteligencia artificial: casilla aparte y voluntaria, APAGADA (`data-ia="si"` la muestra). La página no envía la foto a ninguna inteligencia artificial; encenderla solo cuando eso exista y Jennifer lo apruebe.
+3. Fotografías de terceros: declaración en la misma ventana, sin casilla.
+4. Publicar fotos del producto terminado: opcional, sí o no, en el pedido.
+5. Saludo de Rosina como asistente con inteligencia artificial: GUARDADO, sin usar, porque hoy Rosina solo tiene frases fijas:
+
+> **¡Hola! Soy Rosina, la asistente virtual de Lana Rosa Crochet.**
+>
+> Estoy aquí para ayudarte a diseñar un amigurumi especial y resolver tus dudas.
+>
+> Soy un sistema de inteligencia artificial, por lo que algunas de mis respuestas pueden contener errores. Cuando necesites confirmar precios, disponibilidad, tiempos de entrega o detalles de tu pedido, nuestro equipo estará disponible para ayudarte.
+>
+> Puedes conversar conmigo sin compartir información personal innecesaria. Si decides suministrar fotografías o datos personales, estos serán tratados de acuerdo con nuestra Política de Tratamiento de Datos Personales.
+>
+> ¡Comencemos a crear algo especial!
+
+La página no guarda nada: la constancia (qué se aceptó, fecha, hora y versión) viaja en el mensaje de WhatsApp. No hay texto sobre fotos con niños.
