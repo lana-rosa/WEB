@@ -1801,7 +1801,7 @@ window.lrI18n.add("pt", {
 "¿Para quién es?": "Para quem é?",
 "¿Qué talla usa?": "Que tamanho usa?",
 "¿Cuántos puntos te salen en 10 cm?": "Quantos pontos dão em 10 cm?",
-"¿Cuántas vueltas te salen en 10 cm?": "Quantas carreiras dão em 10 cm?",
+"¿Cuántas vueltas te salen en 10 cm?": "Quantas voltas dão em 10 cm?",
 "Medidas de la clienta": "Medidas da cliente",
 "Se llenan solas al elegir la talla": "São preenchidas ao escolher o tamanho",
 "{n#} medidas escritas. Revisa que sean las de tu clienta": "{n} medidas preenchidas. Confira se são as da sua cliente",
