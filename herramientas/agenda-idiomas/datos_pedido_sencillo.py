@@ -108,4 +108,8 @@ FILAS = [
  ('Lo que quieres tejer, aprender, cuidar y soltar', 'What you want to crochet, learn, look after and let go of', 'O que você quer crochetar, aprender, cuidar e soltar'), ('Cambiar el año', 'Change the year', 'Mudar o ano'), ('El año se pone solo', 'The year is filled in for you', 'O ano é preenchido sozinho'),
  # Mis logros más sencilla (29-dic-2026)
  ('Anotar un logro', 'Add an achievement', 'Anotar uma conquista'), ('Ver otro año', 'See another year', 'Ver outro ano'), ('Los años anteriores o uno nuevo', 'Previous years or a new one', 'Os anos anteriores ou um novo'), ('¿Qué terminaste este mes?', 'What did you finish this month?', 'O que você terminou este mês?'),
+# Títulos y avisos de las fichas (29-dic-2026)
+('Enero {y#}', 'January {y}', 'Janeiro {y}'), ('Febrero {y#}', 'February {y}', 'Fevereiro {y}'), ('Marzo {y#}', 'March {y}', 'Março {y}'), ('Abril {y#}', 'April {y}', 'Abril {y}'), ('Mayo {y#}', 'May {y}', 'Maio {y}'), ('Junio {y#}', 'June {y}', 'Junho {y}'), ('Julio {y#}', 'July {y}', 'Julho {y}'), ('Agosto {y#}', 'August {y}', 'Agosto {y}'), ('Septiembre {y#}', 'September {y}', 'Setembro {y}'), ('Octubre {y#}', 'October {y}', 'Outubro {y}'), ('Noviembre {y#}', 'November {y}', 'Novembro {y}'), ('Diciembre {y#}', 'December {y}', 'Dezembro {y}'),
+ ('Semana del {f}', 'Week of {f}', 'Semana de {f}'), ('Lograste {a#} de {b#}', 'You achieved {a} of {b}', 'Você alcançou {a} de {b}'),
+ ('Año sin nombre', 'Unnamed year', 'Ano sem nome'), ('Mes sin nombre', 'Unnamed month', 'Mês sem nome'), ('Proyecto sin nombre', 'Unnamed project', 'Projeto sem nome'), ('Semana sin fecha', 'Week without a date', 'Semana sem data'), ('Prenda sin nombre', 'Unnamed garment', 'Peça sem nome'), ('Feria sin nombre', 'Unnamed fair', 'Feira sem nome'),
 ]

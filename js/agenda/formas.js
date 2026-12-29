@@ -14,6 +14,10 @@
   function fechaTxt(d) { return dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '/' + d.getFullYear(); }
   function lunes(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
   function mesAnio(a, m) { return MESES[m] + ' ' + a; }
+  /* Títulos que arma la agenda sola («Diciembre 2026», «Semana del 29/12/2026», «Año sin nombre»): se marcan para que el traductor los
+     cambie de idioma. Lo que escribe la persona no se marca y nunca se traduce. */
+  var AUTO = new RegExp('^(?:(?:' + MESES.join('|') + ') \\d{4}|Semana del .+|(?:Año|Mes|Proyecto|Semana|Patrón|Prenda|Feria) sin (?:nombre|fecha))$');
+  function ponerTitulo(t, n) { if (t.textContent !== n) t.textContent = n; if (AUTO.test(n)) t.setAttribute('data-trad', ''); else t.removeAttribute('data-trad'); }
   function leerMes(t) {
     t = String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     var m = -1, i; for (i = 0; i < 12; i++) if (t.indexOf(CORTOS[i]) !== -1) { m = i; break; }
@@ -122,7 +126,7 @@
       var it = document.createElement('section'); it.className = 'vers-item' + (abierta ? ' abierta' : ''); it.dataset.k = k;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'ficha-cab vers-cab'; b.setAttribute('aria-expanded', abierta ? 'true' : 'false');
       b.innerHTML = '<span class="ficha-flecha" aria-hidden="true">▸</span><span class="ficha-titulo"></span><span class="ficha-meta"></span>';
-      b.querySelector('.ficha-titulo').textContent = H.nombre(c);
+      ponerTitulo(b.querySelector('.ficha-titulo'), H.nombre(c));
       var meta = b.querySelector('.ficha-meta'); H.chips(c).forEach(function (x) { var s = document.createElement('span'); s.className = 'ficha-chip' + (x[1] ? ' ' + x[1] : ''); s.textContent = x[0]; meta.appendChild(s); });
       it.appendChild(b);
       var cu = document.createElement('div'); cu.className = 'vers-body'; it.appendChild(cu);
@@ -136,7 +140,7 @@
   function actualizarCabecera(id) {
     var H = HOJAS[id], V = ver(id), it = UI[id].lista.querySelector('.vers-item.abierta'); if (!it) return;
     var c = captura(id), t = it.querySelector('.ficha-titulo'), n = H.nombre(c);
-    if (t.textContent !== n) t.textContent = n;
+    ponerTitulo(t, n);
     var meta = it.querySelector('.ficha-meta'), firma = JSON.stringify(H.chips(c));
     if (meta.dataset.firma !== firma) { meta.dataset.firma = firma; meta.textContent = ''; H.chips(c).forEach(function (x) { var s = document.createElement('span'); s.className = 'ficha-chip' + (x[1] ? ' ' + x[1] : ''); s.textContent = x[0]; meta.appendChild(s); }); }
     V.v[V.actual] = c;
