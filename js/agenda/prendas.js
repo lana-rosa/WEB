@@ -169,7 +169,7 @@
   var ultimo = null;
   function pintar() {
     var r = calcular(), aviso = el('pr-aviso'), calc = el('pr-calculos');
-    ultimo = r;
+    ultimo = r; el('pr-resultado').classList.toggle('sin-prenda', !!r.aviso);
     if (r.aviso) { aviso.textContent = r.aviso; aviso.hidden = false; el('pr-maniqui').innerHTML = ''; el('pr-esquema').innerHTML = ''; calc.textContent = ''; return; }
     aviso.hidden = !!r.ancho; aviso.textContent = r.ancho ? '' : 'Escribe tu muestra (puntos y vueltas en 10 cm) para ver también cuántos puntos y vueltas necesitas.';
     el('pr-maniqui').innerHTML = maniqui(r); el('pr-esquema').innerHTML = esquema(r);
@@ -184,6 +184,7 @@
     var prenda = txt('ag-pr-prenda'), rel = RELEVANTES[prenda] || [];
     el('pr-medidas').querySelectorAll('[data-m]').forEach(function (d) { d.hidden = !!prenda && rel.indexOf(d.dataset.m) < 0; });
     el('pr-etq-largo').textContent = ETQ_LARGO[prenda] || 'Largo de la prenda';
+    document.dispatchEvent(new CustomEvent('casillas-a-la-vista'));   // ficha-sencilla.js vuelve a contar las medidas de esta prenda
   }
   /* al elegir la talla se llenan las medidas de referencia (la persona las puede cambiar) */
   function llenarPorTalla() {

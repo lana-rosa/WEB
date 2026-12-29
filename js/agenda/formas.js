@@ -56,7 +56,7 @@
       inicial: function () { return {}; }, siguiente: function () { return {}; }
     },
     'prendas-medida': {
-      nuevo: '➕ Agregar otra prenda o clienta', unidad: 'prenda', vacio: 'Prenda sin nombre',
+      nuevo: 'Agregar prenda', unidad: 'prenda', vacio: 'Prenda sin nombre',
       nombre: function (c) { var t = [c['ag-pr-cliente'], c['ag-pr-prenda'], c['ag-pr-talla'] && c['ag-pr-talla'] !== 'A medida' ? 'talla ' + c['ag-pr-talla'] : ''].filter(function (x) { return x && String(x).trim(); }); return t.length ? t.join(' · ') : 'Prenda sin nombre'; },
       chips: function (c) { return c['ag-pr-ajuste'] ? [[c['ag-pr-ajuste'], '']] : []; },
       inicial: function () { return {}; }, siguiente: function () { return {}; }
@@ -72,7 +72,8 @@
   function hojaEl(id) { return document.getElementById(id); }
   function camposDe(id) { return Array.prototype.slice.call(hojaEl(id).querySelectorAll('[data-guardar]')).filter(function (e) { return e.type !== 'hidden'; }); }
   function leer(e) { return e.type === 'checkbox' ? e.checked : e.value; }
-  function poner(e, v) { if (e.type === 'checkbox') e.checked = !!v; else e.value = v == null ? '' : v; }
+  function poner(e, v) { if (e.type === 'color' && !v) v = e.defaultValue;   // sin valor, el navegador lo dejaría en negro
+    if (e.type === 'checkbox') e.checked = !!v; else e.value = v == null ? '' : v; }
   function captura(id) { var o = {}; camposDe(id).forEach(function (e) { var v = leer(e); if (v !== '' && v !== false) o[e.id] = v; }); return o; }
   function crece(e) { if (!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content')) && e && e.scrollHeight) { e.style.height = 'auto'; e.style.height = (e.scrollHeight + 2) + 'px'; } }
 
@@ -131,7 +132,7 @@
   function cargar(id, valores) {
     var d = N.datos();
     camposDe(id).forEach(function (e) {
-      var v = valores[e.id]; poner(e, v);
+      var v = valores[e.id]; if (e.type === 'color' && !v) v = e.defaultValue; poner(e, v);
       d[e.id] = e.type === 'checkbox' ? !!v : (v == null ? '' : v);
     });
     N.guardar();
@@ -169,7 +170,7 @@
     var art = hojaEl(id), cuerpo = art.querySelector('.vers-cuerpo'); if (!cuerpo) return;
     var H = HOJAS[id], barra = document.createElement('div'); barra.className = 'vers-barra no-imprimir';
     barra.innerHTML = '<button type="button" class="vers-nueva boton-secundario boton-chico"></button><button type="button" class="vers-borrar boton-secundario boton-chico">🗑️ <span class="t-largo"></span><span class="t-corto">Borrar</span></button>';
-    barra.firstChild.textContent = H.nuevo; barra.querySelector('.t-largo').textContent = 'Borrar ' + (/^(feria|semana)$/.test(H.unidad) ? 'esta ' : 'este ') + H.unidad;
+    barra.firstChild.textContent = H.nuevo; barra.querySelector('.t-largo').textContent = 'Borrar ' + (/^(feria|semana|prenda)$/.test(H.unidad) ? 'esta ' : 'este ') + H.unidad;
     var lista = document.createElement('div'); lista.className = 'vers-lista';
     cuerpo.parentNode.insertBefore(lista, cuerpo); lista.insertAdjacentElement('afterend', barra);   // la barra (Agregar · Borrar) va debajo de la lista
     UI[id] = { cuerpo: cuerpo, lista: lista };

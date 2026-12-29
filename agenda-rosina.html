@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=3">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=27">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=28">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -910,7 +910,7 @@ main > :first-child { padding-top: 40px !important; }
 }
 </style>
 <script>try{var m=localStorage.getItem("lrAgendaModo");if(m==="oscuro"||(m!=="claro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-modo","oscuro")}catch(e){}</script>
-<link rel="stylesheet" href="/css/agenda-oscuro.css?v=44">
+<link rel="stylesheet" href="/css/agenda-oscuro.css?v=45">
 <!-- ICONOS:INICIO (generado) -->
 <link rel="icon" type="image/png" href="/img/favicon-agenda-256.png?v=8">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon-agenda.png?v=8">
@@ -2152,46 +2152,55 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div><h3>Prendas a medida</h3><p>Elige la prenda y la talla (XS a XL), escribe las medidas de tu clienta y mira cómo quedaría y cuántos puntos necesitas.</p></div>
         </header>
         <div class="vers-cuerpo">
-          <h4 class="sub-hoja">1. Clienta y prenda</h4>
-          <div class="grid-ficha">
-            <div class="linea"><label for="ag-pr-cliente">Clienta</label><input id="ag-pr-cliente" data-guardar></div>
-            <div class="linea"><label for="ag-pr-prenda">Prenda</label><select id="ag-pr-prenda" data-guardar><option value=""></option><option>Suéter</option><option>Chaleco</option><option>Gorro</option><option>Falda</option><option>Bufanda</option></select></div>
-            <div class="linea"><label for="ag-pr-talla">Talla de partida</label><select id="ag-pr-talla" data-guardar><option value=""></option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>A medida</option></select></div>
-            <div class="linea"><label for="ag-pr-ajuste">Cómo le queda</label><select id="ag-pr-ajuste" data-guardar><option value=""></option><option>Ajustado</option><option>Normal</option><option>Holgado</option></select></div>
-            <div class="linea"><label for="ag-pr-color">Color de la prenda</label><input id="ag-pr-color" data-guardar type="color" value="#E74E96"></div>
-          </div>
-          <h4 class="sub-hoja">2. Medidas de la clienta (en cm)</h4>
+        <div class="grid-ficha fs-basicos">
+          <div class="linea"><label for="ag-pr-cliente">Clienta</label><label class="fs-preg no-imprimir" for="ag-pr-cliente">¿Para quién es?</label><input id="ag-pr-cliente" data-guardar></div>
+          <div class="linea"><label for="ag-pr-prenda">Prenda</label><label class="fs-preg no-imprimir" for="ag-pr-prenda">¿Qué vas a tejer?</label><select id="ag-pr-prenda" data-guardar><option value=""></option><option>Suéter</option><option>Chaleco</option><option>Gorro</option><option>Falda</option><option>Bufanda</option></select></div>
+          <div class="linea"><label for="ag-pr-talla">Talla de partida</label><label class="fs-preg no-imprimir" for="ag-pr-talla">¿Qué talla usa?</label><select id="ag-pr-talla" data-guardar><option value=""></option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>A medida</option></select></div>
+          <div class="linea"><label for="ag-pr-pts">Puntos en 10 cm</label><label class="fs-preg no-imprimir" for="ag-pr-pts">¿Cuántos puntos te salen en 10 cm?</label><input id="ag-pr-pts" data-guardar inputmode="decimal" placeholder="Por ejemplo: 16"></div>
+          <div class="linea"><label for="ag-pr-vts">Vueltas en 10 cm</label><label class="fs-preg no-imprimir" for="ag-pr-vts">¿Cuántas vueltas te salen en 10 cm?</label><input id="ag-pr-vts" data-guardar inputmode="decimal" placeholder="Por ejemplo: 18"></div>
+        </div>
+        <div class="fs-bloque" data-cuenta="medidas">
+        <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="pr-b-medidas" aria-expanded="false" aria-controls="pr-r-medidas">Medidas de la clienta</button><p class="pd-mas-que">Se llenan solas al elegir la talla</p></div>
+        <div class="fs-resto" id="pr-r-medidas">
           <p class="pr-ayuda no-imprimir" id="pr-ayuda-medidas">Al elegir la talla se llenan con medidas de referencia; cámbialas por las medidas reales de tu clienta.</p>
           <div class="grid-ficha pr-medidas" id="pr-medidas">
-            <div class="linea" data-m="busto"><label for="ag-pr-busto">Contorno de busto</label><input id="ag-pr-busto" data-guardar inputmode="decimal"></div>
-            <div class="linea" data-m="cintura"><label for="ag-pr-cintura">Contorno de cintura</label><input id="ag-pr-cintura" data-guardar inputmode="decimal"></div>
-            <div class="linea" data-m="cadera"><label for="ag-pr-cadera">Contorno de cadera</label><input id="ag-pr-cadera" data-guardar inputmode="decimal"></div>
-            <div class="linea" data-m="hombros"><label for="ag-pr-hombros">Ancho de hombros</label><input id="ag-pr-hombros" data-guardar inputmode="decimal"></div>
-            <div class="linea" data-m="largo"><label for="ag-pr-largo" id="pr-etq-largo">Largo de la prenda</label><input id="ag-pr-largo" data-guardar inputmode="decimal"></div>
-            <div class="linea" data-m="manga"><label for="ag-pr-manga">Largo de manga (de la axila al puño)</label><input id="ag-pr-manga" data-guardar inputmode="decimal"></div>
-            <div class="linea" data-m="brazo"><label for="ag-pr-brazo">Contorno del brazo</label><input id="ag-pr-brazo" data-guardar inputmode="decimal"></div>
-            <div class="linea" data-m="puno"><label for="ag-pr-puno">Contorno de la muñeca</label><input id="ag-pr-puno" data-guardar inputmode="decimal"></div>
-            <div class="linea" data-m="cabeza"><label for="ag-pr-cabeza">Contorno de la cabeza</label><input id="ag-pr-cabeza" data-guardar inputmode="decimal"></div>
-            <div class="linea" data-m="ancho"><label for="ag-pr-ancho">Ancho de la bufanda</label><input id="ag-pr-ancho" data-guardar inputmode="decimal"></div>
-          </div>
-          <h4 class="sub-hoja">3. Tu muestra (tensión)</h4>
-          <div class="grid-ficha">
-            <div class="linea"><label for="ag-pr-pts">Puntos en 10 cm</label><input id="ag-pr-pts" data-guardar inputmode="decimal" placeholder="Por ejemplo: 16"></div>
-            <div class="linea"><label for="ag-pr-vts">Vueltas en 10 cm</label><input id="ag-pr-vts" data-guardar inputmode="decimal" placeholder="Por ejemplo: 18"></div>
-            <div class="linea ancha"><label for="ag-pr-notas">Notas de la prenda</label><textarea id="ag-pr-notas" rows="3" data-guardar></textarea></div>
+          <div class="linea" data-m="busto"><label for="ag-pr-busto">Contorno de busto</label><input id="ag-pr-busto" data-guardar inputmode="decimal"></div>
+          <div class="linea" data-m="cintura"><label for="ag-pr-cintura">Contorno de cintura</label><input id="ag-pr-cintura" data-guardar inputmode="decimal"></div>
+          <div class="linea" data-m="cadera"><label for="ag-pr-cadera">Contorno de cadera</label><input id="ag-pr-cadera" data-guardar inputmode="decimal"></div>
+          <div class="linea" data-m="hombros"><label for="ag-pr-hombros">Ancho de hombros</label><input id="ag-pr-hombros" data-guardar inputmode="decimal"></div>
+          <div class="linea" data-m="largo"><label for="ag-pr-largo" id="pr-etq-largo">Largo de la prenda</label><input id="ag-pr-largo" data-guardar inputmode="decimal"></div>
+          <div class="linea" data-m="manga"><label for="ag-pr-manga">Largo de manga (de la axila al puño)</label><input id="ag-pr-manga" data-guardar inputmode="decimal"></div>
+          <div class="linea" data-m="brazo"><label for="ag-pr-brazo">Contorno del brazo</label><input id="ag-pr-brazo" data-guardar inputmode="decimal"></div>
+          <div class="linea" data-m="puno"><label for="ag-pr-puno">Contorno de la muñeca</label><input id="ag-pr-puno" data-guardar inputmode="decimal"></div>
+          <div class="linea" data-m="cabeza"><label for="ag-pr-cabeza">Contorno de la cabeza</label><input id="ag-pr-cabeza" data-guardar inputmode="decimal"></div>
+          <div class="linea" data-m="ancho"><label for="ag-pr-ancho">Ancho de la bufanda</label><input id="ag-pr-ancho" data-guardar inputmode="decimal"></div>
           </div>
         </div>
+        </div>
+        <div class="fs-bloque">
+        <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="pr-b-mas" aria-expanded="false" aria-controls="pr-r-mas">Más datos</button><p class="pd-mas-que">Cómo le queda, color y notas</p></div>
+        <div class="grid-ficha fs-resto" id="pr-r-mas">
+          <div class="linea"><label for="ag-pr-ajuste">Cómo le queda</label><select id="ag-pr-ajuste" data-guardar><option value=""></option><option>Ajustado</option><option>Normal</option><option>Holgado</option></select></div>
+          <div class="linea"><label for="ag-pr-color">Color de la prenda</label><input id="ag-pr-color" data-guardar type="color" value="#E74E96"></div>
+          <div class="linea ancha"><label for="ag-pr-notas">Notas de la prenda</label><textarea id="ag-pr-notas" rows="3" data-guardar></textarea></div>
+        </div>
+        </div>
         <div class="pr-resultado" id="pr-resultado">
-          <h4 class="sub-hoja">Así quedaría</h4>
+          <h4 class="sub-hoja">Cuántos puntos y vueltas</h4>
           <p class="pr-aviso" id="pr-aviso" role="status"></p>
+          <div class="pr-calculos" id="pr-calculos"></div>
+        <div class="fs-bloque">
+        <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="pr-b-dibujo" aria-expanded="false" aria-controls="pr-r-dibujo">Ver cómo quedaría</button><p class="pd-mas-que">La prenda en un maniquí y las piezas con sus medidas</p></div>
+        <div class="fs-resto" id="pr-r-dibujo">
           <div class="pr-visual">
             <figure class="pr-fig"><div id="pr-maniqui" role="img" aria-label="Maniquí con la prenda"></div><figcaption>La prenda en un maniquí con las medidas de tu clienta</figcaption></figure>
             <figure class="pr-fig"><div id="pr-esquema" role="img" aria-label="Esquema de las piezas con sus medidas"></div><figcaption>Esquema de las piezas, en cm</figcaption></figure>
           </div>
-          <h4 class="sub-hoja">Cuántos puntos y vueltas</h4>
-          <div class="pr-calculos" id="pr-calculos"></div>
+        </div>
+        </div>
           <p class="pr-nota">Son cálculos de referencia para tejer a medida con tu muestra. Antes de empezar, teje y mide tu muestra lavada y ajusta si hace falta. Las medidas de las tallas XS a XL son generales; usa siempre las de tu clienta.</p>
-          <p class="no-imprimir pr-acciones"><button type="button" class="boton-primario" id="pr-imprimir">🖨️ Imprimir esquema y cálculos</button> <a class="boton-secundario" href="/calculadoras-rosina.html" target="_blank" rel="noopener">Calcular lana y aguja →</a></p>
+          <p class="no-imprimir pr-acciones"><button type="button" class="boton-secundario" id="pr-imprimir">🖨️ Imprimir esquema y cálculos</button> <a class="boton-secundario" href="/calculadoras-rosina.html" target="_blank" rel="noopener">Calcular lana y aguja →</a></p>
+        </div>
         </div>
       </article>
       <article class="hoja-agenda" id="disena-patron">
@@ -4485,12 +4494,12 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=77" defer></script>
+<script src="/js/agenda/idioma.js?v=78" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=18" defer></script>
 <script src="/js/agenda/tour.js?v=8" defer></script>
 <script src="/js/agenda/fichas.js?v=10" defer></script>
-<script src="/js/agenda/formas.js?v=6" defer></script>
+<script src="/js/agenda/formas.js?v=7" defer></script>
 <script src="/js/agenda/merceria.js?v=2" defer></script>
 <script src="/js/agenda/meses.js?v=1" defer></script>
 <script src="/js/agenda/dinero.js?v=3" defer></script>
@@ -4536,12 +4545,12 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/clientas-perfil.js?v=5" defer></script>
 <script src="/js/agenda/validar-agenda.js?v=1" defer></script>
 <script src="/js/agenda/fotos-proyecto.js?v=3" defer></script>
-<script src="/js/agenda/ficha-sencilla.js?v=2" defer></script>
+<script src="/js/agenda/ficha-sencilla.js?v=3" defer></script>
 <script src="/js/agenda/inventario.js?v=3" defer></script>
 <script src="/js/agenda/informe.js?v=6" defer></script>
 <script src="/js/agenda/dashboards.js?v=9" defer></script>
 <script src="/js/agenda/ayuda.js?v=4" defer></script>
-<script src="/js/agenda/prendas.js?v=1" defer></script>
+<script src="/js/agenda/prendas.js?v=2" defer></script>
 <script src="/js/agenda/promo.js?v=2" defer></script>
 <script src="/js/agenda/app.js?v=1" defer></script>
 <script src="/js/agenda/dueno.js?v=5"></script>
