@@ -287,3 +287,26 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   #disena-patron .dp-parte summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px 0 auto; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); } #disena-patron .dp-parte[open] summary::after { transform: rotate(225deg); }
   #disena-patron .dp-parte-nom { min-width: 0; overflow-wrap: anywhere; color: #45454A; }
 }
+
+/* Pausas y hábitos, y Mi brújula más cortas (30-dic-2026, pedido de Jennifer): cada parte se abre al tocarla; al imprimir sale todo */
+#agenda .bj-t { margin: 0; } #agenda .bj-tarjeta { padding: 0; margin: 0 0 12px; background: #fff; border-color: #F28FC0; }
+#agenda .bj-abrir { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; border: 0; border-radius: 16px; background: none; color: #3B3B40; text-align: left; font: inherit; cursor: pointer; }
+#agenda .bj-ic { font-size: 1.6rem; line-height: 1; } #agenda .bj-tx { flex: 1; min-width: 0; } #agenda .bj-nom { display: block; font-size: 1.05rem; }
+#agenda .bj-que { display: block; margin-top: 2px; font: 400 .92rem/1.35 'Hanken Grotesk', sans-serif; color: #5B5B63; }
+#agenda .bj-n { flex: none; font: 700 .9rem 'Hanken Grotesk', sans-serif; color: #A8155A; }
+#agenda .bj-abrir::after { content: ''; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border-right: 2.5px solid #C81B6D; border-bottom: 2.5px solid #C81B6D; transform: rotate(45deg); } #agenda .bj-tarjeta.ver .bj-abrir::after { margin-top: 4px; transform: rotate(225deg); }
+#agenda .bj-abrir:focus-visible, #agenda .pg-hoy:focus-visible, #agenda .hb-check:focus-visible { outline: 3px solid #C81B6D; outline-offset: -3px; }
+#agenda .bj-cuerpo { padding: 0 16px 16px; } #agenda .bj-svg { max-width: 240px; } #agenda .bj-nueva { width: 100%; min-height: 50px; margin-top: 6px; } #agenda .bj-resto { display: grid; gap: 8px; } #agenda .bj-resto[hidden] { display: none; }
+#agenda .bj-form .vs-mas { margin: 6px 0; } #agenda .bj-form .boton-primario { min-height: 50px; } #agenda .bj-cancelar { min-height: 44px; border: 0; background: none; color: #A8155A; font: 700 1rem 'Hanken Grotesk', sans-serif; cursor: pointer; }
+#agenda .pg-hoy { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; width: 100%; min-height: 60px; margin: 0 0 10px; padding: 10px 16px 10px 62px; border: 1.5px solid #F28FC0; border-radius: 16px; background: #fff; color: #3B3B40; font: 700 1.02rem 'Hanken Grotesk', sans-serif; text-align: left; cursor: pointer; }
+#agenda .pg-cuenta { font-weight: 400; font-size: .92rem; color: #5B5B63; }
+#agenda .hb-check { position: relative; flex: none; width: 48px; height: 48px; margin: -4px 0 -4px -8px; padding: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; }
+#agenda .pg-hoy::before, #agenda .hb-check::before { content: ''; position: absolute; left: 16px; top: 50%; margin-top: -15px; box-sizing: border-box; width: 30px; height: 30px; border: 2.5px solid #C81B6D; border-radius: 9px; background: #fff; } #agenda .hb-check::before { left: 9px; }
+#agenda :is(.pg-hoy, .hb-check)[aria-checked="true"]::before { background: #C81B6D; }
+#agenda :is(.pg-hoy, .hb-check)[aria-checked="true"]::after { content: ''; position: absolute; left: 27px; top: 50%; margin-top: -10px; width: 8px; height: 14px; border-right: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(45deg); } #agenda .hb-check[aria-checked="true"]::after { left: 20px; }
+#agenda .hb-nombre { margin-bottom: 0; } #agenda .hb-dias { margin-top: 8px; } #agenda .hb-ver { margin: 8px 0; } #agenda .pg-ver { margin: 0 0 12px; }
+#agenda .pg-antes-t { margin: 14px 0 4px; font-size: 1rem; } #agenda .pg-antes-l { margin: 0 0 4px; font-size: .92rem; }
+@media screen { #agenda .bj-tarjeta:not(.ver) .bj-cuerpo, #agenda .pg-dias:not(.ver) { display: none; } #registro-pausas .pg-dias .linea { display: none; } }
+@media print { #agenda .bj-abrir { min-height: 0; } #agenda .bj-abrir::after, #agenda .bj-que { display: none; } }
+#agenda .hb-dias { grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); } #agenda .hb-dia { min-width: 0; min-height: 44px; } #agenda .hb-raiz { margin-top: 0; }
+#mi-brujula.hoja-agenda .hoja-ic :is(img, svg) { width: 52px; height: 52px; }

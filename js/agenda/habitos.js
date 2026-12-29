@@ -1,6 +1,7 @@
 /* Agenda para tejedoras: «Mis hábitos y agua» (23-nov-2026), dentro de la hoja «Registro de pausas activas» (Bienestar; sin hoja nueva en el menú).
    · Agua de hoy: vasos (meta 8, se puede cambiar de 1 a 20); tocar un vaso marca hasta ese vaso, tocar el último lo quita.
    · Hábitos del mes: hasta 8 hábitos con su cuadrícula de días (no deja marcar días futuros).
+   Desde el 30-dic-2026 (pedido de Jennifer) cada hábito es un renglón con su cuadrito de hoy; los días del mes, las flechas y «quitar» salen con «Ver el mes completo».
    Datos: datos._habitos = { lista: [{ id, n }], marcas: { 'AAAA-MM-DD': [ids] }, agua: { 'AAAA-MM-DD': vasos }, meta: 8 } (empieza con «_»: entra solo en copias, nube y Drive).
    NO guarda medicamentos ni suplementos (datos de salud sensibles: pendiente de decidir con la abogada). */
 (function () {
@@ -35,6 +36,7 @@
     i2.addEventListener('change', function () { var v = Math.round(parseFloat(i2.value)); if (v >= 1 && v <= 20) { h.meta = v; guardar(); pintar(); } else i2.value = h.meta; });
     l.appendChild(el('span', '', T('Meta'))); l.appendChild(i2); pie.appendChild(l); tarj.appendChild(pie); cont.appendChild(tarj);
   }
+  var verMes = false;
   function pintarHabitos(cont) {
     var h = H(), tarj = el('div', 'hb-tarjeta'), dias = new Date(mes.y, mes.m + 1, 0).getDate(), esMesActual = mes.y === hoy.getFullYear() && mes.m === hoy.getMonth();
     tarj.appendChild(el('h4', 'hb-t', '✅ ' + T('Mis hábitos')));
@@ -43,11 +45,11 @@
     a.type = s.type = 'button'; a.setAttribute('aria-label', T('Mes anterior')); s.setAttribute('aria-label', T('Mes siguiente'));
     a.addEventListener('click', function () { mes = mes.m === 0 ? { y: mes.y - 1, m: 11 } : { y: mes.y, m: mes.m - 1 }; pintar(); });
     s.addEventListener('click', function () { mes = mes.m === 11 ? { y: mes.y + 1, m: 0 } : { y: mes.y, m: mes.m + 1 }; pintar(); });
-    nav.appendChild(a); nav.appendChild(tit); nav.appendChild(s); tarj.appendChild(nav);
+    nav.appendChild(a); nav.appendChild(tit); nav.appendChild(s); if (verMes && h.lista.length) tarj.appendChild(nav);
     if (!h.lista.length) tarj.appendChild(el('p', 'hb-vacio', T('Escribe un hábito que quieras cuidar, como estirar las manos o salir a caminar, y marca cada día que lo cumplas.')));
     var tab = el('div', 'hb-scroll');
     h.lista.forEach(function (x) {
-      var fila = el('div', 'hb-fila'), cab = el('div', 'hb-nombre'), n = 0, cel = el('div', 'hb-dias');
+      var marcadoHoy = (h.marcas[HOY] || []).indexOf(x.id) >= 0, fila = el('div', 'hb-fila'), cab = el('div', 'hb-nombre'), n = 0, cel = el('div', 'hb-dias');
       for (var d = 1; d <= dias; d++) (function (d) {
         var k = iso(mes.y, mes.m, d), on = (h.marcas[k] || []).indexOf(x.id) >= 0, fut = k > HOY; if (on) n++;
         var b = el('button', 'hb-dia' + (on ? ' on' : '') + (k === HOY ? ' hoy' : ''), String(d)); b.type = 'button'; b.disabled = fut; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('data-no-traducir', '');
@@ -57,9 +59,12 @@
       var nm = el('span', 'hb-n', x.n), c = el('span', 'hb-c', n + ' / ' + (esMesActual ? hoy.getDate() : dias)); c.setAttribute('data-no-traducir', ''); nm.setAttribute('data-no-traducir', '');
       var del = el('button', 'hb-quitar', '✕'); del.type = 'button'; del.setAttribute('aria-label', T('Quitar el hábito') + ' ' + x.n);
       del.addEventListener('click', function () { if (!window.confirm(T('¿Quitar este hábito y sus marcas?'))) return; h.lista = h.lista.filter(function (y) { return y.id !== x.id; }); Object.keys(h.marcas).forEach(function (k) { h.marcas[k] = h.marcas[k].filter(function (i) { return i !== x.id; }); if (!h.marcas[k].length) delete h.marcas[k]; }); guardar(); pintar(); });
-      cab.appendChild(nm); cab.appendChild(c); cab.appendChild(del); fila.appendChild(cab); fila.appendChild(cel); tab.appendChild(fila);
+      var ck = el('button', 'hb-check'); ck.type = 'button'; ck.setAttribute('role', 'checkbox'); ck.setAttribute('aria-checked', String(marcadoHoy)); ck.setAttribute('aria-label', x.n + ' · ' + T('Hoy')); ck.setAttribute('data-no-traducir', '');
+      ck.addEventListener('click', function () { var m = h.marcas[HOY] || (h.marcas[HOY] = []), i = m.indexOf(x.id); if (i >= 0) m.splice(i, 1); else m.push(x.id); if (!m.length) delete h.marcas[HOY]; guardar(); pintar(); });
+      cab.appendChild(ck); cab.appendChild(nm); cab.appendChild(c); if (verMes) cab.appendChild(del); fila.appendChild(cab); if (verMes) fila.appendChild(cel); tab.appendChild(fila);
     });
     tarj.appendChild(tab);
+    if (h.lista.length) { var vm = el('button', 'vs-mas hb-ver', T('Ver el mes completo')); vm.type = 'button'; vm.setAttribute('aria-expanded', verMes ? 'true' : 'false'); vm.addEventListener('click', function () { verMes = !verMes; if (!verMes) mes = { y: hoy.getFullYear(), m: hoy.getMonth() }; pintar(); raiz.querySelector('.hb-ver').focus({ preventScroll: true }); }); tarj.appendChild(vm); }
     if (h.lista.length < MAX) {
       var f = el('form', 'hb-nuevo'), i = el('input'); i.maxLength = 40; i.placeholder = T('Escribe un hábito'); i.setAttribute('aria-label', T('Nuevo hábito')); i.autocomplete = 'off';
       var b = el('button', 'boton-primario boton-chico', T('Agregar')); b.type = 'submit'; f.appendChild(i); f.appendChild(b);
@@ -71,7 +76,7 @@
   }
   function pintar() {
     var ac = document.activeElement, tenia = ac && raiz.contains(ac) && ac.tagName === 'INPUT' && ac.type === 'text' ? ac.value : null;
-    raiz.textContent = ''; raiz.appendChild(el('h3', 'hb-h', T('Mis hábitos y agua'))); pintarAgua(raiz); pintarHabitos(raiz);
+    raiz.textContent = ''; pintarAgua(raiz); pintarHabitos(raiz);
     if (tenia) { var i = raiz.querySelector('.hb-nuevo input'); if (i) { i.value = tenia; i.focus(); } }
   }
   document.addEventListener('agenda-guardada', function () { if (hoja.classList.contains('abierta') && !raiz.contains(document.activeElement)) pintar(); });

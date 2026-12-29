@@ -133,4 +133,9 @@ FILAS = [
  ('Idea de regalo y Google Calendar', 'Gift idea and Google Calendar', 'Ideia de presente e Google Calendar'), ('Fecha guardada.', 'Date saved.', 'Data salva.'), ('Escoge qué se celebra o escribe para quién.', 'Choose what is being celebrated or write who it is for.', 'Escolha o que se comemora ou escreva para quem.'),
  ('¿Cómo te sentiste?', 'How did you feel?', 'Como você se sentiu?'), ('¿Qué tejiste?', 'What did you crochet?', 'O que você teceu?'), ('Anotar el día de hoy', 'Write about today', 'Anotar o dia de hoje'),
  ('Una frase para recordar y la fecha', 'A line to remember and the date', 'Uma frase para lembrar e a data'), ('Día guardado.', 'Day saved.', 'Dia salvo.'), ('Escoge cómo te sentiste o escribe qué tejiste.', 'Choose how you felt or write what you crocheted.', 'Escolha como você se sentiu ou escreva o que teceu.'),
+ # Pausas y hábitos, y Mi brújula más cortas (30-dic-2026)
+ ('Hoy hice mi pausa', 'I took my break today', 'Hoje fiz minha pausa'), ('día este mes', 'day this month', 'dia este mês'), ('días este mes', 'days this month', 'dias este mês'), ('Ver los días del mes', 'See the days of the month', 'Ver os dias do mês'), ('Meses anteriores', 'Previous months', 'Meses anteriores'),
+ ('Ver el mes completo', 'See the whole month', 'Ver o mês completo'), ('Cómo te sientes hoy en 8 áreas', 'How you feel today in 8 areas', 'Como você se sente hoje em 8 áreas'),
+ ('Metas con fecha', 'Goals with a date', 'Metas com data'), ('Lo que quieres lograr y para cuándo', 'What you want to achieve and by when', 'O que você quer conseguir e para quando'), ('¿Qué quieres lograr?', 'What do you want to achieve?', 'O que você quer conseguir?'),
+ ('Lo que amas, lo que haces bien y a quién ayudas', 'What you love, what you do well and who you help', 'O que você ama, o que faz bem e quem você ajuda'), ('Escríbela hoy y léela en diciembre', 'Write it today and read it in December', 'Escreva hoje e leia em dezembro'),
 ]

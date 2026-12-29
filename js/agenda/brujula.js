@@ -3,6 +3,7 @@
    · Metas SMART: hasta 6; cada una con qué quiero lograr (específica), cómo lo mediré, qué haré (y si es realista) y para cuándo; se marcan cumplidas.
    · Ikigai: 4 listas (lo que amo, en lo que soy buena, lo que el mundo necesita, por lo que me pagarían) y una frase propia; se guardan al salir de cada casilla.
    · Carta de fin de año: una carta por año para releer en diciembre (antes de diciembre queda «sellada»; se puede editar).
+   Desde el 30-dic-2026 (pedido de Jennifer) cada parte va plegada en un renglón y se abre una a la vez; al imprimir salen todas. Una meta pide dos cosas; cómo medirla y qué hacer van en «Más datos».
    Datos: datos._brujula = { ikigai: { ama, buena, necesita, pagan, mi }, cartas: { 'AAAA': { t, f } }, rueda: { clave: 1..10 }, ruedaFecha: 'AAAA-MM-DD', metas: [{ id, q, m, h, f, ok }] } (empieza con «_»: entra solo en copias, nube y Drive). */
 (function () {
   'use strict';
@@ -15,6 +16,22 @@
   function hoyTxt() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   var raiz = el('div', 'bj-raiz'), ref = hoja.querySelector('.tip-agenda'); ref ? ref.parentNode.insertBefore(raiz, ref) : hoja.appendChild(raiz);
 
+  /* Cada parte: un renglón que se toca y su contenido debajo */
+  var abierta = '';
+  function parte(cont, id, icono, titulo, que, cuantos) {
+    var tarj = el('section', 'bj-tarjeta'), h = el('h4', 'bj-t'), b = el('button', 'bj-abrir'), tx = el('span', 'bj-tx'), cu = el('div', 'bj-cuerpo');
+    b.type = 'button'; b.id = 'bj-b-' + id; b.setAttribute('aria-controls', 'bj-c-' + id); cu.id = 'bj-c-' + id; tarj.dataset.parte = id;
+    var ic = el('span', 'bj-ic', icono); ic.setAttribute('aria-hidden', 'true'); b.appendChild(ic); tx.appendChild(el('span', 'bj-nom', T(titulo))); tx.appendChild(el('small', 'bj-que', T(que))); b.appendChild(tx);
+    if (cuantos) { var n = el('span', 'bj-n', cuantos); n.setAttribute('data-no-traducir', ''); b.appendChild(n); }
+    function ver(si) { tarj.classList.toggle('ver', si); b.setAttribute('aria-expanded', si ? 'true' : 'false'); }
+    ver(abierta === id);
+    b.addEventListener('click', function () {
+      abierta = abierta === id ? '' : id;
+      raiz.querySelectorAll('.bj-tarjeta').forEach(function (t) { var si = t.dataset.parte === abierta; t.classList.toggle('ver', si); t.querySelector('.bj-abrir').setAttribute('aria-expanded', si ? 'true' : 'false'); });
+      var y = b.getBoundingClientRect().top; if (abierta && (y < 0 || y > window.innerHeight - 120)) b.scrollIntoView({ block: 'center' });
+    });
+    h.appendChild(b); tarj.appendChild(h); tarj.appendChild(cu); cont.appendChild(tarj); return cu;
+  }
   function svgRueda(b) {
     var NS = 'http://www.w3.org/2000/svg', n = AREAS.length, c = 150, R = 105, s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 300 300'); s.setAttribute('class', 'bj-svg'); s.setAttribute('role', 'img');
     s.setAttribute('aria-label', T('Rueda de la vida') + ': ' + AREAS.map(function (a, i) { return (i + 1) + ' = ' + (b.rueda[a[0]] || 0); }).join(', '));
@@ -27,8 +44,7 @@
     return s;
   }
   function pintarRueda(cont) {
-    var b = B(), tarj = el('div', 'bj-tarjeta');
-    tarj.appendChild(el('h4', 'bj-t', '🧭 ' + T('Rueda de la vida')));
+    var b = B(), marc = AREAS.filter(function (a) { return b.rueda[a[0]]; }).length, tarj = parte(cont, 'rueda', '🧭', 'Rueda de la vida', 'Cómo te sientes hoy en 8 áreas', marc ? marc + ' / 8' : '');
     tarj.appendChild(el('p', 'bj-s', T('Dale de 1 a 10 a cada área según cómo te sientes hoy. Entre más llena la rueda, más equilibrada tu vida.')));
     var g = el('div', 'bj-rueda'); g.appendChild(svgRueda(b));
     var lista = el('div', 'bj-areas');
@@ -45,36 +61,37 @@
       var min = AREAS.reduce(function (m, a) { return (b.rueda[a[0]] || 0) < (b.rueda[m[0]] || 0) ? a : m; }, AREAS[0]);
       tarj.appendChild(el('p', 'bj-lectura', T('El área que más cariño necesita ahora es:') + ' ' + T(min[1]) + '.'));
     } else tarj.appendChild(el('p', 'bj-lectura', T('Llena las 8 áreas para ver qué necesita más cariño.')));
-    cont.appendChild(tarj);
   }
+  var escribiendo = false, masMeta = false;
   function pintarMetas(cont) {
-    var b = B(), tarj = el('div', 'bj-tarjeta');
-    tarj.appendChild(el('h4', 'bj-t', '🎯 ' + T('Mis metas SMART')));
-    tarj.appendChild(el('p', 'bj-s', T('Una meta SMART es clara, se puede medir, se puede lograr, te importa y tiene fecha.')));
+    var b = B(), pend = b.metas.filter(function (x) { return !x.ok; }).length, tarj = parte(cont, 'metas', '🎯', 'Metas con fecha', 'Lo que quieres lograr y para cuándo', pend ? String(pend) : '');
     if (!b.metas.length) tarj.appendChild(el('p', 'bj-vacio', T('Aún no tienes metas. Escribe la primera.')));
     var hoy = hoyTxt();
     b.metas.forEach(function (x) {
       var c = el('div', 'bj-meta' + (x.ok ? ' ok' : '')), cab = el('label', 'bj-meta-cab'), ck = el('input'), tx = el('span', 'bj-meta-t', x.q);
       ck.type = 'checkbox'; ck.checked = !!x.ok; ck.addEventListener('change', function () { x.ok = ck.checked; guardar(); pintar(); }); tx.setAttribute('data-no-traducir', ''); cab.appendChild(ck); cab.appendChild(tx); c.appendChild(cab);
       [['m', 'Lo mediré así'], ['h', 'Lo haré así']].forEach(function (k) { if (x[k[0]]) { var p = el('p', 'bj-meta-l'), s = el('strong', '', T(k[1]) + ': '), v = el('span', '', x[k[0]]); v.setAttribute('data-no-traducir', ''); p.appendChild(s); p.appendChild(v); c.appendChild(p); } });
-      if (x.f) { var vencida = !x.ok && x.f < hoy, p = el('p', 'bj-meta-l' + (vencida ? ' vencida' : '')), s = el('strong', '', T('Para el') + ' '), v = el('span', '', x.f); v.setAttribute('data-no-traducir', ''); p.appendChild(s); p.appendChild(v); if (vencida) p.appendChild(el('em', '', ' · ' + T('ya pasó la fecha: ¿la ajustas?'))); c.appendChild(p); }
+      if (x.f) { var vencida = !x.ok && x.f < hoy, p = el('p', 'bj-meta-l' + (vencida ? ' vencida' : '')), s = el('strong', '', T('Para el') + ' '), v = el('span', '', x.f.split('-').reverse().join('/')); v.setAttribute('data-no-traducir', ''); p.appendChild(s); p.appendChild(v); if (vencida) p.appendChild(el('em', '', ' · ' + T('ya pasó la fecha: ¿la ajustas?'))); c.appendChild(p); }
       var del = el('button', 'bj-quitar', '✕'); del.type = 'button'; del.setAttribute('aria-label', T('Quitar la meta') + ' ' + x.q); del.addEventListener('click', function () { if (!window.confirm(T('¿Quitar esta meta?'))) return; b.metas = b.metas.filter(function (y) { return y.id !== x.id; }); guardar(); pintar(); });
       c.appendChild(del); tarj.appendChild(c);
     });
-    if (b.metas.length < MAXM) {
-      var f = el('form', 'bj-form'); f.autocomplete = 'off';
-      function campo(id, etq, ph, tipo) { var l = el('label', 'bj-campo'), i = el('input'); i.id = 'bj-' + id; i.maxLength = 120; if (tipo) i.type = tipo; if (ph) i.placeholder = T(ph); l.appendChild(el('span', '', T(etq))); l.appendChild(i); f.appendChild(l); return i; }
-      var q = campo('q', 'Qué quiero lograr (específica)', 'Ej.: vender 20 amigurumis este mes'), m = campo('m', 'Cómo lo mediré', 'Ej.: pedidos entregados en mi agenda'), h = campo('h', 'Qué haré para lograrlo', 'Ej.: publicar 3 veces por semana'), fe = campo('f', 'Para cuándo', '', 'date');
-      var b1 = el('button', 'boton-primario boton-chico', T('Agregar meta')); b1.type = 'submit'; f.appendChild(b1);
-      f.addEventListener('submit', function (e) { e.preventDefault(); var t = q.value.trim(); if (!t) { q.focus(); return; } b.metas.push({ id: 'm' + Date.now().toString(36) + Math.floor(Math.random() * 100), q: t, m: m.value.trim(), h: h.value.trim(), f: fe.value || '', ok: false }); guardar(); pintar(); });
+    if (b.metas.length < MAXM && !escribiendo) {
+      var ab = el('button', 'boton-primario bj-nueva no-imprimir', T('Agregar meta')); ab.type = 'button'; ab.addEventListener('click', function () { escribiendo = true; pintar(); document.getElementById('bj-q').focus(); }); tarj.appendChild(ab);
+    } else if (b.metas.length < MAXM) {
+      var f = el('form', 'bj-form'), caja = null; f.autocomplete = 'off';
+      function campo(id, etq, ph, tipo) { var l = el('label', 'bj-campo'), i = el('input'); i.id = 'bj-' + id; i.maxLength = 120; if (tipo) i.type = tipo; if (ph) i.placeholder = T(ph); l.appendChild(el('span', '', T(etq))); l.appendChild(i); (caja || f).appendChild(l); return i; }
+      var q = campo('q', '¿Qué quieres lograr?', 'Ej.: vender 20 amigurumis este mes'), fe = campo('f', '¿Para cuándo?', '', 'date');
+      var bm = el('button', 'vs-mas', T('Más datos')), res = el('div', 'bj-resto'); bm.type = 'button'; res.hidden = !masMeta; bm.setAttribute('aria-expanded', masMeta ? 'true' : 'false'); bm.addEventListener('click', function () { masMeta = !masMeta; res.hidden = !masMeta; bm.setAttribute('aria-expanded', masMeta ? 'true' : 'false'); });
+      f.appendChild(bm); f.appendChild(res); caja = res;
+      var m = campo('m', 'Cómo lo mediré', 'Ej.: pedidos entregados en mi agenda'), h = campo('h', 'Qué haré para lograrlo', 'Ej.: publicar 3 veces por semana');
+      var b1 = el('button', 'boton-primario', T('Listo')), bc = el('button', 'bj-cancelar', T('Cancelar')); b1.type = 'submit'; bc.type = 'button'; bc.addEventListener('click', function () { f.reset(); escribiendo = masMeta = false; pintar(); }); f.appendChild(b1); f.appendChild(bc);
+      f.addEventListener('submit', function (e) { e.preventDefault(); var t = q.value.trim(); if (!t) { q.focus(); return; } b.metas.push({ id: 'm' + Date.now().toString(36) + Math.floor(Math.random() * 100), q: t, m: m.value.trim(), h: h.value.trim(), f: fe.value || '', ok: false }); f.reset(); escribiendo = masMeta = false; guardar(); pintar(); var nb = raiz.querySelector('.bj-nueva'); if (nb) nb.focus({ preventScroll: true }); });
       tarj.appendChild(f);
     } else tarj.appendChild(el('p', 'bj-vacio', T('Ya tienes 6 metas: cumple o quita una para agregar otra.')));
-    cont.appendChild(tarj);
   }
   var IKI = [['ama', 'Lo que amo hacer', 'Lo que te hace perder la noción del tiempo'], ['buena', 'En lo que soy buena', 'Lo que los demás te reconocen'], ['necesita', 'Lo que el mundo necesita', 'A quién ayudas con lo que haces'], ['pagan', 'Por lo que me pueden pagar', 'Lo que ya vendes o podrías vender']];
   function pintarIkigai(cont) {
-    var b = B(), ik = b.ikigai && typeof b.ikigai === 'object' ? b.ikigai : (b.ikigai = {}), tarj = el('div', 'bj-tarjeta');
-    tarj.appendChild(el('h4', 'bj-t', '🌸 ' + T('Mi Ikigai')));
+    var b = B(), ik = b.ikigai && typeof b.ikigai === 'object' ? b.ikigai : (b.ikigai = {}), llenos = IKI.concat([['mi']]).filter(function (x) { return ik[x[0]]; }).length, tarj = parte(cont, 'ikigai', '🌸', 'Mi Ikigai', 'Lo que amas, lo que haces bien y a quién ayudas', llenos ? llenos + ' / 5' : '');
     tarj.appendChild(el('p', 'bj-s', T('Ikigai es tu razón de ser: donde se cruzan lo que amas, lo que haces bien, lo que el mundo necesita y lo que te puede dar ingresos. Escribe una idea por renglón.')));
     function campo(clave, etq, ayuda, filas) {
       var l = el('label', 'bj-campo'), t = el('textarea'); t.rows = filas || 3; t.maxLength = 600; t.id = 'bj-ik-' + clave; t.value = ik[clave] || ''; t.setAttribute('aria-describedby', 'bj-ik-' + clave + '-a');
@@ -84,12 +101,10 @@
     }
     IKI.forEach(function (x) { campo(x[0], x[1], x[2]); });
     campo('mi', 'Mi Ikigai en una frase', 'Junta lo que escribiste en un solo renglón', 2);
-    cont.appendChild(tarj);
   }
   var abrirCarta = false;
   function pintarCarta(cont) {
-    var b = B(), cartas = b.cartas && typeof b.cartas === 'object' ? b.cartas : (b.cartas = {}), anio = String(new Date().getFullYear()), mesAct = new Date().getMonth(), tarj = el('div', 'bj-tarjeta'), c = cartas[anio];
-    tarj.appendChild(el('h4', 'bj-t', '💌 ' + T('Carta de fin de año')));
+    var b = B(), cartas = b.cartas && typeof b.cartas === 'object' ? b.cartas : (b.cartas = {}), anio = String(new Date().getFullYear()), mesAct = new Date().getMonth(), c = cartas[anio], tarj = parte(cont, 'carta', '💌', 'Carta de fin de año', 'Escríbela hoy y léela en diciembre', c && c.t ? '✓' : '');
     tarj.appendChild(el('p', 'bj-s', T('Escríbete una carta para leerla en diciembre: cómo quieres que haya sido tu año y qué quieres recordar.')));
     var sellada = c && c.t && mesAct < 11 && !abrirCarta;
     if (sellada) {
@@ -104,11 +119,10 @@
     Object.keys(cartas).filter(function (k) { return k < anio && cartas[k] && cartas[k].t; }).sort().reverse().forEach(function (k) {
       var d = el('details', 'bj-vieja'), sm = el('summary', '', T('Mi carta') + ' ' + k), p = el('p', 'bj-vieja-t', cartas[k].t); sm.setAttribute('data-no-traducir', ''); p.setAttribute('data-no-traducir', ''); d.appendChild(sm); d.appendChild(p); tarj.appendChild(d);
     });
-    cont.appendChild(tarj);
   }
   function pintar() {
     var ac = document.activeElement, guardado = {}; if (ac && raiz.contains(ac) && ac.tagName === 'TEXTAREA') return;
-    if (ac && raiz.contains(ac) && ac.closest('.bj-form')) raiz.querySelectorAll('.bj-form input').forEach(function (i) { guardado[i.id] = i.value; });
+    raiz.querySelectorAll('.bj-form input').forEach(function (i) { guardado[i.id] = i.value; });
     raiz.textContent = ''; pintarRueda(raiz); pintarMetas(raiz); pintarIkigai(raiz); pintarCarta(raiz);
     Object.keys(guardado).forEach(function (k) { var i = document.getElementById(k); if (i) i.value = guardado[k]; });
   }
