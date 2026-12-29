@@ -72,4 +72,9 @@ FILAS = [
  ('Escríbelas o dibújalas', 'Write them or draw them', 'Escreva ou desenhe'),
  ('Del año, del mes y lo que ya terminaste', 'For the year, the month and what you have finished', 'Do ano, do mês e o que você já terminou'),
  ('Glosario, calculadoras y lo que aprendiste', 'Glossary, calculators and what you learned', 'Glossário, calculadoras e o que você aprendeu'),
+ # Mi emprendimiento en 4 entradas (29-dic-2026)
+ ('Mi dinero', 'My money', 'Meu dinheiro'), ('Precios y ferias', 'Prices and fairs', 'Preços e feiras'), ('Resumen', 'Summary', 'Resumo'), ('Presupuesto', 'Budget', 'Orçamento'),
+ ('Fijos y deudas', 'Fixed and debts', 'Fixos e dívidas'), ('Mis precios', 'My prices', 'Meus preços'), ('Ferias', 'Fairs', 'Feiras'),
+ ('Ventas, gastos, resumen, presupuesto y deudas', 'Sales, expenses, summary, budget and debts', 'Vendas, despesas, resumo, orçamento e dívidas'),
+ ('Cuánto cobras por cada producto y tus ferias', 'What you charge for each product, and your fairs', 'Quanto você cobra por produto e as suas feiras'),
 ]

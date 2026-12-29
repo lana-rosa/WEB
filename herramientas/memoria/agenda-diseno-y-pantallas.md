@@ -97,3 +97,7 @@
 
 **Mis proyectos: de 11 entradas a 5** (29-dic-2026, pedido de Jennifer; PUBLICADO con su sí tras ver las fotos). Ninguna hoja ni dato cambia: se unen con pestañas (`GRUPOS` en `js/agenda/pestanas-hoja.js` y `EN_MENU` en `agenda-rosina.html`). Proyectos = Por tejer · Ficha · Mi semana; Mis patrones = Guardados · Diseñar · A medida; Mis ideas = Escribir · Dibujar; Mis metas = Del año · Del mes · Mis logros; Recursos de Rosina = Consultar · Lo que aprendí.
 La sección ya no lleva «Ver las otras hojas»; descripciones en `DESC` (`panel.js`). Las hojas sin entrada conservan su dibujo y su sección en Buscar. En «hojas gratis» no salen pestañas que no abren. Prueba: `probar_agenda_pestanas_hoja.py`, `_secciones`, `_selector`. Todas esas hojas siguen gratis.
+
+**Mi emprendimiento: de 8 entradas a 4** (29-dic-2026, pedido de Jennifer; PUBLICADO con su sí tras ver las fotos). Control de pedidos; Clientas y contactos; Mi dinero = Ventas y gastos · Resumen · Presupuesto · Fijos y deudas; Precios y ferias = Mis precios · Ferias. Mismos datos y mismas hojas (`GRUPOS` y `EN_MENU`).
+**Candado:** Ventas y gastos es gratis y sus tres pestañas vecinas no. `hojasDePago()` (`membresia.js`) ahora mira la SECCIÓN de la entrada, no si la entrada es de pago; las pestañas bloqueadas llevan 💎 (`.sub-pestana.de-pago`). Pruebas: `probar_agenda_membresia.py`, `_pestanas_hoja`, `_secciones`.
+Ya no existe «Ver las otras hojas» (`MAS_USADAS` se quitó de `panel.js`): ninguna sección pasa de 5 entradas.
