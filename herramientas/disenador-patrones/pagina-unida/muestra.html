@@ -7,21 +7,12 @@
 @font-face{font-family:"Hanken Grotesk";font-weight:400 800;font-display:swap;src:url(marca/hanken-grotesk-latin.woff2) format("woff2")}
 :root{color-scheme:light;--bg:#fff;--ink:#2b2228;--rosa-principal:#E74E96;--rosa-suave:#FBE4EF;--rosa-boton:#C2185B;--sobre-principal:#fff;--titulo:"DynaPuff","Hanken Grotesk",system-ui,sans-serif;--lados:max(5vw,16px)}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow:clip}
 h1,h2,#tu-amigurumi h3{font-family:var(--titulo);font-weight:600}
-main,.barra>div,.pie>div{max-width:1240px;margin:0 auto;padding-left:max(var(--lados),env(safe-area-inset-left,0px));padding-right:max(var(--lados),env(safe-area-inset-right,0px))}
-main{padding-block:18px 40px}
-main h1{font-size:clamp(26px,5vw,38px);line-height:1.1;margin:0 0 14px;color:#C2185B}
 button{font:inherit}
 :focus-visible{outline:3px solid #2b2228;outline-offset:3px}
-.barra{border-bottom:2px solid var(--rosa-suave);background:#fff}
-.barra>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:8px}
-.barra .inicio{border:0;background:none;padding:0;cursor:pointer;border-radius:10px;line-height:0}
-.barra .inicio img{height:62px;width:auto}
-.suave{border:2px solid var(--rosa-suave);background:#fff;color:#C2185B;font-weight:700;border-radius:999px;min-height:44px;padding:8px 18px;cursor:pointer}
-.suave:hover{background:var(--rosa-suave)}
-.fuerte{border:0;background:var(--rosa-boton);color:#fff;font-weight:700;font-size:1.15rem;border-radius:999px;min-height:54px;padding:12px 44px;cursor:pointer}
-.fuerte:hover{background:#A3124B}
+.fuerte{border:0;background:var(--rosa-boton);color:#fff;font:600 1.25rem/1.1 var(--titulo);border-radius:20px;box-shadow:0 5px 0 #8C0F40;min-height:60px;padding:12px 52px;cursor:pointer}
+.fuerte:active{transform:translateY(4px);box-shadow:none}
 .portada{position:fixed;inset:0;z-index:20;overflow:auto;background:radial-gradient(circle at 50% 38%,#fff,#FBE4EF 78%);display:grid;padding:max(20px,env(safe-area-inset-top,0px)) 20px max(20px,env(safe-area-inset-bottom,0px))}
 .portada[hidden]{display:none}
 .portada>div{margin:auto;text-align:center;max-width:760px;display:grid;justify-items:center;gap:14px}
@@ -33,6 +24,8 @@ button{font:inherit}
 .pasos li{display:flex;align-items:center;gap:8px}
 .pasos b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--rosa-boton);color:#fff;display:grid;place-items:center;font-size:.95rem}
 @media(max-width:560px){.pasos{flex-direction:column;align-items:flex-start;gap:8px}}
+@media(max-height:740px){.portada>div{gap:9px}.portada .ros{height:25vh}.portada .logo{width:min(36vw,150px)}.portada h1{font-size:clamp(28px,8vw,44px)}.portada p{font-size:1rem}.pasos{gap:4px 22px;margin:0}}
+@media(max-height:460px){.portada .ros{display:none}.portada .logo{width:130px}}
 @media(prefers-reduced-motion:no-preference){.portada .ros{animation:llega .6s cubic-bezier(.3,1.5,.5,1) both}@keyframes llega{from{transform:translateY(40px) scale(.85);opacity:0}}}
 dialog{border:0;border-radius:24px;padding:24px;width:min(520px,calc(100vw - 32px));color:var(--ink)}
 dialog::backdrop{background:#2b222880}
@@ -40,12 +33,7 @@ dialog h2{margin:0;color:#C2185B;font-size:1.6rem;line-height:1.15}
 dialog .cab{display:flex;align-items:center;gap:14px}
 dialog .cab img{height:110px;width:auto}
 dialog ol{padding-left:22px}dialog li{margin-bottom:10px}
-.pie{background:#E84F95;margin-top:10px}
-.pie>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;padding-block:22px max(22px,env(safe-area-inset-bottom,0px));color:#fff}
-.pie img{width:140px;height:auto}
-.pie nav{display:flex;flex-wrap:wrap;gap:10px}
-.pie a{background:#fff;color:#A3124B;font-weight:700;text-decoration:none;border-radius:999px;padding:10px 18px;min-height:44px}
-.pie a:hover{background:#FBE4EF}
+.enlaces{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:16px 0 0}.enlaces a{color:#C2185B;font-weight:700;padding:10px 4px}
 </style>
 <div class="portada" id="portada" role="dialog" aria-modal="true" aria-labelledby="portada-t"><div>
 <img class="logo" src="marca/logo.webp" width="560" height="331" alt="Lana Rosa Crochet">
@@ -56,21 +44,18 @@ dialog ol{padding-left:22px}dialog li{margin-bottom:10px}
 <button type="button" class="fuerte" id="empezar">Empezar</button>
 </div></div>
 <div id="app">
-<header class="barra"><div><button type="button" class="inicio" id="inicio" aria-label="Lana Rosa Crochet, volver al inicio"><img src="marca/logo.webp" width="560" height="331" alt=""></button><button type="button" class="suave" id="ayuda">¿Cómo funciona?</button></div></header>
 <main>
-<h1>Tu amigurumi en 3D</h1>
 <div id="tu-amigurumi" data-base="img/" data-mini="mini/" data-marca="marca/"></div>
 </main>
-<footer class="pie"><div><img src="marca/logo-blanco.webp" width="360" height="230" alt="Lana Rosa Crochet" loading="lazy"><nav aria-label="Lana Rosa Crochet"><a href="https://lanarosacrochet.com/" target="_blank" rel="noopener">Visita nuestra tienda</a><a href="https://wa.me/573205072801" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></nav></div></footer>
 </div>
 <dialog id="como" aria-labelledby="como-t"><div class="cab"><img src="marca/r-idea.webp" width="300" height="360" alt="" loading="lazy"><h2 id="como-t">Rosina te explica</h2></div>
-<ol><li><b>Escoge a quién tejer:</b> una mujer, un hombre, una pareja o una mascota.</li><li><b>Empieza con una foto o ármalo tú.</b> La foto solo sirve para buscar los colores y la ropa; esta página no la guarda.</li><li><b>Toca cada parte</b> al lado del muñeco, o usa las flechas, y mira cómo cambia.</li><li><b>Toca «Quiero este»</b> y envía el pedido con la imagen por WhatsApp.</li></ol>
-<form method="dialog"><button class="fuerte" style="width:100%">Entendido</button></form></dialog>
+<ol><li><b>Escoge a quién tejer:</b> una mujer, un hombre, una pareja o una mascota.</li><li><b>Empieza con una foto o ármalo tú.</b> La foto solo sirve para buscar los colores y la ropa; esta página no la guarda.</li><li><b>Toca cada parte</b> y escoge el modelo y el color. Con el dado te sorprendemos y con la flecha deshaces el último cambio.</li><li><b>Gíralo con el dedo</b> para verlo por todos los lados.</li><li><b>Toca «Listo»</b>, ponle nombre si quieres y pídelo por WhatsApp con la imagen.</li></ol>
+<form method="dialog"><button class="fuerte" style="width:100%">Entendido</button></form><p class="enlaces"><a href="https://lanarosacrochet.com/" target="_blank" rel="noopener">Visita nuestra tienda</a><a href="https://wa.me/573205072801" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p></dialog>
 <script>
-(function(){var p=document.getElementById('portada'),a=document.getElementById('app'),c=document.getElementById('como'),e=document.getElementById('empezar'),i=document.getElementById('inicio'),r=document.documentElement;
-function ver(si){p.hidden=!si;a.inert=si;r.style.overflow=si?'hidden':'';}
-ver(true);e.addEventListener('click',function(){ver(false);scrollTo(0,0);i.focus({preventScroll:true});});i.addEventListener('click',function(){ver(true);e.focus();});
-document.getElementById('ayuda').addEventListener('click',function(){c.showModal();});c.addEventListener('click',function(x){if(x.target===c)c.close();});})();
+(function(){var p=document.getElementById('portada'),a=document.getElementById('app'),c=document.getElementById('como'),e=document.getElementById('empezar');
+function ver(si){p.hidden=!si;a.inert=si;}
+ver(true);e.addEventListener('click',function(){ver(false);var t=document.getElementById('am-tit');if(t)t.focus({preventScroll:true});});
+document.addEventListener('am-portada',function(){ver(true);e.focus();});document.addEventListener('am-ayuda',function(){c.showModal();});c.addEventListener('click',function(x){if(x.target===c)c.close();});})();
 </script>
 <script src="img/lista.js?v=11"></script>
-<script src="js/amigurumi.js?v=14"></script>
+<script src="js/amigurumi.js?v=15"></script>
