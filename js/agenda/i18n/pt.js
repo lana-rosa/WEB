@@ -1767,7 +1767,7 @@ window.lrI18n.add("pt", {
 "Precios y ferias": "Preços e feiras",
 "Resumen": "Resumo",
 "Presupuesto": "Orçamento",
-"Fijos y deudas": "Fixos e dívidas",
+"Fijos y deudas": "Despesas fixas e dívidas",
 "Mis precios": "Meus preços",
 "Ferias": "Feiras",
 "Ventas, gastos, resumen, presupuesto y deudas": "Vendas, despesas, resumo, orçamento e dívidas",
