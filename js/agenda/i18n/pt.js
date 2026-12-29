@@ -1795,7 +1795,7 @@ window.lrI18n.add("pt", {
 "Costo y contacto": "Custo e contato",
 "Cuánto vale el puesto y a quién llamar": "Quanto custa a barraca e para quem ligar",
 "¿Cómo te fue?": "Como foi?",
-"Para después de la feria: ventas, pedidos y qué mejorar": "Para depois da feira: vendas, encomendas e o que melhorar",
+"Para después de la feria: ventas, pedidos y qué mejorar": "Para depois da feira: vendas, pedidos e o que melhorar",
 "Avisos de hoy": "Avisos de hoje",
 "Entrega atrasada: {n} · saldo {v}": "Entrega atrasada: {n} · saldo {v}",
 "Entrega de hoy: {n} · saldo {v}": "Entrega de hoje: {n} · saldo {v}",
