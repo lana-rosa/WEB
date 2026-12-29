@@ -1,4 +1,4 @@
--- Migración 57 · Correo de la encuesta con el diseño rosado y sin Google (E36). La reseña se invita en la página de «gracias», solo con 5 estrellas (decisión de Jennifer, 28-dic). SIN APLICAR: espera su sí con la foto.
+-- Migración 57 · Correo de la encuesta con el diseño rosado y sin Google (E36). La reseña se invita en la página de «gracias», solo con 5 estrellas (decisión de Jennifer, 28-dic). APLICADA el 28-dic-2026 con su sí.
 
 create or replace function public.fn_encuesta_html(p_nombre text, p_producto text, p_codigo text, p_pedido text default '')
 returns text language sql stable security definer set search_path = public as $$
