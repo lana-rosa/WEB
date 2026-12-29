@@ -2,7 +2,7 @@
    Aquí van las CUENTAS; el cuerpo lo escribe cuerpo-lr.js, el dibujo de las prendas sueltas está en prendas3d.js y la pantalla, en index.html.
    cuentas(alto, m) -> la tabla que pide LRCuerpo.crear para cualquier tamaño y muestra m = {pb4, v4}. En macramé y 13, 15 o 20 cm son las de siempre; las demás se
    calculan en proporción a la de 15 cm: nada de esto está tejido.
-   persona(b, m, X) -> {piezas, escritas, ajustes, armado, alto, titulo}.  b = {gen, pelo, arriba, abajo, abrigo, gorro, cuello, lazo, barba, alto, hilos}
+   persona(b, m, X) -> {piezas, escritas, ajustes, armado, alto, titulo}.  b = {gen, pelo, arriba, abajo, abrigo, gorro, cuello, lazo, barba, boca, alto, hilos}  (boca: '' = sin boca; si no está, la lleva: así son los diseños de antes)
    prenda(clave, b, m, X) -> lo mismo, solo con las piezas de esa prenda.  figura(clave, cm, m, color, X) -> {pieza, escrita}
    Navegador: window.LRBases; node: module.exports. */
 (function (raiz) {
@@ -86,7 +86,7 @@
     if (mas) r.titulo = r.titulo.replace(/, (\S+ cm)$/, ', ' + mas + ', $1'); return r;
   }
   function deEntrada(gen, h) { // el cuerpo base pelado; h(nombre) da el hilo
-    return { gen: gen, pelo: '', arriba: '', abajo: '', abrigo: '', gorro: '', cuello: '', lazo: '', barba: false, hilos: { piel: h('piel claro'), pelo: h('café'), arriba: h(gen === 'h' ? 'turquesa azulado' : 'rosa'), abajo: h('azul índigo'), zapatos: h('blanco'), abrigo: h('amarillo mostaza'), gorro: h('lila'), cuello: h('rojo carmín'), lazo: h('fucsia oscuro') } };
+    return { gen: gen, pelo: '', arriba: '', abajo: '', abrigo: '', gorro: '', cuello: '', lazo: '', barba: false, boca: '', hilos: { piel: h('piel claro'), pelo: h('café'), arriba: h(gen === 'h' ? 'turquesa azulado' : 'rosa'), abajo: h('azul índigo'), zapatos: h('blanco'), abrigo: h('amarillo mostaza'), gorro: h('lila'), cuello: h('rojo carmín'), lazo: h('fucsia oscuro') } };
   }
   function ponerPrenda(b, clave, h) { // viste la base con esa prenda; h, para el muñeco de muestra: además lo peina y le pone lo que haga falta para que se vea
     var p = PRENDAS[clave]; if (p.gen) b.gen = p.gen;

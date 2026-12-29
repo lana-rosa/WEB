@@ -262,6 +262,7 @@ main.grid{gap:0;padding:0;max-width:none}
 @media(max-width:899px){body.en-ficha .ver3d{display:none}}
 @media(min-width:900px){body.en-ficha.traducido .ver3d{display:none}body.en-ficha.traducido main.grid{grid-template-columns:minmax(0,1fr)}body.en-ficha.traducido .trabajo{border:0;width:100%;max-width:1240px;margin:0 auto}.tr-pag{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px}.tr-orig summary{pointer-events:none;list-style:none}.tr-orig summary::after{display:none}}
 </style>
+<link rel="stylesheet" href="juego.css">
 
 <header class="barra-top"><div class="wrap">
   <h1 class="solo-casa">Diseñador de patrones</h1>
@@ -522,6 +523,7 @@ main.grid{gap:0;padding:0;max-width:none}
         <label class="check" id="lab-b-gorro"><input type="checkbox" id="b-gorro"> Gorro</label>
         <label class="check" id="lab-b-lazo"><input type="checkbox" id="b-lazo"> Moño en el cabello</label>
         <label class="check" id="lab-b-barba"><input type="checkbox" id="b-barba"> Barba</label>
+        <label class="check"><input type="checkbox" id="b-boca"> Boca</label>
       </div>
       <div class="campos" id="b-colores"></div>
       <p class="nota" id="b-nota"></p>
@@ -682,6 +684,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="armado.js"></script>
 <script src="pdf-patron.js"></script>
 <script src="ficha.js"></script>
+<script src="juego.js"></script>
 <script>
 {
 const M = window.LRMotor;
@@ -754,7 +757,7 @@ function apuntar() {
   const t = fotoE(); if (t === base.t) return;
   pasos.push(base.t); if (pasos.length > TOPE_PASOS) pasos.shift(); rehechos = []; base.t = t; botonesPaso();
 }
-function botonesPaso() { $('paso-atras').disabled = !pasos.length; $('paso-adelante').disabled = !rehechos.length; }
+function botonesPaso() { $('paso-atras').disabled = !pasos.length; $('paso-adelante').disabled = !rehechos.length; document.querySelectorAll('#jg [data-j=deshacer]').forEach(b => { b.disabled = !pasos.length; }); }
 const igualJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const NOMBRE_CAMBIO = {color: 'el color', ancho: 'las medidas', alto: 'las medidas', ancho2: 'las medidas', nombre: 'el nombre', forma: 'la forma', cantidad: 'la cantidad', papel: 'el lugar', franjas: 'las franjas', manchas: 'las manchas', cara: 'la cara', bordado: 'el bordado', bordadoColor: 'el bordado', cerrada: 'el cierre', mechones: 'el cabello'};
 function queCambio(a, b) { // {dice, key}: en palabras, lo que es distinto entre dos momentos, y en qué pieza
@@ -1001,7 +1004,7 @@ function caraDe(p, res) {
     const an = mm / 10 / (4 / E.muestra.pb4) / n(v);
     [-1, 1].forEach(k => { const x = z => 0.5 + k * (s + z * an); d.push({tipo: 'ojo', v, t: x(0), mm, hundido: true}, ...(el ? [] : [{tipo: 'boca', puntos: [[v - h * 0.45, x(-0.35)], [v - h * 0.62, x(0.1)], [v - h * 0.42, x(0.55)], [v - h * 0.5, x(0.95)]], w: 0.11, color: '#1d1a1c', sale: 0.12}]), ...(c.carita ? [] : [{tipo: 'boca', puntos: [[v + h * 0.35, x(0.45)], [v + h * 0.1, x(0.66)], [v - h * 0.25, x(0.66)]], w: 0.09, color: '#ffffff', sale: 0.1}]), {tipo: 'boca', puntos: [[v - h * 1.35, x(-0.3)], [v - h * 1.6, x(0.15)], [v - h * 1.4, x(0.7)]], w: el ? 0.15 : 0.09, color: el ? '#3b2618' : '#7a4a2c'}, ...(!c.carita ? [{tipo: 'rubor', v: v + h * 1.25, t: x(0.75), r: mm / 20 * 1.15, color: '#F2A0A8'}] : c.carita.quita ? [] : [{tipo: 'rubor', v: c.carita.v, t: 0.5 + k * c.carita.t, r: mm / 20 * 1.35, color: '#EA7488'}])); });
     if (c.carita) [[0.16, 0.2, 0.27, 0], [0.29, 0.31, 0.27, 0], [0.42, 0.33, 0.27, 0], [0.55, 0.22, 0.27, 0], [0.24, 0.13, 0.27, 0.12], [0.36, 0.21, 0.27, 0.17], [0.47, 0.14, 0.27, 0.12]].forEach(q => d.push({tipo: 'boca', puntos: [-1, -0.5, 0, 0.5, 1].map(u => [v + h * q[0], 0.5 + u * q[1] * an]), w: q[2] * mm / 9, color: 'tejido', encima: q[3] * mm / 9})); // naricita: igual a NARIZ de muneco-lr.js
-    d.push(c.carita ? {tipo: 'boca', puntos: [[0.78, -0.72], [1.06, -0.42], [1.16, 0], [1.06, 0.42], [0.78, 0.72]].map(q => [v + h * q[0], 0.5 + q[1] * an]), w: 0.15, color: '#c8585a'} : {tipo: 'boca', puntos: [[v + h * 0.95, 0.5 - 0.45 * an], [v + h * 1.02, 0.5], [v + h * 0.95, 0.5 + 0.45 * an]], w: 0.16, color: '#f0a08c'});
+    if (!(c.carita && c.carita.sinBoca)) d.push(c.carita ? {tipo: 'boca', puntos: [[0.78, -0.72], [1.06, -0.42], [1.16, 0], [1.06, 0.42], [0.78, 0.72]].map(q => [v + h * q[0], 0.5 + q[1] * an]), w: 0.15, color: '#c8585a'} : {tipo: 'boca', puntos: [[v + h * 0.95, 0.5 - 0.45 * an], [v + h * 1.02, 0.5], [v + h * 0.95, 0.5 + 0.45 * an]], w: 0.16, color: '#f0a08c'});
   }
   else if (c.v && c.tipo) [-1, 1].forEach(k => d.push({tipo: 'rubor', solido: true, v, t: 0.5 + k * s, r: mm / 20, color: c.color || '#1d1a1c', sale: 0.05}, {tipo: 'rubor', solido: true, v: v - h * 0.14, t: 0.5 + k * s, r: mm / 48, color: '#fff', sale: 0.05 + mm / 20 * 0.27}));
   else if (c.v) d.push({tipo: 'ojo', v, t: 0.5 - s, mm}, {tipo: 'ojo', v, t: 0.5 + s, mm});
@@ -1135,7 +1138,7 @@ function parecidos() {
     + (otros.length ? `<p class="nota" style="flex-basis:100%">En otras líneas: ${otros.map(h => `${esc(h.nombre)} ${esc(h.codigo)} (${esc(h.linea)})`).join(', ')}.</p>` : '')
     + '<p class="nota" style="flex-basis:100%">Toca uno para usarlo como color de esta pieza.</p>';
 }
-let modo = 'pieza';
+let modo = 'pieza'; const modoVer = () => modo;
 const TAM = window.LRTamano;
 const visor = window.LRVista3D.crear($('lienzo'));
 // ---------- Mis diseños: la biblioteca (se guarda en este aparato y en la cuenta) ----------
@@ -1162,7 +1165,7 @@ const minisListas = new Promise(ok => {
     t.oncomplete = () => { bdMinis = q.result; guardaBib(); pintaMinis(); ok(); }; t.onerror = t.onabort = () => ok(); // solo se sacan de la biblioteca cuando ya quedaron guardadas aquí
   } catch (e) { ok(); } };
 });
-function pintaMinis() { document.querySelectorAll('#tarjetas .tarj').forEach(t => { const m = miniDe(t.dataset.k), c = t.querySelector('.mini'), i = c.querySelector('img'); if (!m || i && i.getAttribute('src') === m) return; const n = new Image(); n.alt = ''; n.src = m; c.replaceChildren(n); }); }
+function pintaMinis() { document.querySelectorAll('#tarjetas .tarj').forEach(t => { const m = miniDe(t.dataset.k), c = t.querySelector('.mini'), i = c.querySelector('img'); if (!m || i && i.getAttribute('src') === m) return; const n = new Image(); n.alt = ''; n.src = m; c.replaceChildren(n); }); if (juego) juego.lista(); }
 async function traeMinis() { // las que faltan o cambiaron en otro aparato
   const f = vivos().filter(([k, v]) => (v.miniV || 0) > (MINIS[k] ? MINIS[k].v : 0) && !miniPedidas.has(k + v.miniV)).map(([k, v]) => { miniPedidas.add(k + v.miniV); return k; });
   if (!f.length || !nubeMinis) return;
@@ -1213,20 +1216,23 @@ function casa() {
     <button type="button" class="mas" data-mas="${esc(k)}" aria-label="Más opciones de ${esc(nombreDe(v))}" aria-expanded="${abierta === k}">⋯</button>
     ${abierta === k ? `<div class="acciones"><label>Nombre<input data-nom="${esc(k)}" maxlength="60" value="${esc(v.titulo || '')}"></label><label>Nota<input data-nota="${esc(k)}" maxlength="120" value="${esc(v.nota || '')}" placeholder="De quién es, para quién va…"></label><button type="button" class="sec min" data-copia="${esc(k)}">Hacer una copia</button><button type="button" class="sec min" data-mover="${esc(k)}">${verEstudio ? 'Pasar a mis diseños' : 'Pasar a «para aprender»'}</button><button type="button" class="sec min" data-fuera="${esc(k)}">Borrar</button></div>` : ''}</article>`).join('')
     || (q ? '<p class="vacia">Ningún diseño tiene ese nombre.</p>' : '<p class="vacia">Escoge una base de arriba para empezar. Aquí irán quedando tus diseños.</p>');
+  if (juego) juego.lista();
 }
 function irCasa() {
   if (escribiendo) { const antes = JSON.stringify(E.escritas); cerrarEscribir(); if (antes !== JSON.stringify(E.escritas)) pintar(); }
   pararPeli(); if (E.disenoId && BIB[E.disenoId]) { clearTimeout(tMini); if (peli) ver3d(); miniatura(true); }
-  visor.girar(false); $('girar').textContent = 'Girar solo'; document.body.classList.add('casa'); casa(); window.scrollTo(0, 0);
+  visor.girar(false); $('girar').textContent = 'Girar solo'; document.body.classList.add('casa'); casa(); window.scrollTo(0, 0); if (juego) juego.casa();
 }
-function irTaller() { document.body.classList.remove('casa'); $('titulo').value = E.titulo || ''; window.scrollTo(0, 0); }
+function irTaller() { document.body.classList.remove('casa'); $('titulo').value = E.titulo || ''; window.scrollTo(0, 0); if (juego) juego.taller3d(); }
 function ponerModo(m) { modo = m; $('ver-pieza').setAttribute('aria-pressed', m === 'pieza'); $('ver-muneco').setAttribute('aria-pressed', m === 'muneco'); }
+let juego = null; // la capa de juego (juego.js); sin ella, el diseñador funciona como antes
 function abrirDiseno(k) {
+  if (juego) juego.antesDeAbrir();
   const v = BIB[k]; if (!v) return; let d; try { d = JSON.parse(v.datos); } catch (e) { return; }
   E = d; E.disenoId = k; E.titulo = v.titulo; E.progreso = E.progreso || {}; if (!E.linea || !deLinea(E.linea).length) E.linea = LINEA0; arreglaPiezas(); cacheP = {k: null, v: null}; chipVisto = null;
   $('chips').innerHTML = ''; $('pb4').value = E.muestra.pb4; $('v4').value = E.muestra.v4; $('linea').value = E.linea; cerrarEscribir();
   ponerModo(enPlantilla() || E.piezas.length > 1 ? 'muneco' : 'pieza'); visor.vista(-0.45, 0.12); irTaller(); verVista(E.traduccion || E.subida ? 'ficha' : 'patron');
-  try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} pintar(); olvidarPasos();
+  try { localStorage.setItem(CLAVE, JSON.stringify(E)); } catch (e) {} pintar(); olvidarPasos(); if (juego) juego.abierto(k, !!(E.traduccion || E.subida));
 }
 const conFichaDe = (datos, k) => { try { return JSON.stringify(Object.assign(JSON.parse(datos), {fichaDe: k})); } catch (e) { return datos; } }; // la copia arranca con la ficha del original
 let tAviso = null;
@@ -1264,8 +1270,9 @@ if (visor.hayHilo) { $('modo3d').hidden = false; $('modo3d').textContent = visor
 if ($('liso')) $('liso').hidden = visor.modo() === 'hilo';
 const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franjas: p.franjas.map(f => Object.assign({}, f, {color: etiqueta(f.color)})), manchas: p.manchas.map(m => Object.assign({}, m, {color: etiqueta(m.color)}))});
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
-function listaVer() {
-  return (modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
+function listaVer(sola) { // sola: solo esa pieza, sin tocar lo que se está viendo
+  const modo = sola ? 'pieza' : modoVer();
+  return (sola ? [sola] : modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
     .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, cantidad: it.cantidad, escrita: !!it.escrita, w: it.res.anchoPunto, h: it.res.altoVuelta, altos: it.res.vueltas.map(v => v.alto || 1), marcas: it.res.vueltas.map(M.marcas), ovalo: it.res.resumen.ovalo || 0, ...(p => ({cose: p.cose, inicio: p.inicio, mechones: p.mechones || '', cara: p.cara, bordado: p.bordado || '', bordadoColor: p.bordadoColor, puas: p.bordado === 'puas', filasPlanas: !!it.res.resumen.filas}))(!enPlantilla() && E.piezas.find(x => x.id === it.key) || {}), postura: modo !== 'pieza' && !enPlantilla() && E.postura === 'lado' ? 'lado' : '', papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles, it.escrita ? (/^(hojas|orejas|petalos|corona|boton|caparazon|media-bola)/.test(it.papel || '') || it.suelta ? 'suelta' : 'relleno') : false)}))
     .map(l => l.escrita && l.papel === 'cabeza' && l.cara && l.cara.carita && l.geo.anillos ? Object.assign(l, {geo: LRCuerpo3D.abomba(l.geo, l.cara.carita, l.cara.mm)}) : l) // cachetes rellenos del cuerpo base para vestir
     .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l);
@@ -1358,7 +1365,7 @@ function avance() {
 }
 let chipVisto = '';
 function pintar() { setTimeout(paletas); chips(); const ch = $('chips').querySelector('[aria-pressed=true]'); if (ch && ch.dataset.i + E.modo !== chipVisto) $('chips').scrollLeft = ch.offsetLeft - $('chips').offsetLeft - 60; if (ch) chipVisto = ch.dataset.i + E.modo; // la pieza elegida queda a la vista (solo al cambiar: si se corre durante un toque, el toque se pierde)
-  formulario(); render(); hilos(); parecidos(); colorPincel(); }
+  formulario(); render(); hilos(); parecidos(); colorPincel(); if (juego) juego.cambio(); }
 // ---------- pincel ----------
 let colPincel = null, pendiente = false;
 function colorPincel() {
@@ -1695,7 +1702,7 @@ function empezarBase(k) {
   } else {
     const b = Object.assign(LB.deEntrada(q === 'h' ? 'h' : 'm', h), {alto, mat: ba.mat}); if (k[0] === 'r') LB.ponerPrenda(b, q, h); nuevoDesdeBase(m, linea, {base: b}); ponerBase(); ponerModo('muneco');
   }
-  irTaller(); verVista('forma'); todo(); olvidarPasos();
+  irTaller(); verVista('forma'); todo(); olvidarPasos(); if (juego) juego.nuevo();
 }
 const ZONA_B = {piel: 'Piel', pelo: 'Cabello', arriba: 'Arriba', abajo: 'Abajo', zapatos: 'Zapatos', abrigo: 'Abrigo', gorro: 'Gorro', cuello: 'Cuello', lazo: 'Moño'};
 const zonasDe = b => Object.keys(ZONA_B).filter(z => z === 'piel' || z === 'zapatos' || (z === 'pelo' ? b.pelo || b.barba && b.gen === 'h' : b[z]));
@@ -1703,7 +1710,7 @@ function panelBase() {
   const b = E.base; $('panel-base').hidden = !b || !!enPlantilla(); if (!b) return; const C = window.LRCuerpo, op = (o, v) => Object.entries(o).map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
   $('b-gen').innerHTML = op({m: 'Mujer', h: 'Hombre'}, b.gen); $('b-mat').innerHTML = opHilo(b.mat); $('b-alto').innerHTML = [...new Set(LB.tamanos(E.muestra).concat(b.alto))].sort((x, y) => x - y).map(x => `<option value="${x}"${x === b.alto ? ' selected' : ''}>${x} cm</option>`).join('');
   $('b-pelo').innerHTML = op(Object.assign({'': 'Sin cabello'}, Object.fromEntries(Object.entries(C.PELOS[b.gen]).filter(([k]) => !b.gorro || !LB.SIN_GORRO.includes(k)))), b.pelo); $('b-arriba').innerHTML = op(Object.assign({'': 'Sin ropa'}, C.ARRIBA[b.gen]), b.arriba); $('b-abajo').innerHTML = op(Object.assign({'': 'Sin ropa'}, C.ABAJO[b.gen]), b.abajo);
-  $('b-abrigo').innerHTML = op(LB.ABRIGO, b.abrigo); $('b-cuello').innerHTML = op(LB.CUELLO, b.cuello); $('b-gorro').checked = !!b.gorro; $('b-lazo').checked = !!b.lazo; $('b-barba').checked = !!b.barba; $('lab-b-barba').hidden = b.gen !== 'h'; $('lab-b-lazo').hidden = b.gen === 'h' || !!b.gorro;
+  $('b-abrigo').innerHTML = op(LB.ABRIGO, b.abrigo); $('b-cuello').innerHTML = op(LB.CUELLO, b.cuello); $('b-gorro').checked = !!b.gorro; $('b-lazo').checked = !!b.lazo; $('b-barba').checked = !!b.barba; $('b-boca').checked = b.boca !== ''; $('lab-b-barba').hidden = b.gen !== 'h'; $('lab-b-lazo').hidden = b.gen === 'h' || !!b.gorro;
   $('b-colores').innerHTML = zonasDe(b).map(z => `<label for="bc-${z}">${ZONA_B[z]}<span class="conColor"><span class="sw" style="background:${hex(b.hilos[z])}"></span><select id="bc-${z}">${opcionesColor(b.hilos[z])}</select></span></label>`).join('');
   $('b-nota').textContent = aMano() ? 'Cambiaste puntos a mano. Si cambias algo aquí, el muñeco se teje otra vez y esos cambios se pierden; con la flecha de deshacer vuelven.' : 'Al cambiar algo aquí, las vueltas se calculan otra vez. Las medidas son aproximadas: falta tejer uno.';
 }
@@ -1899,7 +1906,7 @@ function leerCodigo(m) {
   return o.figura ? o : null;
 }
 const hiloExacto = n => (deLinea(MACRAME).find(h => h.nombre.toLowerCase() === String(n || '').toLowerCase()) || {}).id;
-const deVestir = (o, h) => ({gen: o.gen, pelo: o.cabello, arriba: o.arriba, abajo: o.abajo, alto: +o.tam, barba: o.barba === 'si', hilos: {piel: h('piel', 'piel claro'), pelo: h('pelo', 'café'), arriba: h('hiloArriba', 'rosa fuerte'), abajo: h('hiloAbajo', 'azul índigo'), zapatos: h('zapatos', 'blanco')}}); // cuerpo base para vestir
+const deVestir = (o, h) => ({gen: o.gen, pelo: o.cabello, arriba: o.arriba, abajo: o.abajo, alto: +o.tam, barba: o.barba === 'si', boca: o.boca, hilos: {piel: h('piel', 'piel claro'), pelo: h('pelo', 'café'), arriba: h('hiloArriba', 'rosa fuerte'), abajo: h('hiloAbajo', 'azul índigo'), zapatos: h('zapatos', 'blanco')}}); // cuerpo base para vestir
 function nombrePedido(o) {
   const t = (o.tam || '') + ' cm';
   const propia = o.figura === 'persona' && LRPlantillasLR.LISTA[o.ropa], pelo = String(LRPersona.PELOS[o.cabello] || o.cabello).toLowerCase();
@@ -2185,5 +2192,8 @@ if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed'
 cerrarEscribir(); // si se cerró la página mirando «Escribir», la pieza vuelve a su forma
 if (!E.disenoId && habia) { E.disenoId = 'd-antes'; E.titulo = 'Mis piezas de antes'; if (!BIB['d-antes']) { const v = E.actualizado || 1; anotar(); BIB['d-antes'].actualizado = v; guardaBib(); } }
 document.body.classList.add('casa'); pintar(); casa(); verBases(); olvidarPasos();
+if (window.LRJuego) juego = LRJuego.iniciar({$, esc, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo,
+  mios: () => vivos().filter(([k]) => !deEstudio(k)), nEstudio: () => vivos().filter(([k]) => deEstudio(k)).length, estudio: x => { if (x !== undefined) { verEstudio = x; $('h-buscar').value = ''; abierta = null; casa(); } return verEstudio; }, miniDe, nombreDe, hace, miniPronto: () => { clearTimeout(tMini); tMini = setTimeout(miniatura, 900); }, nFiguras: Object.keys(LB.FIGURAS).length, nPrendas: Object.keys(LB.PRENDAS).length, nPuntos: PT.lista ? PT.lista.length : 102});
+if (juego) juego.casa();
 }
 </script>

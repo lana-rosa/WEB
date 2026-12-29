@@ -1,0 +1,17 @@
+// «Tu amigurumi en 3D» se ve igual con el computador en modo oscuro que en modo claro (la página es siempre clara).
+// Uso: node probar_oscuro.js http://localhost:8125/ foto.jpg [1280x800] [prefijo de capturas]
+// Imita lo que hace claude.ai: pone data-theme="dark" en la página y pide los colores oscuros del equipo.
+const { chromium } = require('playwright'); const [, , U, FOTO, T = '1280x800', PRE] = process.argv, [width, height] = T.split('x').map(Number); let mal = 0;
+(async () => {
+  const b = await chromium.launch(), S = {};
+  await Promise.all(['light', 'dark'].map(async m => {
+    const c = await b.newContext({ viewport: { width, height }, colorScheme: m, reducedMotion: 'reduce' }), p = await c.newPage(), l = S[m] = []; p.setDefaultTimeout(15000);
+    if (m === 'dark') await p.addInitScript(() => { const f = () => { const s = document.createElement('style'); s.textContent = ':root[data-theme="dark"]{color-scheme:dark}'; document.documentElement.dataset.theme = 'dark'; document.head.prepend(s); }; document.head ? f() : document.addEventListener('DOMContentLoaded', f); });
+    await p.goto(U); const foto = async n => { await p.waitForTimeout(700); const x = await p.screenshot(PRE ? { path: `${PRE}-${m}-${T}-${n}.png` } : {}); l.push([n, x.toString('base64')]); };
+    await foto('1-portada'); await p.click('#empezar'); await foto('2-escoger'); await p.evaluate(() => document.dispatchEvent(new Event('am-ayuda'))); await foto('3-ayuda'); await p.evaluate(() => document.getElementById('como').close());
+    await p.click('#am-con-foto'); await foto('4-permiso'); await p.check('#am-acepta'); await foto('5-permiso-casilla'); await p.check('[name="am-menor"][value="si"]'); await p.evaluate(() => { const d = document.querySelector('.am-permiso'); d.scrollTop = d.scrollHeight; d.querySelector('details').open = true; }); await foto('6-permiso-menor'); await p.check('#am-acepta-menor');
+    const [f] = await Promise.all([p.waitForEvent('filechooser'), p.click('#am-sigue')]); await f.setFiles(FOTO); await p.waitForTimeout(1200); await foto('7-con-foto'); await p.click('#am-listo'); await foto('8-final'); await p.click('#am-usar'); await p.waitForSelector('#am-msj', { state: 'attached' }); await foto('9-pedido'); await p.evaluate(() => { const l = [...document.querySelectorAll('.am *')].filter(e => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)); l.forEach(e => { e.scrollTop = e.scrollHeight; }); }); await foto('10-pedido-abajo');
+  }));
+  const p = await b.newPage(); for (let i = 0; i < S.light.length; i++) { const d = await p.evaluate(async ([a, c]) => { const px = async s => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const k = document.createElement('canvas'); k.width = i.width; k.height = i.height; const x = k.getContext('2d'); x.drawImage(i, 0, 0); return x.getImageData(0, 0, k.width, k.height).data; }, A = await px(a), B = await px(c); let n = 0; for (let j = 0; j < A.length; j += 4) if (Math.abs(A[j] - B[j]) + Math.abs(A[j + 1] - B[j + 1]) + Math.abs(A[j + 2] - B[j + 2]) > 60) n++; return n / (A.length / 4) * 100; }, [S.light[i][1], S.dark[i][1]]); const ok = d < 0.3; if (!ok) mal++; console.log(ok ? 'bien ' : 'MAL  ', S.light[i][0], d.toFixed(2) + ' % distinto'); }
+  await b.close(); console.log(mal ? mal + ' MAL' : 'Todo bien'); process.exit(mal ? 1 : 0);
+})().catch(e => { console.log('SE CAYÓ', e.message.slice(0, 300)); process.exit(1); });
