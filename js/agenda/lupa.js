@@ -14,7 +14,7 @@
     'control-pedidos': 'encargos entregas abonos envios', 'mis-clientas': 'clientes telefono whatsapp cumpleaños medidas', 'fin-movimientos': 'dinero plata ingresos egresos ganancias',
     'fin-resumen': 'dinero plata ganancias graficas informe', 'fin-presupuesto': 'ahorro dinero plata', 'fin-fijos': 'dinero plata prestamos creditos', 'catalogo-precios': 'costos cobrar productos',
     'calendario-anual': 'fechas mes', 'fechas-especiales': 'cumpleaños regalos', 'mis-ideas': 'notas apuntes', 'coleccion-patrones': 'esquemas instrucciones', 'proyectos-fila': 'tejiendo cronometro tiempo avance lana terminados', 'ficha-proyecto': 'fotos muestra detalles',
-    'planeador-dia': 'tareas pendientes hoy', 'hoja-puntos': 'dibujar lapiz', 'registro-pausas': 'habitos agua descanso estirar', 'recursos-rosina': 'glosario abreviaturas calculadoras paletas'
+    'planeador-dia': 'tareas pendientes hoy', 'hoja-puntos': 'dibujar lapiz', 'registro-pausas': 'bienestar habitos agua descanso estirar', 'diario-tejido': 'bienestar animo sentimientos', 'mi-brujula': 'bienestar metas ikigai rueda carta', 'recursos-rosina': 'glosario abreviaturas calculadoras paletas'
   };
   function T(t) { return window.lrI18n && window.lrI18n.t ? window.lrI18n.t(t) : t; }
   function plano(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim(); }
@@ -37,7 +37,7 @@
     document.querySelectorAll('#menu-hojas-lista > *').forEach(function (n) { if (n.classList.contains('menu-grupo')) g = n.textContent.trim(); else if (n.dataset.hoja) { enlace[n.dataset.hoja] = limpio(n.textContent); grupo[n.dataset.hoja] = g; } });
     return Array.prototype.map.call(document.querySelectorAll('#agenda .hoja-agenda'), function (h) {
       var h3 = h.querySelector('header h3'), sub = h.querySelector('header p');
-      return { h: h, id: h.id, nombre: (['vision-anio', 'fin-movimientos', 'catalogo-precios'].indexOf(h.id) >= 0 ? '' : enlace[h.id]) || limpio(h3 && h3.textContent), titulo: h3 ? h3.textContent : '', sub: sub && !sub.querySelector('input') ? sub.textContent.replace(/\s+/g, ' ').trim() : '', grupo: grupo[h.id] || grupo[(window.lrEnMenu || {})[h.id]] || '', cerrada: h.classList.contains('sin-membresia') };
+      return { h: h, id: h.id, nombre: (['vision-anio', 'fin-movimientos', 'catalogo-precios', 'calendario-anual', 'diario-tejido'].indexOf(h.id) >= 0 ? '' : enlace[h.id]) || limpio(h3 && h3.textContent), titulo: h3 ? h3.textContent : '', sub: sub && !sub.querySelector('input') ? sub.textContent.replace(/\s+/g, ' ').trim() : '', grupo: grupo[h.id] || grupo[(window.lrEnMenu || {})[h.id]] || '', cerrada: h.classList.contains('sin-membresia') };
     }).filter(function (x) { return x.nombre; });
   }
   function recorte(v, q) {

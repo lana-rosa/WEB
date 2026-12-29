@@ -7,6 +7,7 @@
    Ideas (29-dic-2026): la más nueva primero (`reciente`, la fecha se pone sola al empezar a escribir); «Hablar para escribir» queda junto a «Agregar idea» (`junto`).
    Patrones (29-dic-2026): el cuadrito marca «Ya lo tejí»; «Patrones que diseñé» va debajo de la lista y solo sale si hay alguno (patrones-propios.js).
    Lo que aprendí (29-dic-2026): el cuadrito marca «Ya lo domino»; lo más nuevo primero; los cursos de Academy van plegados debajo de la lista.
+   Fechas especiales (29-dic-2026): en orden de fecha; el cuadrito es «Regalo listo»; las listas y las que ya pasaron (`pasadas`) quedan plegadas. Diario: lo más nuevo primero y la fecha se pone sola.
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -40,7 +41,12 @@
     { hoja: 'coleccion-patrones', tabla: 'tabla-patrones', basicos: [['patron', '¿Cómo se llama el patrón?'], ['fuente', '¿Dónde lo encontraste?']], hecho: ['tejido', 'Ya lo tejí'], abajo: ['#patrones-propios', '.tienda-plegable', '.herr-plegable'],
       titulo: 'Por tejer', cerrados: 'Ya tejidos', agregar: 'Agregar patrón', mas: 'Dificultad, dónde lo guardaste y si ya lo tejiste', listo: 'Patrón guardado.', falta: 'Escribe cómo se llama el patrón.' },
     { hoja: 'lo-que-aprendi', tabla: 'tabla-aprendi', basicos: [['tecnica', '¿Qué aprendiste?'], ['donde', '¿Dónde lo aprendiste?']], solos: ['fecha'], reciente: 'fecha', hecho: ['domino', 'Ya lo domino'], abajo: ['.tienda-plegable', '.herr-plegable'],
-      titulo: 'Practicando', cerrados: 'Ya los domino', agregar: 'Agregar lo que aprendí', masBoton: 'Cambiar la fecha', mas: 'La fecha se pone sola', listo: 'Guardado.', falta: 'Escribe qué aprendiste.' }
+      titulo: 'Practicando', cerrados: 'Ya los domino', agregar: 'Agregar lo que aprendí', masBoton: 'Cambiar la fecha', mas: 'La fecha se pone sola', listo: 'Guardado.', falta: 'Escribe qué aprendiste.' },
+    /* pasadas: una fecha que ya pasó también va a los cerrados (las que no dicen el año son siempre la próxima) */
+    { hoja: 'fechas-especiales', tabla: 'tabla-fechas', basicos: [['ocasion', '¿Qué se celebra?'], ['para', '¿Para quién?'], ['fecha', '¿Cuándo es?']], fecha: 'fecha', pasadas: true, hecho: ['listo', 'Regalo listo'],
+      titulo: 'Las que vienen', cerrados: 'Listas y ya pasadas', agregar: 'Agregar fecha', mas: 'Idea de regalo y Google Calendar', listo: 'Fecha guardada.', falta: 'Escoge qué se celebra o escribe para quién.' },
+    { hoja: 'diario-tejido', tabla: 'tabla-diario', basicos: [['animo', '¿Cómo te sentiste?'], ['teji', '¿Qué tejiste?']], solos: ['fecha'], reciente: 'fecha',
+      agregar: 'Anotar el día de hoy', mas: 'Una frase para recordar y la fecha', listo: 'Día guardado.', falta: 'Escoge cómo te sentiste o escribe qué tejiste.' }
   ];
   HOJAS.forEach(montar);
 
@@ -104,6 +110,7 @@
   bc.addEventListener('click', function () { bc.setAttribute('aria-expanded', cuerpo.classList.toggle('ver-cerrados') ? 'true' : 'false'); });
 
   function dia(r) { var c = C.fecha || C.reciente, f = c && N.leerFecha(val(r, c)); return f ? f.a * 10000 + f.m * 100 + f.d : 0; }
+  function hoyNum() { var h = new Date(); return h.getFullYear() * 10000 + (h.getMonth() + 1) * 100 + h.getDate(); }
   function num1(r) { return parseFloat(val(r, BASICOS[0][0]).replace(',', '.')) || 999; }
   function ordenar() {
     var trs = filas(), abierta = false, pend = [], cerr = [], nPend = 0;
@@ -114,7 +121,7 @@
       var r = +tr.dataset.fila, x = { tr: tr, r: r, d: dia(r) };
       if (C.hecho) { var h = tr.querySelector('.pd-check'); h.hidden = vacia(r); h.setAttribute('aria-checked', String(hecho(r))); }
       if (vacia(r)) { if (!tr.style.order) tr.style.order = 1; tr.classList.remove('pd-cerrado'); return; }
-      if (CERRADOS.indexOf(val(r, 'estado')) >= 0 || (C.marca && val(r, C.marca[1])) || (hecho(r) && !recien[r])) cerr.push(x); else { pend.push(x); nPend++; }
+      if (CERRADOS.indexOf(val(r, 'estado')) >= 0 || (C.marca && val(r, C.marca[1])) || (hecho(r) && !recien[r]) || (C.pasadas && x.d && x.d < hoyNum())) cerr.push(x); else { pend.push(x); nPend++; }
     });
     pend.concat(cerr).forEach(function (x) { x.tr.classList.toggle('pd-cerrado', cerr.indexOf(x) >= 0); });
     /* Con una ficha abierta nada cambia de sitio: se acomoda al cerrarla */

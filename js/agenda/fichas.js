@@ -225,7 +225,7 @@
     if (LISTAS[tabla].sencilla) S.abiertas = {};   // hojas-sencillas.js: al anotar uno nuevo se cierran los demás
     S.mostradas[elegida] = true; S.abiertas[elegida] = true; S.activa = elegida;
     aplicar(tabla);
-    var porDefecto = { 'tabla-clientas': 'desde', 'tabla-aprendi': 'fecha', 'tabla-ideas': 'fecha' }[tabla];
+    var porDefecto = { 'tabla-clientas': 'desde', 'tabla-aprendi': 'fecha', 'tabla-ideas': 'fecha', 'tabla-diario': 'fecha' }[tabla];
     if (porDefecto) { var cd = campo(tabla, elegida, porDefecto); if (cd && !cd.value) { cd.value = hoyTxt(); N.datos()[cd.id] = cd.value; N.guardar(); } }
     document.dispatchEvent(new CustomEvent('ficha-agregada', { detail: { tabla: tabla, fila: elegida } }));
     var tr = fila(tabla, elegida), primero = tr && tr.querySelector('textarea, select');

@@ -1,4 +1,4 @@
-/* 29-dic-2026 (Jennifer: «proyectos tiene demasiadas páginas»): Mis proyectos queda en 5 entradas y Mi emprendimiento en 4; ninguna hoja ni dato se borró. */
+/* 29-dic-2026 (Jennifer: «proyectos tiene demasiadas páginas»): Mis proyectos queda en 5 entradas Mi emprendimiento en 4 y Fechas y bienestar en 2; ninguna hoja ni dato se borró. */
 /* Agenda para tejedoras: hojas que se unieron en una sola entrada del menú, con pestañas adentro (10-nov-2026, 9 preguntas de Jennifer).
    Cada hoja sigue siendo la misma (mismos campos y datos, nada se mueve): solo se quita su entrada aparte del menú y arriba de cada una
    se pone una tira de pestañas para pasar de una a otra. Mi tablero va dentro de Mi panel; Proyectos por tejer (la que abre la entrada «Proyectos», 26-dic-2026), junto a la Ficha de proyecto.
@@ -14,7 +14,9 @@
     [['recursos-rosina', 'Consultar'], ['lo-que-aprendi', 'Lo que aprendí']],
     [['mis-clientas', 'Mis clientas'], ['contactos', 'Contactos']],
     [['fin-movimientos', 'Ventas y gastos'], ['fin-resumen', 'Resumen'], ['fin-presupuesto', 'Presupuesto'], ['fin-fijos', 'Fijos y deudas']],
-    [['catalogo-precios', 'Mis precios'], ['ferias-mercados', 'Ferias']]
+    [['catalogo-precios', 'Mis precios'], ['ferias-mercados', 'Ferias']],
+    [['calendario-anual', 'Calendario'], ['fechas-especiales', 'Fechas especiales']],
+    [['diario-tejido', 'Diario'], ['registro-pausas', 'Pausas y hábitos'], ['mi-brujula', 'Mi brújula']]
   ];
   GRUPOS.forEach(function (g) {
     g = g.filter(function (h) { var a = document.getElementById(h[0]); return a && a.classList.contains('hoja-agenda'); }); if (g.length < 2) return;   // en el modo «hojas gratis» algunas hojas no se abren

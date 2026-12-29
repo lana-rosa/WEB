@@ -8,7 +8,7 @@ def guardado(pg): return json.loads(pg.evaluate("localStorage.getItem('rosinaAge
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
     pg = abrir(contexto(b, 390, 900, datos={'ag-duena': 'Sara'}, config_abierta=False), 'mi-brujula', 2200, config=False)
-    T.v('está en el menú de «Fechas y bienestar»', pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista a')].some(a => a.dataset.hoja === 'mi-brujula')"))
+    T.v('es pestaña de «Mi bienestar» (29-dic-2026)', pg.locator('#diario-tejido .sub-pestana[data-hoja=mi-brujula]').count() == 1)
     T.v('la hoja muestra la rueda y las metas', pg.locator('#mi-brujula .bj-svg').count() == 1 and pg.locator('#mi-brujula .bj-area').count() == 8)
     for i in range(8):
         pg.locator('.bj-area input[type=range]').nth(i).fill(str(3 + i)); pg.wait_for_timeout(120)

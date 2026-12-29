@@ -22,7 +22,7 @@ with sync_playwright() as p:
         pg.click('text=Ver mis gráficas'); pg.wait_for_timeout(300)
         T.v(g + 'las gráficas se ven al pedirlas, sin desborde', pg.is_visible('.vs-dash .db-grid') and not des(pg))
         pg.click('text=Ocultar mis gráficas'); T.v(g + 'y se ocultan', not pg.is_visible('.vs-dash'))
-        for i, n in ((2, 3), (4, 5)): sec(pg, i); T.v(g + 'la sección %d muestra sus %d hojas sin botón de más hojas' % (i, n), len(vis(pg)) == n and pg.locator('#vs-otras').count() == 0, vis(pg))
+        for i, n in ((2, 3), (4, 2)): sec(pg, i); T.v(g + 'la sección %d muestra sus %d hojas sin botón de más hojas' % (i, n), len(vis(pg)) == n and pg.locator('#vs-otras').count() == 0, vis(pg))
         foto(pg, 'p2-fechas-%d' % w)
         T.v(g + 'sin errores de JavaScript', not pg.errs, pg.errs)
         if w == 390:

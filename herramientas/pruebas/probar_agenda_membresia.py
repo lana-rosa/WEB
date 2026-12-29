@@ -42,8 +42,8 @@ with sync_playwright() as p:
     T.v('prueba terminada: se bloquean las hojas de pago de las otras 4 pestañas (menos «Ventas y gastos», que es gratis)', sorted(bl) == sorted(PAGAS), sorted(set(PAGAS) ^ set(bl)))
     T.v('prueba terminada: «Ventas y gastos» sigue libre (anotar es gratis, decisión de Jennifer 4-nov-2026)', not pg.evaluate("document.getElementById('fin-movimientos').classList.contains('sin-membresia')"))
     T.v('prueba terminada: las 17 hojas de Inicio, Tablero y Proyectos siguen libres', all(pg.evaluate("(i) => !document.getElementById(i).classList.contains('sin-membresia')", i) for i in GRATIS))
-    T.v('prueba terminada: el menú marca las de pago con 💎', pg.locator('#menu-hojas-lista a.de-pago').count() == len(PAGAS) - 5)   # Contactos, Ferias y las 3 de dinero no tienen entrada propia: son pestañas
-    for h in ('fin-resumen', 'fin-presupuesto', 'fin-fijos', 'ferias-mercados', 'contactos'):
+    T.v('prueba terminada: el menú marca las de pago con 💎', pg.locator('#menu-hojas-lista a.de-pago').count() == len(PAGAS) - 8)   # Contactos, Ferias, las 3 de dinero, Fechas especiales, Pausas y Mi brújula no tienen entrada propia: son pestañas
+    for h in ('fin-resumen', 'fin-presupuesto', 'fin-fijos', 'ferias-mercados', 'contactos', 'fechas-especiales', 'registro-pausas', 'mi-brujula'):
         pg.evaluate('h => window.lrIrAHoja(h)', h); pg.wait_for_timeout(250)
         T.v('prueba terminada: la pestaña «%s» muestra el candado, no deja escribir y lleva 💎' % h, pg.locator('#%s .candado-pago' % h).is_visible() and pg.locator('#%s input:visible, #%s textarea:visible' % (h, h)).count() == 0 and pg.locator('.sub-pestana.de-pago[data-hoja=%s]' % h).count() > 0)
     pg.evaluate("window.lrIrAHoja('fin-movimientos')"); pg.wait_for_timeout(250)
