@@ -19,7 +19,7 @@ PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR4
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
     ctx = contexto(b, 390); ctx.route('**/rpc/obtener_paleta_merceria', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps(PALETA)))
-    pg = abrir(ctx, 'ficha-proyecto')
+    pg = abrir(ctx, 'ficha-proyecto'); MAS = lambda: pg.evaluate("document.querySelector('.con-mas #fs-resto') || document.getElementById('fs-mas').click()"); MAS()   # el dibujo y las muestras están en «Más datos» (29-dic-2026)
     ids = ['nombre', 'para', 'autor', 'patron', 'marca', 'lana', 'aguja', 'colores', 'muestras', 'muestra', 'medidas', 'puntos', 'ajustes', 'notas']
     T.v('ficha de proyecto: tiene producto, autor, marca, aguja, muestras, medidas, puntos, ajustes y notas', all(pg.locator('#ag-' + i).count() == 1 for i in ids), [i for i in ids if pg.locator('#ag-' + i).count() != 1])
     T.v('sigue sin el contador de 100 vueltas', pg.locator('#vueltas-grid').count() == 0)
@@ -34,11 +34,11 @@ with sync_playwright() as p:
     g = guardado(pg).get('_dib', {})
     T.v('un trazo del lápiz queda guardado en la ficha del proyecto', len(g.get('ficha-proyecto:k1', {}).get('s', [])) == 1, g)
     cap(pg, 'dibujo-proyecto-390.png')
-    pg.click('#ficha-proyecto .vers-nueva'); pg.wait_for_timeout(400)
+    pg.click('#ficha-proyecto .vers-nueva'); MAS(); pg.wait_for_timeout(400)
     trazo(pg, '#dibujo-proyecto canvas', [[30, 30], [120, 120]])
     g = guardado(pg).get('_dib', {})
     T.v('al agregar otro proyecto el dibujo es nuevo y no mezcla trazos', len(g.get('ficha-proyecto:k1', {}).get('s', [])) == 1 and len(g.get('ficha-proyecto:k2', {}).get('s', [])) == 1, list(g))
-    pg.click('#ficha-proyecto .vers-item:first-child .vers-cab'); pg.wait_for_timeout(400)
+    pg.click('#ficha-proyecto .vers-item:first-child .vers-cab'); MAS(); pg.wait_for_timeout(400)
     px = pg.evaluate("(() => { const c = document.querySelector('#dibujo-proyecto canvas'); const x = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++; return n })()")
     T.v('al volver al primero se ve su dibujo', px > 100, px)
     ruta = os.path.join(tempfile.mkdtemp(), 'f.png'); open(ruta, 'wb').write(PNG)

@@ -65,6 +65,7 @@
     window.lrIrAHoja(x.id);
     if (!c || x.cerrada) { var h3 = x.h.querySelector('header h3'); if (h3) { h3.tabIndex = -1; h3.focus({ preventScroll: true }); } return; }
     if (window.lrFichas) window.lrFichas.abrirDe(c);
+    c.dispatchEvent(new CustomEvent('mostrar-casilla', { bubbles: true }));   // si la casilla está en «Más datos» o en una ficha cerrada, su hoja la abre
     c.classList.add('coincide-actual'); setTimeout(function () { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); setTimeout(limpiarMarcas, 6000);
   }
   function grupo(titulo, items) {

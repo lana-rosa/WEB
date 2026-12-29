@@ -48,7 +48,7 @@
     if (!forzar && nueva === firma) return;
     var ac = document.activeElement; if (!forzar && ac && ac.tagName === 'INPUT' && caja.contains(ac)) return;
     firma = nueva; caja.textContent = '';
-    caja.appendChild(el('label', 'fp-titulo', 'Fotos del proyecto (antes, durante y después)'));
+    caja.appendChild(el('label', 'fp-titulo', 'Fotos del proyecto'));
     var rej = el('div', 'fp-rejilla');
     lista.forEach(function (x) {
       var fig = el('figure', 'fp-foto'), ver = el('button', 'fp-ver'); ver.type = 'button'; ver.setAttribute('aria-label', T('Ver la foto más grande') + (x.t ? ': ' + x.t : ''));
@@ -77,7 +77,8 @@
   }
 
   function montar() {
-    var linea = base.closest('.linea') || base.parentNode; caja = el('div', 'linea ancha fp-caja'); linea.parentNode.insertBefore(caja, linea.nextSibling);
+    var bas = document.getElementById('fs-basicos'); caja = el('div', 'linea ancha fp-caja');   // 29-dic-2026: las fotos van con lo básico; el dibujo quedó en «Más datos»
+    if (bas) bas.appendChild(caja); else { var linea = base.closest('.linea') || base.parentNode; linea.parentNode.insertBefore(caja, linea.nextSibling); }
     pintar(true);
     document.addEventListener('version-cambiada', function (e) { if (e.detail && e.detail.hoja === HOJA) { cerrarVisor(); pintar(true); } });
     var espera = 0; document.addEventListener('agenda-guardada', function () { clearTimeout(espera); espera = setTimeout(function () { pintar(false); }, 400); });
