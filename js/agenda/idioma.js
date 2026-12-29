@@ -162,7 +162,7 @@
   function iniciar() {
     selector();
     if (lang === 'es') { listo = true; return; }
-    var s = document.createElement('script'); s.src = '/js/agenda/i18n/' + lang + '.js?v=97';
+    var s = document.createElement('script'); s.src = '/js/agenda/i18n/' + lang + '.js?v=98';
     s.onload = s.onerror = function () { listo = true; pasar(document.body); observar(); document.title = tr(document.title); };
     document.head.appendChild(s);
   }

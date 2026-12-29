@@ -1,20 +1,23 @@
 /* Agenda para tejedoras: tutorial de bienvenida (29-oct-2026, pedido de Sara: «cuando alguien ingrese por primera vez le hacemos un tour»; desde el 29-oct se llama «tutorial» en lo que se ve; el archivo, las clases y `?tour=` conservan el nombre técnico).
-   5 pasos cortos (1-nov-2026, antes 8): bienvenida, configuración (nombre, color, copias, Drive y Calendar), instalar la app, pestañas y hojas, y el buscador.
+   5 pasos cortos: bienvenida, qué hacer primero, el menú, buscar y ayuda, y la cuenta (nombre, copia y app).
    Sale solo la primera vez y solo con la sesión iniciada (se recuerda en `localStorage.lrAgendaTour`) y se repite con «Ver el tour de bienvenida» en Configuración o con `?tour=1`; `?tour=0` lo omite.
    No sale si el navegador es automático (`navigator.webdriver`: las pruebas) salvo con `?tour=1`. Un foco recorta la pantalla alrededor del elemento y una tarjeta explica el paso. */
 (function () {
   'use strict';
+  /* 30-dic-2026 (pedido de Jennifer): el orden es el de una persona nueva —qué hacer primero, el menú, buscar y ayuda, y al final su cuenta—; antes empezaba por Configuración.
+     La línea del 💎 (días gratis y precio) no se cambia sin permiso de Jennifer. */
   var PASOS = [
-    { t: '¡Bienvenida a tu agenda! 🌿', x: 'Te muestro en un minuto lo más importante. Puedes saltar el tutorial cuando quieras y volver a verlo desde ⚙️ Configuración.' },
-    { t: 'Configuración ⚙️', x: 'Aquí pones tu nombre y tu color, y guardas tu agenda: en un archivo, en tu cuenta o en tu Google Drive para verla igual en todos tus aparatos. También puedes conectar Google Calendar. Todo es opcional.', sel: ['#agenda-config'], abrir: true },
-    { t: 'Instala la app 📲', x: 'Ábrela desde su propio ícono y también sin internet.\n💻 Computador y Android: «Instalar» en la barra del navegador.\n📱 iPhone: Compartir → «Añadir a pantalla de inicio».', sel: ['#instalar-agenda'] },
-    { t: 'Pestañas y hojas 📑', x: 'Al abrir ves «Mi panel» con lo más importante del mes. En el menú (en el celular, la barra de abajo) toca una sección y verás sus hojas.\n💎 7 días gratis con todas las hojas. Después, Mi panel (con Mi tablero) y Mis proyectos siguen gratis; las demás secciones desde $5.000 al mes.', sel: ['#pestanas-agenda'] },
-    { t: 'Encuentra lo que buscas 🔍', x: 'Toca «Buscar» y escribe una hoja, una clienta o un pedido: sale una lista y eliges a dónde ir.\nSi te pierdes, pregúntale a Rosina con el botón de ayuda. ¡Y a tejer!', sel: ['#buscar-lupa'], final: true }
+    { t: '¡Bienvenida a tu agenda!', x: 'En un minuto te muestro lo más importante: qué hacer primero, dónde está cada cosa y cómo pedir ayuda.' },
+    { t: 'Empieza por aquí', x: 'Toca lo que quieres hacer hoy, por ejemplo «Anotar un pedido». La agenda abre la hoja y te hace pocas preguntas.', sel: ['#panel-agenda .pn-hacer'] },
+    { t: 'Todo está en este menú', x: 'Toca una sección para ver sus hojas.\n💎 7 días gratis con todas las hojas. Después, Mi panel (con Mi tablero) y Mis proyectos siguen gratis; las demás secciones desde $5.000 al mes.', sel: ['#pestanas-agenda'] },
+    { t: '¿No encuentras algo?', x: 'Toca «Buscar» y escribe una hoja, una clienta o un pedido.\nTambién puedes tocar «Ayuda» (?) y preguntarle a Rosina.', sel: ['#buscar-lupa'] },
+    { t: 'Tu cuenta y tu copia', x: 'Toca tu foto para poner tu nombre, elegir colores, guardar una copia de tu agenda o instalarla como app.\nEsta bienvenida la puedes volver a ver en Configuración. ¡Y a tejer!', sel: ['#mc-boton'], final: true }
   ];
-  var q = new URLSearchParams(location.search).get('tour'), paso = 0, capa, foco, tarjeta, abrioPanel = false, activo = false;
+  var q = new URLSearchParams(location.search).get('tour'), paso = 0, capa, foco, tarjeta, activo = false;
   function haySesion() { try { var t = JSON.parse(localStorage.getItem('sb-ngjoognzvehwjtpqwrqe-auth-token') || 'null'); return !!(t && t.user && t.user.id); } catch (e) { return false; } }   // el tutorial solo sale solo para quien ya entró con su cuenta (1-nov-2026, pedido de Sara)
   function visto() { try { return !!localStorage.getItem('lrAgendaTour'); } catch (e) { return true; } }
   function marcar(como) { try { localStorage.setItem('lrAgendaTour', como + ':' + new Date().toISOString().slice(0, 10)); } catch (e) {} (window.dataLayer = window.dataLayer || []).push({ event: 'resource_use', recurso: 'agenda_tour', accion: como }); }
+  function fijo(e) { for (; e && e !== document.body; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) return true; return false; }
   function visible(el) { return el && !el.hidden && el.getClientRects().length > 0; }
   function buscar(sels) { for (var i = 0; sels && i < sels.length; i++) { var e = document.querySelector(sels[i]); if (visible(e)) return e; } return null; }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -27,7 +30,6 @@
     if (!activo) return; activo = false; marcar(como);
     [capa, foco, tarjeta].forEach(function (e) { if (e && e.parentNode) e.parentNode.removeChild(e); });
     document.removeEventListener('keydown', teclas); window.removeEventListener('resize', colocar); window.removeEventListener('scroll', colocar, true);
-    if (abrioPanel && window.lrAgendaConfig) window.lrAgendaConfig.cerrar(); abrioPanel = false;
     window.scrollTo({ top: 0 });
     var b = document.getElementById('agenda-config-btn'); if (b) b.focus({ preventScroll: true });
   }
@@ -39,21 +41,21 @@
     capa.classList.remove('tour-sin-foco'); foco.style.display = 'block';
     var r = objetivo.getBoundingClientRect(), pad = 8, t = Math.max(6, r.top - pad), l = Math.max(6, r.left - pad), b = Math.min(vh - 6, r.bottom + pad), rr = Math.min(vw - 6, r.right + pad);
     foco.style.cssText = 'display:block;top:' + t + 'px;left:' + l + 'px;width:' + (rr - l) + 'px;height:' + Math.max(30, b - t) + 'px';
-    var alto = tarjeta.offsetHeight, ancho = Math.min(380, vw - 24), libreAbajo = vh - b, libreArriba = t;
-    if (angosto || (b - t) > vh * 0.55 || (libreAbajo < alto + 16 && libreArriba < alto + 16)) tarjeta.style.cssText = 'left:50%;bottom:12px;top:auto;transform:translateX(-50%);width:' + (vw - 24) + 'px;max-width:420px';
-    else if (libreAbajo >= alto + 16) tarjeta.style.cssText = 'left:' + Math.max(12, Math.min(vw - ancho - 12, l)) + 'px;top:' + (b + 12) + 'px;transform:none;width:' + ancho + 'px';
-    else tarjeta.style.cssText = 'left:' + Math.max(12, Math.min(vw - ancho - 12, l)) + 'px;top:' + (t - alto - 12) + 'px;transform:none;width:' + ancho + 'px';
+    /* La tarjeta nunca tapa lo que señala: debajo, encima o al lado, lo que quepa; y siempre completa en la pantalla (30-dic-2026) */
+    var ancho = angosto ? Math.min(420, vw - 24) : Math.min(380, vw - 24); tarjeta.style.cssText = 'left:0;top:0;transform:none;width:' + ancho + 'px';
+    var alto = tarjeta.offsetHeight, x = angosto ? (vw - ancho) / 2 : l, y;
+    if (vh - b >= alto + 24) y = b + 12; else if (t >= alto + 24) y = t - alto - 12; else { y = t; if (vw - rr >= ancho + 24) x = rr + 12; else if (l >= ancho + 24) x = l - ancho - 12; else y = vh - alto - 12; }
+    tarjeta.style.left = Math.max(12, Math.min(vw - ancho - 12, x)) + 'px'; tarjeta.style.top = Math.max(12, Math.min(vh - alto - 12, y)) + 'px';
   }
   function mostrar() {
     var P = PASOS[paso]; tarjeta.textContent = '';
-    if (P.abrir && window.lrAgendaConfig) { if (document.getElementById('agenda-config').hidden) abrioPanel = true; window.lrAgendaConfig.abrir(); }
-    else if (!P.abrir && abrioPanel && window.lrAgendaConfig) { window.lrAgendaConfig.cerrar(); abrioPanel = false; }
     var objetivo = buscar(P.sel);
-    if (objetivo) { var y = objetivo.getBoundingClientRect().top + window.scrollY - 96; window.scrollTo({ top: Math.max(0, y) }); }
+    window.scrollTo({ top: 0, behavior: 'instant' });   // el menú, el buscador y la cuenta están fijos: solo se baja si debajo de lo señalado no cabe la tarjeta
+    if (objetivo) { var c = objetivo.getBoundingClientRect(); if (c.bottom > window.innerHeight - 290 && !fijo(objetivo)) window.scrollTo({ top: Math.max(0, c.top - 80), behavior: 'instant' }); }
     var cab = el('p', 'tour-paso', 'Paso ' + (paso + 1) + ' de ' + PASOS.length), h = el('h2', 'tour-titulo', P.t), p = el('div', 'tour-texto');
     P.x.split('\n').forEach(function (linea) { p.appendChild(el('p', null, linea)); });
     h.id = 'tour-titulo'; p.id = 'tour-texto';
-    var fila = el('div', 'tour-botones'), salt = el('button', 'tour-saltar', P.final ? 'Cerrar' : 'Saltar tutorial'), at = el('button', 'tour-atras', '← Atrás'), sig = el('button', 'tour-siguiente', P.final ? '¡Listo!' : 'Siguiente →');
+    var fila = el('div', 'tour-botones'), salt = el('button', 'tour-saltar', P.final ? 'Cerrar' : 'Saltar'), at = el('button', 'tour-atras', '← Atrás'), sig = el('button', 'tour-siguiente', P.final ? '¡Listo!' : 'Siguiente →');
     [salt, at, sig].forEach(function (b) { b.type = 'button'; });
     salt.addEventListener('click', function () { cerrar(P.final ? 'completo' : 'saltado'); }); at.addEventListener('click', atras); sig.addEventListener('click', siguiente);
     if (paso === 0) at.hidden = true; if (P.final) salt.hidden = true;
@@ -65,7 +67,8 @@
   function siguiente() { if (paso >= PASOS.length - 1) { cerrar('completo'); return; } paso++; mostrar(); }
   function atras() { if (paso > 0) { paso--; mostrar(); } }
   function iniciar() {
-    if (activo) return; activo = true; paso = 0; abrioPanel = false; construir();
+    if (activo) return; activo = true; paso = 0; construir();
+    var pn = document.getElementById('panel-agenda'); if (pn && !visible(pn) && window.lrIrAHoja) window.lrIrAHoja('panel-agenda');   // los pasos señalan cosas de Mi panel
     document.addEventListener('keydown', teclas); window.addEventListener('resize', colocar); window.addEventListener('scroll', colocar, true); mostrar();
   }
   window.lrAgendaTour = { iniciar: iniciar, saleSolo: saleSolo };
