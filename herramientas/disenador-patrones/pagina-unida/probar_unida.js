@@ -29,6 +29,9 @@ const { chromium } = require('playwright'), [, , URL_, FOTO] = process.argv; let
     if (FOTO) { await va('[data-quien="mujer"]'); // sin autorización no se abre ni se carga nada
       await p.setInputFiles('#am-archivo', FOTO); await p.waitForTimeout(400); ok(!await p.$('#am-vimos') && await p.isHidden('#am-lado-foto'), 'cargó la foto sin autorización');
       await va('#am-con-foto'); ok(await p.isVisible('.am-permiso') && await p.isDisabled('#am-sigue') && !await p.isChecked('#am-acepta'), 'la autorización no sale o viene marcada'); await p.check('#am-acepta', { timeout: 5000 });
+      ok(await p.isDisabled('#am-sigue') && await p.isHidden('#am-menores') && !await p.$('[name="am-menor"]:checked'), 'deja seguir sin decir si sale un menor'); await p.check('[name="am-menor"][value="si"]'); ok(await p.isVisible('#am-menores') && await p.isDisabled('#am-sigue'), 'con un menor deja seguir sin su autorización');
+      await p.check('#am-acepta-menor'); ok(await p.isEnabled('#am-sigue'), 'no deja seguir con todo aceptado'); await p.check('[name="am-menor"][value="no"]'); ok(await p.isEnabled('#am-sigue') && await p.isHidden('#am-menores'), 'sin menores no deja seguir'); await p.check('[name="am-menor"][value="si"]'); ok(await p.isDisabled('#am-sigue'), 'la casilla del menor quedó marcada'); await p.check('#am-acepta-menor'); // la foto de prueba se carga como si saliera un menor
+     
       const [fc] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }), p.click('#am-sigue', { timeout: 5000 })]); await fc.setFiles(FOTO); await p.waitForSelector('#am-vimos', { timeout: 15000 }).catch(() => {}); await espera('foto'); const v = await p.evaluate(() => document.getElementById('am-vimos').textContent); ok(/falda/.test(v), 'no vio la falda: ' + v); }
     console.log(w + ' puntos: ' + n + ' diseños revisados'); await p.close();
   }
