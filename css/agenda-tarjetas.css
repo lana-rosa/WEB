@@ -60,6 +60,8 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 /* Pestañas dentro de una hoja unida (10-nov-2026): Mi panel | Mi tablero y Ficha de proyecto | Proyectos por tejer */
 .sub-pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .sub-pestana { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--rosa-medio); border-radius: 999px; background: var(--blanco); color: var(--rosa-texto); font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
+.sub-pestanas.tres { flex-wrap: nowrap; }
+@media (max-width: 640px) { .sub-pestanas.tres { gap: 6px; } .sub-pestanas.tres .sub-pestana { flex: 1 1 auto; padding: 8px 6px; font-size: .9rem; } }
 .sub-pestana:hover { background: var(--rosa-suave); }
 .sub-pestana[aria-current="page"] { background: var(--rosa-boton); border-color: var(--rosa-boton); color: var(--sobre-principal); cursor: default; }
 

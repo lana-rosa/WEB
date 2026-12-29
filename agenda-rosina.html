@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=3">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=23">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=24">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -910,7 +910,7 @@ main > :first-child { padding-top: 40px !important; }
 }
 </style>
 <script>try{var m=localStorage.getItem("lrAgendaModo");if(m==="oscuro"||(m!=="claro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-modo","oscuro")}catch(e){}</script>
-<link rel="stylesheet" href="/css/agenda-oscuro.css?v=40">
+<link rel="stylesheet" href="/css/agenda-oscuro.css?v=41">
 <!-- ICONOS:INICIO (generado) -->
 <link rel="icon" type="image/png" href="/img/favicon-agenda-256.png?v=8">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon-agenda.png?v=8">
@@ -1196,17 +1196,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="#portada-agenda" data-hoja="portada-agenda">🌸 Portada</a>
           <a href="#aprende-compra" data-hoja="aprende-compra">🎓 Aprende y compra</a>
           <p class="menu-grupo">Mis proyectos</p>
-          <a href="#vision-anio" data-hoja="vision-anio">🌈 Mi visión del año</a>
-          <a href="#prioridades-mes" data-hoja="prioridades-mes">🎯 Prioridades del mes</a>
           <a href="#proyectos-fila" data-hoja="proyectos-fila">📋 Proyectos</a>
-          <a href="#semana-tejiendo" data-hoja="semana-tejiendo">🗓️ Mi semana tejiendo</a>
           <a href="#coleccion-patrones" data-hoja="coleccion-patrones">📚 Mis patrones</a>
-          <a href="#anio-tejiendo" data-hoja="anio-tejiendo">⭐ Mi año tejiendo</a>
-          <a href="#lo-que-aprendi" data-hoja="lo-que-aprendi">🌟 Lo que aprendí</a>
-          <a href="#recursos-rosina" data-hoja="recursos-rosina">📖 Recursos de Rosina</a>
           <a href="#mis-ideas" data-hoja="mis-ideas">💭 Mis ideas</a>
-          <a href="#prendas-medida" data-hoja="prendas-medida">👗 Prendas a medida</a>
-          <a href="#hoja-puntos" data-hoja="hoja-puntos">⚫ Hoja de dibujo</a>
+          <a href="#vision-anio" data-hoja="vision-anio">🎯 Mis metas</a>
+          <a href="#recursos-rosina" data-hoja="recursos-rosina">📖 Recursos de Rosina</a>
           <p class="menu-grupo">Mis materiales</p>
           <a href="#inventario-lanas" data-hoja="inventario-lanas">🧶 Inventario de lanas</a>
           <a href="#mis-agujas" data-hoja="mis-agujas"><svg class="ic-aguja" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 20L18 6"/><ellipse cx="18.6" cy="5.4" rx="1" ry="2.4" transform="rotate(45 18.6 5.4)"/><path d="M16.5 7.5C21 10 21 15 14.5 15.5"/></svg> Mis agujas</a>
@@ -3074,12 +3068,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   var historiaLista = false, enPop = false;   // cada hoja que abres queda en el historial: «atrás» vuelve a la hoja anterior
   var HOJAS_ANTIGUAS = { 'indice-agenda': 'panel-agenda', 'ventas-mes': 'fin-movimientos', 'gastos-negocio': 'fin-movimientos', 'fin-negocio': 'fin-resumen', 'fin-analisis': 'fin-resumen', 'fin-tcredito': 'fin-fijos' };   // 4-nov-2026: pasaron a «Ventas y gastos»; los enlaces, favoritos y la última hoja abierta siguen funcionando
   /* hojas que ya no tienen su propia entrada en el menú sino una pestaña dentro de otra (10-nov-2026): Mi tablero va dentro de Mi panel y, desde el 26-dic-2026, la Ficha de proyecto dentro de Proyectos (que abre la lista «Por tejer») */
-  var EN_MENU = { 'tablero-agenda': 'panel-agenda', 'ficha-proyecto': 'proyectos-fila', 'disena-patron': 'coleccion-patrones', 'contactos': 'mis-clientas' };
+  var EN_MENU = { 'tablero-agenda': 'panel-agenda', 'ficha-proyecto': 'proyectos-fila', 'disena-patron': 'coleccion-patrones', 'contactos': 'mis-clientas',
+    /* 29-dic-2026, pedido de Jennifer: Mis proyectos pasa de 11 entradas a 5 */
+    'semana-tejiendo': 'proyectos-fila', 'prendas-medida': 'coleccion-patrones', 'hoja-puntos': 'mis-ideas', 'prioridades-mes': 'vision-anio', 'anio-tejiendo': 'vision-anio', 'lo-que-aprendi': 'recursos-rosina' };
   window.lrEnMenu = EN_MENU;   // lo lee membresia.js: una hoja que es pestaña de otra de pago también es de pago
   function mostrarHoja(id, desplazar) {
     id = HOJAS_ANTIGUAS[id] || id; var h = document.getElementById(id); if (!h || !h.classList.contains('hoja-agenda')) return;
     hojas.forEach(function(x) { x.classList.toggle('abierta', x === h); });
-    enlacesMenu.forEach(function(a) { var activo = a.dataset.hoja === id; a.classList.toggle('activa', activo); if (activo) { a.setAttribute('aria-current', 'page'); document.getElementById('menu-hojas-actual').textContent = a.textContent; } else a.removeAttribute('aria-current'); });
+    enlacesMenu.forEach(function(a) { var activo = a.dataset.hoja === (EN_MENU[id] || id); a.classList.toggle('activa', activo); if (activo) { a.setAttribute('aria-current', 'page'); document.getElementById('menu-hojas-actual').textContent = a.textContent; } else a.removeAttribute('aria-current'); });
     escribir(CLAVE_HOJA, id);
     if (historiaLista && !enPop && location.hash !== '#' + id && history.pushState) history.pushState(null, '', '#' + id);
     if (window.lrPintarPestanas) window.lrPintarPestanas(id);
@@ -4467,7 +4463,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=71" defer></script>
+<script src="/js/agenda/idioma.js?v=72" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=18" defer></script>
 <script src="/js/agenda/tour.js?v=8" defer></script>
@@ -4484,22 +4480,22 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/recursos-datos.js?v=3" defer></script>
 <script src="/js/agenda/recursos.js?v=10" defer></script>
 <script src="/js/agenda/herramientas-abajo.js?v=2" defer></script>
-<script src="/js/agenda/lupa.js?v=4" defer></script>
+<script src="/js/agenda/lupa.js?v=5" defer></script>
 <script src="/js/agenda/patron.js?v=2" defer></script>
 <script src="/js/agenda/patrones-propios.js?v=1" defer></script>
-<script src="/js/agenda/pestanas-hoja.js?v=5" defer></script>
+<script src="/js/agenda/pestanas-hoja.js?v=6" defer></script>
 <script src="/js/agenda/compras-semana.js?v=1" defer></script>
 <script src="/js/agenda/planeador.js?v=4" defer></script>
 <script src="/js/agenda/vacios.js?v=5" defer></script>
 <script src="/js/agenda/hojas-sencillas.js?v=6" defer></script>
 <script src="/js/agenda/agujas.js?v=1" defer></script>
-<script src="/js/agenda/panel.js?v=38" defer></script>
+<script src="/js/agenda/panel.js?v=39" defer></script>
 <script src="/js/agenda/miles.js?v=1" defer></script>
 <script src="/js/agenda/voz.js?v=7" defer></script>
 <script src="/js/agenda/tinta.js?v=2" defer></script>
 <script src="/js/agenda/mi-cuenta.js?v=4" defer></script>
 <script src="/js/agenda/iconos.js?v=29" defer></script>
-<script src="/js/agenda/colores-seccion.js?v=4" defer></script>
+<script src="/js/agenda/colores-seccion.js?v=5" defer></script>
 <script src="/js/agenda/menu-lateral.js?v=3" defer></script>
 <script src="/js/agenda/metas-ventas.js?v=7" defer></script>
 <script src="/js/agenda/graficas.js?v=9" defer></script>

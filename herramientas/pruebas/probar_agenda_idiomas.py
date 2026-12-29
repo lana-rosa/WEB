@@ -47,7 +47,7 @@ with sync_playwright() as p:
     # --- etapa 2: el cuerpo de las hojas y que lo guardado no cambie con el idioma
     for idioma in ('en', 'pt'):
         pg = abrir_en(b, idioma)
-        ids = pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista a[data-hoja]')].map(a => a.dataset.hoja)")
+        ids = pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista a[data-hoja]')].map(a => a.dataset.hoja).concat(Object.keys(window.lrEnMenu))")
         T.v('[%s] se pueden recorrer las %d hojas sin errores' % (idioma, len(ids)), len(ids) >= 30 and not pg.errs, pg.errs)
         sin = []
         for h in ids:

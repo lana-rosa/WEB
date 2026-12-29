@@ -275,10 +275,9 @@
   var POSES = [[/proyect/i, 'gancho'], [/material/i, 'ovillo'], [/emprend/i, 'cartel'], [/finanz/i, 'calculadora'], [/fecha|bienestar/i, 'flor']];   // la pose de Rosina de cada sección
   /* 26-dic-2026 (Jennifer: «se ve mucha información»): cada sección abre con lo que más se usa; las otras hojas y las gráficas quedan detrás de un botón */
   var MAS_USADAS = {
-    'Mis proyectos': ['proyectos-fila', 'coleccion-patrones', 'mis-ideas', 'semana-tejiendo'],
     'Mi emprendimiento': ['control-pedidos', 'mis-clientas', 'fin-movimientos', 'catalogo-precios']
   }, ABIERTAS = {};
-  var DESC = { 'semana-tejiendo': 'Qué vas a tejer cada día de la semana.', 'proyectos-fila': 'Lo que estás tejiendo y lo que sigue' };   // hojas cuyo subtítulo lleva un campo y no sirve como descripción
+  var DESC = { 'proyectos-fila': 'Lo que estás tejiendo, su ficha y tu semana', 'coleccion-patrones': 'Guarda, diseña y calcula prendas a medida', 'mis-ideas': 'Escríbelas o dibújalas', 'vision-anio': 'Del año, del mes y lo que ya terminaste', 'recursos-rosina': 'Glosario, calculadoras y lo que aprendiste' };   // hojas cuyo subtítulo lleva un campo y no sirve como descripción
   var vista = null;
   function crearVista() {
     vista = txt('section', 'vista-seccion no-imprimir'); vista.id = 'vista-seccion'; vista.hidden = true; vista.setAttribute('aria-labelledby', 'vs-titulo');

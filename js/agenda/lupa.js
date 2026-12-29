@@ -37,7 +37,7 @@
     document.querySelectorAll('#menu-hojas-lista > *').forEach(function (n) { if (n.classList.contains('menu-grupo')) g = n.textContent.trim(); else if (n.dataset.hoja) { enlace[n.dataset.hoja] = limpio(n.textContent); grupo[n.dataset.hoja] = g; } });
     return Array.prototype.map.call(document.querySelectorAll('#agenda .hoja-agenda'), function (h) {
       var h3 = h.querySelector('header h3'), sub = h.querySelector('header p');
-      return { h: h, id: h.id, nombre: enlace[h.id] || limpio(h3 && h3.textContent), titulo: h3 ? h3.textContent : '', sub: sub && !sub.querySelector('input') ? sub.textContent.replace(/\s+/g, ' ').trim() : '', grupo: grupo[h.id] || '', cerrada: h.classList.contains('sin-membresia') };
+      return { h: h, id: h.id, nombre: (h.id === 'vision-anio' ? '' : enlace[h.id]) || limpio(h3 && h3.textContent), titulo: h3 ? h3.textContent : '', sub: sub && !sub.querySelector('input') ? sub.textContent.replace(/\s+/g, ' ').trim() : '', grupo: grupo[h.id] || grupo[(window.lrEnMenu || {})[h.id]] || '', cerrada: h.classList.contains('sin-membresia') };
     }).filter(function (x) { return x.nombre; });
   }
   function recorte(v, q) {
