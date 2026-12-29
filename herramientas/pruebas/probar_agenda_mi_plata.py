@@ -6,13 +6,13 @@ hoy = date.today(); mes = hoy.strftime('%Y-%m')
 D = {'_fin': {'movs': [{'id': 'a', 'f': mes + '-03', 't': 'i', 'c': 'Ventas', 'd': 'Osito', 'p': 'Osito', 'cl': '', 'cm': '', 'v': 100000, 'm': ''}],
                'fijos': [{'id': 'f1', 'n': 'Internet del taller', 'v': 70000, 'dia': 1, 't': 'g', 's': False, 'c': 'Servicios', 'm': '', 'activo': True, 'desde': mes, 'saltados': []}], 'deudas': [], 'tarjetas': [], 'metas': [], 'planes': [], 'pres': {'Materiales (lanas)': 300000}}}
 def dato(pg): return pg.evaluate("JSON.parse(localStorage.getItem('rosinaAgenda'))")
-IR = "(h)=>{const a=document.querySelector('#menu-hojas-lista a[data-hoja=\"'+h+'\"]'); if(a) a.click()}"
+IR = "(h)=>window.lrIrAHoja(h)"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
     for ancho, alto, kw in ((1280, 900, {}), (390, 844, {'has_touch': True, 'is_mobile': True})):
         n = '%d px: ' % ancho
         ctx = contexto(b, ancho, alto, datos=D, config_abierta=False, **kw); pg = abrir(ctx, '', 2200, config=False)
-        T.v(n + '«Mi emprendimiento» tiene (26-dic-2026) «Presupuesto y metas» y «Gastos fijos, tarjetas y deudas»', pg.evaluate("(()=>{let g='',o=[];[...document.querySelectorAll('#menu-hojas-lista > *')].forEach(e=>{if(e.classList.contains('menu-grupo'))g=e.textContent.trim();else if(g==='Mi emprendimiento'&&/fin-(presupuesto|fijos)/.test(e.dataset.hoja))o.push(e.textContent.trim())});return JSON.stringify(o)})()") == '["🐷 Presupuesto y metas","🔁 Gastos fijos, tarjetas y deudas"]')
+        T.v(n + '«Mi dinero» (Mi emprendimiento) tiene las pestañas Presupuesto y Fijos y deudas (29-dic-2026)', pg.evaluate("[...document.querySelectorAll('#fin-movimientos .sub-pestana')].map(e=>e.dataset.hoja).join()") == 'fin-movimientos,fin-resumen,fin-presupuesto,fin-fijos')
         pg.evaluate("window.lrIrAHoja('fin-tcredito')"); pg.wait_for_timeout(600)
         T.v(n + 'el enlace a «Tarjetas del negocio» abre Gastos fijos, tarjetas y deudas', pg.evaluate("document.getElementById('fin-fijos').classList.contains('abierta')") and pg.is_visible('#ft-form'))
         T.v(n + 'empieza en «Mi negocio» y muestra el pago fijo del negocio', pg.get_attribute('.amb-sw button[data-amb=n] >> nth=1', 'aria-pressed') == 'true' and 'Internet del taller' in pg.inner_text('#ff-lista') and pg.input_value('#ff-n') == '')

@@ -32,7 +32,7 @@ with sync_playwright() as p:
         T.v(n + 'la lana agotada queda en la Lista de compras con su color y 1 ovillo', d.get('ag-c1-material') == 'Lana Alize 4' and d.get('ag-c1-color') == 'Rosa' and d.get('ag-c1-cantidad') == '1 ovillo' and not d.get('ag-c2-material'), {k: v for k, v in d.items() if k.startswith('ag-c')})
         pg.reload(); pg.wait_for_timeout(1200); pg.evaluate(IR, 'inventario-lanas'); pg.wait_for_timeout(400)
         T.v(n + 'sin duplicar la segunda vez', pg.locator('#inventario-lanas .conexion-compras').count() == 0)
-        pg.evaluate(IR, 'anio-tejiendo'); pg.wait_for_timeout(500)
+        pg.evaluate("lrIrAHoja('anio-tejiendo')"); pg.wait_for_timeout(500)
         T.v(n + 'año: octubre muestra «2 días en el diario» y marzo (de 2025) no aparece en 2026', '2 días en el diario' in pg.inner_text('#anio-tejiendo .mes:nth-child(10) .mes-diario') and pg.locator('#anio-tejiendo .mes:nth-child(3) .mes-diario').count() == 0, pg.inner_text('#anio-tejiendo .meses'))
         T.v(n + 'año: el botón ofrece traer 2 entradas', '(2)' in pg.inner_text('#ag-anio-diario'), pg.inner_text('#ag-anio-diario'))
         pg.click('#ag-anio-diario'); pg.wait_for_timeout(500)

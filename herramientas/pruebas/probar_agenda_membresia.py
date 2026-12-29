@@ -33,7 +33,7 @@ with sync_playwright() as p:
     pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"panel-agenda\"]').click()"); pg.wait_for_timeout(300)
     t = pg.inner_text('#membresia-tarjeta')
     T.v('en prueba: la tarjeta dice «Prueba gratis», los días que quedan y el precio', 'Prueba gratis' in t and 'quedan 5 días' in t and '$5.000' in t, t)
-    T.v('en prueba: sin 💎 en el menú', pg.locator('#menu-hojas-lista a.de-pago').count() == 0)
+    T.v('en prueba: sin 💎 en el menú', pg.locator('#menu-hojas-lista a.de-pago, .sub-pestana.de-pago').count() == 0)
     T.v('en prueba: sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
 
     # 2. prueba terminada: solo Inicio, Tablero y Proyectos
@@ -42,7 +42,12 @@ with sync_playwright() as p:
     T.v('prueba terminada: se bloquean las hojas de pago de las otras 4 pestañas (menos «Ventas y gastos», que es gratis)', sorted(bl) == sorted(PAGAS), sorted(set(PAGAS) ^ set(bl)))
     T.v('prueba terminada: «Ventas y gastos» sigue libre (anotar es gratis, decisión de Jennifer 4-nov-2026)', not pg.evaluate("document.getElementById('fin-movimientos').classList.contains('sin-membresia')"))
     T.v('prueba terminada: las 17 hojas de Inicio, Tablero y Proyectos siguen libres', all(pg.evaluate("(i) => !document.getElementById(i).classList.contains('sin-membresia')", i) for i in GRATIS))
-    T.v('prueba terminada: el menú marca las de pago con 💎', pg.locator('#menu-hojas-lista a.de-pago').count() == len(PAGAS) - 1)   # Contactos no tiene entrada propia: es pestaña de Clientas
+    T.v('prueba terminada: el menú marca las de pago con 💎', pg.locator('#menu-hojas-lista a.de-pago').count() == len(PAGAS) - 5)   # Contactos, Ferias y las 3 de dinero no tienen entrada propia: son pestañas
+    for h in ('fin-resumen', 'fin-presupuesto', 'fin-fijos', 'ferias-mercados', 'contactos'):
+        pg.evaluate('h => window.lrIrAHoja(h)', h); pg.wait_for_timeout(250)
+        T.v('prueba terminada: la pestaña «%s» muestra el candado, no deja escribir y lleva 💎' % h, pg.locator('#%s .candado-pago' % h).is_visible() and pg.locator('#%s input:visible, #%s textarea:visible' % (h, h)).count() == 0 and pg.locator('.sub-pestana.de-pago[data-hoja=%s]' % h).count() > 0)
+    pg.evaluate("window.lrIrAHoja('fin-movimientos')"); pg.wait_for_timeout(250)
+    T.v('prueba terminada: en «Mi dinero», Ventas y gastos abre sin candado ni 💎', pg.locator('#fin-movimientos .candado-pago').count() == 0 and pg.locator('.sub-pestana.de-pago[data-hoja=fin-movimientos]').count() == 0 and pg.locator('#fin-movimientos .sub-pestana.de-pago').count() == 3)
     pg.evaluate("window.lrIrAHoja('contactos')"); pg.wait_for_timeout(400)
     T.v('prueba terminada: Contactos muestra el candado aunque se llegue por enlace o por «Buscar», y no deja escribir', pg.locator('#contactos .candado-pago').is_visible() and not pg.locator('#tabla-contactos').is_visible())
     pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"control-pedidos\"]').click()"); pg.wait_for_timeout(400)
@@ -57,7 +62,7 @@ with sync_playwright() as p:
     # 3. ventana de planes y pago
     pagos = []
     ctx, pg = pagina(b, {'activa': False, 'prueba_hasta': iso(-1), 'en_prueba': False}, pagos=pagos)
-    pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"fin-resumen\"]').click()"); pg.wait_for_timeout(300)
+    pg.evaluate("window.lrIrAHoja('fin-resumen')"); pg.wait_for_timeout(300)
     pg.click('#fin-resumen [data-abrir-membresia]'); pg.wait_for_timeout(400)
     T.v('la ventana muestra $5.000 al mes y $45.000 al año', pg.locator('#modal-membresia').is_visible() and '$5.000' in pg.inner_text('#modal-membresia') and '$45.000' in pg.inner_text('#modal-membresia') and 'ahorras $15.000' in pg.inner_text('#modal-membresia'))
     T.v('dice qué siempre es gratis', 'Inicio (con Mi tablero) y Mis proyectos' in pg.inner_text('#modal-membresia'))

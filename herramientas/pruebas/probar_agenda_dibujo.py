@@ -55,13 +55,13 @@ with sync_playwright() as p:
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
     # hoja de puntos
     ctx = contexto(b, 390); pg = abrir(ctx, 'hoja-puntos')
-    T.v('hoja de puntos: está en el menú y el índice', pg.locator('#menu-hojas-lista a[data-hoja="hoja-puntos"]').count() == 1 and pg.locator('#indice-agenda [data-ir="hoja-puntos"]').count() == 1)
+    T.v('hoja de puntos: es la pestaña «Dibujar» de Mis ideas y está en el índice', pg.locator('#mis-ideas .sub-pestana[data-hoja="hoja-puntos"]').count() == 1 and pg.locator('#indice-agenda [data-ir="hoja-puntos"]').count() == 1)
     T.v('tiene su fondo de puntos y una sola página', pg.locator('.dib-fondo-puntos').count() == 1 and 'Página 1 de 1' in pg.inner_text('#puntos-cuenta'))
     trazo(pg, '#puntos-lienzo canvas', [[50, 80], [160, 140], [220, 90]])
     pg.click('#puntos-nueva'); pg.wait_for_timeout(300)
     T.v('«Agregar página» abre una hoja nueva en blanco', 'Página 2 de 2' in pg.inner_text('#puntos-cuenta') and guardado(pg).get('_puntosN') == 2)
     # Hoja de dibujo (antes «Hoja de puntos»): todos los colores
-    T.v('se llama «Hoja de dibujo» en el menú, el índice y el título', 'Hoja de dibujo' in pg.inner_text('#menu-hojas-lista a[data-hoja="hoja-puntos"]') and 'Hoja de dibujo' in pg.inner_text('#hoja-puntos h3') and 'Hoja de puntos' not in pg.inner_text('#indice-agenda'))
+    T.v('se llama «Hoja de dibujo» en el índice y el título', 'Hoja de dibujo' in pg.inner_text('#hoja-puntos h3') and 'Hoja de puntos' not in pg.inner_text('#indice-agenda'))
     T.v('hay 5 colores a la vista y un botón de arcoíris para elegir cualquiera', pg.locator('#puntos-lienzo .dib-barra button.dib-color:not(.dib-color-libre):not(.dib-mio)').count() == 5 and pg.locator('#puntos-lienzo .dib-color-libre').count() == 1)
     pg.click('#puntos-lienzo .dib-color-libre'); pg.wait_for_timeout(200)
     T.v('el arcoíris abre una rueda de colores con «Agregar»', pg.locator('#puntos-lienzo .dib-rueda:visible .dr-disco').count() == 1 and pg.locator('#puntos-lienzo .dr-agregar').count() == 1)

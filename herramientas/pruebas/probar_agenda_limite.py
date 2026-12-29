@@ -4,7 +4,7 @@ from agenda_util import *
 T = Prueba()
 D = {'_filas': {'tabla-clientas': 200}}
 for i in range(1, 201): D['ag-cl%d-nombre' % i] = 'Clienta %d' % i
-IR = "(h)=>{const a=document.querySelector('#menu-hojas-lista a[data-hoja=\"'+h+'\"]'); if(a) a.click()}"
+IR = "(h)=>window.lrIrAHoja(h)"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
     for ancho in (1280, 390):
