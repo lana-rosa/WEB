@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=3">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=26">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=27">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -910,7 +910,7 @@ main > :first-child { padding-top: 40px !important; }
 }
 </style>
 <script>try{var m=localStorage.getItem("lrAgendaModo");if(m==="oscuro"||(m!=="claro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-modo","oscuro")}catch(e){}</script>
-<link rel="stylesheet" href="/css/agenda-oscuro.css?v=43">
+<link rel="stylesheet" href="/css/agenda-oscuro.css?v=44">
 <!-- ICONOS:INICIO (generado) -->
 <link rel="icon" type="image/png" href="/img/favicon-agenda-256.png?v=8">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon-agenda.png?v=8">
@@ -1723,6 +1723,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="linea"><label for="ag-aguja">Número de aguja (mm)</label><label class="fs-preg no-imprimir" for="ag-aguja">¿Qué número de aguja?</label><input id="ag-aguja" data-guardar></div>
           <div class="linea ancha"><label for="ag-notas">Notas importantes</label><label class="fs-preg no-imprimir" for="ag-notas">¿Qué quieres recordar?</label><textarea id="ag-notas" rows="2" data-guardar></textarea></div>
         </div>
+        <div class="fs-bloque">
         <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="fs-mas" aria-expanded="false" aria-controls="fs-resto">Más datos</button><p class="pd-mas-que" id="fs-que">Para quién, fechas, colores, medidas, puntos, dibujo y contador de vueltas</p></div>
         <div class="grid-ficha fs-resto" id="fs-resto">
           <h4 class="sub-hoja fs-sub">Para quién y fechas</h4>
@@ -1751,6 +1752,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <label>Contador de vueltas</label>
             <p class="no-imprimir acceso-contador"><a class="boton-secundario boton-chico" href="/calculadoras-rosina.html#contador">🔢 Abrir el contador de vueltas digital</a></p>
           </div>
+        </div>
         </div>
         </div>
         <div class="elegir-tienda oferta-merceria no-imprimir" data-categorias="Lanas,Hilos,Agujas,Relleno,Accesorios">
@@ -2006,18 +2008,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div><h3>Ferias y mercados</h3><p>Prepara tu puesto y anota cómo te fue.</p></div>
         </header>
         <div class="vers-cuerpo">
-        <div class="grid-ficha">
-          <div class="linea"><label for="ag-fr-nombre">Feria o mercado</label><input id="ag-fr-nombre" data-guardar></div>
-          <div class="linea"><label for="ag-fr-fecha">Fecha</label><input id="ag-fr-fecha" data-guardar><button type="button" class="boton-cal boton-cal-campo no-imprimir" data-cal="feria">📅 Añadir a Google Calendar</button></div>
-          <div class="linea"><label for="ag-fr-lugar">Lugar</label><input id="ag-fr-lugar" data-guardar></div>
+        <div class="grid-ficha fs-basicos">
+          <div class="linea"><label for="ag-fr-nombre">Feria o mercado</label><label class="fs-preg no-imprimir" for="ag-fr-nombre">¿Cómo se llama la feria?</label><input id="ag-fr-nombre" data-guardar></div>
+          <div class="linea"><label for="ag-fr-fecha">Fecha</label><label class="fs-preg no-imprimir" for="ag-fr-fecha">¿Cuándo es?</label><input id="ag-fr-fecha" data-guardar><button type="button" class="boton-cal boton-cal-campo no-imprimir" data-cal="feria">📅 Añadir a Google Calendar</button></div>
+          <div class="linea"><label for="ag-fr-lugar">Lugar</label><label class="fs-preg no-imprimir" for="ag-fr-lugar">¿Dónde es?</label><input id="ag-fr-lugar" data-guardar></div>
+        </div>
+        <div class="fs-bloque" data-cuenta="lista">
+        <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="fr-b-llevar" aria-expanded="false" aria-controls="fr-r-llevar">Qué llevar</button><p class="pd-mas-que">Una lista para no olvidar nada</p></div>
+        <div class="grid-ficha fs-resto" id="fr-r-llevar">
+          <div class="linea ancha"><label class="solo-papel">Qué llevar</label><div class="lista-llevar"><label><input type="checkbox" id="ag-fr-l1" data-guardar> Mesa y mantel</label><label><input type="checkbox" id="ag-fr-l2" data-guardar> Productos con su precio</label><label><input type="checkbox" id="ag-fr-l3" data-guardar> Código QR de Nequi o Bre-B</label><label><input type="checkbox" id="ag-fr-l4" data-guardar> Cambio (sencillo)</label><label><input type="checkbox" id="ag-fr-l5" data-guardar> Bolsas y empaques</label><label><input type="checkbox" id="ag-fr-l6" data-guardar> Tarjetas de presentación</label><label><input type="checkbox" id="ag-fr-l7" data-guardar> Exhibidores o canastas</label><label><input type="checkbox" id="ag-fr-l8" data-guardar> Libreta para anotar ventas y pedidos</label><label><input type="checkbox" id="ag-fr-l9" data-guardar> Agua y algo de comer</label><label><input type="checkbox" id="ag-fr-l10" data-guardar> Cargador del celular</label></div></div>
+        </div>
+        </div>
+        <div class="fs-bloque">
+        <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="fr-b-costo" aria-expanded="false" aria-controls="fr-r-costo">Costo y contacto</button><p class="pd-mas-que">Cuánto vale el puesto y a quién llamar</p></div>
+        <div class="grid-ficha fs-resto" id="fr-r-costo">
+          <div class="linea"><label for="ag-fr-costo">Costo del puesto</label><input id="ag-fr-costo" data-guardar inputmode="numeric"></div>
           <div class="linea"><label for="ag-fr-contacto">Nombre de contacto</label><input id="ag-fr-contacto" data-guardar></div>
           <div class="linea"><label for="ag-fr-tel">Teléfono de contacto</label><input id="ag-fr-tel" data-guardar inputmode="tel"></div>
-          <div class="linea"><label for="ag-fr-costo">Costo del puesto</label><input id="ag-fr-costo" data-guardar inputmode="numeric"></div>
-          <div class="linea ancha"><label>Qué llevar</label><div class="lista-llevar"><label><input type="checkbox" id="ag-fr-l1" data-guardar> Mesa y mantel</label><label><input type="checkbox" id="ag-fr-l2" data-guardar> Productos con su precio</label><label><input type="checkbox" id="ag-fr-l3" data-guardar> Código QR de Nequi o Bre-B</label><label><input type="checkbox" id="ag-fr-l4" data-guardar> Cambio (sencillo)</label><label><input type="checkbox" id="ag-fr-l5" data-guardar> Bolsas y empaques</label><label><input type="checkbox" id="ag-fr-l6" data-guardar> Tarjetas de presentación</label><label><input type="checkbox" id="ag-fr-l7" data-guardar> Exhibidores o canastas</label><label><input type="checkbox" id="ag-fr-l8" data-guardar> Libreta para anotar ventas y pedidos</label><label><input type="checkbox" id="ag-fr-l9" data-guardar> Agua y algo de comer</label><label><input type="checkbox" id="ag-fr-l10" data-guardar> Cargador del celular</label></div></div>
+        </div>
+        </div>
+        <div class="fs-bloque">
+        <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="fr-b-fue" aria-expanded="false" aria-controls="fr-r-fue">¿Cómo te fue?</button><p class="pd-mas-que">Para después de la feria: ventas, pedidos y qué mejorar</p></div>
+        <div class="grid-ficha fs-resto" id="fr-r-fue">
           <div class="linea"><label for="ag-fr-vendido">Total vendido</label><input id="ag-fr-vendido" data-guardar inputmode="numeric"></div>
           <div class="linea"><label for="ag-fr-pedidos">Pedidos que salieron</label><input id="ag-fr-pedidos" data-guardar></div>
           <div class="linea ancha"><label for="ag-fr-mas">Lo que más se vendió</label><textarea id="ag-fr-mas" rows="3" data-guardar></textarea></div>
           <div class="linea ancha"><label for="ag-fr-mejorar">Qué mejorar para la próxima</label><textarea id="ag-fr-mejorar" rows="3" data-guardar></textarea></div>
+        </div>
         </div>
         </div>
         <p class="tip-agenda">💡 <strong>Rosina dice:</strong> lleva piezas pequeñas y de precio bajo, como llaveros; son las que más se venden por impulso y atraen a la gente a tu puesto.</p>
@@ -4468,12 +4485,12 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=76" defer></script>
+<script src="/js/agenda/idioma.js?v=77" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=18" defer></script>
 <script src="/js/agenda/tour.js?v=8" defer></script>
 <script src="/js/agenda/fichas.js?v=10" defer></script>
-<script src="/js/agenda/formas.js?v=5" defer></script>
+<script src="/js/agenda/formas.js?v=6" defer></script>
 <script src="/js/agenda/merceria.js?v=2" defer></script>
 <script src="/js/agenda/meses.js?v=1" defer></script>
 <script src="/js/agenda/dinero.js?v=3" defer></script>
@@ -4519,7 +4536,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/clientas-perfil.js?v=5" defer></script>
 <script src="/js/agenda/validar-agenda.js?v=1" defer></script>
 <script src="/js/agenda/fotos-proyecto.js?v=3" defer></script>
-<script src="/js/agenda/ficha-sencilla.js?v=1" defer></script>
+<script src="/js/agenda/ficha-sencilla.js?v=2" defer></script>
 <script src="/js/agenda/inventario.js?v=3" defer></script>
 <script src="/js/agenda/informe.js?v=6" defer></script>
 <script src="/js/agenda/dashboards.js?v=9" defer></script>

@@ -83,4 +83,9 @@ FILAS = [
  ('Para quién, fechas, colores, medidas, puntos, dibujo y contador de vueltas', 'Who it is for, dates, colors, measurements, stitches, drawing and row counter', 'Para quem, datas, cores, medidas, pontos, desenho e contador de voltas'),
  ('Ya tienes 1 dato escrito aquí', 'You already have 1 detail written here', 'Você já tem 1 dado escrito aqui'), ('Ya tienes {n#} datos escritos aquí', 'You already have {n} details written here', 'Você já tem {n} dados escritos aqui'),
  ('Para quién y fechas', 'Who it is for and dates', 'Para quem e datas'), ('Lana y muestra', 'Yarn and gauge', 'Lã e amostra'), ('Patrón y medidas', 'Pattern and measurements', 'Receita e medidas'), ('Dibujo y contador', 'Drawing and counter', 'Desenho e contador'),
+ # Ferias y mercados más sencilla (29-dic-2026)
+ ('Agregar feria', 'Add fair', 'Adicionar feira'), ('¿Cómo se llama la feria?', 'What is the fair called?', 'Como se chama a feira?'), ('¿Cuándo es?', 'When is it?', 'Quando é?'), ('¿Dónde es?', 'Where is it?', 'Onde é?'),
+ ('Una lista para no olvidar nada', 'A list so you forget nothing', 'Uma lista para não esquecer nada'), ('Marcaste {a#} de {b#}', 'You ticked {a} of {b}', 'Você marcou {a} de {b}'),
+ ('Costo y contacto', 'Cost and contact', 'Custo e contato'), ('Cuánto vale el puesto y a quién llamar', 'What the stall costs and who to call', 'Quanto custa a barraca e para quem ligar'),
+ ('¿Cómo te fue?', 'How did it go?', 'Como foi?'), ('Para después de la feria: ventas, pedidos y qué mejorar', 'For after the fair: sales, orders and what to improve', 'Para depois da feira: vendas, encomendas e o que melhorar'),
 ]
