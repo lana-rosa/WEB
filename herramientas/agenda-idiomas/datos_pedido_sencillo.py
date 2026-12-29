@@ -54,4 +54,12 @@ FILAS = [
  ('{n#} para revisar. Es una guía general: cambia antes la que raspe el hilo o tenga astillas.', '{n} to check. This is a general guide: replace sooner any hook that snags the yarn or has splinters.', '{n} para revisar. É um guia geral: troque antes a que raspar o fio ou tiver lascas.'),
  ('{n#} aguja para cambiar y {m#} para revisar. Es una guía general: cambia antes la que raspe el hilo o tenga astillas.', '{n} hook to replace and {m} to check. This is a general guide: replace sooner any hook that snags the yarn or has splinters.', '{n} agulha para trocar e {m} para revisar. É um guia geral: troque antes a que raspar o fio ou tiver lascas.'),
  ('{n#} agujas para cambiar y {m#} para revisar. Es una guía general: cambia antes la que raspe el hilo o tenga astillas.', '{n} hooks to replace and {m} to check. This is a general guide: replace sooner any hook that snags the yarn or has splinters.', '{n} agulhas para trocar e {m} para revisar. É um guia geral: troque antes a que raspar o fio ou tiver lascas.'),
+ ('¿Qué vendes?', 'What do you sell?', 'O que você vende?'), ('¿De qué tamaño?', 'What size is it?', 'De que tamanho?'), ('¿Cuánto cobras?', 'How much do you charge?', 'Quanto você cobra?'),
+ ('¿Cuánto debo cobrar?', 'How much should I charge?', 'Quanto devo cobrar?'),
+ ('Anota horas, materiales y empaque, y la agenda te lo calcula', 'Write down hours, materials and packaging, and the planner works it out', 'Anote horas, materiais e embalagem, e a agenda calcula para você'),
+ ('Producto guardado.', 'Product saved.', 'Produto salvo.'), ('Escribe qué vendes.', 'Write what you sell.', 'Escreva o que você vende.'),
+ ('Mis reglas de precio y ganancias', 'My pricing rules and profit', 'Minhas regras de preço e lucros'),
+ ('Escribir cuánto quiero ganar', 'Write how much I want to earn', 'Escrever quanto quero ganhar'),
+ ('Sin precio', 'No price', 'Sem preço'), ('No cubre lo que te cuesta', 'Does not cover your cost', 'Não cobre o que custa'),
+ ('Buen precio: te deja {n#} % de ganancia, sin contar tu hora de trabajo.', 'Good price: it leaves you a {n}% profit, not counting your working hour.', 'Bom preço: deixa {n} % de lucro, sem contar sua hora de trabalho.'),
 ]

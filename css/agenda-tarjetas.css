@@ -164,6 +164,8 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   /* agujas */
   #mis-agujas .ag-pista { margin: 0 0 12px; color: #55555B; } #mis-agujas .ag-cuenta { margin: 12px 0 0; font-weight: 700; } #mis-agujas .ag-cuenta:empty { display: none; }
   #mis-agujas .agujas-grid label { min-height: 48px; } #mis-agujas .ag-fechas .sub-hoja { margin-top: 24px; } #mis-agujas .ag-fechas.plegada, #agenda #ag-fechas-ver[hidden] { display: none; }
+  /* catálogo */
+  #agenda .ct-caja.plegada .ct-reglas { display: none; } .hoja-sencilla:not(#x) .ct-caja .ct-reglas input { min-height: 48px; }
   /* cuadrito para marcar desde la lista (compras) */
   .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check) { position: relative; } .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check:not([hidden])) .ficha-cab { padding-left: 66px; }
   .hoja-sencilla:not(#x) .pd-check { position: absolute; left: 6px; top: 6px; width: 54px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; } .hoja-sencilla:not(#x) .pd-check[hidden] { display: none; }

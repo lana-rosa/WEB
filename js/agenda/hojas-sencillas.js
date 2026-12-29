@@ -3,6 +3,7 @@
    Pedidos: por entregar, en orden de fecha; entregados y cancelados plegados. Clientas: en orden alfabético. Proyectos: por tejer, en orden de fecha; terminados plegados. Lanas (27-dic-2026): en orden alfabético; la tienda y «Tu inventario en números» van debajo de la lista.
    Compras (27-dic-2026): cada renglón lleva un cuadrito para marcar «Comprado» sin abrirlo; lo recién marcado se queda en su sitio, tachado, y pasa a «Ya comprado» al volver a la hoja.
    Agujas (27-dic-2026): por medida; las medidas que se tocan y el botón para anotar fechas están en agujas.js.
+   Catálogo (27-dic-2026): en orden alfabético; lo que era «Más datos» se llama «¿Cuánto debo cobrar?» y trae el cálculo de costos.js; las reglas de precio van debajo de la lista, tras un botón.
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -26,7 +27,10 @@
       titulo: 'Por comprar', cerrados: 'Ya comprado', agregar: 'Agregar material', listo: 'Material guardado.', falta: 'Escribe qué necesitas.' },
     /* numero: orden por el número de la primera básica */
     { hoja: 'mis-agujas', tabla: 'tabla-agujas', basicos: [['medida', '¿De qué medida? (mm)'], ['material', '¿De qué material?'], ['compra', '¿Cuándo la compraste?'], ['notas', 'Notas']], numero: true,
-      agregar: 'Agregar aguja', listo: 'Aguja guardada.', falta: 'Escoge la medida o el material.' }
+      agregar: 'Agregar aguja', listo: 'Aguja guardada.', falta: 'Escoge la medida o el material.' },
+    /* masBoton: otro nombre para el botón «Más datos» */
+    { hoja: 'catalogo-precios', tabla: 'tabla-catalogo', basicos: [['producto', '¿Qué vendes?'], ['tamano', '¿De qué tamaño?'], ['precio', '¿Cuánto cobras?']], num: ['precio'], abajo: ['.ct-caja', '.herr-plegable'],
+      agregar: 'Agregar producto', masBoton: '¿Cuánto debo cobrar?', mas: 'Anota horas, materiales y empaque, y la agenda te lo calcula', listo: 'Producto guardado.', falta: 'Escribe qué vendes.' }
   ];
   HOJAS.forEach(montar);
 
@@ -52,7 +56,7 @@
       td.classList.add('pd-basico'); td.setAttribute('data-label', b[1]); if ((C.num || []).indexOf(b[0]) >= 0) td.querySelector('textarea').setAttribute('inputmode', 'decimal'); ref.insertAdjacentElement('afterend', td); ref = td;
     });
     if (C.mas) {
-      var m = el('td', 'pd-mas no-imprimir'), bm = boton('vs-mas', 'Más datos'); bm.setAttribute('aria-expanded', 'false');
+      var m = el('td', 'pd-mas no-imprimir'), bm = boton('vs-mas', C.masBoton || 'Más datos'); bm.setAttribute('aria-expanded', 'false');
       m.appendChild(bm); m.appendChild(el('p', 'pd-mas-que', C.mas)); ref.insertAdjacentElement('afterend', m);
     }
     if (C.hecho) { var h = boton('pd-check no-imprimir', ''), ti = tr.querySelector('.ficha-titulo'); ti.id = ti.id || TABLA + '-t' + tr.dataset.fila; h.setAttribute('role', 'checkbox'); h.setAttribute('aria-label', C.hecho[1]); h.setAttribute('aria-describedby', ti.id); tr.querySelector('.ficha-cab-td').appendChild(h); }
