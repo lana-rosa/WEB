@@ -62,7 +62,7 @@ with sync_playwright() as p:
     T.v('semana: la fecha del lunes se pone sola', pg.input_value('#ag-semana') == f1, pg.input_value('#ag-semana'))
     pg.fill('#ag-lun', 'Tejer 2 horas'); pg.wait_for_timeout(200)
     pg.click('#semana-tejiendo .vers-nueva'); pg.wait_for_timeout(300)
-    T.v('«Agregar la semana siguiente» propone el lunes que sigue', pg.input_value('#ag-semana') == f2 and items(pg, 'semana-tejiendo') == [['Semana del ' + f1, False], ['Semana del ' + f2, True]], items(pg, 'semana-tejiendo'))
+    T.v('«Agregar semana» propone el lunes que sigue y la pone de primera', pg.input_value('#ag-semana') == f2 and items(pg, 'semana-tejiendo') == [['Semana del ' + f2, True], ['Semana del ' + f1, False]], items(pg, 'semana-tejiendo'))
     T.v('la semana nueva no arrastra lo escrito', pg.input_value('#ag-lun') == '')
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
     # ferias con contacto

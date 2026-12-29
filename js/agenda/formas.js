@@ -40,12 +40,14 @@
       inicial: function () { return {}; }, siguiente: function () { return {}; }
     },
     'semana-tejiendo': {
-      nuevo: '➕ Agregar la semana siguiente', unidad: 'semana', vacio: 'Semana sin fecha',
+      nuevo: 'Agregar semana', unidad: 'semana', recientes: true,   // la última agregada va de primera
+      vacio: 'Semana sin fecha',
       nombre: function (c) { var t = String(c['ag-semana'] || '').trim(); return t ? 'Semana del ' + t : 'Semana sin fecha'; },
-      chips: function (c) { return String(c['ag-meta'] || '').trim() ? [[String(c['ag-meta']).trim().slice(0, 24), '']] : []; },
+      chips: function (c) { var t = String(c['ag-meta'] || '').replace(/\s+/g, ' ').trim(); return t ? [[t.length > 60 ? t.slice(0, 60).replace(/\s+\S*$/, '') + '…' : t, '']] : []; },
       inicial: function () { return { 'ag-semana': fechaTxt(lunes(new Date())) }; },
       siguiente: function (c) {
         var f = N.leerFecha ? N.leerFecha(c['ag-semana']) : null, d = f ? new Date(f.a, f.m - 1, f.d + 7) : new Date(lunes(new Date()).getTime() + 7 * 86400000);
+        var hoy = lunes(new Date()); if (d < hoy) d = hoy;   // si dejó de usarla un tiempo, propone la semana actual y no una vieja
         return { 'ag-semana': fechaTxt(d) };
       }
     },
@@ -105,7 +107,7 @@
     var H = HOJAS[id], V = ver(id), U = UI[id], cuerpo = U.cuerpo, lista = U.lista;
     hojaEl(id).appendChild(cuerpo);   // se saca de la lista antes de vaciarla para no perder los campos
     lista.textContent = '';
-    V.orden.forEach(function (k) {
+    (H.recientes ? V.orden.slice().reverse() : V.orden).forEach(function (k) {
       var abierta = k === V.actual, c = abierta ? captura(id) : (V.v[k] || {});
       var it = document.createElement('section'); it.className = 'vers-item' + (abierta ? ' abierta' : ''); it.dataset.k = k;
       var b = document.createElement('button'); b.type = 'button'; b.className = 'ficha-cab vers-cab'; b.setAttribute('aria-expanded', abierta ? 'true' : 'false');
