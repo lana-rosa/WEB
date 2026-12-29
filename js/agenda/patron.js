@@ -1,33 +1,21 @@
 /* Agenda para tejedoras: «Diseña tu patrón» (27-oct-2026).
-   Guía en siete pasos para escribir un patrón propio y dejarlo listo para imprimir o bajar como texto.
+   Para escribir un patrón propio y dejarlo listo para imprimir o bajar como texto.
    Los datos son los campos ag-dp-* de la hoja (cada patrón es una ficha; lo maneja formas.js).
-   6-nov-2026 (pedido de Jennifer): las partes no tienen número fijo («Añadir parte»: empieza con 3 y crece; los campos son ag-dp-pN-nombre y ag-dp-pN-vueltas)
+   6-nov-2026 (pedido de Jennifer): las partes no tienen número fijo («Añadir parte»: empieza con una y crece; los campos son ag-dp-pN-nombre y ag-dp-pN-vueltas)
    y cada patrón puede llevar fotos del resultado y de los pasos: se guardan como los dibujos, en `datos._dib['disena-patron:<ficha>:f<n>'] = { s: [], img, t }`
    (IndexedDB mediante lrDibStore, entran en las copias y se borran con la ficha). */
 (function () {
   'use strict';
   var hoja = document.getElementById('disena-patron'), N = window.lrAgendaNucleo;
   if (!hoja) return;
-  var pasos = Array.prototype.slice.call(hoja.querySelectorAll('.dp-paso')), nav = document.getElementById('dp-pasos'), actual = 1;
-  var bAtras = document.getElementById('dp-atras'), bSig = document.getElementById('dp-sig'), cuenta = document.getElementById('dp-cuenta'), vista = document.getElementById('dp-vista');
+  var vista = document.getElementById('dp-vista');
   var ABREV = ['cad = cadeneta', 'pd = punto deslizado', 'pb = punto bajo', 'mpa = medio punto alto', 'pa = punto alto', 'pad = punto alto doble', 'am = anillo mágico', 'aum = aumento (2 pb en el mismo punto)', 'dism = disminución', 'dism inv = disminución invisible', 'laz = lazada', 'hd = hebra delantera', 'ht = hebra trasera', 'V = vuelta', 'pto = punto', 'esp = espacio', 'rep = repetir', 'MP = marcador de puntos'];
   function v(id) { var e = document.getElementById(id); return e ? String(e.type === 'checkbox' ? (e.checked ? 'Sí' : '') : e.value || '').trim() : ''; }
 
-  /* pasos */
-  pasos.forEach(function (p, i) {
-    var b = document.createElement('button'); b.type = 'button'; b.className = 'dp-paso-btn'; b.dataset.i = i + 1;
-    b.innerHTML = '<span class="dp-num">' + (i + 1) + '</span><span class="dp-tit"></span>'; b.querySelector('.dp-tit').textContent = p.dataset.titulo; nav.appendChild(b);
-  });
-  function ir(n) {
-    actual = Math.max(1, Math.min(pasos.length, n));
-    pasos.forEach(function (p, i) { p.classList.toggle('activo', i + 1 === actual); });
-    nav.querySelectorAll('.dp-paso-btn').forEach(function (b) { b.setAttribute('aria-current', b.dataset.i == actual ? 'step' : 'false'); b.classList.toggle('hecho', b.dataset.i < actual); });
-    bAtras.disabled = actual === 1; bSig.hidden = actual === pasos.length; cuenta.textContent = 'Paso ' + actual + ' de ' + pasos.length;
-    if (actual === pasos.length) pintarVista();
-  }
-  nav.addEventListener('click', function (e) { var b = e.target.closest('.dp-paso-btn'); if (b) ir(+b.dataset.i); });
-  bAtras.addEventListener('click', function () { ir(actual - 1); hoja.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
-  bSig.addEventListener('click', function () { ir(actual + 1); hoja.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  /* 29-dic-2026 (pedido de Jennifer): sin los siete pasos. A la vista, el nombre y las vueltas; lo demás en botones, que abre y cierra ficha-sencilla.js. */
+  var bVer = document.getElementById('dp-b-ver');
+  function viendo() { return !!bVer && bVer.getAttribute('aria-expanded') === 'true'; }
+  if (bVer) bVer.addEventListener('click', function () { pintarVista(); });
 
   /* abreviaturas */
   var chips = document.getElementById('dp-chips');
@@ -98,8 +86,8 @@
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   });
   window.addEventListener('beforeprint', function () { hoja.querySelectorAll('.dp-parte').forEach(function (d) { d.open = true; }); });
-  hoja.addEventListener('input', function () { if (actual === pasos.length) pintarVista(); });
-  document.addEventListener('agenda-guardada', function () { if (actual === pasos.length) pintarVista(); });
+  hoja.addEventListener('input', function () { if (viendo()) pintarVista(); });
+  document.addEventListener('agenda-guardada', function () { if (viendo()) pintarVista(); });
   /* ---------- partes sin número fijo ---------- */
   var contPartes = document.getElementById('dp-partes'), bMas = document.getElementById('dp-parte-mas');
   function partesEl() { return Array.prototype.slice.call(contPartes.querySelectorAll('.dp-parte')); }
@@ -107,25 +95,34 @@
   function lleno(n) { return !!(v('ag-dp-p' + n + '-nombre') || v('ag-dp-p' + n + '-vueltas')); }
   function crearParte(n, valores) {
     var d = document.createElement('details'); d.className = 'dp-parte';
-    d.innerHTML = '<summary>Parte ' + n + '</summary><div class="grid-ficha"><div class="linea ancha"><label for="ag-dp-p' + n + '-nombre">Nombre de la parte</label><input id="ag-dp-p' + n + '-nombre" data-guardar placeholder="Por ejemplo: Cola"></div>' +
+    d.innerHTML = '<summary><span>Parte ' + n + '</span></summary><div class="grid-ficha"><div class="linea ancha"><label for="ag-dp-p' + n + '-nombre">Nombre de la parte</label><input id="ag-dp-p' + n + '-nombre" data-guardar placeholder="Por ejemplo: Cola"></div>' +
       '<div class="linea ancha"><label for="ag-dp-p' + n + '-vueltas">Vueltas</label><textarea id="ag-dp-p' + n + '-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div></div>';
     contPartes.appendChild(d);
     var dat = N && N.datos ? N.datos() : {};   // lo que ya estaba escrito para esa parte (al abrir la agenda o al cambiar de patrón)
     ['nombre', 'vueltas'].forEach(function (c) { var e = document.getElementById('ag-dp-p' + n + '-' + c), x = valores && valores[e.id] != null ? valores[e.id] : dat[e.id]; if (e && x != null) { e.value = x; dat[e.id] = x; } });
     return d;
   }
-  /* muestra las partes que tienen algo escrito (mínimo 3) y esconde las demás hasta que se pidan con «Añadir parte» */
+  /* muestra las partes que tienen algo escrito (mínimo una) y esconde las demás hasta que se pidan con «Agregar otra parte» */
   function ajustarPartes(valores) {
     var max = 3, k;
     if (valores) Object.keys(valores).forEach(function (id) { var m = /^ag-dp-p(\d+)-(nombre|vueltas)$/.exec(id); if (m) max = Math.max(max, +m[1]); });
     while (totalPartes() < max) crearParte(totalPartes() + 1, valores);
-    var ult = 3; partesEl().forEach(function (d, i) { if (lleno(i + 1)) ult = Math.max(ult, i + 1); });
+    var ult = 1; partesEl().forEach(function (d, i) { if (lleno(i + 1)) ult = Math.max(ult, i + 1); });
     partesEl().forEach(function (d, i) { d.hidden = i + 1 > ult && !d.dataset.pedida; });
+    nombrar();
+  }
+  /* junto a «Parte 1», el nombre que le pusieron, para reconocerla cerrada */
+  function nombrar() {
+    partesEl().forEach(function (d, i) {
+      var s = d.querySelector('summary'), n = s.querySelector('.dp-parte-nom'), t = v('ag-dp-p' + (i + 1) + '-nombre');
+      if (!n) { n = el('span', '', 'dp-parte-nom'); s.appendChild(n); }
+      if (n.textContent !== t) n.textContent = t;
+    });
   }
   if (bMas) bMas.addEventListener('click', function () {
     var ps = partesEl(), oculta = ps.filter(function (d) { return d.hidden; })[0], d = oculta || crearParte(ps.length + 1);
     d.hidden = false; d.dataset.pedida = '1'; d.open = true;
-    var i = d.querySelector('input'); if (i) i.focus();
+    var i = d.querySelector('[data-guardar]'); if (i) i.focus();   // la casilla del nombre puede ser <input> o <textarea>
   });
   /* ---------- fotos del resultado y de los pasos ---------- */
   var cajaFotos = document.getElementById('dp-fotos'), MAXF = 12;
@@ -147,9 +144,9 @@
     claves.forEach(function (k) {
       var fig = el('figure', null, 'dp-foto'), im = document.createElement('img'); im.src = a[k].img; im.alt = a[k].t || 'Foto del patrón'; im.loading = 'lazy'; fig.appendChild(im);
       var t = document.createElement('input'); t.type = 'text'; t.maxLength = 80; t.value = a[k].t || ''; t.placeholder = 'Qué muestra (Paso 3: la cabeza)'; t.setAttribute('aria-label', 'Qué muestra esta foto'); fig.appendChild(t);
-      t.addEventListener('change', function () { if (dibs()[k]) { dibs()[k].t = t.value.trim(); im.alt = t.value.trim() || 'Foto del patrón'; guardarTodo(); if (actual === pasos.length) pintarVista(); } });
+      t.addEventListener('change', function () { if (dibs()[k]) { dibs()[k].t = t.value.trim(); im.alt = t.value.trim() || 'Foto del patrón'; guardarTodo(); if (viendo()) pintarVista(); } });
       var q = el('button', 'Quitar', 'boton-secundario boton-chico'); q.type = 'button'; q.setAttribute('aria-label', 'Quitar esta foto');
-      q.addEventListener('click', function () { delete dibs()[k]; guardarTodo(); pintarFotos(); if (actual === pasos.length) pintarVista(); });
+      q.addEventListener('click', function () { delete dibs()[k]; guardarTodo(); pintarFotos(); if (viendo()) pintarVista(); });
       fig.appendChild(q); rej.appendChild(fig);
     });
     cajaFotos.appendChild(rej);
@@ -187,14 +184,15 @@
         }, function () { aviso('No pude leer esa imagen.'); });
       });
     });
-    cadena.then(function () { var m = cajaFotos.querySelector('.dp-fotos-msg'), t = m && m.textContent; pintarFotos(); if (t) aviso(t); if (actual === pasos.length) pintarVista(); });
+    cadena.then(function () { var m = cajaFotos.querySelector('.dp-fotos-msg'), t = m && m.textContent; pintarFotos(); if (t) aviso(t); if (viendo()) pintarVista(); });
   }
   document.addEventListener('version-cambiada', function (e) {
     if (!e.detail || e.detail.hoja !== 'disena-patron') return;
-    Array.prototype.forEach.call(contPartes.querySelectorAll('.dp-parte'), function (d) { delete d.dataset.pedida; });
+    Array.prototype.forEach.call(contPartes.querySelectorAll('.dp-parte'), function (d) { delete d.dataset.pedida; d.open = d === contPartes.firstElementChild; });
     ajustarPartes(window.lrVersiones ? window.lrVersiones.valores('disena-patron', e.detail.k) : null); pintarFotos();
   });
   var inicial = N && N.datos ? N.datos() : {}; ajustarPartes(inicial); pintarFotos();
 
-  ir(1);
+  contPartes.addEventListener('input', nombrar);
+  hoja.addEventListener('mostrar-casilla', function (e) { var d = e.target.closest('.dp-parte'); if (d) { d.hidden = false; d.open = true; } });
 })();

@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=3">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=35">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=36">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -910,7 +910,7 @@ main > :first-child { padding-top: 40px !important; }
 }
 </style>
 <script>try{var m=localStorage.getItem("lrAgendaModo");if(m==="oscuro"||(m!=="claro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-modo","oscuro")}catch(e){}</script>
-<link rel="stylesheet" href="/css/agenda-oscuro.css?v=52">
+<link rel="stylesheet" href="/css/agenda-oscuro.css?v=53">
 <!-- ICONOS:INICIO (generado) -->
 <link rel="icon" type="image/png" href="/img/favicon-agenda-256.png?v=8">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon-agenda.png?v=8">
@@ -2252,20 +2252,63 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div><h3>Diseña tu patrón</h3><p>Escribe tu propio patrón paso a paso y déjalo listo para imprimir.</p></div>
         </header>
         <div class="vers-cuerpo">
-          <nav class="dp-pasos no-imprimir" id="dp-pasos" aria-label="Pasos para diseñar tu patrón"></nav>
-          <fieldset class="dp-paso" data-paso="1" data-titulo="La idea">
-            <legend>Paso 1 · La idea</legend>
-            <p class="herr-rosina no-imprimir"><span class="hr-t">🧰 Para empezar</span><a href="/recursos-rosina.html#checklist" target="_blank" rel="noopener">Checklist: tu primer amigurumi</a><a href="/paletas-rosina.html" target="_blank" rel="noopener">Paletas de colores</a></p>
-            <div class="grid-ficha">
-              <div class="linea ancha"><label for="ag-dp-nombre">Nombre de tu patrón</label><input id="ag-dp-nombre" data-guardar placeholder="Por ejemplo: Ovejita Rosa"></div>
-              <div class="linea"><label for="ag-dp-tipo">¿Qué vas a tejer?</label><input id="ag-dp-tipo" data-guardar placeholder="Amigurumi, bufanda, bolso…"></div>
-              <div class="linea"><label for="ag-dp-nivel">Nivel</label><select id="ag-dp-nivel" data-guardar><option value=""></option><option>Principiante</option><option>Intermedio</option><option>Avanzado</option></select></div>
-              <div class="linea"><label for="ag-dp-medida">Medida final</label><input id="ag-dp-medida" data-guardar placeholder="Por ejemplo: 15 cm de alto"></div>
-              <div class="linea ancha"><label for="ag-dp-descr">Cuéntalo en pocas palabras</label><textarea id="ag-dp-descr" rows="3" data-guardar></textarea></div>
+          <div class="grid-ficha fs-basicos">
+            <div class="linea ancha"><label for="ag-dp-nombre">Nombre de tu patrón</label><label class="fs-preg no-imprimir" for="ag-dp-nombre">¿Cómo se llama tu patrón?</label><input id="ag-dp-nombre" data-guardar placeholder="Por ejemplo: Ovejita Rosa"></div>
+          </div>
+          <div class="dp-zona dp-escribir" data-paso="4" role="group" aria-labelledby="dp-tejer-t">
+            <h4 class="sub-hoja solo-papel">Partes y vueltas</h4><p class="dp-preg no-imprimir" id="dp-tejer-t">¿Cómo se teje?</p>
+            <p class="herr-rosina no-imprimir"><span class="hr-t">🧰 Herramientas de Rosina</span><a href="/calculadoras-rosina.html#aumentos" target="_blank" rel="noopener">Aumentos y disminuciones</a><a href="/calculadoras-rosina.html#esferas" target="_blank" rel="noopener">Esferas y cabezas</a><a href="/glosario-rosina.html" target="_blank" rel="noopener">Glosario ilustrado</a></p>
+            <p class="dp-ayuda no-imprimir">Una vuelta por renglón. Si tiene cabeza, cuerpo u otras piezas, agrega una parte para cada una.</p>
+            <div id="dp-partes">
+              <details class="dp-parte" open>
+                <summary><span>Parte 1</span></summary>
+                <div class="grid-ficha">
+                  <div class="linea ancha"><label for="ag-dp-p1-nombre">Nombre de la parte</label><input id="ag-dp-p1-nombre" data-guardar placeholder="Cabeza"></div>
+                  <div class="linea ancha"><label for="ag-dp-p1-vueltas">Vueltas</label><textarea id="ag-dp-p1-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
+                </div>
+              </details>
+              <details class="dp-parte">
+                <summary><span>Parte 2</span></summary>
+                <div class="grid-ficha">
+                  <div class="linea ancha"><label for="ag-dp-p2-nombre">Nombre de la parte</label><input id="ag-dp-p2-nombre" data-guardar placeholder="Cuerpo"></div>
+                  <div class="linea ancha"><label for="ag-dp-p2-vueltas">Vueltas</label><textarea id="ag-dp-p2-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
+                </div>
+              </details>
+              <details class="dp-parte">
+                <summary><span>Parte 3</span></summary>
+                <div class="grid-ficha">
+                  <div class="linea ancha"><label for="ag-dp-p3-nombre">Nombre de la parte</label><input id="ag-dp-p3-nombre" data-guardar placeholder="Brazos"></div>
+                  <div class="linea ancha"><label for="ag-dp-p3-vueltas">Vueltas</label><textarea id="ag-dp-p3-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
+                </div>
+              </details>
+              <details class="dp-parte">
+                <summary><span>Parte 4</span></summary>
+                <div class="grid-ficha">
+                  <div class="linea ancha"><label for="ag-dp-p4-nombre">Nombre de la parte</label><input id="ag-dp-p4-nombre" data-guardar placeholder="Orejas"></div>
+                  <div class="linea ancha"><label for="ag-dp-p4-vueltas">Vueltas</label><textarea id="ag-dp-p4-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
+                </div>
+              </details>
+              <details class="dp-parte">
+                <summary><span>Parte 5</span></summary>
+                <div class="grid-ficha">
+                  <div class="linea ancha"><label for="ag-dp-p5-nombre">Nombre de la parte</label><input id="ag-dp-p5-nombre" data-guardar placeholder="Patas"></div>
+                  <div class="linea ancha"><label for="ag-dp-p5-vueltas">Vueltas</label><textarea id="ag-dp-p5-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
+                </div>
+              </details>
+              <details class="dp-parte">
+                <summary><span>Parte 6</span></summary>
+                <div class="grid-ficha">
+                  <div class="linea ancha"><label for="ag-dp-p6-nombre">Nombre de la parte</label><input id="ag-dp-p6-nombre" data-guardar placeholder="Detalles"></div>
+                  <div class="linea ancha"><label for="ag-dp-p6-vueltas">Vueltas</label><textarea id="ag-dp-p6-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
+                </div>
+              </details>
             </div>
-          </fieldset>
-          <fieldset class="dp-paso" data-paso="2" data-titulo="Materiales">
-            <legend>Paso 2 · Materiales</legend>
+            <p class="no-imprimir dp-mas"><button type="button" class="boton-secundario boton-chico" id="dp-parte-mas">Agregar otra parte</button></p>
+          </div>
+          <div class="fs-bloque">
+          <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="dp-b-mat" aria-expanded="false" aria-controls="dp-r-mat">Materiales</button><p class="pd-mas-que">Lana, aguja, muestra y lo demás que se necesita</p></div>
+          <div class="fs-resto dp-zona" id="dp-r-mat" data-paso="2">
+            <h4 class="sub-hoja solo-papel">Materiales</h4>
             <p class="herr-rosina no-imprimir"><span class="hr-t">🧰 Herramientas de Rosina</span><a href="/calculadoras-rosina.html#agujas" target="_blank" rel="noopener">Agujas y grosores</a><a href="/calculadoras-rosina.html#lana" target="_blank" rel="noopener">¿Cuánta lana necesito?</a><a href="/calculadoras-rosina.html#muestra" target="_blank" rel="noopener">Muestra</a><a href="/paletas-rosina.html" target="_blank" rel="noopener">Paleta de colores</a><a href="/recursos-rosina.html#checklist" target="_blank" rel="noopener">Checklist: tu primer amigurumi</a></p>
             <div class="grid-ficha">
               <div class="linea"><label for="ag-dp-lana">Lana o hilo (marca, grosor y colores)</label><input id="ag-dp-lana" data-guardar></div>
@@ -2281,86 +2324,51 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
               </div>
               <p class="ayuda-tienda merc-ayuda" aria-live="polite"></p>
             </div>
-          </fieldset>
-          <fieldset class="dp-paso" data-paso="3" data-titulo="Abreviaturas">
-            <legend>Paso 3 · Abreviaturas que usas</legend>
+          </div>
+          </div>
+          <div class="fs-bloque">
+          <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="dp-b-abr" aria-expanded="false" aria-controls="dp-r-abr">Abreviaturas</button><p class="pd-mas-que">Toca las que usaste y se escriben solas</p></div>
+          <div class="fs-resto dp-zona" id="dp-r-abr" data-paso="3">
+            <h4 class="sub-hoja solo-papel">Abreviaturas</h4>
             <p class="herr-rosina no-imprimir"><span class="hr-t">📖 Para consultar</span><a href="/glosario-rosina.html" target="_blank" rel="noopener">Glosario ilustrado</a><a href="/recursos-rosina.html#abreviaturas" target="_blank" rel="noopener">Abreviaturas</a></p>
             <p class="dp-ayuda no-imprimir">Toca una para agregarla. Todas están en el <a href="/glosario-rosina.html">glosario de Rosina</a>.</p>
             <div class="dp-chips no-imprimir" id="dp-chips"></div>
             <div class="grid-ficha"><div class="linea ancha"><label for="ag-dp-abrev">Abreviaturas</label><textarea id="ag-dp-abrev" rows="4" data-guardar></textarea></div></div>
-          </fieldset>
-          <fieldset class="dp-paso" data-paso="4" data-titulo="Partes y vueltas">
-            <legend>Paso 4 · Partes y vueltas</legend>
-            <p class="herr-rosina no-imprimir"><span class="hr-t">🧰 Herramientas de Rosina</span><a href="/calculadoras-rosina.html#aumentos" target="_blank" rel="noopener">Aumentos y disminuciones</a><a href="/calculadoras-rosina.html#esferas" target="_blank" rel="noopener">Esferas y cabezas</a><a href="/glosario-rosina.html" target="_blank" rel="noopener">Glosario ilustrado</a></p>
-            <p class="dp-ayuda no-imprimir">Escribe cada parte en su casilla, una vuelta por renglón. Por ejemplo: «V1: 6 pb en am (6)».</p>
-            <div id="dp-partes">
-              <details class="dp-parte" open>
-                <summary>Parte 1</summary>
-                <div class="grid-ficha">
-                  <div class="linea ancha"><label for="ag-dp-p1-nombre">Nombre de la parte</label><input id="ag-dp-p1-nombre" data-guardar placeholder="Cabeza"></div>
-                  <div class="linea ancha"><label for="ag-dp-p1-vueltas">Vueltas</label><textarea id="ag-dp-p1-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
-                </div>
-              </details>
-              <details class="dp-parte">
-                <summary>Parte 2</summary>
-                <div class="grid-ficha">
-                  <div class="linea ancha"><label for="ag-dp-p2-nombre">Nombre de la parte</label><input id="ag-dp-p2-nombre" data-guardar placeholder="Cuerpo"></div>
-                  <div class="linea ancha"><label for="ag-dp-p2-vueltas">Vueltas</label><textarea id="ag-dp-p2-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
-                </div>
-              </details>
-              <details class="dp-parte">
-                <summary>Parte 3</summary>
-                <div class="grid-ficha">
-                  <div class="linea ancha"><label for="ag-dp-p3-nombre">Nombre de la parte</label><input id="ag-dp-p3-nombre" data-guardar placeholder="Brazos"></div>
-                  <div class="linea ancha"><label for="ag-dp-p3-vueltas">Vueltas</label><textarea id="ag-dp-p3-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
-                </div>
-              </details>
-              <details class="dp-parte">
-                <summary>Parte 4</summary>
-                <div class="grid-ficha">
-                  <div class="linea ancha"><label for="ag-dp-p4-nombre">Nombre de la parte</label><input id="ag-dp-p4-nombre" data-guardar placeholder="Orejas"></div>
-                  <div class="linea ancha"><label for="ag-dp-p4-vueltas">Vueltas</label><textarea id="ag-dp-p4-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
-                </div>
-              </details>
-              <details class="dp-parte">
-                <summary>Parte 5</summary>
-                <div class="grid-ficha">
-                  <div class="linea ancha"><label for="ag-dp-p5-nombre">Nombre de la parte</label><input id="ag-dp-p5-nombre" data-guardar placeholder="Patas"></div>
-                  <div class="linea ancha"><label for="ag-dp-p5-vueltas">Vueltas</label><textarea id="ag-dp-p5-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
-                </div>
-              </details>
-              <details class="dp-parte">
-                <summary>Parte 6</summary>
-                <div class="grid-ficha">
-                  <div class="linea ancha"><label for="ag-dp-p6-nombre">Nombre de la parte</label><input id="ag-dp-p6-nombre" data-guardar placeholder="Detalles"></div>
-                  <div class="linea ancha"><label for="ag-dp-p6-vueltas">Vueltas</label><textarea id="ag-dp-p6-vueltas" rows="6" data-guardar placeholder="V1: 6 pb en am (6)&#10;V2: aum en cada pto (12)"></textarea></div>
-                </div>
-              </details>
-            </div>
-            <p class="no-imprimir dp-mas"><button type="button" class="boton-secundario boton-chico" id="dp-parte-mas">➕ Añadir parte</button></p>
-          </fieldset>
-          <fieldset class="dp-paso" data-paso="5" data-titulo="Armado">
-            <legend>Paso 5 · Armado y detalles</legend>
+          </div>
+          </div>
+          <div class="fs-bloque">
+          <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="dp-b-fin" aria-expanded="false" aria-controls="dp-r-fin">Armado, notas y fotos</button><p class="pd-mas-que">Cómo se unen las piezas y cómo te quedó</p></div>
+          <div class="fs-resto dp-zona" id="dp-r-fin" data-paso="5">
+            <h4 class="sub-hoja solo-papel">Armado y detalles</h4>
             <div class="grid-ficha">
               <div class="linea ancha"><label for="ag-dp-armado">Cómo se arma</label><textarea id="ag-dp-armado" rows="5" data-guardar></textarea></div>
               <div class="linea ancha"><label for="ag-dp-detalles">Detalles y acabados (bordados, moños, ropa…)</label><textarea id="ag-dp-detalles" rows="4" data-guardar></textarea></div>
-            </div>
-          </fieldset>
-          <fieldset class="dp-paso" data-paso="6" data-titulo="Notas">
-            <legend>Paso 6 · Notas</legend>
-            <div class="grid-ficha">
               <div class="linea ancha"><label for="ag-dp-notas">Notas, consejos y cambios que harías</label><textarea id="ag-dp-notas" rows="4" data-guardar></textarea></div>
               <div class="linea ancha dp-fotos-caja no-imprimir"><label id="dp-fotos-t">Fotos del resultado y de los pasos</label><p class="dp-ayuda">Sube fotos de cómo quedó y de los pasos importantes. Se guardan en este aparato, igual que tus dibujos, y viajan en tus copias.</p><div id="dp-fotos" role="group" aria-labelledby="dp-fotos-t"></div></div>
               <div class="linea ancha"><label class="check-linea"><input type="checkbox" id="ag-dp-probado" data-guardar> Ya lo tejí siguiendo este patrón y funciona</label></div>
             </div>
-          </fieldset>
-          <fieldset class="dp-paso dp-vista-paso" data-paso="7" data-titulo="Vista previa">
-            <legend>Paso 7 · Así queda tu patrón</legend>
+          </div>
+          </div>
+          <div class="fs-bloque">
+          <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="dp-b-mas" aria-expanded="false" aria-controls="dp-r-mas">Más datos</button><p class="pd-mas-que">Qué es, nivel, medida y descripción</p></div>
+          <div class="fs-resto dp-zona" id="dp-r-mas" data-paso="1">
+            <p class="herr-rosina no-imprimir"><span class="hr-t">🧰 Para empezar</span><a href="/recursos-rosina.html#checklist" target="_blank" rel="noopener">Checklist: tu primer amigurumi</a><a href="/paletas-rosina.html" target="_blank" rel="noopener">Paletas de colores</a></p>
+            <div class="grid-ficha">
+              <div class="linea"><label for="ag-dp-tipo">¿Qué vas a tejer?</label><input id="ag-dp-tipo" data-guardar placeholder="Amigurumi, bufanda, bolso…"></div>
+              <div class="linea"><label for="ag-dp-nivel">Nivel</label><select id="ag-dp-nivel" data-guardar><option value=""></option><option>Principiante</option><option>Intermedio</option><option>Avanzado</option></select></div>
+              <div class="linea"><label for="ag-dp-medida">Medida final</label><input id="ag-dp-medida" data-guardar placeholder="Por ejemplo: 15 cm de alto"></div>
+              <div class="linea ancha"><label for="ag-dp-descr">Cuéntalo en pocas palabras</label><textarea id="ag-dp-descr" rows="3" data-guardar></textarea></div>
+            </div>
+          </div>
+          </div>
+          <div class="fs-bloque no-imprimir" data-cuenta="no">
+          <div class="pd-mas no-imprimir fs-mas"><button type="button" class="vs-mas" id="dp-b-ver" aria-expanded="false" aria-controls="dp-r-ver">Ver e imprimir mi patrón</button><p class="pd-mas-que">Así le llegará a quien lo teja</p></div>
+          <div class="fs-resto dp-zona" id="dp-r-ver" data-paso="7">
             <div class="dp-vista" id="dp-vista" aria-live="polite"></div>
             <p class="no-imprimir dp-acciones"><button type="button" class="boton-primario" id="dp-imprimir">🖨️ Imprimir mi patrón</button> <button type="button" class="boton-secundario" id="dp-txt">⬇️ Descargar como texto</button></p>
             <p class="tip-agenda no-imprimir">💡 <strong>Rosina dice:</strong> los patrones que diseñas son tuyos. Si los compartes o los vendes, escribe tu nombre como autora y cuida las imágenes que uses.</p>
-          </fieldset>
-          <div class="dp-nav no-imprimir"><button type="button" class="boton-secundario boton-chico" id="dp-atras">← Atrás</button><span id="dp-cuenta" aria-live="polite"></span><button type="button" class="boton-primario boton-chico" id="dp-sig">Siguiente →</button></div>
+          </div>
+          </div>
         </div>
       </article>
         <details class="acciones-hoja acciones-hoja-abajo mas-acciones no-imprimir">
@@ -4539,12 +4547,12 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=88" defer></script>
+<script src="/js/agenda/idioma.js?v=89" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=18" defer></script>
 <script src="/js/agenda/tour.js?v=8" defer></script>
 <script src="/js/agenda/fichas.js?v=12" defer></script>
-<script src="/js/agenda/formas.js?v=11" defer></script>
+<script src="/js/agenda/formas.js?v=12" defer></script>
 <script src="/js/agenda/merceria.js?v=2" defer></script>
 <script src="/js/agenda/meses.js?v=1" defer></script>
 <script src="/js/agenda/dinero.js?v=3" defer></script>
@@ -4555,9 +4563,9 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/color-casilla.js?v=2" defer></script>
 <script src="/js/agenda/recursos-datos.js?v=3" defer></script>
 <script src="/js/agenda/recursos.js?v=10" defer></script>
-<script src="/js/agenda/herramientas-abajo.js?v=2" defer></script>
+<script src="/js/agenda/herramientas-abajo.js?v=3" defer></script>
 <script src="/js/agenda/lupa.js?v=7" defer></script>
-<script src="/js/agenda/patron.js?v=2" defer></script>
+<script src="/js/agenda/patron.js?v=3" defer></script>
 <script src="/js/agenda/patrones-propios.js?v=2" defer></script>
 <script src="/js/agenda/pestanas-hoja.js?v=7" defer></script>
 <script src="/js/agenda/compras-semana.js?v=1" defer></script>
@@ -4590,7 +4598,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/clientas-perfil.js?v=5" defer></script>
 <script src="/js/agenda/validar-agenda.js?v=1" defer></script>
 <script src="/js/agenda/fotos-proyecto.js?v=3" defer></script>
-<script src="/js/agenda/ficha-sencilla.js?v=6" defer></script>
+<script src="/js/agenda/ficha-sencilla.js?v=7" defer></script>
 <script src="/js/agenda/inventario.js?v=3" defer></script>
 <script src="/js/agenda/informe.js?v=6" defer></script>
 <script src="/js/agenda/dashboards.js?v=10" defer></script>

@@ -278,3 +278,12 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   #coleccion-patrones .pp-propios { margin: 20px 0 16px; border-color: #F5C2DB; } #coleccion-patrones .pp-propios[hidden], #coleccion-patrones .pp-propios .dp-ayuda { display: none; }
   #coleccion-patrones .pp-item { background: #fff; border-color: #F5C2DB; } :is(#coleccion-patrones, #lo-que-aprendi) .tienda-plegable { margin-top: 16px; }
 }
+/* Diseña tu patrón más sencilla (29-dic-2026, pedido de Jennifer): el nombre y las vueltas a la vista; lo demás en botones */
+@media screen {
+  #disena-patron .dp-escribir { margin: 18px 0 14px; }
+  #disena-patron .dp-preg { margin: 0 0 4px; font-size: 1rem; font-weight: 700; color: #45454A; }
+  #disena-patron .dp-parte { border-color: #F5C2DB; border-radius: 12px; }
+  #disena-patron .dp-parte summary { display: flex; align-items: center; gap: 8px; list-style: none; } #disena-patron .dp-parte summary::-webkit-details-marker { display: none; }
+  #disena-patron .dp-parte summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px 0 auto; border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; transform: rotate(45deg); } #disena-patron .dp-parte[open] summary::after { transform: rotate(225deg); }
+  #disena-patron .dp-parte-nom { min-width: 0; overflow-wrap: anywhere; color: #45454A; }
+}

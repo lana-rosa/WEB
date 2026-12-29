@@ -1197,6 +1197,12 @@ html[data-modo="oscuro"] #mis-ideas .voz-barra .boton-primario:not([aria-pressed
 html[data-modo="oscuro"] #coleccion-patrones .pp-propios { border-color: #6B3B52; }
 html[data-modo="oscuro"] #coleccion-patrones .pp-item { background: #211D27; border-color: #6B3B52; }
 }
+@media screen {
+html[data-modo="oscuro"] #disena-patron .dp-preg { color: #DEDBE0; }
+html[data-modo="oscuro"] #disena-patron .dp-parte { border-color: #6B3B52; }
+html[data-modo="oscuro"] #disena-patron .dp-parte summary::after { border-right: 2.5px solid currentColor; border-bottom: 2.5px solid currentColor; }
+html[data-modo="oscuro"] #disena-patron .dp-parte-nom { color: #DEDBE0; }
+}
 /* ---- de <style> de agenda-rosina.html ---- */
 html[data-modo="oscuro"] { --rosa-suave: #3A1B2A; --lila-suave: #151735; --lila-claro: #17193A; --blanco-hueso: #16131A; --tinta: #DEDBE0; --tinta-suave: #CAC5CD; --blanco: #211D27; }
 html[data-modo="oscuro"] body { background: var(--blanco-hueso); color: #DEDBE0; }
