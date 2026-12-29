@@ -62,6 +62,8 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 .sub-pestana { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--rosa-medio); border-radius: 999px; background: var(--blanco); color: var(--rosa-texto); font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
 .sub-pestanas.tres { flex-wrap: nowrap; }
 @media (max-width: 640px) { .sub-pestanas.tres { gap: 6px; } .sub-pestanas.tres .sub-pestana { flex: 1 1 auto; padding: 8px 6px; font-size: .9rem; } }
+.sub-pestana.de-pago::after { content: ' 💎'; font-size: .85em; }
+@media (max-width: 640px) { .sub-pestanas.cuatro { display: grid; grid-template-columns: 1fr 1fr; } .sub-pestanas.cuatro .sub-pestana { padding: 6px; font-size: .9rem; line-height: 1.15; } }
 .sub-pestana:hover { background: var(--rosa-suave); }
 .sub-pestana[aria-current="page"] { background: var(--rosa-boton); border-color: var(--rosa-boton); color: var(--sobre-principal); cursor: default; }
 

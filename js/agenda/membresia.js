@@ -24,15 +24,18 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
   };
 
   /* Hojas de pago: las de las pestañas que van después de las gratis (se leen del menú de hojas, en su orden) y las que son pestaña de una de ellas,
-     que no tienen entrada en el menú (Contactos, dentro de Clientas; 26-dic-2026: quedaba abierta sin membresía) */
+     que no tienen entrada en el menú (Contactos, dentro de Clientas; 26-dic-2026: quedaba abierta sin membresía). Cuenta la sección, no la entrada: «Ventas y gastos» es gratis
+     pero sus pestañas Resumen, Presupuesto y Fijos y deudas son de pago (29-dic-2026) */
   function hojasDePago() {
-    var lista = [], g = -1;
+    var lista = [], g = -1, grupoDe = {};
     document.querySelectorAll('#menu-hojas-lista > *').forEach(function (e) {
       if (e.classList.contains('menu-grupo')) { g++; return; }
-      if (e.dataset && e.dataset.hoja && g >= PESTANAS_GRATIS && HOJAS_SIEMPRE_GRATIS.indexOf(e.dataset.hoja) < 0) lista.push({ id: e.dataset.hoja, grupo: e.parentNode.querySelectorAll('.menu-grupo')[g].textContent.trim() });
+      if (!e.dataset || !e.dataset.hoja || g < PESTANAS_GRATIS) return;
+      grupoDe[e.dataset.hoja] = e.parentNode.querySelectorAll('.menu-grupo')[g].textContent.trim();
+      if (HOJAS_SIEMPRE_GRATIS.indexOf(e.dataset.hoja) < 0) lista.push({ id: e.dataset.hoja, grupo: grupoDe[e.dataset.hoja] });
     });
     var dentro = window.lrEnMenu || {};
-    Object.keys(dentro).forEach(function (id) { var de = lista.filter(function (h) { return h.id === dentro[id]; })[0]; if (de && HOJAS_SIEMPRE_GRATIS.indexOf(id) < 0) lista.push({ id: id, grupo: de.grupo }); });
+    Object.keys(dentro).forEach(function (id) { var gr = grupoDe[dentro[id]]; if (gr && HOJAS_SIEMPRE_GRATIS.indexOf(id) < 0) lista.push({ id: id, grupo: gr }); });
     return lista;
   }
   function fecha(iso) { return new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }); }
@@ -75,6 +78,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
       }
       var m = document.querySelector('#menu-hojas-lista a[data-hoja="' + h.id + '"]');
       if (m) { m.textContent = m.textContent.replace(/ 💎$/, '') + (bloquear ? ' 💎' : ''); m.classList.toggle('de-pago', bloquear); }
+      document.querySelectorAll('.sub-pestana[data-hoja="' + h.id + '"]').forEach(function (s) { s.classList.toggle('de-pago', bloquear); });
       var at = document.querySelector('.atajo[data-ir="' + h.id + '"]'); if (at) at.classList.toggle('de-pago', bloquear);
     });
     var panelC = $('panel-contenido'), cfg = $('agenda-config');

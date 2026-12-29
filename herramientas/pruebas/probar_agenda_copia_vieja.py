@@ -2,7 +2,7 @@
 import sys, json; sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from agenda_util import *
 T = Prueba()
-IR = "(h)=>{const a=document.querySelector('#menu-hojas-lista a[data-hoja=\"'+h+'\"]'); if(a) a.click()}"
+IR = "(h)=>window.lrIrAHoja(h)"
 copia = {'agendaRosina': 1, 'fecha': '2026-09-01', 'datos': {'ag-p12-cliente': 'Clienta antigua 12', 'ag-vt15-producto': 'Venta 15', 'ag-vt15-precio': '$ 50.000', 'ag-c13-material': 'Lana', 'ag-pt1-guardado': True}}
 open('/tmp/copia-vieja.json', 'w').write(json.dumps(copia))
 with sync_playwright() as p:

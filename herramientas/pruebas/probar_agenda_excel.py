@@ -8,7 +8,7 @@ D = {'ag-vt1-fecha': '10/10/2026', 'ag-vt1-producto': 'Osito', 'ag-vt1-cliente':
      'ag-vt3-fecha': '31/02/2026', 'ag-vt3-producto': 'Fecha imposible', 'ag-vt3-precio': 'a convenir',
      'ag-p1-cliente': 'Ana', 'ag-p1-pedido': 'Osito', 'ag-p1-entrega': '20/11/2026', 'ag-p1-cantidad': '2', 'ag-p1-valorunidad': '85000', 'ag-p1-costoenvio': '12000', 'ag-p1-abono': '50000',
      '_fin': {'movs': [{'f': '2026-10-05', 't': 'i', 'c': 'Ventas', 'd': 'Osito', 'v': 170000, 'm': 'Nequi'}, {'f': '2026-10-06', 't': 'g', 'c': 'Materiales', 'd': 'Lana', 'v': 40000, 'm': 'Efectivo'}]}}
-IR = "(h)=>{const a=document.querySelector('#menu-hojas-lista a[data-hoja=\"'+h+'\"]'); if(a) a.click()}"
+IR = "(h)=>window.lrIrAHoja(h)"
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
     ctx = contexto(b, 1280, 900, datos=D); pg = abrir(ctx, '', 1800)

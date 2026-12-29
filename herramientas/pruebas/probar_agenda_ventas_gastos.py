@@ -6,7 +6,7 @@ from datetime import date
 T = Prueba()
 hoy = date.today(); mes = hoy.strftime('%Y-%m'); f1 = mes + '-03'; f2 = mes + '-10'
 def fmt(f): return f[8:10] + '/' + f[5:7] + '/' + f[:4]
-IR = "(h)=>{const a=document.querySelector('#menu-hojas-lista a[data-hoja=\"'+h+'\"]'); if(a) a.click()}"
+IR = "(h)=>window.lrIrAHoja(h)"
 FICHAS = {'ag-vt1-fecha': fmt(f1), 'ag-vt1-producto': 'Osito', 'ag-vt1-cliente': 'Ana', 'ag-vt1-precio': '$ 85.000', 'ag-vt1-costo': '$ 20.000',
           'ag-vt2-fecha': fmt(f2), 'ag-vt2-producto': 'Gorro', 'ag-vt2-precio': '40000',
           'ag-gs1-fecha': fmt(f2), 'ag-gs1-categoria': 'Materiales', 'ag-gs1-detalle': 'Lana', 'ag-gs1-valor': '$ 30.000', 'ag-gs1-proveedor': 'Mercería Sol', 'ag-gs1-medio': 'Nequi',
@@ -24,7 +24,7 @@ with sync_playwright() as p:
         T.v(n + 'las fichas viejas no se tocan (quedan de respaldo)', d.get('ag-vt1-producto') == 'Osito' and d.get('ag-gs1-valor') == '$ 30.000')
         t = pg.evaluate("(()=>{const t=window.lrDinero.totalesMes(%d,%d);return [t.entradas,t.gastos]})()" % (hoy.year, hoy.month)); T.v(n + 'la plata es la misma: entró 125.000, salió 30.000', t == [125000, 30000], t)
         # menú y hojas viejas
-        T.v(n + '«Ventas y gastos» está en Mi emprendimiento y las dos hojas viejas ya no están en el menú', pg.evaluate("(()=>{const l=[...document.querySelectorAll('#menu-hojas-lista > *')];let g='',donde='';l.forEach(e=>{if(e.classList.contains('menu-grupo'))g=e.textContent.trim();else if(e.dataset&&e.dataset.hoja==='fin-movimientos')donde=g+'|'+e.textContent.trim();});return donde.indexOf('Mi emprendimiento')===0&&donde.indexOf('Ventas y gastos')>0&&!document.querySelector('#menu-hojas-lista a[data-hoja=ventas-mes],#menu-hojas-lista a[data-hoja=gastos-negocio]')})()"))
+        T.v(n + '«Ventas y gastos» está en Mi emprendimiento, en «Mi dinero», y las dos hojas viejas ya no están en el menú', pg.evaluate("(()=>{const l=[...document.querySelectorAll('#menu-hojas-lista > *')];let g='',donde='';l.forEach(e=>{if(e.classList.contains('menu-grupo'))g=e.textContent.trim();else if(e.dataset&&e.dataset.hoja==='fin-movimientos')donde=g+'|'+e.textContent.trim();});return donde.indexOf('Mi emprendimiento')===0&&donde.indexOf('Mi dinero')>0&&!document.querySelector('#menu-hojas-lista a[data-hoja=ventas-mes],#menu-hojas-lista a[data-hoja=gastos-negocio]')})()"))
         T.v(n + 'las hojas viejas están escondidas', not pg.is_visible('#ventas-mes') and not pg.is_visible('#gastos-negocio'))
         pg.evaluate("window.lrIrAHoja('ventas-mes')"); pg.wait_for_timeout(500)
         T.v(n + 'un enlace a «Mis ventas del mes» abre «Ventas y gastos»', pg.evaluate("document.getElementById('fin-movimientos').classList.contains('abierta')"))
