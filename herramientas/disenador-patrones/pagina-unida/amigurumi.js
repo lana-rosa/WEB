@@ -51,7 +51,8 @@
     '.am-aviso{font-size:.9rem;color:#6d5f67;margin:12px 0}.am-boton{display:inline-block;background:var(--rosa-boton,#E74E96);color:var(--sobre-principal,#fff);border:0;border-radius:999px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;text-decoration:none}' +
     '.am-quiero{display:block;text-align:center;margin-top:20px;font-size:1.1rem}.am-boton:focus-visible,.am-chip:focus-visible,.am-sec:focus-visible,.am-lienzo:focus-visible{outline:3px solid #2b2228;outline-offset:2px}.am-sec{background:#fff;color:inherit;border:2px solid var(--rosa-suave,#FBE4EF);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer;min-height:44px}';
   css.textContent += '@media(max-width:899px){.am-vista{position:sticky;top:0;z-index:2;min-height:0;box-shadow:0 6px 14px #fff}.am-lienzo{width:min(100%,36vh)}.am-ctrl{flex-wrap:nowrap;gap:6px;padding:4px 6px 8px}.am-ctrl .am-sec{padding:6px 10px;font-size:.88rem;white-space:nowrap}}' + // en celular el muñeco sigue a la vista mientras se escoge
-    '@media(min-width:900px){.am-vista{position:sticky;top:16px}}' +
+    '@media(min-width:900px){.am-vista{position:sticky;top:16px}}@media(max-width:899px){.am-pide .am-vista{position:relative}}' + // con el pedido abierto, el muñeco no tapa los pasos
+    
     '.am-dos{display:flex}.am-dos>div{flex:1 1 0;min-width:0;position:relative}.am-dos>div[hidden],.am-rot[hidden],.am-acomoda[hidden]{display:none}.am-rot{margin:0;text-align:center;font-weight:700;padding:8px 4px 4px;font-size:.95rem}' +
     '.am-foto{display:block;width:calc(100% - 12px);aspect-ratio:1;margin:0 0 0 12px;border-radius:14px;background:#fff;touch-action:none;cursor:grab}.am-foto:focus-visible{outline:3px solid #2b2228;outline-offset:2px}.am-con-foto .am-lienzo{width:100%}' +
     '.am-acomoda{padding:6px 14px 0;font-size:.9rem;text-align:center}.am-acomoda p{margin:0 0 4px}.am-acomoda label{display:flex;gap:10px;align-items:center;justify-content:center}.am-ajustes{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;max-width:520px;margin:0 auto}.am-ajustes label{display:block!important;font-size:.88rem}.am-acomoda input{width:100%;min-height:32px;accent-color:var(--rosa-boton,#C2185B)}' +
@@ -65,7 +66,7 @@
     '.am-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;margin:14px -4px 0;scrollbar-width:thin}.am-tab{flex:none;display:flex;align-items:center;gap:6px;border:0;border-bottom:4px solid var(--rosa-suave,#FBE4EF);background:none;color:inherit;padding:8px 12px;min-height:44px;font:inherit;cursor:pointer}.am-tab[aria-selected="true"]{border-color:var(--rosa-principal,#E74E96);font-weight:700}.am-tab:focus-visible{outline:3px solid #2b2228;outline-offset:-3px}' +
     '.am-panel{border:2px solid var(--rosa-suave,#FBE4EF);border-radius:18px;padding:12px}.am-panel h4{margin:0 0 8px;font-size:.98rem}.am-panel h4:not(:first-child){margin-top:16px}.am-pareja{display:grid;gap:10px}.am-pareja p{margin:0 0 6px;font-weight:700}' +
     '.am-vimos{background:var(--rosa-suave,#FBE4EF);border-radius:14px;padding:10px 14px;margin:14px 0 0;font-size:.95rem}' +
-    '.am-pedido{border:2px solid var(--rosa-principal,#E74E96);border-radius:20px;padding:16px;margin-top:16px}.am-pedido[hidden]{display:none}.am-pedido h3{margin:0 0 8px!important}.am-fotos{display:flex;gap:10px;margin:10px 0}.am-fotos img{width:50%;max-height:260px;object-fit:contain;border-radius:14px;background:#fff;border:1px solid var(--rosa-suave,#FBE4EF)}.am-pedido ol{padding-left:22px;margin:10px 0}.am-pedido li{margin:0 0 14px}.am-pedido .am-chips{margin-top:8px}.am-msj{white-space:pre-wrap;background:#F6F6F7;border-radius:14px;padding:12px;font:inherit;font-size:.92rem;margin:8px 0;overflow-wrap:anywhere}.am-pedido label{display:flex;gap:8px;align-items:center;min-height:44px}.am-pedido input{width:22px;height:22px;accent-color:var(--rosa-boton,#C2185B)}';
+    '.am-pedido{border:2px solid var(--rosa-principal,#E74E96);border-radius:20px;padding:16px;margin-top:16px}.am-pedido:focus{outline:none}.am-pedido[hidden]{display:none}.am-pedido h3{margin:0 0 8px!important}.am-fotos{display:flex;gap:10px;margin:10px 0}.am-fotos img{width:50%;max-height:260px;object-fit:contain;border-radius:14px;background:#fff;border:1px solid var(--rosa-suave,#FBE4EF)}.am-pedido ol{padding-left:22px;margin:10px 0}.am-pedido li{margin:0 0 14px}.am-pedido .am-chips{margin-top:8px}.am-msj{white-space:pre-wrap;background:#F6F6F7;border-radius:14px;padding:12px;font:inherit;font-size:.92rem;margin:8px 0;overflow-wrap:anywhere}.am-pedido label{display:flex;gap:8px;align-items:center;min-height:44px}.am-pedido input{width:22px;height:22px;accent-color:var(--rosa-boton,#C2185B)}';
   document.head.appendChild(css);
 
   raiz.innerHTML = '<div class="am"><div class="am-vista"><div class="am-dos"><div class="am-lado-foto" id="am-lado-foto" hidden><p class="am-rot">Tu foto</p><canvas class="am-foto" id="am-foto" width="500" height="500" tabindex="0" role="img" aria-label="Tu foto. Arrástrala para acomodarla."></canvas></div><div class="am-lado-m"><p class="am-rot" id="am-rot">Un ejemplo</p><canvas class="am-lienzo" id="am-lienzo" role="img" tabindex="0" aria-label="Tu muñeco"></canvas>' +
@@ -96,7 +97,7 @@
     return muestras_(f, p, p === 'piel' ? 'Tono de piel' : 'Color de los zapatos');
   }
   function pintarOpciones() {
-    ped.hidden = true;
+    ped.hidden = true; raiz.querySelector('.am').classList.remove('am-pide');
     quien.innerHTML = '<h3>1. ¿A quién quieres tejer?</h3>' + chips('quien', [['mujer', 'Una mujer'], ['hombre', 'Un hombre'], ['pareja', 'Una pareja'], ['mascota', 'Una mascota']], E.quien);
     document.getElementById('am-con-foto').classList.toggle('am-si', E.modo === 'foto'); var yo = document.getElementById('am-yo'); yo.classList.toggle('am-si', E.modo === 'yo'); yo.setAttribute('aria-pressed', E.modo === 'yo');
     document.getElementById('am-foto-txt').textContent = foto ? 'Tocar para cambiar la foto' : 'Buscamos los colores y la ropa';
@@ -136,7 +137,8 @@
   function imagenPedido() { // la imagen de cómo quedaría: de frente y por detrás, o la pareja de frente
     var vs = visibles(), par = vs.length > 1, c = document.createElement('canvas'), x = c.getContext('2d'), alto = 760; c.width = 1200; c.height = 1000; x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 1000);
     var gr = x.createRadialGradient(600, 470, 80, 600, 470, 700); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#FBE4EF'); x.fillStyle = gr; x.fillRect(0, 0, 1200, 1000); x.imageSmoothingQuality = 'high';
-    var t = document.createElement('canvas'), pone = function (l, cx, w) { var m = medidas(vs); t.width = m.w; t.height = m.h; escena(t.getContext('2d'), vs, l, m, false); var k = Math.min(w / m.w, alto / m.h); x.drawImage(t, cx - m.w * k / 2, 110 + (alto - m.h * k), m.w * k, m.h * k); };
+    var t = document.createElement('canvas'), pone = function (l, cx, w) { var m = medidas(vs); t.width = m.w; t.height = m.h; escena(t.getContext('2d'), vs, l, m, false); 
+      var sube = Math.min(m.piso, Math.max.apply(null, vs.map(function (f) { return f.tam * CM * (per(f) ? 1.12 : diseno(f)[5] * 1.05); })) + 14), sy = m.piso - sube, sh = m.h - sy, sw = Math.min(m.w, sh * w / alto), k = Math.min(w / sw, alto / sh); x.drawImage(t, (m.w - sw) / 2, sy, sw, sh, cx - sw * k / 2, 110 + (alto - sh * k), sw * k, sh * k); }; // se recorta el aire de arriba para que el muñeco se vea grande
     if (par) pone(ladoListo(0), 600, 1200); else { pone(ladoListo(0), 370, 740); pone(ladoListo(18), 880, 640); }
     x.fillStyle = '#2b2228'; x.textAlign = 'center'; x.font = '700 44px "Hanken Grotesk",system-ui,sans-serif'; x.fillText(vs.map(function (f) { return describe(f).t; }).join('  y  '), 600, 78);
     x.font = '400 27px "Hanken Grotesk",system-ui,sans-serif'; x.fillText(par ? 'Lana Rosa Crochet' : 'De frente y por detrás', 600, 926); x.font = '400 22px "Hanken Grotesk",system-ui,sans-serif'; x.fillStyle = '#6d5f67'; x.fillText('Imagen de referencia: se teje a mano y puede variar un poco.', 600, 966); return c;
@@ -161,7 +163,7 @@
       if (puede) $('am-comparte').addEventListener('click', function () { navigator.share({ files: lista() }).then(function () { dice('Listo. Si escogiste el chat de Lana Rosa, ya nos llegan las imágenes.'); }, function (e) { if (e && e.name === 'AbortError') return; dice('Aquí no se pueden enviar directo. Toca «Guardar imagen» y adjúntala en el chat.'); }); });
       if (copia) $('am-copia').addEventListener('click', function () { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(function (ok) { c.toBlob(ok, 'image/png'); }) })]).then(function () { dice('Imagen copiada. En el chat de WhatsApp pégala con Ctrl + V' + (con ? ' y después adjunta tu foto.' : '.')); }, function () { dice('No se pudo copiar. Toca «Guardar imagen» y adjúntala en el chat.'); }); } catch (e) { dice('No se pudo copiar. Toca «Guardar imagen» y adjúntala en el chat.'); } });
       $('am-guarda').addEventListener('click', function () { guardar(res, dice); });
-      llenarFormulario(con); ped.hidden = false; ped.focus({ preventScroll: true }); ped.scrollIntoView({ behavior: 'smooth', block: innerWidth < 900 ? 'center' : 'nearest' });
+      llenarFormulario(con); ped.hidden = false; raiz.querySelector('.am').classList.add('am-pide'); ped.focus({ preventScroll: true }); ped.scrollIntoView({ behavior: 'smooth', block: innerWidth < 900 ? 'start' : 'nearest' });
     });
   }
   function llenarFormulario(con) { // en Personaliza, además, deja escrito el diseño en el formulario
@@ -332,9 +334,10 @@
       if (van.length >= 4) C = C.concat(van.slice(1));
     }
     r.pelo = medio(sin(C, function (q) { return esFondo(q, Y - ry); }), 0.1, 0.55); var pe = r.pelo && lab(r.pelo.c), menton = Y + ry;
+    if (pe) { var cae = function (d1, d2) { var si = 0, no = 0; [-1, 1].forEach(function (g) { for (var d = d1; d <= d2; d += 0.05) for (var x = 0.75; x <= 1.3; x += 0.09) { var q = en(X + g * x * rx, menton + d * H); if (!q) continue; if (dista(q.l, pe) < 12 && !esFondo(q, menton + d * H, 7)) si++; else no++; } }); return si / Math.max(1, si + no); }; r.melena = cae(0.4, 0.7) > 0.35 ? 'largo' : cae(0, 0.2) > 0.35 ? 'medio' : 'corto'; } // hasta dónde cae el cabello a los lados del cuello
     // renglones: de cada uno, cuánto es piel, cuánto tela, qué tan ancho y si se ve el fondo en el medio
     var R = [], paso = H * 0.08; for (y = menton + H * 0.3; y < h - 1 && y < menton + H * 7.5; y += paso) {
-      var t = [], s = 0, fo = 0, izq = 0, der2 = 0, hueco = 0, corre; for (x = -1.5; x <= 1.5; x += 0.1) { p = en(X + x * rx, y); if (!p) continue; if (esFondo(p, y)) { fo++; if (Math.abs(x) < 0.25) hueco++; } else if (igualPiel(p)) s++; else t.push(p); }
+      var t = [], s = 0, fo = 0, izq = 0, der2 = 0, hueco = 0, corre; for (x = -1.5; x <= 1.5; x += 0.1) { p = en(X + x * rx, y); if (!p) continue; if (!(y < menton + H * 1.6 && Math.abs(x) < 1.05) && esFondo(p, y)) { fo++; if (Math.abs(x) < 0.25) hueco++; } else if (igualPiel(p)) s++; else t.push(p); }
       [-1, 1].forEach(function (g) { corre = 0; var van2 = 0; for (x = 0; x < 4; x += 0.1) { p = en(X + g * x * rx, y); if (!p) break; if (!esFondo(p, y) && !igualPiel(p)) { van2 = x; corre = 0; } else if (++corre > (van2 < 0.6 ? 8 : 2)) break; } if (g < 0) izq = van2; else der2 = van2; });
       R.push({ d: (y - menton) / H, t: t, piel: s, tela: t.length, fondo: fo, ancho: izq + der2, hueco: hueco >= 3 });
     }
@@ -360,15 +363,27 @@
     return r;
   }
   function lim(x, a, b) { return Math.max(a, Math.min(b, x)); }
-  // Busca la cara sola: la mancha de piel más alta que tenga forma de cara. Si no la encuentra, la persona acomoda el óvalo.
+  // Busca la cara sola: prueba óvalos de varios tamaños y se queda con el que tiene piel adentro, otra cosa alrededor y dos ojos más oscuros. Si no la encuentra, la persona acomoda el óvalo.
   function buscarCara(desde, hastaX) {
-    var es = 160 / Math.max(foto.width, foto.height), w = Math.round(foto.width * es), h = Math.round(foto.height * es), c = document.createElement('canvas'); c.width = w; c.height = h; var z = c.getContext('2d', { willReadFrequently: true }); z.drawImage(foto, 0, 0, w, h); var d = z.getImageData(0, 0, w, h).data, M = new Uint8Array(w * h), V2 = [], i;
-    for (i = 0; i < w * h; i++) { var r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], cb = 128 - 0.169 * r - 0.331 * g + 0.5 * b, cr = 128 + 0.5 * r - 0.419 * g - 0.081 * b, x = i % w / w; if (r > 60 && cr > 136 && cr < 176 && cb > 76 && cb < 127 && x >= desde && x <= hastaX) M[i] = 1; }
-    for (i = 0; i < w * h; i++) if (M[i] === 1) { var pila = [i], l = []; M[i] = 2; while (pila.length) { var q = pila.pop(), qx = q % w; l.push(q); [q - w, q + w, qx ? q - 1 : -1, qx < w - 1 ? q + 1 : -1].forEach(function (n) { if (n >= 0 && n < w * h && M[n] === 1) { M[n] = 2; pila.push(n); } }); } if (l.length > 14) V2.push(l); }
-    var mejor = null; V2.forEach(function (l) { var ys = l.map(function (q) { return q / w | 0; }), y0 = Math.min.apply(null, ys), fila = {}; l.forEach(function (q) { var y = q / w | 0, x = q % w; fila[y] = fila[y] || [x, x, 0]; fila[y][0] = Math.min(fila[y][0], x); fila[y][1] = Math.max(fila[y][1], x); fila[y][2]++; });
-      var an = 0, k = Object.keys(fila).map(Number).sort(function (a, b) { return a - b; }), yA = y0; k.forEach(function (y) { if (y < y0 + Math.max(6, an * 1.2) && fila[y][1] - fila[y][0] + 1 > an) { an = fila[y][1] - fila[y][0] + 1; yA = y; } }); var alto = Math.min(k.length, an * 1.45), lleno = 0, xm = (fila[yA][0] + fila[yA][1]) / 2; k.forEach(function (y) { if (y < y0 + alto) lleno += fila[y][2]; }); lleno /= an * alto;
-      if (an < 5 || alto < an * 0.85 || an > w * 0.75 || lleno < 0.55 || y0 > h * 0.6) return; var nota = l.length * lleno * (1.3 - y0 / h); if (!mejor || nota > mejor.n) mejor = { n: nota, x: xm / w, y: (y0 + an * 0.62) / h, r: an / 2 / w }; });
-    return mejor;
+    var es = Math.min(1, 300 / Math.max(foto.width, foto.height)), w = Math.round(foto.width * es), h = Math.round(foto.height * es), c = document.createElement('canvas'), W1 = w + 1, T = [0, 1, 2, 3].map(function () { return new Float64Array(W1 * (h + 1)); }), x, y, k; c.width = w; c.height = h;
+    var z = c.getContext('2d', { willReadFrequently: true }); z.imageSmoothingQuality = 'high'; z.drawImage(foto, 0, 0, w, h); var d = z.getImageData(0, 0, w, h).data;
+    for (y = 0; y < h; y++) { var fila = [0, 0, 0, 0]; for (x = 0; x < w; x++) { var i = (y * w + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2], cb = 128 - 0.169 * r - 0.331 * g + 0.5 * b, cr = 128 + 0.5 * r - 0.419 * g - 0.081 * b, q = lab([r, g, b]), v = [q[0], q[1], q[2], r > 50 && cr > 134 && cr < 178 && cb > 76 && cb < 128 ? 1 : 0]; for (k = 0; k < 4; k++) { fila[k] += v[k]; T[k][(y + 1) * W1 + x + 1] = T[k][y * W1 + x + 1] + fila[k]; } } }
+    function caja(k, xa, ya, xb, yb) { xa = Math.max(0, Math.round(xa)); ya = Math.max(0, Math.round(ya)); xb = Math.min(w, Math.max(xa + 1, Math.round(xb))); yb = Math.min(h, Math.max(ya + 1, Math.round(yb))); var n = (xb - xa) * (yb - ya); return n > 0 ? (T[k][yb * W1 + xb] - T[k][ya * W1 + xb] - T[k][yb * W1 + xa] + T[k][ya * W1 + xa]) / n : null; }
+    function tono(xa, ya, xb, yb) { return [0, 1, 2].map(function (k) { return caja(k, xa, ya, xb, yb); }); }
+    var mejor = null, M = Math.max(w, h); for (var R = Math.max(5, M * 0.022); R < w * 0.36; R *= 1.12) { var p = Math.max(1, R * 0.14);
+      for (y = R; y < h * 0.7; y += p) for (x = Math.max(R * 0.9, desde * w); x < Math.min(w - R * 0.9, hastaX * w); x += p) {
+        var piel = caja(3, x - 0.7 * R, y - 0.6 * R, x + 0.7 * R, y + 0.9 * R); if (piel < 0.55) continue;
+        var me = tono(x - 0.6 * R, y + 0.1 * R, x + 0.6 * R, y + 0.55 * R), lados = [[x - 1.6 * R, y - 0.5 * R, x - 1.2 * R, y + 0.5 * R], [x + 1.2 * R, y - 0.5 * R, x + 1.6 * R, y + 0.5 * R], [x - 0.5 * R, y - 1.75 * R, x + 0.5 * R, y - 1.35 * R]].map(function (b) { return b[2] < 1 || b[0] > w - 1 || b[3] < 1 ? 12 : dista(tono(b[0], b[1], b[2], b[3]), me); });
+        var bor = Math.min(24, Math.min.apply(null, lados)) / 24; if (bor < 0.2) continue;
+        var claro = Math.min(me[0], caja(0, x - 0.1 * R, y - 0.35 * R, x + 0.1 * R, y)), oj = Math.min(claro - caja(0, x - 0.58 * R, y - 0.3 * R, x - 0.22 * R, y), claro - caja(0, x + 0.22 * R, y - 0.3 * R, x + 0.58 * R, y));
+        var ti = Math.atan2(me[2], me[1]), men = dista(tono(x - 0.4 * R, y + 0.6 * R, x + 0.4 * R, y + 0.95 * R), me); if (ti < 0.3 || ti > 1.32 || me[1] < 3) continue;
+        var nota = piel * piel * Math.pow(R / M, 0.3) * 3 * (1 - lim(men - 5, 0, 12) / 16) * Math.sqrt(bor) * (0.2 + lim(oj, 0, 7) / 7) * (1.2 - 0.9 * y / h); if (!mejor || nota > mejor.n) mejor = { n: nota, x: x, y: y, r: R }; } }
+    if (!mejor || mejor.n < 0.2) return null;
+    // con los dos ojos se corrige el tamaño: entre ojo y centro de la cara va casi media cara
+    var r0 = mejor.r, ojos = null, mancha = function (x, y, a) { var o = function (u, v) { return caja(0, x + (u - 0.26) * a, y + (v - 0.18) * a, x + (u + 0.26) * a, y + (v + 0.18) * a); }; return Math.min(o(-0.72, 0), o(0.72, 0), o(0, 0.6)) - o(0, 0); };
+    for (var a = r0 * 0.2; a <= r0 * 0.56; a += Math.max(0.35, r0 * 0.02)) for (y = mejor.y - 0.45 * r0; y <= mejor.y + 0.3 * r0; y += Math.max(0.5, r0 * 0.04)) for (x = mejor.x - 0.25 * r0; x <= mejor.x + 0.25 * r0; x += Math.max(0.5, r0 * 0.04)) { var n = Math.min(mancha(x - a, y, a), mancha(x + a, y, a)); if (n > 3 && (!ojos || n > ojos.n)) ojos = { n: n, x: x, y: y, a: a }; }
+    if (ojos) { r0 = ojos.a / 0.42; mejor = { x: ojos.x, y: ojos.y + 0.2 * r0, r: r0 }; }
+    return { x: mejor.x / w, y: (mejor.y + 0.05 * r0) / h, r: r0 / w };
   }
   function acomodaCara(f, i) { // deja el óvalo sobre la cara encontrada
     var par = E.quien === 'pareja' && per(E.figs[0]) && per(E.figs[1]), q = par ? buscarCara(i ? 0.5 : 0, i ? 1 : 0.5) : buscarCara(0, 1); if (!q) return false;
@@ -380,10 +395,11 @@
     if (!P) { pon('base', v.base); pon('dos', v.dos); return; }
     var prenda = function (p, k) { if (!f.fijo['p-' + p]) f[p][g] = k; };
     pon('piel', v.piel); pon('pelo', v.pelo);
+    if (v.melena && !f.fijo.peinado) f.pelo[g] = g === 'h' ? (v.melena === 'corto' ? 'clasico' : 'suelto') : { largo: 'largo', medio: 'lado', corto: 'melena' }[v.melena];
     if (v.arriba) { prenda('arriba', g === 'h' ? (v.manga === 'larga' ? 'camisa' : 'camiseta') : v.manga === 'larga' ? 'larga' : v.manga ? 'sisa' : 'larga'); pon('arriba', v.arriba); }
     if (v.abajo) { prenda('abajo', g === 'h' ? (v.piernas && v.largo < 0.85 ? 'pantaloneta' : 'pantalon') : v.falda ? (v.piernas && v.largo < 0.66 ? 'corta' : 'falda') : v.piernas && v.largo < 0.45 ? 'corta' : 'pantalon'); pon('abajo', v.abajo); }
     pon('zapatos', v.zapatos);
-    var vi = []; ['arriba', 'abajo'].forEach(function (p) { if (v[p] && f[p][g] !== '0') vi.push(nombre(LISTA[p][g], f[p][g]).toLowerCase() + ' ' + color(f, p)); }); if (v.zapatos) vi.push('zapatos ' + color(f, 'zapatos'));
+    var vi = []; ['arriba', 'abajo'].forEach(function (p) { if (v[p] && f[p][g] !== '0') vi.push(nombre(LISTA[p][g], f[p][g]).toLowerCase() + ' color ' + color(f, p)); }); if (v.zapatos) vi.push('zapatos color ' + color(f, 'zapatos'));
     f.vimos = vi.length ? 'En tu foto vimos: ' + vi.join(', ').replace(/, ([^,]*)$/, ' y $1') + '. ' + (v.abajo ? '¿Algo no es así? Cámbialo aquí abajo.' : 'No alcanzamos a ver bien la parte de abajo: escógela tú.') : 'En esta foto no alcanzamos a ver bien la ropa: escógela aquí abajo. Con una foto de cuerpo entero se ve mejor.';
   }
   function punto(f, p) { if (!foto) return; f.puntos = (f.puntos || []).filter(function (q) { return q.z !== f.parte; }).concat(p || []); pintarFoto(); } // el color escogido a mano quita o mueve su punto
