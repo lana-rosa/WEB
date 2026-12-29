@@ -68,7 +68,7 @@ with sync_playwright() as p:
     # ferias con contacto
     ctx = contexto(b, 390); pg = abrir(ctx, 'ferias-mercados')
     T.v('ferias: tiene nombre de contacto y teléfono', pg.locator('#ag-fr-contacto').count() == 1 and pg.locator('#ag-fr-tel').count() == 1)
-    pg.fill('#ag-fr-nombre', 'Feria del Libro'); pg.fill('#ag-fr-contacto', 'Doña Marta'); pg.fill('#ag-fr-tel', '3001234567'); pg.fill('#ag-fr-fecha', '10/11/2026'); pg.wait_for_timeout(300)
+    pg.fill('#ag-fr-nombre', 'Feria del Libro'); pg.click('#fr-b-costo'); pg.fill('#ag-fr-contacto', 'Doña Marta'); pg.fill('#ag-fr-tel', '3001234567'); pg.fill('#ag-fr-fecha', '10/11/2026'); pg.wait_for_timeout(300)
     T.v('el contacto se guarda y sale en el calendario', guardado(pg).get('ag-fr-tel') == '3001234567' and 'Marta' in pg.evaluate("window.lrAgenda.eventos().filter(e => e.clave.startsWith('feria:'))[0].detalle"))
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
     # datos de antes: la ficha que ya tenían queda como primera versión

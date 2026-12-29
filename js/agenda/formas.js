@@ -62,7 +62,7 @@
       inicial: function () { return {}; }, siguiente: function () { return {}; }
     },
     'ferias-mercados': {
-      nuevo: '➕ Agregar otra feria o mercado', unidad: 'feria', vacio: 'Feria sin nombre',
+      nuevo: 'Agregar feria', unidad: 'feria', vacio: 'Feria sin nombre',
       nombre: function (c) { return String(c['ag-fr-nombre'] || '').trim() || 'Feria sin nombre'; },
       chips: function (c) { return String(c['ag-fr-fecha'] || '').trim() ? [[String(c['ag-fr-fecha']).trim().slice(0, 16), '']] : []; },
       inicial: function () { return {}; }, siguiente: function () { return {}; }
