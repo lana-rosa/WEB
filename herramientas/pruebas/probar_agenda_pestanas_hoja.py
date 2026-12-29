@@ -15,7 +15,7 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelector('#tablero-agenda .sub-pestana:not([aria-current])').click()"); pg.wait_for_timeout(400)
         T.v(n + 'y se puede volver a Mi panel', pg.evaluate("document.getElementById('panel-agenda').classList.contains('abierta')"))
         pg.evaluate("window.lrIrAHoja('ficha-proyecto')"); pg.wait_for_timeout(400)
-        T.v(n + 'Ficha de proyecto tiene la pestaña «Proyectos por tejer»', pg.locator('#ficha-proyecto .sub-pestana').count() == 2)
+        T.v(n + 'Ficha de proyecto tiene la pestaña «Proyectos por tejer»', pg.locator('#ficha-proyecto .sub-pestana').count() == 3)
         pg.evaluate("document.querySelector('#ficha-proyecto .sub-pestana:not([aria-current])').click()"); pg.wait_for_timeout(500)
         T.v(n + 'que abre la lista, con «Mis proyectos» marcada en el menú', pg.evaluate("document.getElementById('proyectos-fila').classList.contains('abierta')") and pg.evaluate("document.querySelectorAll('.pestana')[1].getAttribute('aria-selected')") == 'true')
         T.v(n + 'la lista conserva lo escrito (datos intactos)', 'Chal' in pg.evaluate("document.getElementById('tabla-fila').innerText") or pg.evaluate("document.getElementById('ag-f1-proyecto') ? document.getElementById('ag-f1-proyecto').value : (JSON.parse(localStorage.getItem('rosinaAgenda')||'{}')['ag-f1-proyecto']||'')") == 'Chal')
@@ -26,17 +26,31 @@ with sync_playwright() as p:
         T.v(n + 'la primera pestaña es «Por tejer»', pg.locator('#proyectos-fila .sub-pestana').first.inner_text().endswith('Por tejer'))
         pg.click('.pestana >> nth=1'); pg.wait_for_timeout(400); pg.locator('.vs-hoja', has_text='Proyectos').first.click(); pg.wait_for_timeout(400)
         T.v(n + 'la tarjeta «Proyectos» de la sección también', abierta() == 'proyectos-fila', abierta())
-        pg.click('#proyectos-fila .sub-pestana:not([aria-current])'); pg.wait_for_timeout(400)
+        pg.click('#proyectos-fila .sub-pestana[data-hoja=ficha-proyecto]'); pg.wait_for_timeout(400)
         T.v(n + 'la Ficha sigue a un toque, con «Proyectos» elegida en la lista de hojas y su dibujo', abierta() == 'ficha-proyecto' and pg.input_value('#selector-hoja-lista') == 'proyectos-fila' and pg.locator('#ficha-proyecto .hoja-ic').count() == 1)
-        T.v(n + 'y su «Siguiente hoja» es Mi semana tejiendo (no Mi panel)', 'Mi semana tejiendo' in pg.inner_text('#ficha-proyecto .paso-sig'), pg.inner_text('#ficha-proyecto .paso-sig'))
+        T.v(n + 'y su «Siguiente hoja» es Mis patrones (no Mi panel)', 'Mis patrones' in pg.inner_text('#ficha-proyecto .paso-sig'), pg.inner_text('#ficha-proyecto .paso-sig'))
         # fase C: patrones y clientas
         T.v(n + 'el menú ya no tiene «Diseña tu patrón» ni «Contactos» aparte', pg.locator('#menu-hojas-lista a[data-hoja="disena-patron"], #menu-hojas-lista a[data-hoja="contactos"]').count() == 0)
         pg.evaluate("window.lrIrAHoja('coleccion-patrones')"); pg.wait_for_timeout(400)
         pg.evaluate("document.querySelector('#coleccion-patrones .sub-pestana:not([aria-current])').click()"); pg.wait_for_timeout(500)
-        T.v(n + 'Mis patrones lleva a «Diseña tu patrón» con la sección Mis proyectos marcada', pg.evaluate("document.getElementById('disena-patron').classList.contains('abierta')") and pg.evaluate("document.querySelectorAll('.pestana')[1].getAttribute('aria-selected')") == 'true' and pg.locator('#disena-patron .sub-pestana').count() == 2)
+        T.v(n + 'Mis patrones lleva a «Diseña tu patrón» con la sección Mis proyectos marcada', pg.evaluate("document.getElementById('disena-patron').classList.contains('abierta')") and pg.evaluate("document.querySelectorAll('.pestana')[1].getAttribute('aria-selected')") == 'true' and pg.locator('#disena-patron .sub-pestana').count() == 3)
         pg.evaluate("window.lrIrAHoja('mis-clientas')"); pg.wait_for_timeout(400)
         pg.evaluate("document.querySelector('#mis-clientas .sub-pestana:not([aria-current])').click()"); pg.wait_for_timeout(500)
         T.v(n + 'Mis clientas lleva a Contactos con Mi emprendimiento marcado', pg.evaluate("document.getElementById('contactos').classList.contains('abierta')") and pg.evaluate("document.querySelectorAll('.pestana')[3].getAttribute('aria-selected')") == 'true' and pg.locator('#contactos .sub-pestana').count() == 2)
+        # 29-dic-2026: Mis proyectos en 5 entradas; cada hoja sigue a un toque, en un renglón y con su dibujo
+        G = [['proyectos-fila', 'ficha-proyecto', 'semana-tejiendo'], ['coleccion-patrones', 'disena-patron', 'prendas-medida'], ['mis-ideas', 'hoja-puntos'], ['vision-anio', 'prioridades-mes', 'anio-tejiendo'], ['recursos-rosina', 'lo-que-aprendi']]
+        mal = []
+        for g in G:
+            for h in g:
+                pg.evaluate("h => document.querySelector('.menu-hojas-lista a[data-hoja=\"' + h + '\"]').click()", g[0]); pg.wait_for_timeout(120)
+                if h != g[0]: pg.click('#%s .sub-pestana[data-hoja=%s]' % (g[0], h)); pg.wait_for_timeout(150)
+                ok = pg.evaluate("([h, d]) => { const e = document.getElementById(h), t = [...e.querySelectorAll('.sub-pestana')]; return e.classList.contains('abierta') && new Set(t.map(x => x.offsetTop)).size === 1 && !t.some(x => x.scrollWidth > x.clientWidth + 1) && !!e.querySelector('.hoja-ic') && document.getElementById('selector-hoja-lista').value === d && document.querySelector('#menu-hojas-lista a.activa').dataset.hoja === d && document.documentElement.scrollWidth <= innerWidth }", [h, g[0]])
+                if not ok: mal.append(h)
+        T.v(n + 'las 13 hojas de Mis proyectos abren desde sus 5 entradas', not mal, mal)
+        pg.click('#buscar-lupa'); pg.fill('#caja-buscar input', 'visión'); pg.wait_for_timeout(500); T.v(n + 'Buscar encuentra «Mi visión del año» por su nombre', 'Mi visión del año' in pg.inner_text('.bus-lista'), pg.inner_text('.bus-lista'))
+        pg.fill('#caja-buscar input', 'prendas'); pg.wait_for_timeout(500); T.v(n + 'y «Prendas a medida»', 'Prendas a medida' in pg.inner_text('.bus-lista'), pg.inner_text('.bus-lista'))
         T.v(n + 'sin errores de JavaScript', not pg.errs, pg.errs)
+    ctx = contexto(b, 390); pg = abrir(ctx, '', 0); pg.goto(BASE + '/agenda-rosina.html?gratis=1'); pg.wait_for_timeout(1800)
+    T.v('modo hojas gratis: Mis ideas no ofrece pestañas que no abren', pg.locator('#mis-ideas .sub-pestana').count() == 0 and not pg.errs, pg.errs)
     b.close()
 T.fin()
