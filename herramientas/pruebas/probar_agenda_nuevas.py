@@ -57,7 +57,7 @@ with sync_playwright() as p:
     T.v('se guarda solo con los nombres de siempre', guardado(pg).get('ag-id1-nota') == t)
     pg.click('#mis-ideas [data-voz="dictar"]'); pg.wait_for_timeout(200)
     T.v('al tocar otra vez deja de escuchar', pg.evaluate("window.__voz.activo") is False and 'Listo' in pg.inner_text('#mis-ideas .voz-estado'))
-    pg.click('#mis-ideas .agregar-renglon'); pg.wait_for_timeout(300); pg.click('#mis-ideas [data-voz="dictar"]'); pg.wait_for_timeout(200)
+    pg.click('#mis-ideas .pd-agregar'); pg.wait_for_timeout(300); pg.click('#mis-ideas [data-voz="dictar"]'); pg.wait_for_timeout(200)
     pg.evaluate("window.__decir('otra idea', true)"); pg.wait_for_timeout(200)
     T.v('con una ficha nueva abierta, dicta en ella', pg.input_value('#ag-id2-nota') == 'Otra idea' and pg.input_value('#ag-id1-nota') == t, pg.input_value('#ag-id2-nota'))
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()

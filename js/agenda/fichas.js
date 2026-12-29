@@ -22,7 +22,7 @@
     'tabla-catalogo': { vacio: 'Producto nuevo', agregar: '➕ Agregar producto', titulo: ['producto', 'tamano'], resumen: ['precio'], extra: 'producto' },
     'tabla-diario': { vacio: 'Día nuevo', agregar: '➕ Agregar día', titulo: ['fecha', 'teji'], resumen: [], estado: 'animo' },
     'tabla-agujas': { vacio: 'Aguja nueva', agregar: '➕ Agregar una aguja', titulo: ['medida', 'material'], resumen: ['compra'], extra: 'aguja' },
-    'tabla-ideas': { vacio: 'Idea nueva', agregar: '➕ Agregar una idea', titulo: ['tema'], resumen: ['fecha'] },
+    'tabla-ideas': { vacio: 'Idea nueva', agregar: '➕ Agregar una idea', titulo: ['tema'], siNo: 'nota', resumen: ['fecha'] },
     'tabla-gastos': { vacio: 'Gasto nuevo', agregar: '➕ Agregar gasto', titulo: ['detalle', 'categoria'], resumen: ['fecha', 'valor'] },
     'tabla-contactos': { vacio: 'Contacto nuevo', agregar: '➕ Agregar contacto', titulo: ['nombre'], resumen: ['telefono'], estado: 'tipo' },
     'tabla-aprendi': { vacio: 'Punto o técnica nueva', agregar: '➕ Agregar lo que aprendí', titulo: ['tecnica'], resumen: ['fecha'], checks: [['domino', 'Ya lo domino']], cumplida: 'domino', alFinal: true, alCumplir: { cerrar: true } }
@@ -100,6 +100,7 @@
   function pintarCab(tabla, r) {
     var L = LISTAS[tabla], tr = fila(tabla, r); if (!tr) return;
     var partes = L.titulo.map(function (c) { var v = corto(valor(tabla, r, c), 40); return v && L.extra === 'aguja' && c === 'medida' ? v + ' mm' : v; }).filter(Boolean);
+    if (!partes.length && L.siNo && valor(tabla, r, L.siNo)) partes = [corto(valor(tabla, r, L.siNo), 60)];   // sin tema, el título es el comienzo de la idea
     var tit = tr.querySelector('.ficha-titulo'), nuevo = partes.length ? partes.join(' · ') : L.vacio;
     if (tit.textContent !== nuevo) tit.textContent = nuevo;
     tit.classList.toggle('vacia', !partes.length);

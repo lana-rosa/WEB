@@ -266,3 +266,10 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   .anio-corto .lo-preg { margin: 0 0 6px; font-weight: 700; color: #45454A; } .anio-corto .lo-listo { margin-top: 14px; } .anio-corto .lo-otros { margin-top: 16px; } .anio-corto .elegir-anio { margin-top: 12px; }
   .anio-corto:not(.mes-abierto) :is(.lo-preg, .lo-listo), .anio-corto.mes-abierto :is(.pd-arriba, .lo-anio, .lo-otros, #ag-anio-diario) { display: none; }
 }
+@media screen {   /* Mis ideas: «Hablar para escribir» junto a «Agregar idea» */
+  #mis-ideas .pd-arriba .voz-barra { margin: 10px 0 0; } #mis-ideas .voz-barra .boton-primario:not([aria-pressed="true"]) { background: #fff; color: #A3155A; border: 1.5px solid #C81B6D; box-shadow: none; }
+  #mis-ideas .voz-barra .boton-primario { min-height: 50px; padding: 0 22px; justify-content: center; font-size: 1rem; }
+  #mis-ideas:not(#x):not(#y) #tabla-ideas td[data-col="nota"] textarea { min-height: 128px !important; }
+  @media (max-width: 700px) { #mis-ideas .voz-barra .boton-primario { width: 100%; } }
+  @media (min-width: 701px) { #mis-ideas .pd-arriba { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; } #mis-ideas .pd-arriba .voz-barra { margin: 0; } #mis-ideas .pd-arriba .pd-aviso { flex: 1 1 100%; margin: 0; } }
+}
