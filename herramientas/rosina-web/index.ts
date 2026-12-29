@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v119 (30-dic-2026; pedido de Jennifer; SIN PUBLICAR la página, no desplegar antes): Pausas y hábitos y Mi brújula más cortas (partes plegadas, «Hoy hice mi pausa», cada mes de pausas se guarda aparte, «Metas con fecha» en vez de «Mis metas SMART»).
+// v119 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Pausas y hábitos y Mi brújula más cortas (partes plegadas, «Hoy hice mi pausa», cada mes de pausas se guarda aparte, «Metas con fecha» en vez de «Mis metas SMART»).
 // v118 (29-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Fechas y bienestar pasa de 5 entradas a 2 («Calendario» y «Mi bienestar»); Fechas especiales y Diario de tejido más sencillos.
 // v117 (29-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): Diseña tu patrón más sencilla (sin los siete pasos; nombre y vueltas a la vista, lo demás en botones).
 // v116 (29-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): Lo que aprendí más sencilla (dos preguntas, cuadrito «Ya lo domino», cursos de Academy plegados debajo).
