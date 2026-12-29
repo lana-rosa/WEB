@@ -29,8 +29,8 @@
   function nombre(l, k) { var x = l.filter(function (q) { return q[0] === k; })[0]; return x ? x[1] : ''; }
   function diseno(f) { var l = LISTA.mascotas[f.esp], k = f.dis[f.esp]; return l.filter(function (d) { return d[0] === k; })[0] || l[0]; } // [clave, nombre, hilo principal, segundo hilo, cuántos colores, alto del cuadro]
   function partes(f) { // [clave, nombre, ¿tiene color?]
-    if (!per(f)) return [['base', 'Color principal', true]].concat(diseno(f)[4] > 1 ? [['dos', 'Segundo color', true]] : []);
-    var g = f.clase; return [['piel', 'Piel', true], ['pelo', 'Cabello', true], ['arriba', g === 'h' ? 'Camisa' : 'Blusa', f.arriba[g] !== '0'], ['abajo', g === 'h' ? 'Pantalón' : 'Falda o pantalón', f.abajo[g] !== '0'], ['zapatos', 'Zapatos', true]];
+    if (!per(f)) return [['dis', 'Mascota', false], ['base', diseno(f)[4] > 1 ? 'Color principal' : 'Color', true]].concat(diseno(f)[4] > 1 ? [['dos', 'Segundo color', true]] : [], [['tam', 'Tamaño', false]]);
+    var g = f.clase; return [['piel', 'Piel', true], ['pelo', 'Cabello', true], ['arriba', g === 'h' ? 'Camisa' : 'Blusa', f.arriba[g] !== '0'], ['abajo', g === 'h' ? 'Pantalón' : 'Falda o pantalón', f.abajo[g] !== '0'], ['zapatos', 'Zapatos', true], ['tam', 'Tamaño', false]];
   }
   function zonas(f) { return partes(f).filter(function (z) { return z[2]; }).map(function (z) { return z[0]; }); }
   function claveCol(f, z) { return per(f) ? z : f.esp + '-' + diseno(f)[0] + '-' + z; }
@@ -63,14 +63,18 @@
     '.am-entradas{display:grid;grid-template-columns:1fr 1fr;gap:10px}.am-entrada{position:relative;border:2px solid var(--rosa-suave,#FBE4EF);background:#fff;color:inherit;border-radius:18px;padding:14px 12px;font:inherit;text-align:left;cursor:pointer;min-height:76px}.am-entrada b{display:block;font-size:1.05rem}.am-entrada span{font-size:.88rem;color:#6d5f67}' +
     '.am-entrada input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.am-entrada.am-si{border-color:var(--rosa-principal,#E74E96);background:var(--rosa-suave,#FBE4EF)}.am-der h3{font-size:1.02rem;margin:18px 0 8px}.am-der>div:first-child h3{margin-top:0}.am-der .am-op h3:first-child{margin-top:18px}.am-aviso[hidden]{display:none}';
   css.textContent += '.am-lienzo{aspect-ratio:26/25!important}.am-lienzo.am-par{aspect-ratio:43/25!important}.am-carta img{width:84px;height:84px}.am-cartas{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}' +
-    '.am-tabs{display:flex;gap:6px;overflow-x:auto;padding:4px;margin:14px -4px 0;scrollbar-width:thin}.am-tab{flex:none;display:flex;align-items:center;gap:6px;border:0;border-bottom:4px solid var(--rosa-suave,#FBE4EF);background:none;color:inherit;padding:8px 12px;min-height:44px;font:inherit;cursor:pointer}.am-tab[aria-selected="true"]{border-color:var(--rosa-principal,#E74E96);font-weight:700}.am-tab:focus-visible{outline:3px solid #2b2228;outline-offset:-3px}' +
+    '.am-tab{display:grid;grid-template-rows:42px auto;justify-items:center;align-items:center;gap:3px;border:2px solid var(--rosa-suave,#FBE4EF);background:#fff;color:inherit;border-radius:16px;padding:6px 3px;width:100%;min-height:72px;font:inherit;font-size:.86rem;line-height:1.12;cursor:pointer;text-align:center;align-content:start}.am-tab[aria-selected="true"]{border-color:var(--rosa-principal,#E74E96);background:var(--rosa-suave,#FBE4EF);font-weight:700;box-shadow:0 3px 10px #C2185B33}.am-tab:focus-visible,.am-flecha:focus-visible{outline:3px solid #2b2228;outline-offset:2px}' +
+    '.am-ico{position:relative;display:grid;place-items:center;width:42px;height:42px}.am-ico img{width:42px;height:42px;object-fit:contain}.am-ico svg{width:34px;height:34px}.am-ico i{display:block;width:32px;height:32px;border-radius:50%;border:2px solid #0002}.am-ico img+i{position:absolute;right:-5px;bottom:-1px;width:15px;height:15px;border:2px solid #fff;box-shadow:0 0 0 1px #0003}.am-ico b{font-size:1.25rem;line-height:1}.am-ico b small{display:block;font-size:.68rem;font-weight:400}' +
+    '.am-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.am-partes[hidden],.am-elige[hidden]{display:none}.am-partes .am-tabs{position:static;margin:0;display:contents}.am-partes .am-tab{position:absolute;width:92px;z-index:1}' +
+    '.am-elige{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 8px 0}.am-elige p{margin:0;flex:0 1 250px;text-align:center;line-height:1.2;font-weight:700}.am-elige p small{display:block;font-weight:400;font-size:.84rem;color:#6d5f67}.am-flecha{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:var(--rosa-boton,#C2185B);color:var(--sobre-principal,#fff);cursor:pointer;display:grid;place-items:center;padding:0}.am-flecha svg{width:20px;height:20px}' +
+    '@media(max-width:899px){.am-partes .am-tab{width:62px;font-size:.75rem;min-height:66px;grid-template-rows:38px auto;padding:4px 1px;border-radius:14px}.am-partes .am-ico{width:38px;height:38px}.am-partes .am-ico img{width:38px;height:38px}.am-elige{padding:6px 4px 0}.am-solo .am-lado-m{min-height:252px}.am-panel .am-cartas{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.am-panel .am-carta{font-size:.82rem}.am-panel .am-carta img{width:68px;height:68px}}' +
     '.am-panel{border:2px solid var(--rosa-suave,#FBE4EF);border-radius:18px;padding:12px}.am-panel h4{margin:0 0 8px;font-size:.98rem}.am-panel h4:not(:first-child){margin-top:16px}.am-pareja{display:grid;gap:10px}.am-pareja p{margin:0 0 6px;font-weight:700}' +
     '.am-vimos{background:var(--rosa-suave,#FBE4EF);border-radius:14px;padding:10px 14px;margin:14px 0 0;font-size:.95rem}' +
     '.am-pedido{border:2px solid var(--rosa-principal,#E74E96);border-radius:20px;padding:16px;margin-top:16px}.am-pedido:focus{outline:none}.am-pedido[hidden]{display:none}.am-pedido h3{margin:0 0 8px!important}.am-fotos{display:flex;gap:10px;margin:10px 0}.am-fotos img{width:50%;max-height:260px;object-fit:contain;border-radius:14px;background:#fff;border:1px solid var(--rosa-suave,#FBE4EF)}.am-pedido ol{padding-left:22px;margin:10px 0}.am-pedido li{margin:0 0 14px}.am-pedido .am-chips{margin-top:8px}.am-msj{white-space:pre-wrap;background:#F6F6F7;border-radius:14px;padding:12px;font:inherit;font-size:.92rem;margin:8px 0;overflow-wrap:anywhere}.am-pedido label{display:flex;gap:8px;align-items:center;min-height:44px}.am-pedido input{width:22px;height:22px;accent-color:var(--rosa-boton,#C2185B)}';
   document.head.appendChild(css);
 
-  raiz.innerHTML = '<div class="am"><div class="am-vista"><div class="am-dos"><div class="am-lado-foto" id="am-lado-foto" hidden><p class="am-rot">Tu foto</p><canvas class="am-foto" id="am-foto" width="500" height="500" tabindex="0" role="img" aria-label="Tu foto. Arrástrala para acomodarla."></canvas></div><div class="am-lado-m"><p class="am-rot" id="am-rot">Un ejemplo</p><canvas class="am-lienzo" id="am-lienzo" role="img" tabindex="0" aria-label="Tu muñeco"></canvas>' +
-    '<div class="am-carga" id="am-carga">Preparando tu muñeco…</div></div></div>' +
+  raiz.innerHTML = '<div class="am"><div class="am-vista"><div class="am-elige" id="am-elige" hidden></div><div class="am-dos"><div class="am-lado-foto" id="am-lado-foto" hidden><p class="am-rot">Tu foto</p><canvas class="am-foto" id="am-foto" width="500" height="500" tabindex="0" role="img" aria-label="Tu foto. Arrástrala para acomodarla."></canvas></div><div class="am-lado-m"><p class="am-rot" id="am-rot">Un ejemplo</p><canvas class="am-lienzo" id="am-lienzo" role="img" tabindex="0" aria-label="Tu muñeco"></canvas>' +
+    '<div class="am-partes" id="am-partes" hidden></div><div class="am-carga" id="am-carga">Preparando tu muñeco…</div></div></div>' +
     '<div class="am-acomoda" id="am-acomoda" hidden><p id="am-guia"></p><div class="am-ajustes"><label>Acercar la foto <input type="range" id="am-zoom" min="100" max="900" value="100"></label><label><span id="am-oval-t">Tamaño del óvalo</span> <input type="range" id="am-oval" min="45" max="175" value="100"></label></div></div>' +
     '<div class="am-ctrl"><button type="button" class="am-sec" id="am-girar">Girar</button><button type="button" class="am-sec" id="am-frente">De frente</button><button type="button" class="am-sec" id="am-lado">De lado</button><button type="button" class="am-sec" id="am-atras">Por detrás</button></div></div>' +
     '<div class="am-der"><div id="am-quien"></div><div><h3>2. ¿Cómo empezamos?</h3><div class="am-entradas"><label class="am-entrada" id="am-con-foto"><b>Con mi foto</b><span id="am-foto-txt">Buscamos los colores y la ropa</span><input type="file" accept="image/*" id="am-archivo"></label><button type="button" class="am-entrada" id="am-yo"><b>Armarlo yo</b><span>Lo vistes a tu gusto</span></button></div>' +
@@ -87,8 +91,32 @@
     var act = color(f, z), l = z === 'piel' ? HILOS.filter(function (h) { return PIELES.indexOf(h[0]) >= 0; }) : HILOS;
     return '<h4>' + esc(titulo) + ': ' + esc(act) + '</h4><div class="am-sws" role="radiogroup" aria-label="' + esc(titulo) + '">' + l.map(function (h) { return '<button type="button" class="am-sw" role="radio" data-hilo="' + esc(h[0]) + '" aria-checked="' + (h[0] === act) + '" aria-label="' + esc(h[0]) + '" title="' + esc(h[0]) + '" style="background:' + h[1] + '"></button>'; }).join('') + '</div>';
   }
+  var ZAPATO = 'M4 9c0-2 1-4 3-4h5c1.500 0 2 1 2.500 3 .8 3.200 2.500 4.500 6 5.500 4 1.200 7.500 2.500 7.500 6v2.500c0 1.500-1 2-2 2H6c-1.500 0-2-.8-2-2z';
+  function icono(f, z) { // dibujo de cada parte, con lo que lleva puesto y su color
+    var g = f.clase, img = function (n) { return '<img src="' + MINI + n + '.webp" alt="" width="42" height="42">'; }, gota = function () { return '<i style="background:' + HEX[color(f, z)] + '"></i>'; };
+    if (z === 'tam') return '<b>' + f.tam + '<small>cm</small></b>'; if (z === 'dis') return img(f.esp + '-' + diseno(f)[0]);
+    if (z === 'pelo') return img('p' + g + '-' + f.pelo[g]) + gota(); if (z === 'arriba' || z === 'abajo') return f[z][g] === '0' ? img('a' + g + '-0') : img((z === 'arriba' ? 'a' : 'b') + g + '-' + f[z][g]) + gota();
+    if (z === 'zapatos') return '<svg viewBox="0 0 32 28" aria-hidden="true"><path d="' + ZAPATO + '" fill="' + HEX[color(f, z)] + '" stroke="#6d5f67" stroke-width="1.500" stroke-linejoin="round"/><path d="M4 21h24" stroke="#6d5f67" stroke-width="1.500"/></svg>';
+    return gota();
+  }
+  function botones(f, lados) { // las partes, todas a la vista: a los lados del muñeco o en cuadrícula
+    var ps = partes(f), mitad = Math.ceil(ps.length / 2);
+    return '<div class="am-tabs" role="tablist" aria-label="Partes del muñeco">' + ps.map(function (z, i) { var izq = i < mitad, n = izq ? mitad : ps.length - mitad, k = izq ? i : i - mitad;
+      return '<button type="button" class="am-tab" role="tab" data-parte="' + z[0] + '" aria-selected="' + (z[0] === f.parte) + '"' + (lados ? ' style="' + (izq ? 'left' : 'right') + ':6px;top:' + (n > 1 ? 'calc(6px + (100% - 100px) * ' + k / (n - 1) * (n === 2 ? 0.5 : 1) + ')' : '30%') + '"' : '') + '><span class="am-ico">' + icono(f, z[0]) + '</span>' + esc(z[1]) + '</button>'; }).join('') + '</div>';
+  }
+  function opciones(f) { // lo que recorren las flechas en la parte abierta: [qué cambia, lista, cuál está]
+    var g = f.clase, p = f.parte; if (p === 'tam') return ['tam', TAMS.map(function (t) { return [t, t + ' cm']; }), f.tam]; if (p === 'dis') return ['dis', LISTA.mascotas[f.esp], diseno(f)[0]];
+    if (p === 'pelo') return ['pelo', LISTA.pelos[g], f.pelo[g]]; if (p === 'arriba' || p === 'abajo') return [p, [['0', 'Sin prenda']].concat(LISTA[p][g]), f[p][g]];
+    return ['hilo', (p === 'piel' ? PIELES : HILOS.map(function (h) { return h[0]; })).map(function (h) { return [h, h.charAt(0).toUpperCase() + h.slice(1)]; }), color(f, p)];
+  }
+  function flechas(f) {
+    var o = opciones(f), i = o[1].map(function (x) { return x[0]; }).indexOf(o[2]), t = nombre(partes(f), f.parte), b = function (n, d, q) { return '<button type="button" class="am-flecha" data-mueve="' + n + '" aria-label="' + q + ': ' + esc(t.toLowerCase()) + '"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg></button>'; };
+    return b(-1, 'M13 3 6 10l7 7', 'Anterior') + '<p aria-live="polite"><small>' + esc(t) + (E.quien === 'pareja' ? ' del muñeco ' + (E.act + 1) : '') + '</small>' + esc(i < 0 ? 'Escoge' : o[1][i][1]) + '</p>' + b(1, 'M7 3l7 7-7 7', 'Siguiente');
+  }
   function panel(f) { // lo que se escoge en la parte que está abierta
     var g = f.clase, p = f.parte, h = '';
+    if (p === 'tam') return '<h4>Tamaño</h4>' + chips('tam', TAMS.map(function (t) { return [t, t + ' cm']; }), f.tam);
+    if (p === 'dis') return '<h4>Escoge la mascota</h4>' + chips('esp', Object.keys(ANIMALES).map(function (a) { return [a, ANIMALES[a]]; }), f.esp) + '<h4>Escoge su diseño</h4>' + cartas('dis', LISTA.mascotas[f.esp].map(function (d) { return [d[0], d[1], f.esp + '-' + d[0]]; }), diseno(f)[0]);
     if (!per(f)) return muestras_(f, p, p === 'dos' ? 'Segundo color' : 'Color principal');
     if (p === 'pelo') { h = '<h4>Escoge el cabello</h4>' + cartas('pelo', LISTA.pelos[g].map(function (x) { return [x[0], x[1], 'p' + g + '-' + x[0]]; }), f.pelo[g]) + muestras_(f, 'pelo', 'Color del cabello'); if (g === 'h') h += '<h4>Barba</h4>' + chips('barba', [['no', 'Sin barba'], ['si', 'Con barba y bigote']], f.barba ? 'si' : 'no'); return h; }
     if (p === 'arriba' || p === 'abajo') { var a = p === 'arriba', l = LISTA[p][g];
@@ -103,18 +131,17 @@
     document.getElementById('am-foto-txt').textContent = foto ? 'Tocar para cambiar la foto' : 'Buscamos los colores y la ropa';
     document.getElementById('am-privado').hidden = E.modo === 'yo';
     document.getElementById('am-rot').textContent = foto ? 'Así quedaría' : E.modo ? 'Tu diseño' : 'Un ejemplo';
-    if (!E.modo) { op.innerHTML = ''; return; } // primero escoge cómo empezar
+    var pz = document.getElementById('am-partes'), el = document.getElementById('am-elige'), vista = raiz.querySelector('.am-vista'); if (!E.modo) { op.innerHTML = ''; return; } // primero escoge cómo empezar
     var f = F(), n = 3, h = '', par = E.quien === 'pareja', CL = [['m', 'Mujer'], ['h', 'Hombre'], ['a', 'Mascota']], tt = function (x) { return nombre(CL, x.clase).toLowerCase() + ', ' + x.tam + ' cm'; };
     if (par) h += '<h3>' + n++ + '. ¿Quiénes son?</h3><div class="am-pareja">' + E.figs.map(function (x, i) { return '<div><p>Muñeco ' + (i + 1) + '</p>' + chips('clase', CL, x.clase, ' data-cual="' + i + '"') + '</div>'; }).join('') + '</div><h3>' + n++ + '. ¿A cuál vas a vestir?</h3>' + chips('act', E.figs.map(function (x, i) { return [String(i), 'Muñeco ' + (i + 1) + ' (' + tt(x) + ')']; }), String(E.act));
-    if (!per(f)) h += '<h3>' + n++ + '. Escoge la mascota</h3>' + chips('esp', Object.keys(ANIMALES).map(function (a) { return [a, ANIMALES[a]]; }), f.esp) + '<div style="height:10px"></div>' + cartas('dis', LISTA.mascotas[f.esp].map(function (d) { return [d[0], d[1], f.esp + '-' + d[0]]; }), diseno(f)[0]);
-    h += '<h3>' + n++ + '. Tamaño</h3>' + chips('tam', TAMS.map(function (t) { return [t, t + ' cm']; }), f.tam);
     var ps = partes(f); if (!ps.some(function (z) { return z[0] === f.parte; })) f.parte = ps[0][0];
     if (f.vimos) h += '<p class="am-vimos" id="am-vimos">' + esc(f.vimos) + '</p>';
-    h += '<h3>' + n++ + '. ' + (per(f) ? 'Viste tu muñeco' : 'Elige los colores') + '</h3><p class="am-aviso" style="margin:0">' + (foto && (!par || f.puesta) ? 'Abre una parte y toca un hilo. También puedes tocar tu foto para tomar de ahí el color.' : 'Abre cada parte y escoge.') + '</p><div class="am-tabs" role="tablist">' + ps.map(function (z) {
-      return '<button type="button" class="am-tab" role="tab" data-parte="' + z[0] + '" aria-selected="' + (z[0] === f.parte) + '">' + (z[2] ? '<span class="am-pto" style="margin:0;background:' + HEX[color(f, z[0])] + '"></span>' : '') + esc(z[1]) + '</button>'; }).join('') + '</div><div class="am-panel" role="tabpanel">' + panel(f) + '</div>';
+    var lados = !par && !foto; // un solo muñeco: las partes van a los lados, como en un videojuego
+    h += '<h3>' + n++ + '. ' + (per(f) ? 'Viste tu muñeco' : 'Arma tu mascota') + '</h3><p class="am-aviso" style="margin:0 0 10px">' + (foto && (!par || f.puesta) ? 'Toca una parte y luego un hilo. También puedes tocar tu foto para tomar de ahí el color.' : lados ? 'Toca una parte al lado del muñeco y escoge aquí o con las flechas.' : 'Toca una parte y escoge aquí o con las flechas.') + '</p>' + (lados ? '' : botones(f, false)) + '<div class="am-panel" role="tabpanel">' + panel(f) + '</div>';
+    pz.innerHTML = lados ? botones(f, true) : ''; pz.hidden = !lados; el.innerHTML = flechas(f); el.hidden = false; vista.classList.toggle('am-solo', lados); document.getElementById('am-rot').hidden = !foto;
     h += '<button type="button" class="am-boton am-quiero" id="am-usar" style="width:100%">' + (par ? 'Quiero esta pareja' : 'Quiero este') + '</button>' +
       '<p class="am-aviso">Es una imagen de referencia: tu muñeco se teje a mano y puede variar un poco. Antes de despacharlo te enviamos una foto para que lo apruebes.</p>';
-    var tabs = op.querySelector('.am-tabs'), sx = tabs ? tabs.scrollLeft : 0; op.innerHTML = h; tabs = op.querySelector('.am-tabs'); tabs.scrollLeft = sx; var t = tabs.querySelector('[aria-selected="true"]'); if (t.offsetLeft + t.offsetWidth > tabs.scrollLeft + tabs.clientWidth || t.offsetLeft < tabs.scrollLeft) tabs.scrollLeft = t.offsetLeft - 20;
+    op.innerHTML = h;
   }
 
   // ---------- el pedido ----------
@@ -170,10 +197,10 @@
     var desc = document.getElementById('descripcion'), col = document.getElementById('colores'); if (!desc || !document.getElementById('pide-el-tuyo')) return;
     var ini = 'Diseño de «Tu amigurumi en 3D»', previo = (desc.value || '').split(ini)[0].trim(); desc.value = (previo ? previo + '\n\n' : '') + ini + '\n' + mensaje(con).split('\n\n').filter(function (x) { return /^\*|^Referencia/.test(x); }).join('\n').replace(/\*/g, ''); if (col) col.value = visibles().map(function (f) { return zonas(f).map(function (z) { return color(f, z); }).join(', '); }).join(' / ').slice(0, 160);
   }
-  function llegaClase(f, c) { f.clase = c; f.vimos = ''; f.parte = c === 'a' ? 'base' : 'piel'; }
-  der.addEventListener('click', function (ev) {
+  function llegaClase(f, c) { f.clase = c; f.vimos = ''; f.parte = c === 'a' ? 'dis' : 'piel'; }
+  function tocar(ev) {
     if (ev.target.closest('#am-pedido')) return; if (ev.target.closest('#am-usar')) { abrirPedido(); return; }
-    var b = ev.target.closest('button'); if (!b) return; var d = b.dataset, f = F(), k = ['quien', 'act', 'clase', 'pelo', 'arriba', 'abajo', 'esp', 'dis', 'barba', 'tam', 'parte', 'hilo'].filter(function (x) { return d[x] !== undefined; })[0], relee = false, g = f.clase;
+    var b = ev.target.closest('button'); if (!b) return; var d = b.dataset, f = F(), va = d.mueve; if (va) { var o = opciones(f), m = o[1].length, u = o[1].map(function (x) { return x[0]; }).indexOf(o[2]); d = {}; d[o[0]] = o[1][u < 0 ? 0 : (u + +va + m) % m][0]; } var k = ['quien', 'act', 'clase', 'pelo', 'arriba', 'abajo', 'esp', 'dis', 'barba', 'tam', 'parte', 'hilo'].filter(function (x) { return d[x] !== undefined; })[0], relee = false, g = f.clase;
     if (b.id === 'am-yo') { E.modo = 'yo'; quitarFoto(); }
     else if (k === 'quien') { var c = { mujer: 'm', hombre: 'h', mascota: 'a' }[d.quien]; E.quien = d.quien; E.act = 0; if (c) { if (E.figs[0].clase !== c) llegaClase(E.figs[0], c); } else if (!E.escogio && E.figs[0].clase !== 'a' && E.figs[0].clase === E.figs[1].clase) llegaClase(E.figs[1], E.figs[0].clase === 'h' ? 'm' : 'h'); relee = true; } // la pareja empieza con mujer y hombre; después cada uno se cambia
     else if (k === 'act') { E.act = +d.act; relee = true; }
@@ -184,13 +211,17 @@
     else if (k === 'esp') { f.esp = d.esp; relee = true; }
     else if (k === 'dis') { f.dis[f.esp] = d.dis; relee = true; }
     else if (k === 'tam') f.tam = d.tam;
-    else if (k === 'parte') { f.parte = d.parte; pintarOpciones(); enfocar(k, d[k]); return; }
+    else if (k === 'parte') { f.parte = d.parte; pintarOpciones(); enfocar(k, d[k]); asomar(); return; }
     else if (k === 'hilo') { pinta(f, f.parte, d.hilo); f.fijo[claveCol(f, f.parte)] = true; punto(f, null); }
     else return;
     if (relee && foto) { zoom.value = F().z * 100; oval.value = F().o * 100; textoGuia(); visibles().forEach(leerFoto); pintarFoto(); }
-    pintarOpciones(); mostrar(); if (k) enfocar(k, d[k], d.cual);
-  });
-  function enfocar(k, v, cual) { var x = [].filter.call(der.querySelectorAll('[data-' + k + ']'), function (e) { return e.dataset[k] === v && (cual === undefined || e.dataset.cual === cual); })[0]; if (x) x.focus({ preventScroll: true }); } // al repintar no se pierde el lugar con teclado
+    pintarOpciones(); mostrar(); if (va) enfocar('mueve', va); else if (k) enfocar(k, d[k], d.cual);
+  }
+  der.addEventListener('click', tocar); raiz.querySelector('.am-vista').addEventListener('click', tocar);
+  function asomar() { // en celular, al tocar una parte junto al muñeco, lo que se escoge sube hasta quedar debajo de él
+    var p = op.querySelector('.am-panel'); if (innerWidth > 899 || !p) return; var v = raiz.querySelector('.am-vista').offsetHeight, t = p.getBoundingClientRect().top; if (t > innerHeight - 170 || t < v) scrollBy({ top: t - v - 10, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  }
+  function enfocar(k, v, cual) { var x = [].filter.call(raiz.querySelectorAll('[data-' + k + ']'), function (e) { return e.dataset[k] === v && (cual === undefined || e.dataset.cual === cual); })[0]; if (x) x.focus({ preventScroll: true }); } // al repintar no se pierde el lugar con teclado
 
   // ---------- el muñeco: 36 lados en 4 hojas; la hoja h trae los lados h, h+4, h+8… ----------
   var N = 36, HOJAS = 4, lienzo = document.getElementById('am-lienzo'), carga = document.getElementById('am-carga'), cx = lienzo.getContext('2d');
@@ -251,7 +282,7 @@
   function escena(x, vs, l, m, regla) {
     x.clearRect(0, 0, m.w, m.h); var par = vs.length > 1, an = vs.map(function (f) { return f.tam / 20 * (per(f) ? 150 : 175); }), lejos = par ? (an[0] + an[1]) * 1.08 : 0;
     vs.forEach(function (f, i) { var c = cuadro(f, l), cxm = m.w / 2 + (par ? (i ? 1 : -1) * lejos / 2 : 0) + (par ? (an[0] - an[1]) * 0.27 : 0), pie = LISTA.piso[cuadroDe(f)] * c.width; x.drawImage(c, cxm - c.width / 2, m.piso - pie);
-      if (regla) { var al = f.tam * CM, rx = par ? (i ? m.w - 14 : 14) : 16, s = i && par ? -1 : 1; x.strokeStyle = '#C2185B'; x.fillStyle = '#C2185B'; x.lineWidth = 2; x.beginPath(); x.moveTo(rx, m.piso); x.lineTo(rx, m.piso - al); x.moveTo(rx - 6, m.piso); x.lineTo(rx + 6, m.piso); x.moveTo(rx - 6, m.piso - al); x.lineTo(rx + 6, m.piso - al); x.stroke(); x.font = '700 ' + Math.round(17 * m.h / 500) + 'px "Hanken Grotesk",system-ui,sans-serif'; x.textAlign = s > 0 ? 'left' : 'right'; x.fillText(f.tam + ' cm', rx + 10 * s, m.piso - al + 14); } });
+      if (regla) { var al = f.tam * CM, rx = par ? (i ? m.w - 14 : 14) : Math.max(90, Math.round(m.w / 2 - (per(f) ? 158 : 182) * f.tam / 20 - 8)), s = i && par ? -1 : 1; x.strokeStyle = '#C2185B'; x.fillStyle = '#C2185B'; x.lineWidth = 2; x.beginPath(); x.moveTo(rx, m.piso); x.lineTo(rx, m.piso - al); x.moveTo(rx - 6, m.piso); x.lineTo(rx + 6, m.piso); x.moveTo(rx - 6, m.piso - al); x.lineTo(rx + 6, m.piso - al); x.stroke(); x.font = '700 ' + Math.round(17 * m.h / 500) + 'px "Hanken Grotesk",system-ui,sans-serif'; x.textAlign = !par || s > 0 ? 'left' : 'right'; x.fillText(f.tam + ' cm', par ? rx + 10 * s : rx - 6, m.piso - al + (par ? 14 : -9)); } });
   }
   var CM = LISTA.px * 0.0352; // puntos de pantalla por centímetro
   function hay(h) { return [].concat.apply([], visibles().map(capas)).every(function (p) { return giros[p.k] && giros[p.k].hojas[h]; }); }
