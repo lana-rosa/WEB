@@ -9,9 +9,9 @@
   // cab: puntos de la cabeza; der: vueltas derechas antes de los cachetes; ca: [puntos antes, aumentos, puntos entre los dos]; can: vueltas derechas del cachete
   // tor: vueltas del cuerpo, de la cadera al cuello; cad: cuántas son cadera; pie/pier: zapato y pierna; br: mano, antebrazo, brazo y sus vueltas; fc/fl: vueltas de la falda corta y larga
   var T = {
-    13: { cab: 48, der: 6, ca: [17, 3, 8], can: 2, cue: 18, tor: [26, 26, 26, 26, 24, 24, 22, 22, 20, 20, 18], cad: 4, ojo: [9, 8], pie: ['4ch, 2sc,1w,1sc,1inc (8)', '1inc,1sc,3inc,1sc,2inc (14)', 14, 2, '4sc,3dec,4sc (11)'], pier: [11, 11, 13, 13, 13], br: [9, 6, 7, 4, 5], fc: 5, fl: 8, ore: 9 },
-    15: { cab: 54, der: 7, ca: [18, 4, 10], can: 2, cue: 18, tor: [30, 30, 30, 30, 28, 28, 26, 26, 24, 22, 22, 20, 18], cad: 4, ojo: [10, 9], pie: ['5ch, 3sc,1w,2sc,1inc (10)', '1inc,2sc,3inc,2sc,2inc (16)', 16, 2, '5sc,3dec,5sc (13)'], pier: [13, 13, 13, 15, 15, 15], br: [9, 7, 8, 5, 6], fc: 6, fl: 10, ore: 9 },
-    20: { cab: 72, der: 8, ca: [25, 5, 12], can: 3, cue: 24, tor: [38, 38, 38, 38, 38, 36, 36, 34, 32, 32, 30, 28, 28, 26, 24], cad: 5, ojo: [13, 12], pie: ['6ch, 4sc,1w,3sc,1inc (12)', '1inc,3sc,3inc,3sc,2inc (18)', 18, 3, '6sc,3dec,6sc (15)'], pier: [15, 15, 15, 17, 17, 17, 19, 19, 19], br: [12, 8, 9, 6, 8], fc: 8, fl: 14, ore: 12 }
+    13: { cab: 48, der: 6, ca: [18, 2, 8], can: 2, cue: 18, tor: [26, 26, 26, 26, 24, 24, 22, 22, 20, 20, 18], cad: 4, ojo: [9, 8], pie: ['4ch, 2sc,1w,1sc,1inc (8)', '1inc,1sc,3inc,1sc,2inc (14)', 14, 2, '4sc,3dec,4sc (11)'], pier: [11, 11, 13, 13, 13], br: [9, 6, 7, 4, 5], fc: 5, fl: 8, ore: 9 },
+    15: { cab: 54, der: 7, ca: [20, 2, 10], can: 2, cue: 18, tor: [30, 30, 30, 30, 28, 28, 26, 26, 24, 22, 22, 20, 18], cad: 4, ojo: [10, 9], pie: ['5ch, 3sc,1w,2sc,1inc (10)', '1inc,2sc,3inc,2sc,2inc (16)', 16, 2, '5sc,3dec,5sc (13)'], pier: [13, 13, 13, 15, 15, 15], br: [9, 7, 8, 5, 6], fc: 6, fl: 10, ore: 9 },
+    20: { cab: 72, der: 8, ca: [27, 3, 12], can: 3, cue: 24, tor: [38, 38, 38, 38, 38, 36, 36, 34, 32, 32, 30, 28, 28, 26, 24], cad: 5, ojo: [13, 12], pie: ['6ch, 4sc,1w,3sc,1inc (12)', '1inc,3sc,3inc,3sc,2inc (18)', 18, 3, '6sc,3dec,6sc (15)'], pier: [15, 15, 15, 17, 17, 17, 19, 19, 19], br: [12, 8, 9, 6, 8], fc: 8, fl: 14, ore: 12 }
   };
   // Cabellos: cada uno dice cómo se peina en el 3D (estilo) y cuántos mechones lleva a 15 cm: [cuántos, cadenetas]
   var PELOS = {
@@ -46,7 +46,7 @@
     var alto = o.cuentas ? o.alto : [13, 15, 20].sort(function (a, b) { return Math.abs(a - o.alto) - Math.abs(b - o.alto); })[0], c = o.cuentas || T[alto], grande = c.cab > 60, /* cuentas: las de otro tamaño u otro hilo (bases.js) */ g = o.gen === 'h' ? 'h' : 'm', f = c.cab / 54;
     var pelo = PELOS[g][o.pelo] ? o.pelo : o.pelo === '' ? '' : g === 'h' ? 'clasico' : 'melena', arr = ARRIBA[g][o.arriba] ? o.arriba : '', aba = ABAJO[g][o.abajo] ? o.abajo : '', H = o.hilos;
     var Z = { piel: 'zpiel', pelo: 'zpelo', arriba: 'zarriba', abajo: 'zabajo', zapatos: 'zzapatos' }, conFalda = aba === 'corta' || aba === 'falda', rep = function (n, k) { var l = []; while (k-- > 0) l.push(n + 'sc'); return l; };
-    // cabeza: tres aumentos juntos a cada lado, debajo del ojo, hacen el cachete; después se quitan con tres disminuciones
+    // cabeza: dos o tres aumentos juntos a cada lado, debajo del ojo, hacen el cachete; después se quitan con las mismas disminuciones
     var q = c.ca, sube = c.cab + 2 * q[1], cab = anillo(c.cab).concat(rep(c.cab, c.der), [q[0] + 'sc,' + q[1] + 'inc,' + q[2] + 'sc,' + q[1] + 'inc,' + q[0] + 'sc (' + sube + ')'], rep(sube, c.can), [q[0] + 'sc,' + q[1] + 'dec,' + q[2] + 'sc,' + q[1] + 'dec,' + q[0] + 'sc (' + c.cab + ')']);
     var ojo = c.cab / 6 + c.der; for (var n = c.cab - 6; n >= c.cue; n -= 6) cab.push('(' + (n / 6 - 1) + 'sc,1dec)*6 (' + n + ')');
     var tor = cuentas(c.tor), tronco = [[aba ? 'abajo' : 'piel', tor.slice(0, c.cad)], [arr ? 'arriba' : 'piel', tor.slice(c.cad)], ['piel', rep(c.cue, c.ncue || (grande ? 3 : 2))]];

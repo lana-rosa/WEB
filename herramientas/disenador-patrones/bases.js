@@ -20,7 +20,7 @@
     if (igualMacrame(m) && C.T[alto]) return C.T[alto];
     var k = escala(alto, m), af = (k.x > k.y * 1.15 ? 0.9 : 0.965) / (1 + 0.05 * max(0, k.y - 1)), x = k.x * af, y = k.y * af, c = {}, b = C.T[15]; // af: medido en el 3D, para que el muñeco armado dé el alto que se pide
     c.cab = max(36, 6 * R(9 * x)); c.cue = max(12, 6 * R(3 * x)); c.can = max(1, R(2 * y));
-    var inc = max(2, R(4 * x)), entre = par(10 * x); c.ca = [(c.cab - 2 * inc - entre) / 2, inc, entre];
+    var inc = max(2, R(2.3 * x)), entre = par(10 * x); c.ca = [(c.cab - 2 * inc - entre) / 2, inc, entre];
     c.der = max(2, R(26 * y) - (c.cab / 6 + 2 + c.can + (c.cab - c.cue) / 6)); c.ncue = max(1, R(2 * y));
     c.ojo = [OJOS.reduce(function (a, z) { var q = 10 * alto / 15; return Math.abs(z - q) < Math.abs(a - q) ? z : a; }), R(9 * x)];
     // zapato: óvalo que crece 6 puntos por vuelta; adelante se quita la punta

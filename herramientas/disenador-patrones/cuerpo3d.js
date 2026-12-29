@@ -143,7 +143,7 @@
   }
   // cachetes rellenos: el tejido se abomba alrededor de los aumentos juntos (el relleno que se empuja ahí)
   function abomba(g, c, mm) {
-    var an = g.anillos, v = Math.min(an.length - 1, c.v), i = Math.floor(v), y = an[i].y + (an[Math.min(i + 1, an.length - 1)].y - an[i].y) * (v - i), R = an[i].r, A = mm / 10 * 0.42, S = mm / 10 * 0.8;
+    var an = g.anillos, v = Math.min(an.length - 1, c.v), i = Math.floor(v), y = an[i].y + (an[Math.min(i + 1, an.length - 1)].y - an[i].y) * (v - i), R = an[i].r, A = mm / 10 * 0.1, S = mm / 10 * 0.8;
     var sale = function (p) { var s = 0; [-1, 1].forEach(function (k) { var a = k * c.t * 2 * Math.PI, d2 = Math.pow(p[0] - R * Math.sin(a), 2) + Math.pow(p[1] - y, 2) + Math.pow(p[2] - R * Math.cos(a), 2); s += A * Math.exp(-d2 / 2 / S / S); }); var l = Math.hypot(p[0], p[2]) || 1; return [p[0] * (1 + s / l), p[1], p[2] * (1 + s / l)]; };
     g.q.forEach(function (q) { q.p = q.p.map(sale); }); (g.extras || []).forEach(function (e) { if (e.p) e.p = sale(e.p); if (e.pts) e.pts = e.pts.map(sale); if (e.a) { e.a = sale(e.a); e.b = sale(e.b); } }); return g;
   }
