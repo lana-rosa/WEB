@@ -40,10 +40,10 @@ with sync_playwright() as p:
     # ficha de proyecto: varios proyectos y el calendario los ve todos
     ctx = contexto(b, 1280); pg = abrir(ctx, 'ficha-proyecto')
     T.v('ficha de proyecto: ya no hay contador de 100 vueltas', pg.locator('#vueltas-grid').count() == 0 and pg.locator('#ficha-proyecto a[href="/calculadoras-rosina.html#contador"]').count() == 1)
-    pg.fill('#ag-nombre', 'Bufanda lila'); pg.fill('#ag-para', 'Mamá'); pg.fill('#ag-fin', '15/12/2026'); pg.fill('#ag-notas', 'Punto elástico'); pg.wait_for_timeout(300)
+    pg.fill('#ag-nombre', 'Bufanda lila'); pg.click('#fs-mas'); pg.fill('#ag-para', 'Mamá'); pg.fill('#ag-fin', '15/12/2026'); pg.fill('#ag-notas', 'Punto elástico'); pg.wait_for_timeout(300)
     pg.click('#ficha-proyecto .vers-nueva'); pg.wait_for_timeout(300)
-    T.v('«Agregar otro proyecto» abre una ficha en blanco y deja la anterior en la lista', items(pg, 'ficha-proyecto') == [['Bufanda lila', False], ['Proyecto sin nombre', True]] and pg.input_value('#ag-nombre') == '', items(pg, 'ficha-proyecto'))
-    pg.fill('#ag-nombre', 'Gorro bebé'); pg.fill('#ag-fin', '20/12/2026'); pg.wait_for_timeout(300)
+    T.v('«Agregar ficha» abre una ficha en blanco y deja la anterior en la lista', items(pg, 'ficha-proyecto') == [['Bufanda lila', False], ['Proyecto sin nombre', True]] and pg.input_value('#ag-nombre') == '', items(pg, 'ficha-proyecto'))
+    pg.fill('#ag-nombre', 'Gorro bebé'); pg.click('#fs-mas'); pg.fill('#ag-fin', '20/12/2026'); pg.wait_for_timeout(300)
     T.v('la cabecera toma el nombre del proyecto', items(pg, 'ficha-proyecto')[1][0] == 'Gorro bebé', items(pg, 'ficha-proyecto'))
     ev = pg.evaluate("window.lrAgenda.eventos().filter(e => e.clave.startsWith('ficha:')).map(e => e.titulo)")
     T.v('el calendario incluye las entregas de todos los proyectos', len(ev) == 2 and any('Bufanda' in x for x in ev) and any('Gorro' in x for x in ev), ev)
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     wb = openpyxl.load_workbook(ruta)
     T.v('Excel: una hoja «Ficha de proyecto» con una fila por proyecto', 'Ficha de proyecto' in wb.sheetnames and wb['Ficha de proyecto'].max_row == 3, wb.sheetnames)
     filas = [[c.value for c in r] for r in wb['Ficha de proyecto'].iter_rows()]
-    T.v('Excel: trae el nombre y las preguntas como encabezados', filas[0][:3] == ['Nombre', 'Nombre del producto', 'Para quién'] and filas[1][0] == 'Bufanda lila', filas[0][:4])
+    T.v('Excel: trae el nombre y las preguntas como encabezados', filas[0][:2] == ['Nombre', 'Nombre del producto'] and 'Para quién' in filas[0] and len(filas[0]) == 17 and 'Mamá' in filas[1] and filas[1][0] == 'Bufanda lila', filas[0][:4])
     cap(pg, 'versiones-proyecto-1280.png')
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
     # semana
@@ -68,7 +68,7 @@ with sync_playwright() as p:
     # ferias con contacto
     ctx = contexto(b, 390); pg = abrir(ctx, 'ferias-mercados')
     T.v('ferias: tiene nombre de contacto y teléfono', pg.locator('#ag-fr-contacto').count() == 1 and pg.locator('#ag-fr-tel').count() == 1)
-    pg.fill('#ag-fr-nombre', 'Feria del Libro'); pg.fill('#ag-fr-contacto', 'Doña Marta'); pg.fill('#ag-fr-tel', '3001234567'); pg.fill('#ag-fr-fecha', '10/11/2026'); pg.wait_for_timeout(300)
+    pg.fill('#ag-fr-nombre', 'Feria del Libro'); pg.click('#fr-b-costo'); pg.fill('#ag-fr-contacto', 'Doña Marta'); pg.fill('#ag-fr-tel', '3001234567'); pg.fill('#ag-fr-fecha', '10/11/2026'); pg.wait_for_timeout(300)
     T.v('el contacto se guarda y sale en el calendario', guardado(pg).get('ag-fr-tel') == '3001234567' and 'Marta' in pg.evaluate("window.lrAgenda.eventos().filter(e => e.clave.startsWith('feria:'))[0].detalle"))
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
     # datos de antes: la ficha que ya tenían queda como primera versión

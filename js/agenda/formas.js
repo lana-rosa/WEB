@@ -34,7 +34,7 @@
       }
     },
     'ficha-proyecto': {
-      nuevo: '➕ Agregar otro proyecto', unidad: 'proyecto', vacio: 'Proyecto sin nombre',
+      nuevo: 'Agregar ficha', unidad: 'proyecto', vacio: 'Proyecto sin nombre',
       nombre: function (c) { return String(c['ag-nombre'] || '').trim() || 'Proyecto sin nombre'; },
       chips: function (c) { var x = []; if (String(c['ag-para'] || '').trim()) x.push(['Para ' + String(c['ag-para']).trim().slice(0, 20), '']); if (String(c['ag-fin'] || '').trim()) x.push([String(c['ag-fin']).trim().slice(0, 14), '']); return x; },
       inicial: function () { return {}; }, siguiente: function () { return {}; }
@@ -62,7 +62,7 @@
       inicial: function () { return {}; }, siguiente: function () { return {}; }
     },
     'ferias-mercados': {
-      nuevo: '➕ Agregar otra feria o mercado', unidad: 'feria', vacio: 'Feria sin nombre',
+      nuevo: 'Agregar feria', unidad: 'feria', vacio: 'Feria sin nombre',
       nombre: function (c) { return String(c['ag-fr-nombre'] || '').trim() || 'Feria sin nombre'; },
       chips: function (c) { return String(c['ag-fr-fecha'] || '').trim() ? [[String(c['ag-fr-fecha']).trim().slice(0, 16), '']] : []; },
       inicial: function () { return {}; }, siguiente: function () { return {}; }

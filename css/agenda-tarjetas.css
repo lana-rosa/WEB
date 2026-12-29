@@ -219,3 +219,25 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   #agenda #fin-tabla .quitar::after { content: ''; position: absolute; right: 16px; top: 50%; width: 9px; height: 9px; margin-top: -5px; border-top: 2.5px solid #C81B6D; border-right: 2.5px solid #C81B6D; transform: rotate(45deg); } #agenda #fin-tabla .quitar:focus-visible { outline: 3px solid #C81B6D; outline-offset: 1px; }
 }
 @media screen and (max-width: 640px) { #agenda .fin-panel .fin-form, #agenda .fin-extras { grid-template-columns: minmax(0, 1fr); } #agenda .fin-panel .pd-listo { width: 100%; } }
+
+/* Ficha de proyecto más corta (29-dic-2026, js/agenda/ficha-sencilla.js). Lo de «Más datos» se esconde sin quitarle el ancho (el dibujo lo necesita) y al imprimir sale todo */
+@media screen {
+  .ficha-corta:not(#x) .vers-item { padding: 0; border-color: #F5C2DB; }
+  #agenda .ficha-corta:not(#x) .vers-nueva, #agenda .ficha-corta:not(#x) .vers-nueva:hover { background: var(--rosa-boton); border-color: var(--rosa-boton); color: #fff; }
+  .ficha-corta:not(#x) .vers-item.plegada > .vers-body, .ficha-corta:not(#x) .fs-bloque:not(.con-mas) .fs-resto { height: 0; min-height: 0; margin: 0; padding: 0; overflow: hidden; visibility: hidden; }
+  .ficha-corta:not(#x) .vers-item.abierta:not(.plegada) .ficha-flecha { top: 30px; transform: rotate(135deg); } .ficha-corta:not(#x) .vers-item.plegada .ficha-flecha { transform: rotate(45deg); }
+  .ficha-corta:not(#x) .vers-item > .vers-body { padding-top: 4px; }
+  .ficha-corta:not(#x) .fs-basicos label:not(.fs-preg):not(.fp-titulo):not(.dib-subir) { display: none; }
+  .ficha-corta:not(#x) .fs-basicos .fs-preg, .ficha-corta:not(#x) .fs-basicos .fp-titulo { display: block; margin: 0 0 6px; font-size: 1rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: #45454A; }
+  .ficha-corta:not(#x) .fs-basicos { gap: 14px 22px; }
+  .ficha-corta:not(#x) .fs-basicos textarea { min-height: 50px; padding: 11px 14px; border: 1.5px solid #B98CA2; border-radius: 12px; background: #fff; font-size: 1.0625rem; font-weight: 500; }
+  .ficha-corta:not(#x) .fs-basicos textarea:focus { outline: 3px solid #C81B6D; outline-offset: 1px; }
+  .ficha-corta:not(#x) .fs-basicos .fp-barra .dib-subir { text-transform: none; }
+  .ficha-corta:not(#x) .fs-mas { margin: 12px 0 0; } .ficha-corta:not(#x) .con-mas .fs-resto { margin-top: 12px; }
+  .ficha-corta:not(#x) .pd-fin { padding-top: 16px; }
+  .ficha-corta:not(#x) .vers-borrar { display: flex; margin: 10px auto 0; border: 0; background: none; color: #B3261E; } .ficha-corta:not(#x) .vers-borrar .t-largo { display: inline; } .ficha-corta:not(#x) .vers-borrar .t-corto { display: none; }
+}
+@media screen and (min-width: 700px) { .ficha-corta:not(#x) .vers-borrar { display: inline-flex; margin: 0 0 0 12px; } }
+@media screen { .ficha-corta .solo-papel { display: none !important; } .ficha-corta .fs-bloque + .fs-bloque { margin-top: 4px; } }
+.fs-resto .fs-sub { grid-column: 1 / -1; margin: 10px 0 0; }
+@media print { .ficha-corta .fs-preg { display: none !important; } .ficha-corta .fs-resto { margin-top: 10px; } }
