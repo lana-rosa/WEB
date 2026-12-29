@@ -1669,14 +1669,17 @@ $('det-tam').addEventListener('click', e => {
   }
 });
 // ---------- muestrario de puntos (puntos.js): dibujo, diagrama y cómo se teje ----------
-const PT = window.LRPuntos; let ptGrupo = '', ptVer = null, ptDesde = 0;
+const PT = window.LRPuntos; let ptGrupo = '', ptVer = null, ptDesde = 0, ptOjo = null;
 const ptColor = () => { const c = escribiendo && porId[$('te-color').value]; return c ? c.hex : '#E74E96'; };
 const ptSegundo = () => { const h = ptColor().replace('#', ''), l = parseInt(h.slice(0, 2), 16) * 0.3 + parseInt(h.slice(2, 4), 16) * 0.59 + parseInt(h.slice(4, 6), 16) * 0.11; return l > 190 ? '#C2337F' : '#FFF4E0'; };
 function ptLista() {
   $('pt-tit').textContent = 'Puntos'; $('pt-atras').hidden = $('pt-uno').hidden = true; $('pt-todos').hidden = false; ptVer = null;
   $('pt-grupos').innerHTML = ['', ...PT.grupos].map(g => `<button type="button" class="chip min" data-pg="${esc(g)}" aria-pressed="${g === ptGrupo}">${esc(g || 'Todos')}</button>`).join('');
   $('pt-lista').innerHTML = PT.grupos.filter(g => !ptGrupo || g === ptGrupo).map(g => `<h3>${esc(g)}</h3><div class="pt-reja">${PT.lista.filter(p => p.g === g).map(p => `<button type="button" data-pt="${p.id}"><canvas aria-hidden="true"></canvas><span>${esc(p.n)}</span></button>`).join('')}</div>`).join('');
-  $('pt-lista').querySelectorAll('[data-pt]').forEach(b => PT.dibujar(b.firstChild, PT.porId(b.dataset.pt), {color: ptColor(), color2: ptSegundo()}));
+  if (ptOjo) ptOjo.disconnect(); // cada dibujo se pinta cuando está por verse: con los 102 de una vez, el celular se demora
+  const pinta = b => PT.dibujar(b.firstChild, PT.porId(b.dataset.pt), {color: ptColor(), color2: ptSegundo()}), botones = $('pt-lista').querySelectorAll('[data-pt]');
+  if (!window.IntersectionObserver) { botones.forEach(pinta); return; }
+  ptOjo = new IntersectionObserver((l, o) => l.forEach(x => { if (x.isIntersecting) { o.unobserve(x.target); pinta(x.target); } }), {root: $('dlg-puntos'), rootMargin: '400px'}); botones.forEach(b => ptOjo.observe(b));
 }
 function ptUno(id) {
   const p = PT.porId(id), l = PT.texto(p), mu = PT.muestra(p); if (!ptVer) ptDesde = $('dlg-puntos').scrollTop; ptVer = id;

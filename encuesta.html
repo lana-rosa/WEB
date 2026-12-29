@@ -38,7 +38,7 @@ button.boton { width: 100%; border: 0; background: #E01E79; color: #fff; padding
 button.boton[disabled] { opacity: .6; cursor: default; }
 #error { color: #B3123F; font-weight: 700; margin: 0 0 12px; }
 .nota { font-size: .85rem; color: #5F5F66; margin: 14px 0 0 !important; text-align: center; }
-.nota a { color: #C81B6D; }
+.nota a, #google a { color: #C81B6D; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -49,6 +49,7 @@ button.boton[disabled] { opacity: .6; cursor: default; }
     <h1 id="titulo" tabindex="-1">Un momento…</h1>
     <p id="texto">Estamos abriendo tu encuesta.</p>
   </div>
+  <p id="google" hidden>Si además quieres contar tu experiencia en Google, puedes <a href="https://g.page/r/Cae2iIji5j_XEAI/review" target="_blank" rel="noopener">dejar una reseña aquí</a>.</p>
   <form id="encuesta" novalidate hidden>
     <fieldset>
       <legend>¿Qué tan feliz estás con tu <span id="producto">pedido</span>?</legend>
@@ -168,7 +169,8 @@ button.boton[disabled] { opacity: .6; cursor: default; }
   function mostrar(e, enfocar) {
     var t = TEXTOS[e] || TEXTOS.error;
     $('titulo').textContent = t[0]; $('texto').textContent = t[1];
-    form.hidden = e !== 'lista'; $('confirmar-baja').hidden = e !== 'preguntar_baja';
+    form.hidden = e !== 'lista'; $('google').hidden = e !== 'gracias'; // igual para todas, sin mirar la nota
+    $('confirmar-baja').hidden = e !== 'preguntar_baja';
     if (enfocar) { $('titulo').focus(); window.scrollTo(0, 0); }
   }
   function pedir(accion, respuesta) {
