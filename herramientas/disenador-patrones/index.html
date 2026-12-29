@@ -1788,7 +1788,7 @@ const deVestir = (o, h) => ({gen: o.gen, pelo: o.cabello, arriba: o.arriba, abaj
 function nombrePedido(o) {
   const t = (o.tam || '') + ' cm';
   const propia = o.figura === 'persona' && LRPlantillasLR.LISTA[o.ropa], pelo = String(LRPersona.PELOS[o.cabello] || o.cabello).toLowerCase();
-  if (o.vestir) return LRCuerpo.crear(deVestir(o, () => ''), window.LREscrito).titulo;
+  if (o.vestir) return LRCuerpo.crear(deVestir(o, (k, d) => d), window.LREscrito).titulo;
   if (o.diseno) { const d = (PL.DISENOS[o.figura] || {})[o.diseno]; return `${{perro: 'Perrito', gato: 'Gatito', oso: 'Osito', conejo: 'Conejito'}[o.figura]}${d ? ', ' + d[0].toLowerCase() : ''}, ${t}`; }
   if (propia) return `${propia.t}, cabello ${pelo}, ${t}`;
   if (o.figura === 'persona') return `${{h: 'Hombre', m: 'Mujer'}[o.gen] || 'Persona'} cabello ${pelo}${o.barba === 'si' ? ' y barba' : ''} con ${LRPersona.ROPAS[o.ropa] || o.ropa} ${t}`;
