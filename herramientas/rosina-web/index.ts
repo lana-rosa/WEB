@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v106 (29-dic-2026; pedido de Jennifer; SIN PUBLICAR la página, no desplegar antes): GUIA_AGENDA: Mi emprendimiento pasa de 8 entradas a 4 («Mi dinero» y «Precios y ferias»), con pestañas.
+// v106 (29-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Mi emprendimiento pasa de 8 entradas a 4 («Mi dinero» y «Precios y ferias»), con pestañas.
 // v105 (29-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Mis proyectos pasa de 11 entradas a 5, con pestañas.
 // v104 (27-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Mi catálogo de precios más sencillo (tres casillas, «¿Cuánto debo cobrar?», reglas debajo de la lista).
 // v103 (27-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Mis agujas más sencilla (medidas arriba con su cuenta, fechas tras un botón).
