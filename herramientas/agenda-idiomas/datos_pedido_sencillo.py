@@ -87,7 +87,7 @@ FILAS = [
  ('Agregar feria', 'Add fair', 'Adicionar feira'), ('¿Cómo se llama la feria?', 'What is the fair called?', 'Como se chama a feira?'), ('¿Cuándo es?', 'When is it?', 'Quando é?'), ('¿Dónde es?', 'Where is it?', 'Onde é?'),
  ('Una lista para no olvidar nada', 'A list so you forget nothing', 'Uma lista para não esquecer nada'), ('Marcaste {a#} de {b#}', 'You ticked {a} of {b}', 'Você marcou {a} de {b}'),
  ('Costo y contacto', 'Cost and contact', 'Custo e contato'), ('Cuánto vale el puesto y a quién llamar', 'What the stall costs and who to call', 'Quanto custa a barraca e para quem ligar'),
- ('¿Cómo te fue?', 'How did it go?', 'Como foi?'), ('Para después de la feria: ventas, pedidos y qué mejorar', 'For after the fair: sales, orders and what to improve', 'Para depois da feira: vendas, encomendas e o que melhorar'),
+ ('¿Cómo te fue?', 'How did it go?', 'Como foi?'), ('Para después de la feria: ventas, pedidos y qué mejorar', 'For after the fair: sales, orders and what to improve', 'Para depois da feira: vendas, pedidos e o que melhorar'),
  # Prendas a medida más sencilla (29-dic-2026)
  ('Agregar prenda', 'Add garment', 'Adicionar peça'), ('Borrar esta prenda', 'Delete this garment', 'Apagar esta peça'), ('¿Para quién es?', 'Who is it for?', 'Para quem é?'), ('¿Qué talla usa?', 'What size do they wear?', 'Que tamanho usa?'),
  ('¿Cuántos puntos te salen en 10 cm?', 'How many stitches do you get in 10 cm?', 'Quantos pontos dão em 10 cm?'), ('¿Cuántas vueltas te salen en 10 cm?', 'How many rows do you get in 10 cm?', 'Quantas carreiras dão em 10 cm?'),
