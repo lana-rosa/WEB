@@ -28,6 +28,7 @@
       var V = vueltas(p), kc = N > 16 ? 5 : 4, y = C[kc].y + 0.05, c = C[kc], A = [{ a: c.a + 0.12, b: c.b + 0.12, y: y }]; V.forEach(function (v, i) { var m = A[i], c = en(y), q = mez(m.a / m.b, 1.12, 0.12), b = v.P / (PI * (q + 1)), a = Math.max(q * b, c.a + 0.16), d; b = Math.max(b, c.b + 0.16); d = lim((a + b - m.a - m.b) / 2, 0, v.h * 0.85); a = m.a + d * 1.0; b = m.b + d; y -= Math.sqrt(v.h * v.h - d * d) * 0.97; A.push({ a: a, b: b, y: Math.max(0.1, y) }); });
       ropa.push(A); out[p.key] = { g: malla(V, function (k, t) { var e = A[k], a = TAU * (t - 0.5); return [e.a * sn(a), e.y, e.b * cs(a)]; }, function (k) { return [0, A[k].y - 0.3, 0]; }, true) };
     });
+    var PR = nodo ? require('./prendas3d.js') : raiz.LRPrendas3D; if (PR) PR.abrigo(piezas, { C: C, N: N, nCue: nCue, en: en, ropa: ropa, out: out, U: U }); // prendas sueltas de bases.js
     // brazos: salen del hombro, justo debajo del cuello, y cuelgan pegados al cuerpo
     var vb = vueltas(br), Rb = [0.02], yb = [0], Lb = 0, kS = N - nCue - 1, S = [C[kS].a * 0.86, C[kS].y - 0.12, 0], th = 0.2; vb.forEach(function (v, i) { var r = v.P / TAU, d = r - Rb[i]; Lb += Math.sqrt(Math.max(v.h * v.h * 0.25, v.h * v.h - d * d)); Rb.push(r); yb.push(Lb); });
     var filo = C.map(function (e) { return { a: e.a, y: e.y }; }), rb = Rb[Rb.length - 1]; ropa.forEach(function (A) { filo = filo.concat(A); });
@@ -137,6 +138,7 @@
       var dos = p.cantidad === 2, g = dos ? [1.7, ST * 0.2] : [PI, ST * 0.1], c = sobre(g[0], g[1], 0.05), o = uni(resta(sobre(g[0], g[1], 1), c)), x = uni(cruz(o, [0, 0.2, 1])), z = cruz(x, o);
       out[p.key] = { par: dos, g: malla(V, function (k, t) { var a = TAU * (t - 0.5); return mas(mas(mas(c, o, (y - A[k].y) * 0.95), x, A[k].r * sn(a)), z, A[k].r * cs(a)); }, function () { return mas(c, o, y / 2); }) };
     });
+    if (PR) PR.resto(piezas, { C: C, N: N, nCue: nCue, en: en, ropa: ropa, out: out, U: U, S: S, th: th, Lb: Lb, Rb: Rb, yb: yb, cab: cab, ST: ST, Rh: Rh, top: top, estilo: est, sobre: sobre, dir: dir });
     return { piezas: out, cabezaY: cabezaY, Rh: Rh, tapa: 0.2 };
   }
   // cachetes rellenos: el tejido se abomba alrededor de los aumentos juntos (el relleno que se empuja ahí)
