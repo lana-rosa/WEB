@@ -2,7 +2,7 @@
 
 **Creado en Supabase con el sí de Jennifer (29-dic), APAGADO y sin conectar.** `recibir-foto` rechaza todo hasta poner el secreto `FOTOS_ENCENDIDO=si`; `borrar-fotos` no está programada. Las dos piden JWT (sirve la llave `anon`).
 
-Probado allí con tres fotos inventadas: autorizaciones, foto con menor sin IA, datos ocultos quitados, la caja y los visitantes no ven nada, el enlace público no abre, ensayo y borrado real. Quedan 3 registros de prueba sin foto (`AM-23CU34UF`, `AM-Z4UWQ4KQ`, `AM-8QKMYT62`), sus 10 constancias y las filas de `fotos_cliente_uso`: Supabase pide confirmación para borrarlos.
+Probado allí con tres fotos inventadas: autorizaciones, foto con menor sin IA, datos ocultos quitados, la caja y los visitantes no ven nada, el enlace público no abre, ensayo y borrado real. Los registros de prueba se borraron el 29-dic: todo quedó en cero.
 
 - `esquema.sql`: almacenamiento privado, registro de fotos, autorizaciones, plazos y permisos.
 - `nucleo.js`: reglas de recibir y borrar. `recibir-foto.ts` y `borrar-fotos.ts`: funciones de Supabase que las usan.
