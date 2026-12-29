@@ -1879,7 +1879,7 @@ window.lrI18n.add("pt", {
 "Agregado a tu lista. Escribe qué aprendiste en ese video.": "Adicionado à sua lista. Escreva o que você aprendeu nesse vídeo.",
 "¿Cómo se llama tu patrón?": "Como se chama a sua receita?",
 "¿Cómo se teje?": "Como se tece?",
-"Una vuelta por renglón. Si tiene cabeza, cuerpo u otras piezas, agrega una parte para cada una.": "Uma carreira por linha. Se tiver cabeça, corpo ou outras peças, adicione uma parte para cada uma.",
+"Una vuelta por renglón. Si tiene cabeza, cuerpo u otras piezas, agrega una parte para cada una.": "Uma volta por linha. Se tiver cabeça, corpo ou outras peças, adicione uma parte para cada uma.",
 "Agregar otra parte": "Adicionar outra parte",
 "Lana, aguja, muestra y lo demás que se necesita": "Lã, agulha, amostra e o que mais for preciso",
 "Toca las que usaste y se escriben solas": "Toque nas que você usou e elas se escrevem sozinhas",
