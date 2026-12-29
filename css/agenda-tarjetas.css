@@ -253,3 +253,16 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   .ficha-corta:not(#x) .vi-metas .linea { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; gap: 10px; } .ficha-corta:not(#x) .vi-metas .linea + .linea { margin-top: 8px; }
   .ficha-corta:not(#x) .vi-metas .linea label:not(.fs-preg):not(.fp-titulo):not(.dib-subir) { display: block; margin: 0; font-size: 1rem; font-weight: 700; color: #45454A; }
 }
+@media screen {   /* Mis logros (Mi año tejiendo): un mes por renglón */
+  .anio-corto [hidden] { display: none !important; }
+  .anio-corto:not(#x) .meses { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 8px !important; }
+  .anio-corto:not(#x) .mes:not(.abierto) { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 2px 10px; min-height: 54px; padding: 10px 14px; border: 1.5px solid #F5C2DB; border-radius: 14px; }
+  .anio-corto:not(#x) .mes strong { font-family: var(--fuente-cuerpo); font-size: 1rem; font-weight: 700; color: #45454A; }
+  .anio-corto:not(#x) .mes-vista { grid-column: 2; min-height: 0; } .anio-corto:not(#x) .mes-diario { grid-column: 2; }
+  .anio-corto:not(#x) .con-abierto .mes:not(.abierto) { display: none; }
+  .anio-corto:not(#x) .mes.abierto { padding: 0; border: 0; } .anio-corto:not(#x) .mes.abierto strong { font-size: 1.15rem; }
+  .anio-corto:not(#x) .mes.abierto textarea { min-height: 220px !important; padding: 11px 14px; border: 1.5px solid #B98CA2; border-radius: 12px; background: #fff; font-size: 1.0625rem; font-weight: 500; }
+  .anio-corto:not(#x) .mes.abierto textarea:focus { outline: 3px solid #C81B6D; outline-offset: 1px; }
+  .anio-corto .lo-preg { margin: 0 0 6px; font-weight: 700; color: #45454A; } .anio-corto .lo-listo { margin-top: 14px; } .anio-corto .lo-otros { margin-top: 16px; } .anio-corto .elegir-anio { margin-top: 12px; }
+  .anio-corto:not(.mes-abierto) :is(.lo-preg, .lo-listo), .anio-corto.mes-abierto :is(.pd-arriba, .lo-anio, .lo-otros, #ag-anio-diario) { display: none; }
+}
