@@ -25,7 +25,7 @@
     'tabla-ideas': { vacio: 'Idea nueva', agregar: '➕ Agregar una idea', titulo: ['tema'], siNo: 'nota', resumen: ['fecha'] },
     'tabla-gastos': { vacio: 'Gasto nuevo', agregar: '➕ Agregar gasto', titulo: ['detalle', 'categoria'], resumen: ['fecha', 'valor'] },
     'tabla-contactos': { vacio: 'Contacto nuevo', agregar: '➕ Agregar contacto', titulo: ['nombre'], resumen: ['telefono'], estado: 'tipo' },
-    'tabla-aprendi': { vacio: 'Punto o técnica nueva', agregar: '➕ Agregar lo que aprendí', titulo: ['tecnica'], resumen: ['fecha'], checks: [['domino', 'Ya lo domino']], cumplida: 'domino', alFinal: true, alCumplir: { cerrar: true } }
+    'tabla-aprendi': { vacio: 'Punto o técnica nueva', agregar: '➕ Agregar lo que aprendí', titulo: ['tecnica'], siNo: 'donde', resumen: ['fecha'], checks: [['domino', 'Ya lo domino']], cumplida: 'domino', alFinal: true, alCumplir: { cerrar: true } }
   };
   var estado = {};
   var autoCrece = !(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));

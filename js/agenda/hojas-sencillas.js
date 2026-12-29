@@ -6,6 +6,7 @@
    Catálogo (27-dic-2026): en orden alfabético; lo que era «Más datos» se llama «¿Cuánto debo cobrar?» y trae el cálculo de costos.js; las reglas de precio van debajo de la lista, tras un botón.
    Ideas (29-dic-2026): la más nueva primero (`reciente`, la fecha se pone sola al empezar a escribir); «Hablar para escribir» queda junto a «Agregar idea» (`junto`).
    Patrones (29-dic-2026): el cuadrito marca «Ya lo tejí»; «Patrones que diseñé» va debajo de la lista y solo sale si hay alguno (patrones-propios.js).
+   Lo que aprendí (29-dic-2026): el cuadrito marca «Ya lo domino»; lo más nuevo primero; los cursos de Academy van plegados debajo de la lista.
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -37,7 +38,9 @@
     { hoja: 'mis-ideas', tabla: 'tabla-ideas', basicos: [['nota', '¿Qué idea tienes?'], ['tema', '¿Para qué es?']], solos: ['fecha'], reciente: 'fecha', junto: '.voz-barra', abajo: ['.tip-agenda', '.promo-eco'],
       agregar: 'Agregar idea', masBoton: 'Cambiar la fecha', mas: 'La fecha se pone sola', listo: 'Idea guardada.', falta: 'Escribe tu idea.' },
     { hoja: 'coleccion-patrones', tabla: 'tabla-patrones', basicos: [['patron', '¿Cómo se llama el patrón?'], ['fuente', '¿Dónde lo encontraste?']], hecho: ['tejido', 'Ya lo tejí'], abajo: ['#patrones-propios', '.tienda-plegable', '.herr-plegable'],
-      titulo: 'Por tejer', cerrados: 'Ya tejidos', agregar: 'Agregar patrón', mas: 'Dificultad, dónde lo guardaste y si ya lo tejiste', listo: 'Patrón guardado.', falta: 'Escribe cómo se llama el patrón.' }
+      titulo: 'Por tejer', cerrados: 'Ya tejidos', agregar: 'Agregar patrón', mas: 'Dificultad, dónde lo guardaste y si ya lo tejiste', listo: 'Patrón guardado.', falta: 'Escribe cómo se llama el patrón.' },
+    { hoja: 'lo-que-aprendi', tabla: 'tabla-aprendi', basicos: [['tecnica', '¿Qué aprendiste?'], ['donde', '¿Dónde lo aprendiste?']], solos: ['fecha'], reciente: 'fecha', hecho: ['domino', 'Ya lo domino'], abajo: ['.tienda-plegable', '.herr-plegable'],
+      titulo: 'Practicando', cerrados: 'Ya los domino', agregar: 'Agregar lo que aprendí', masBoton: 'Cambiar la fecha', mas: 'La fecha se pone sola', listo: 'Guardado.', falta: 'Escribe qué aprendiste.' }
   ];
   HOJAS.forEach(montar);
 

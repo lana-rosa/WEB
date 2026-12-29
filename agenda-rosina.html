@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=3">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=34">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=35">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -910,7 +910,7 @@ main > :first-child { padding-top: 40px !important; }
 }
 </style>
 <script>try{var m=localStorage.getItem("lrAgendaModo");if(m==="oscuro"||(m!=="claro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-modo","oscuro")}catch(e){}</script>
-<link rel="stylesheet" href="/css/agenda-oscuro.css?v=51">
+<link rel="stylesheet" href="/css/agenda-oscuro.css?v=52">
 <!-- ICONOS:INICIO (generado) -->
 <link rel="icon" type="image/png" href="/img/favicon-agenda-256.png?v=8">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon-agenda.png?v=8">
@@ -2121,14 +2121,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div><h3>Lo que aprendí</h3><p>Puntos y técnicas nuevas: mira todo lo que has avanzado.</p></div>
         </header>
           <p class="herr-rosina no-imprimir"><span class="hr-t">📖 Para consultar</span><a href="/glosario-rosina.html" target="_blank" rel="noopener">Glosario ilustrado</a><a href="/recursos-rosina.html#abreviaturas" target="_blank" rel="noopener">Abreviaturas</a></p>
+        <details class="tienda-plegable no-imprimir"><summary>🎓 Agregar un curso o tutorial de Lana Rosa Academy</summary>
         <div class="elegir-tienda no-imprimir">
-          <label for="aprendi-curso">Agregar un curso o tutorial de Lana Rosa Academy</label>
+          <label for="aprendi-curso">Curso o tutorial</label>
           <div class="elegir-tienda-fila">
             <select id="aprendi-curso"><option value="">Elige un curso o tutorial…</option></select>
             <button type="button" class="boton-primario boton-chico" id="aprendi-agregar" disabled>Agregar a lo que aprendí</button>
           </div>
           <p class="ayuda-tienda" id="aprendi-ayuda" aria-live="polite"></p>
         </div>
+        </details>
         <div class="tabla-scroll" style="box-shadow:none;">
           <table class="tabla-abrev tabla-agenda" style="min-width:620px;">
             <thead><tr><th>Fecha</th><th>Punto o técnica</th><th>Dónde lo aprendí</th><th>Ya lo domino</th></tr></thead>
@@ -3073,14 +3075,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     boton.addEventListener('click', function() {
       var x = lista[sel.value]; if (!x) return;
       var t = tablas['tabla-aprendi'], fila = 0;
-      for (var r = 1; r <= t.n; r++) { if (!document.getElementById('ag-ap' + r + '-tecnica').value.trim()) { fila = r; break; } }
+      for (var r = 1; r <= t.n; r++) { if (!document.getElementById('ag-ap' + r + '-tecnica').value.trim() && !document.getElementById('ag-ap' + r + '-donde').value.trim()) { fila = r; break; } }
       if (!fila) { agregarRenglon('tabla-aprendi'); fila = t.n; }
       var h = new Date(), fecha = ('0' + h.getDate()).slice(-2) + '/' + ('0' + (h.getMonth() + 1)).slice(-2) + '/' + h.getFullYear();
       var otro = x[0].indexOf('Otro video') === 0;
       var campos = { fecha: fecha, tecnica: otro ? '' : x[0], donde: x[1] + (x[2] ? ' · ' + x[2].replace(/^https?:\/\/(www\.)?/, '') : '') };
       Object.keys(campos).forEach(function(k) { var el = document.getElementById('ag-ap' + fila + '-' + k); if (k === 'fecha' && el.value) return; el.value = campos[k]; datos[el.id] = el.value; });
       guardarDatos();
-      ayuda.textContent = '✓ Agregado en el renglón ' + fila + '.' + (otro ? ' Escribe qué video fue en «Punto o técnica».' : '');
+      ayuda.textContent = otro ? 'Agregado a tu lista. Escribe qué aprendiste en ese video.' : 'Agregado a tu lista.';
+      if (otro && window.lrFichas) { var ct = document.getElementById('ag-ap' + fila + '-tecnica'); window.lrFichas.abrirDe(ct); ct.focus(); }
       sel.value = ''; boton.disabled = true;
     });
   })();
@@ -4536,11 +4539,11 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=87" defer></script>
+<script src="/js/agenda/idioma.js?v=88" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=18" defer></script>
 <script src="/js/agenda/tour.js?v=8" defer></script>
-<script src="/js/agenda/fichas.js?v=11" defer></script>
+<script src="/js/agenda/fichas.js?v=12" defer></script>
 <script src="/js/agenda/formas.js?v=11" defer></script>
 <script src="/js/agenda/merceria.js?v=2" defer></script>
 <script src="/js/agenda/meses.js?v=1" defer></script>
@@ -4560,7 +4563,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/compras-semana.js?v=1" defer></script>
 <script src="/js/agenda/planeador.js?v=4" defer></script>
 <script src="/js/agenda/vacios.js?v=5" defer></script>
-<script src="/js/agenda/hojas-sencillas.js?v=8" defer></script>
+<script src="/js/agenda/hojas-sencillas.js?v=9" defer></script>
 <script src="/js/agenda/agujas.js?v=1" defer></script>
 <script src="/js/agenda/panel.js?v=40" defer></script>
 <script src="/js/agenda/miles.js?v=1" defer></script>
