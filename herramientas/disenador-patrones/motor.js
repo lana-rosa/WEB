@@ -10,7 +10,12 @@
     pera:     { nombre: 'Pera (cuerpo sentado)', cerrada: false, ancho2: 'Ancho del cuello (cm)' },
     cilindro: { nombre: 'Cilindro (brazo, pata, cola)', cerrada: false, ancho2: false },
     cono:     { nombre: 'Cono (hocico, cuerno)', cerrada: false, ancho2: false },
-    oreja:    { nombre: 'Oreja plana',           cerrada: false, ancho2: 'Ancho de la base (cm)' }
+    oreja:    { nombre: 'Oreja plana',           cerrada: false, ancho2: 'Ancho de la base (cm)' },
+    circulo:  { nombre: 'Círculo plano',         cerrada: false, ancho2: false },
+    media:    { nombre: 'Media esfera',          cerrada: false, ancho2: false },
+    gota:     { nombre: 'Gota',                  cerrada: true,  ancho2: false },
+    capsula:  { nombre: 'Salchicha (puntas redondas)', cerrada: true, ancho2: false },
+    lata:     { nombre: 'Tarro (tapas planas)',  cerrada: true,  ancho2: false }
   };
 
   // Perfil de la forma: radio (cm) a la altura z (cm), z de 0 (anillo) a alto.
@@ -45,6 +50,18 @@
           else W = p.ancho - (p.ancho - (p.ancho2 || p.ancho * 0.6)) * Math.sin(Math.PI * (t - 0.5));
           return W / Math.PI;
         };
+      case 'circulo': return function (z) { return R * z / H; };
+      case 'media':
+        return function (z) { var u = 1 - z / H; return R * Math.sqrt(Math.max(0, 1 - u * u)); };
+      case 'gota': // la punta primero y la bolita al final
+        var bz = Math.min(R, H * 0.45);
+        return function (z) { var t = z / (H - bz), u = (z - H + bz) / bz; return z < H - bz ? R * Math.sin(Math.PI / 2 * Math.pow(t, 1.25)) : R * Math.sqrt(Math.max(0, 1 - u * u)); };
+      case 'capsula':
+        var bc = Math.min(R, H / 2);
+        return function (z) { var u = z < bc ? 1 - z / bc : z > H - bc ? 1 - (H - z) / bc : 0; return R * Math.sqrt(Math.max(0, 1 - u * u)); };
+      case 'lata':
+        var fo = H * 0.03;
+        return function (z) { return R * Math.min(1, z / fo, (H - z) / fo); };
     }
     throw new Error('Forma desconocida: ' + p.forma);
   }

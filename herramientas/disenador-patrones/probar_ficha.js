@@ -44,11 +44,11 @@ const TR = process.env.TRAD ? fs.readFileSync(process.env.TRAD, 'utf8') : ET, TI
   if (process.env.FICHA) for (const [k, v] of Object.entries(JSON.parse(process.env.FICHA))) await p.fill('#fi-' + k, v);
   await p.waitForTimeout(900); await baja(cel ? 'traduccion-cel' : 'traduccion'); const T1 = await p.evaluate(() => Object.keys(window.__datos).filter(k => /lists\/fichas/.test(k)).length); ok(T1 === 2, 'dos fichas en la cuenta: ' + T1);
   await p.click('#tab-patron'); await p.waitForTimeout(500); await foto('patron-3d'); for (const [n, g] of [['frente', 0], ['lado', 1.2], ['atras', 3.14], ['arriba', 0, 0.9]].map(x => [x[0], x.slice(1)])) { await p.evaluate(g => window.LRFicha.vista(g[0], g[1] || 0.1), g); await p.waitForTimeout(250); await p.locator('.ver3d canvas:visible').first().screenshot({ path: `${OUT}/3d-${n}.png` }); } ok(await p.locator('.ver3d').isVisible(), '3D visible'); await p.click('#ir-casa'); await p.waitForTimeout(300); await foto('casa-final');
-  ok(antes === await p.evaluate(a => JSON.stringify(JSON.parse(a).map(([k]) => [k, window.__datos[k]])), antes), 'los otros diseños no cambian'); await p.reload(); await p.waitForTimeout(600); await p.locator('.tarj .abre').first().click(); await p.waitForSelector('.tr-pag'); ok((await p.locator('.tr-l').count()) > 5, 'al volver a entrar sigue ahí');
+  ok(antes === await p.evaluate(a => JSON.stringify(JSON.parse(a).map(([k]) => [k, window.__datos[k]])), antes), 'los otros diseños no cambian'); await p.reload(); await p.waitForTimeout(600); await p.locator('#tarjetas .tarj .abre').first().click(); await p.waitForSelector('.tr-pag'); ok((await p.locator('.tr-l').count()) > 5, 'al volver a entrar sigue ahí');
   if (cel) await p.locator('.tr-orig summary').first().click();
   await p.locator('.tr-orig').first().scrollIntoViewIfNeeded();
   if (process.env.PDF || !cel) { await p.waitForSelector('.tr-hoja img', { state: 'attached' }).catch(() => ok(false, 'se ve la hoja original')); }
   // la copia tiene su propia ficha
-  await p.click('#ir-casa'); await p.locator('.mas').first().click(); await p.click('[data-copia]'); await p.locator('.tarj .abre').first().click(); await p.waitForSelector('.tr-pag'); ok((await p.locator('.tr-l').count()) > 5, 'la copia trae la traducción');
+  await p.click('#ir-casa'); await p.locator('.mas').first().click(); await p.click('[data-copia]'); await p.locator('#tarjetas .tarj .abre').first().click(); await p.waitForSelector('.tr-pag'); ok((await p.locator('.tr-l').count()) > 5, 'la copia trae la traducción');
   console.log(cel || 'pc', mal ? mal + ' fallas' : 'Todo bien'); await b.close(); srv.close(); process.exit(mal ? 1 : 0);
 })();

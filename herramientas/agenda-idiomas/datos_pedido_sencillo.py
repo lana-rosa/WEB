@@ -66,7 +66,7 @@ FILAS = [
  ('Mis metas', 'My goals', 'Minhas metas'), ('Ficha', 'Sheet', 'Ficha'), ('Mi semana', 'My week', 'Minha semana'),
  ('Guardados', 'Saved', 'Guardadas'), ('Diseñar', 'Design', 'Criar'),
  ('Escribir', 'Write', 'Escrever'), ('Dibujar', 'Draw', 'Desenhar'),
- ('Del año', 'This year', 'Do ano'), ('Del mes', 'This month', 'Do mês'), ('Mis logros', 'Done', 'Conquistas'), ('Consultar', 'Look up', 'Consultar'),
+ ('Del año', 'This year', 'Do ano'), ('Del mes', 'This month', 'Do mês'), ('Mis logros', 'Achievements', 'Conquistas'), ('Consultar', 'Look up', 'Consultar'),
  ('Lo que estás tejiendo, su ficha y tu semana', 'What you are making, its sheet and your week', 'O que você está fazendo, a ficha e a sua semana'),
  ('Guarda, diseña y calcula prendas a medida', 'Save, design and work out made-to-measure garments', 'Guarde, crie e calcule peças sob medida'),
  ('Escríbelas o dibújalas', 'Write them or draw them', 'Escreva ou desenhe'),
@@ -74,7 +74,7 @@ FILAS = [
  ('Glosario, calculadoras y lo que aprendiste', 'Glossary, calculators and what you learned', 'Glossário, calculadoras e o que você aprendeu'),
  # Mi emprendimiento en 4 entradas (29-dic-2026)
  ('Mi dinero', 'My money', 'Meu dinheiro'), ('Precios y ferias', 'Prices and fairs', 'Preços e feiras'), ('Resumen', 'Summary', 'Resumo'), ('Presupuesto', 'Budget', 'Orçamento'),
- ('Fijos y deudas', 'Fixed and debts', 'Fixos e dívidas'), ('Mis precios', 'My prices', 'Meus preços'), ('Ferias', 'Fairs', 'Feiras'),
+ ('Fijos y deudas', 'Fixed costs and debts', 'Despesas fixas e dívidas'), ('Mis precios', 'My prices', 'Meus preços'), ('Ferias', 'Fairs', 'Feiras'),
  ('Ventas, gastos, resumen, presupuesto y deudas', 'Sales, expenses, summary, budget and debts', 'Vendas, despesas, resumo, orçamento e dívidas'),
  ('Cuánto cobras por cada producto y tus ferias', 'What you charge for each product, and your fairs', 'Quanto você cobra por produto e as suas feiras'),
  # Ficha de proyecto más corta (29-dic-2026)

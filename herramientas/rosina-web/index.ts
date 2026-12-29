@@ -2,9 +2,9 @@
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
 // v107 (29-dic-2026; pedido de Jennifer; página publicada): Ficha de proyecto más corta (lo básico primero, el resto en «Más datos»).
-// v106 (29-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Mi emprendimiento pasa de 8 entradas a 4 («Mi dinero» y «Precios y ferias»), con pestañas.
-// v105 (29-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Mis proyectos pasa de 11 entradas a 5, con pestañas.
-// v104 (27-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Mi catálogo de precios más sencillo (tres casillas, «¿Cuánto debo cobrar?», reglas debajo de la lista).
+// v106 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): GUIA_AGENDA: Mi emprendimiento pasa de 8 entradas a 4 («Mi dinero» y «Precios y ferias»), con pestañas.
+// v105 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): GUIA_AGENDA: Mis proyectos pasa de 11 entradas a 5, con pestañas.
+// v104 (27-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): GUIA_AGENDA: Mi catálogo de precios más sencillo (tres casillas, «¿Cuánto debo cobrar?», reglas debajo de la lista).
 // v103 (27-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Mis agujas más sencilla (medidas arriba con su cuenta, fechas tras un botón).
 // v102 (27-dic-2026; pedido de Jennifer; página publicada): GUIA_AGENDA: Lista de compras más sencilla (cuadrito para marcar desde la lista, «Ya comprado» plegado, tres casillas).
 // v101 (27-dic-2026; pedido de Jennifer; Desplegada el 27-dic-2026): GUIA_AGENDA: Inventario de lanas más sencillo (tres casillas, «Más datos», «Listo» y resumen debajo de la lista).
