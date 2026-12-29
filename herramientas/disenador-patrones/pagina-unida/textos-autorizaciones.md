@@ -1,6 +1,6 @@
 # Textos de Jennifer para «Tu amigurumi en 3D» (29-dic-2026)
 
-No se cambian sin su sí. En línea en la página privada desde el 29-dic-2026 con su sí. Falta que confirme si ya los aprobó la abogada. Los textos 1 a 4, 6 y 7 están tal cual en `amigurumi.js`; si cambian, sube `VERSION_PERMISO`.
+No se cambian sin su sí. En línea en la página privada desde el 29-dic-2026 con su sí. Jennifer confirmó el 29-dic-2026 que la abogada aprobó los textos que ella pegó ese día; la pregunta sobre menores y la constancia en el mensaje son nuestras y no están en esa aprobación. Los textos 1 a 4, 6 y 7 están tal cual en `amigurumi.js`; si cambian, sube `VERSION_PERMISO`.
 
 1. Tratamiento de datos personales: ventana antes de cargar la foto, casilla obligatoria y sin marcar.
 2. Procesamiento con inteligencia artificial: casilla aparte y voluntaria, APAGADA (`data-ia="si"` la muestra). La página no envía la foto a ninguna inteligencia artificial; encenderla solo cuando eso exista y Jennifer lo apruebe.
