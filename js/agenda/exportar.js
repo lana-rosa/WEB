@@ -33,14 +33,6 @@
     Object.keys(anios).sort().forEach(function (a) { (anios[a] || []).forEach(function (t, i) { if (String(t || '').trim()) filas.push([+a, ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'][i], t]); }); });
     return filas.length ? [{ nombre: 'Mi año tejiendo', columnas: ['Año', 'Mes', 'Lo que terminé'], filas: filas }] : [];
   }
-  function deVision() {
-    var filas = [];
-    document.querySelectorAll('#vision-anio [data-guardar]').forEach(function (e) {
-      var v = valorCampo(e.id); if (!v) return;
-      var l = document.querySelector('label[for="' + e.id + '"]'); filas.push([l ? l.textContent.trim() : e.id, v]);
-    });
-    return filas.length ? [{ nombre: 'Mi visión del año', columnas: ['Pregunta', 'Respuesta'], filas: filas }] : [];
-  }
   /* Finanzas del negocio (3-nov-2026): además de «Ingresos y gastos» salen presupuesto, metas, planes, gastos fijos, deudas y tarjetas. Cada hoja de Excel lleva `hoja` = el título de la hoja
      de la agenda de la que viene, para que el candado de la membresía funcione igual. Los importes van como {n, f:'peso'} y las cantidades como números simples. */
   var MES_N = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
@@ -93,7 +85,7 @@
     var bloq = {}; document.querySelectorAll('.hoja-agenda.sin-membresia header h3').forEach(function (h) { bloq[h.textContent.trim()] = true; });
     return hojas.filter(function (h) { return !bloq[h.hoja || h.nombre]; });
   }
-  function reunir() { return sinBloqueadas(tiparHojas([].concat(deListas(), deVersiones(), deAnio(), deVision(), deFinanzas(), window.lrInforme && window.lrInforme.paraExcel ? window.lrInforme.paraExcel() : [], window.lrIdeas && window.lrIdeas.paraExcel ? window.lrIdeas.paraExcel() : []))); }
+  function reunir() { return sinBloqueadas(tiparHojas([].concat(deListas(), deVersiones(), deAnio(), deFinanzas(), window.lrInforme && window.lrInforme.paraExcel ? window.lrInforme.paraExcel() : [], window.lrIdeas && window.lrIdeas.paraExcel ? window.lrIdeas.paraExcel() : []))); }
   function descargar() {
     var hojas = reunir();
     if (!hojas.length) { alert('Todavía no hay nada escrito para exportar. Llena alguna hoja de tu agenda y vuelve a intentarlo.'); return; }

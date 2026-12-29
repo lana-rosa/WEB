@@ -119,3 +119,6 @@ Prueba: `probar_agenda_prioridades_sencilla.py` y `probar_agenda_versiones.py`.
 
 **Mi visión del año más sencilla y por años (29-dic-2026, pedido de Jennifer; PUBLICADA con su sí).** Antes era una sola hoja sin fichas; ahora es otra hoja de `formas.js` (`vision-anio`, una ficha por año) y de `ficha-sencilla.js`. Las casillas (`ag-vi-…`) no cambiaron: lo escrito queda como el primer año (si no tenía año, sale «Año sin nombre»). A la vista: sueño y tres metas. Plegado: palabra y frases, planes, año. En el Excel sale una fila por año.
 Prueba: `probar_agenda_vision_sencilla.py`.
+
+**Mis logros más sencilla (29-dic-2026, pedido de Jennifer; SIN PUBLICAR, espera su sí con fotos).** Hoja `anio-tejiendo`; todo en `anio.js` (clase `anio-corto`): «Anotar un logro» abre el mes de hoy (y pasa al año de hoy con `window.lrAnioTejiendo`), un mes por renglón, años detrás de «Ver otro año». «Volver al año» y el botón del diario salían siempre aunque estuvieran `hidden`; ya no. `exportar.js`: se quitó `deVision()`, porque Mi visión del año ya sale por `formas.js` y desde #1268 el Excel traía la hoja repetida.
+Prueba: `probar_agenda_logros_sencilla.py`, `probar_agenda_conexiones.py` y `probar_agenda_nuevas.py`.

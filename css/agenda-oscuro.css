@@ -1182,6 +1182,14 @@ html[data-modo="oscuro"] .ficha-corta:not(#x) .semana .dia strong { color: #DEDB
 @media screen {
 html[data-modo="oscuro"] .ficha-corta:not(#x) .vi-metas .linea label:not(.fs-preg):not(.fp-titulo):not(.dib-subir) { color: #DEDBE0; }
 }
+@media screen {
+html[data-modo="oscuro"] .anio-corto:not(#x) .mes:not(.abierto) { border: 1.5px solid #6B3B52; }
+html[data-modo="oscuro"] .anio-corto:not(#x) .mes strong { color: #DEDBE0; }
+html[data-modo="oscuro"] .anio-corto:not(#x) .mes.abierto { border: 0; }
+html[data-modo="oscuro"] .anio-corto:not(#x) .mes.abierto textarea { background: #211D27; border: 1.5px solid #B98CA2; }
+html[data-modo="oscuro"] .anio-corto:not(#x) .mes.abierto textarea:focus { outline: 3px solid #ED97C0; }
+html[data-modo="oscuro"] .anio-corto .lo-preg { color: #DEDBE0; }
+}
 /* ---- de <style> de agenda-rosina.html ---- */
 html[data-modo="oscuro"] { --rosa-suave: #3A1B2A; --lila-suave: #151735; --lila-claro: #17193A; --blanco-hueso: #16131A; --tinta: #DEDBE0; --tinta-suave: #CAC5CD; --blanco: #211D27; }
 html[data-modo="oscuro"] body { background: var(--blanco-hueso); color: #DEDBE0; }

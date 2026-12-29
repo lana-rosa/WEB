@@ -110,7 +110,7 @@
       l.textContent = t;
     });
     var b = document.getElementById('ag-anio-diario');
-    if (b) { var pend = pendientesDiario(anio).length; b.hidden = !todas.length; b.textContent = pend ? '📔 Traer mi diario a este año (' + pend + ')' : '📔 Tu diario ya está en este año'; b.disabled = !pend; }
+    if (b) { var pend = pendientesDiario(anio).length; b.hidden = !pend; b.textContent = pend ? '📔 Traer mi diario a este año (' + pend + ')' : '📔 Tu diario ya está en este año'; b.disabled = !pend; }
   }
   function textoMes(m) { var ta = document.getElementById('ag-mes-' + m); return ta ? ta.value : ''; }
   function pendientesDiario(anio) { return entradasDiario(anio).filter(function (e) { return textoMes(e.m).indexOf(lineaDiario(e)) < 0; }); }
@@ -130,6 +130,7 @@
     b.addEventListener('click', function () { var msg = traerDiario(); mostrar(document.getElementById('anio-tejiendo'), msg); });
     cab.appendChild(b);
     var sel = document.getElementById('ag-anio-sel'); if (sel) sel.addEventListener('change', function () { setTimeout(pintarDiarioEnAnio, 120); });
+    document.addEventListener('anio-cambiado', pintarDiarioEnAnio);
   })();
 
   function revisar() {
