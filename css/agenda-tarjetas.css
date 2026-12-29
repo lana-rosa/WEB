@@ -177,8 +177,8 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::before { background: #C81B6D; } .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::after { content: ''; position: absolute; left: 23px; top: 16px; width: 8px; height: 14px; border-right: 3px solid #fff; border-bottom: 3px solid #fff; transform: rotate(45deg); }
   .hoja-sencilla:not(#x) .pd-check:focus-visible { outline: 3px solid #C81B6D; outline-offset: -3px; border-radius: 12px; }
   .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check[aria-checked="true"]) .ficha-titulo { text-decoration: line-through; color: #64646A; }
-  .hoja-sencilla:not(#x) #tabla-patrones:not(#x) .ficha-titulo { text-decoration: none !important; }   /* un patrón ya tejido se puede volver a tejer: no se tacha */
-  .hoja-sencilla:not(#x) #tabla-compras:not(#x) td.celda-check { display: none !important; }
+  .hoja-sencilla:not(#x) :is(#tabla-patrones, #tabla-aprendi):not(#x) .ficha-titulo { text-decoration: none !important; }   /* un patrón ya tejido se puede volver a tejer: no se tacha */
+  .hoja-sencilla:not(#x) :is(#tabla-compras, #tabla-aprendi):not(#x) td.celda-check { display: none !important; }
   .hoja-sencilla:not(#x) .compras-enviar a { width: 100%; justify-content: center; text-align: center; }
   .hoja-sencilla:not(#x) .hojas-pasos .paso-sig { background: none; border-color: transparent; color: #A8155A; } .hoja-sencilla:not(#x) .hojas-pasos .paso-sig small { color: #64646A; }
 }
@@ -276,5 +276,5 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 }
 @media screen {   /* Mis patrones guardados: lo que va debajo de la lista */
   #coleccion-patrones .pp-propios { margin: 20px 0 16px; border-color: #F5C2DB; } #coleccion-patrones .pp-propios[hidden], #coleccion-patrones .pp-propios .dp-ayuda { display: none; }
-  #coleccion-patrones .pp-item { background: #fff; border-color: #F5C2DB; } #coleccion-patrones .tienda-plegable { margin-top: 16px; }
+  #coleccion-patrones .pp-item { background: #fff; border-color: #F5C2DB; } :is(#coleccion-patrones, #lo-que-aprendi) .tienda-plegable { margin-top: 16px; }
 }

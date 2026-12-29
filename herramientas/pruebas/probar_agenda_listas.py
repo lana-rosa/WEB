@@ -41,9 +41,9 @@ with sync_playwright() as p:
     # lo que aprendí
     ctx = contexto(b, 390, datos={'ag-ap1-tecnica': 'Anillo mágico', 'ag-ap1-donde': 'Taller', 'ag-ap2-tecnica': 'Punto alto', 'ag-ap2-domino': True}); pg = abrir(ctx, 'lo-que-aprendi'); pg.evaluate("document.querySelectorAll('.tienda-plegable,.herr-plegable').forEach(d => d.open = true)")
     T.v('lo que aprendí: lo que ya domina queda cerrado y compacto al final', vis(pg, 'tabla-aprendi') == [[1, False], [2, False]] and pg.evaluate("document.querySelector('#tabla-aprendi tr[data-fila=\"2\"]').classList.contains('al-final')"))
-    pg.click('#tabla-aprendi tr[data-fila="1"] .ficha-cab'); pg.check('#ag-ap1-domino'); pg.wait_for_timeout(400)
-    T.v('al marcar «Ya lo domino» la ficha se minimiza sola', vis(pg, 'tabla-aprendi')[0] == [1, False], vis(pg, 'tabla-aprendi'))
-    pg.click('#tabla-aprendi tr[data-fila="2"] .ficha-cab'); pg.wait_for_timeout(200)
+    pg.click('#tabla-aprendi tr[data-fila="1"] .pd-check'); pg.wait_for_timeout(400)   # desde el 29-dic-2026 se marca en el cuadrito de la lista
+    T.v('al marcar «Ya lo domino» se guarda y la ficha sigue cerrada', pg.evaluate("document.getElementById('ag-ap1-domino').checked") and vis(pg, 'tabla-aprendi')[0] == [1, False], vis(pg, 'tabla-aprendi'))
+    pg.click('#lo-que-aprendi .pd-g2 button'); pg.wait_for_timeout(300); pg.click('#tabla-aprendi tr[data-fila="2"] .ficha-cab'); pg.wait_for_timeout(200)
     T.v('al tocar una dominada se ve toda su ficha', pg.is_visible('#ag-ap2-tecnica') and pg.is_visible('#ag-ap2-donde'))
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
     # agujas
