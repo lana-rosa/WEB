@@ -21,7 +21,8 @@ def preparar(ctx, descarga=None):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
     ctx = contexto(b, 390); preparar(ctx); pg = abrir(ctx, 'aprende-compra', 2000)
-    T.v('la hoja abre y está en el menú dentro de «Inicio»', pg.evaluate("document.querySelector('#aprende-compra').classList.contains('abierta')") and pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista a')].slice(0, 5).map(a => a.dataset.hoja)") == ['panel-agenda', 'indice-agenda', 'planeador-dia', 'portada-agenda', 'aprende-compra'])
+    T.v('la hoja abre y está en el menú dentro de «Inicio»', pg.evaluate("document.querySelector('#aprende-compra').classList.contains('abierta')") and pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista a')].slice(0, 4).map(a => a.dataset.hoja)") == ['panel-agenda', 'planeador-dia', 'portada-agenda', 'aprende-compra'])
+    pg.click('#ec-b-clase')   # desde el 30-dic-2026 cada parte se abre al tocarla
     T.v('el valor estimado inicia en $25.000 (1 hora, 1 persona)', '$25.000' in pg.inner_text('#ec-total'), pg.inner_text('#ec-total'))
     pg.fill('#ag-ec-nombre', 'Luisa'); pg.select_option('#ag-ec-tema', 'Tejer un amigurumi'); pg.select_option('#ag-ec-nivel', 'Sé lo básico'); pg.select_option('#ag-ec-personas', '2'); pg.select_option('#ag-ec-horas', '3'); pg.fill('#ag-ec-cuando', 'Sábados en la mañana'); pg.wait_for_timeout(300)
     T.v('2 personas × 3 horas = $150.000', '$150.000' in pg.inner_text('#ec-total'), pg.inner_text('#ec-total'))
@@ -32,6 +33,7 @@ with sync_playwright() as p:
     T.v('cursos virtuales: aviso «Muy pronto» con botón de WhatsApp', 'Muy pronto' in pg.inner_text('#ec-cursos') and 'wa.me/573205072801' in pg.get_attribute('[data-curso-aviso]', 'href'))
     T.v('patrones comprados: muestra los de la cuenta y solo uno descargable', 'Patrón Zorro Zoro · 20/10/2026' in pg.inner_text('#ec-comprados') and pg.locator('#ec-comprados button').count() == 1 and 'Archivo en preparación' in pg.inner_text('#ec-comprados'), pg.inner_text('#ec-comprados'))
     T.v('patrones a la venta: solo los de la categoría Patrones, con precio', 'Gatito Miel' in pg.inner_text('#ec-venta') and '$18.000' in pg.inner_text('#ec-venta') and 'Lana' not in pg.inner_text('#ec-venta').replace('Patrón', ''), pg.inner_text('#ec-venta'))
+    pg.click('#ec-b-patrones')
     with pg.expect_request('**/functions/v1/descargar-patron') as rq, pg.expect_navigation():
         pg.click('#ec-comprados button')
     T.v('descargar pide el enlace temporal de ese patrón', 'i1' in (rq.value.post_data or ''), rq.value.post_data)

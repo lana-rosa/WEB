@@ -28,7 +28,7 @@ with sync_playwright() as p:
     T.v('portada: sale el nombre escrito en «Esta agenda es de»', pg.inner_text('#portada-nombre-vista') == 'Sara' and pg.input_value('#portada-nombre') == 'Sara')
     fondos = pg.evaluate("[...document.querySelectorAll('#portada-fondos button')].map(b => b.textContent)")
     T.v('solo queda el fondo liso (Flores, Hojas y Madejas se quitaron el 31-oct-2026)', fondos == ['Liso'], fondos)
-    pg.click('#portada-fondos button:has-text("Liso")'); pg.wait_for_timeout(200)
+    pg.evaluate("document.querySelector('#portada-fondos button').click()"); pg.wait_for_timeout(200)
     T.v('con «Liso» no hay fondo de pantalla ni imagen en la portada', pg.evaluate("document.querySelector('#agenda').dataset.fondoHojas") is None and pg.evaluate("document.querySelector('.portada-fondo').style.backgroundImage") == '')
     pg.click('#portada-colores button[aria-label="Lila"]'); pg.wait_for_timeout(200)
     T.v('el color también se guarda', guardado(pg).get('ag-portada-color') == 'lila' and pg.evaluate("document.getElementById('portada-hoja').dataset.color") == 'lila')

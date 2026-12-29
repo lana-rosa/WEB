@@ -18,7 +18,7 @@ datos = {'ag-p1-cliente': 'Ana', 'ag-p1-pedido': 'Oso de 15 cm', 'ag-p1-entrega'
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
     ctx = contexto(b, 390, datos=datos); pg = abrir(ctx, 'planeador-dia', 1800)
-    T.v('el planeador es la primera hoja del grupo «Inicio»', pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista a')].slice(0, 4).map(a => a.dataset.hoja)") == ['panel-agenda', 'indice-agenda', 'planeador-dia', 'portada-agenda'])
+    T.v('el planeador es la primera hoja del grupo «Inicio»', pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista a')].slice(0, 4).map(a => a.dataset.hoja)") == ['panel-agenda', 'planeador-dia', 'portada-agenda', 'aprende-compra'])
     T.v('abre en el día de hoy', ' · hoy' in pg.inner_text('#pl-titulo') and pg.input_value('#pl-fecha') == h.isoformat(), pg.inner_text('#pl-titulo'))
     ev = pg.inner_text('#pl-eventos')
     T.v('muestra la entrega del pedido, la feria, el proyecto y el cumpleaños de hoy', all(x in ev for x in ['Entrega: Oso de 15 cm', 'Feria del Libro', 'Entrega: Bufanda', 'Cumpleaños de Luna'.replace('Luna', 'Luz')]), ev)
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     tiles = pg.inner_text('#pl-tiles')
     T.v('números del mes: 1 clienta nueva, ventas $50.000, gastos $15.000, te quedó $35.000', all(x in tiles for x in ['$50.000', '$15.000', '$35.000']) and pg.locator('.pl-tile').nth(0).inner_text().endswith('1'), tiles)
     T.v('números del mes: 1 proyecto tejido y 2 clases vistas', pg.locator('.pl-tile').nth(4).inner_text().endswith('1') and pg.locator('.pl-tile').nth(5).inner_text().endswith('2'), tiles)
-    pg.click('#pl-mes-ant'); pg.wait_for_timeout(200)
+    pg.click('.is-mas[data-completa]'); pg.click('#pl-mes-ant'); pg.wait_for_timeout(200)
     T.v('al ir al mes anterior los números cambian a ceros', '$0' in pg.inner_text('#pl-tiles') and '$50.000' not in pg.inner_text('#pl-tiles'))
     cap(pg, 'planeador-390.png')
     pg.click('#pl-eventos .pl-abrir') if pg.locator('#pl-eventos .pl-abrir').count() else None
