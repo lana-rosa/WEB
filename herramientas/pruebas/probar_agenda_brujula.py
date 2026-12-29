@@ -10,14 +10,14 @@ with sync_playwright() as p:
     pg = abrir(contexto(b, 390, 900, datos={'ag-duena': 'Sara'}, config_abierta=False), 'mi-brujula', 2200, config=False)
     T.v('es pestaña de «Mi bienestar» (29-dic-2026)', pg.locator('#diario-tejido .sub-pestana[data-hoja=mi-brujula]').count() == 1)
     T.v('la hoja muestra la rueda y las metas', pg.locator('#mi-brujula .bj-svg').count() == 1 and pg.locator('#mi-brujula .bj-area').count() == 8)
-    T.v('entra con las 4 partes plegadas (30-dic-2026)', pg.locator('.bj-abrir').count() == 4 and pg.locator('.bj-cuerpo:visible').count() == 0)
+    T.v('entra con las 4 partes plegadas (30-dic-2026)', pg.locator('#mi-brujula .bj-abrir').count() == 4 and pg.locator('#mi-brujula .bj-cuerpo:visible').count() == 0)
     pg.click('#bj-b-rueda'); T.v('al tocar una se abre', pg.locator('.bj-svg').is_visible())
     for i in range(8):
         pg.locator('.bj-area input[type=range]').nth(i).fill(str(3 + i)); pg.wait_for_timeout(120)
     g = guardado(pg)['_brujula']
     T.v('los 8 valores se guardan', len(g['rueda']) == 8 and g['rueda']['salud'] == 3 and g['rueda']['descanso'] == 10, g)
     T.v('con las 8 llenas señala el área que más cariño necesita (Salud)', 'Salud' in pg.inner_text('.bj-lectura'), pg.inner_text('.bj-lectura'))
-    pg.click('#bj-b-metas'); T.v('se abre una a la vez', pg.locator('.bj-cuerpo:visible').count() == 1 and pg.locator('#bj-c-metas').is_visible()); pg.click('.bj-nueva')
+    pg.click('#bj-b-metas'); T.v('se abre una a la vez', pg.locator('#mi-brujula .bj-cuerpo:visible').count() == 1 and pg.locator('#bj-c-metas').is_visible()); pg.click('.bj-nueva')
     T.v('la meta pide dos cosas; lo demás va en «Más datos»', pg.locator('.bj-form .bj-campo:visible').count() == 2); pg.click('.bj-form .vs-mas')
     pg.fill('#bj-q', 'Vender 20 amigurumis'); pg.fill('#bj-m', 'Pedidos entregados'); pg.fill('#bj-h', 'Publicar 3 veces'); pg.fill('#bj-f', '2020-01-01'); pg.click('.bj-form button[type=submit]'); pg.wait_for_timeout(200)
     g = guardado(pg)['_brujula']
@@ -42,7 +42,7 @@ with sync_playwright() as p:
         pg.click('button:has-text("Editar mi carta")'); pg.wait_for_timeout(200)
     T.v('la carta se puede abrir y conserva el texto', 'gracias por seguir' in pg.input_value('#bj-carta'))
     if CAP: pg.screenshot(path=os.path.join(CAP, 'brujula2-390.png'), full_page=False)
-    pg.emulate_media(media='print'); pg.wait_for_timeout(300); T.v('al imprimir salen las 4 partes', pg.locator('.bj-cuerpo:visible').count() == 4); pg.emulate_media(media='screen'); pg.wait_for_timeout(300)
+    pg.emulate_media(media='print'); pg.wait_for_timeout(300); T.v('al imprimir salen las 4 partes', pg.locator('#mi-brujula .bj-cuerpo:visible').count() == 4); pg.emulate_media(media='screen'); pg.wait_for_timeout(300)
     T.v('sin desplazamiento horizontal (390)', pg.evaluate('document.documentElement.scrollWidth <= innerWidth'))
     T.v('sin errores de JavaScript', not pg.errs, pg.errs)
     pg2 = abrir(contexto(b, 1280, 800, datos={'ag-duena': 'Sara'}, config_abierta=False), 'mi-brujula', 2200, config=False)

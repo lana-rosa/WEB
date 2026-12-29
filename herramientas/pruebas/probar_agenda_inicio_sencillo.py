@@ -1,0 +1,43 @@
+"""«Más en Inicio» más corto: Aprende y compra en renglones, Planeador y Mi tablero con lo secundario plegado (30-dic-2026, pedido de Jennifer)."""
+import datetime
+from agenda_util import *
+T = Prueba()
+h = datetime.date.today(); f = h.strftime('%d/%m/%Y')
+D = {'ag-duena': 'Sara', 'ag-p1-cliente': 'Ana', 'ag-p1-pedido': 'Osito', 'ag-p1-entrega': f, 'ag-p1-totalcompra': '80000'}
+sin_ancho = "document.documentElement.scrollWidth <= innerWidth + 1"
+with sync_playwright() as p:
+    b = p.chromium.launch(executable_path=CHROMIUM)
+    for w in (390, 1280):
+        n = '%d px: ' % w; pg = abrir(contexto(b, w, 900, datos=D, config_abierta=False), 'panel-agenda', 1500, config=False)
+        T.v(n + '«Más en Inicio» tiene cuatro botones con su explicación', pg.locator('.pn-ir strong').all_inner_texts() == ['Planeador del día', 'Mi tablero', 'Aprende y compra', 'Portada'] and pg.locator('.pn-ir small').count() == 4)
+        pg.click('.pn-ir >> nth=2'); pg.wait_for_timeout(400)
+        T.v(n + 'el botón abre Aprende y compra', pg.locator('#aprende-compra').is_visible())
+        T.v(n + 'son cinco renglones, todos cerrados', pg.locator('#aprende-compra .bj-tarjeta').count() == 5 and pg.locator('#aprende-compra .bj-cuerpo:visible').count() == 0)
+        T.v(n + 'cada renglón tiene el dibujo de la marca', pg.locator('#aprende-compra .bj-ic .ic-l').count() == 5, pg.locator('#aprende-compra .bj-ic .ic-l').count())
+        pg.click('#ec-b-clase'); pg.fill('#ag-ec-nombre', 'Luisa'); pg.click('#ec-b-youtube'); pg.wait_for_timeout(200)
+        T.v(n + 'se abre uno a la vez y se avisa a los lectores de pantalla', pg.locator('#aprende-compra .bj-cuerpo:visible').count() == 1 and pg.locator('#ec-c-youtube').is_visible() and pg.get_attribute('#ec-b-youtube', 'aria-expanded') == 'true' and pg.get_attribute('#ec-b-clase', 'aria-expanded') == 'false')
+        T.v(n + 'lo escrito en la clase sigue ahí', pg.input_value('#ag-ec-nombre') == 'Luisa' and 'Luisa' in pg.evaluate('localStorage.rosinaAgenda'))
+        pg.click('#ec-b-todo'); pg.wait_for_timeout(200); pg.click('#aprende-compra [data-promo="rosina"]', trial=True)
+        T.v(n + '«Todo Lana Rosa» muestra sus tarjetas', pg.locator('#ec-c-todo .promo-tarjeta').count() == 9)
+        pg.emulate_media(media='print'); pg.wait_for_timeout(200); T.v(n + 'al imprimir salen las cinco partes', pg.locator('#aprende-compra .bj-cuerpo:visible').count() == 5, pg.locator('#aprende-compra .bj-cuerpo:visible').count()); pg.emulate_media(media='screen')
+        pg.evaluate("window.lrIrAHoja('planeador-dia')"); pg.wait_for_timeout(400)
+        T.v(n + 'el planeador muestra lo de hoy y deja lo demás plegado', pg.locator('#pl-eventos li').count() >= 1 and pg.locator('#pl-notas').is_visible() and pg.locator('#pl-gcal').is_hidden() and pg.locator('#pl-tiles').is_hidden())
+        T.v(n + '«Hoy» y «Por prioridad» no salen si no hacen falta', pg.locator('#pl-hoy').is_hidden() and pg.locator('.pl-vistas').is_hidden())
+        pg.fill('#pl-tarea', 'Comprar lana'); pg.press('#pl-tarea', 'Enter'); pg.wait_for_timeout(300); T.v(n + 'con una tarea sale «Por prioridad»', pg.locator('.pl-vistas').is_visible())
+        pg.click('#pl-ver-matriz'); pg.wait_for_timeout(300); T.v(n + 'y por prioridad se puede volver a la lista', pg.locator('#pl-ver-lista').is_visible()); pg.click('#pl-ver-lista')
+        pg.click('#pl-sig'); pg.wait_for_timeout(300); T.v(n + 'en otro día sale «Hoy» y regresa', pg.locator('#pl-hoy').is_visible()); pg.click('#pl-hoy'); pg.wait_for_timeout(300); T.v(n + 'de vuelta en hoy se esconde', pg.locator('#pl-hoy').is_hidden() and pg.input_value('#pl-fecha') == h.isoformat())
+        pg.click('#planeador-dia .is-mas >> nth=0'); pg.click('#planeador-dia .is-mas >> nth=1'); T.v(n + 'los botones abren Google Calendar y los números', pg.locator('#pl-gcal').is_visible() and pg.locator('#pl-tiles').is_visible())
+        T.v(n + 'sin desplazamiento horizontal en el planeador', pg.evaluate(sin_ancho))
+        pg.evaluate("window.lrIrAHoja('tablero-agenda')"); pg.wait_for_timeout(500)
+        T.v(n + 'el tablero muestra la lectura y pliega los números', pg.locator('#tab-lectura').is_visible() and pg.locator('#tab-grupos').is_hidden())
+        pg.click('#tablero-agenda .is-mas'); T.v(n + '«Ver todos mis números» los muestra', pg.locator('#tab-grupos .tab-grupo').first.is_visible())
+        pg.click('#tab-mes-ant'); pg.wait_for_timeout(300); T.v(n + 'al cambiar de mes siguen abiertos', pg.locator('#tab-grupos').is_visible())
+        T.v(n + 'sin desplazamiento horizontal ni errores', pg.evaluate(sin_ancho) and not pg.errs, pg.errs)
+    pg = abrir(contexto(b, 390, 900, datos={}, config_abierta=False), 'tablero-agenda', 1500, config=False)
+    T.v('sin datos, el tablero no ofrece números', pg.locator('#tablero-agenda .is-mas').is_hidden() or pg.locator('#tab-grupos .tab-grupo').count() > 0)
+    pg.evaluate("window.lrPromos.ir('aprende-compra'); window.lrInicio.abrir('patrones')"); pg.wait_for_timeout(500); T.v('un enlace de promoción abre su parte', pg.locator('#ec-c-patrones').is_visible())
+    pg.evaluate("window.lrIrAHoja('portada-agenda')"); pg.wait_for_timeout(300); T.v('la portada no pregunta el fondo si solo hay uno, y sí el color', pg.locator('#portada-fondos').is_hidden() and pg.locator('#portada-colores button').count() == 5)
+    pg = abrir(contexto(b, 390, 900, datos=D, config_abierta=False), 'planeador-dia', 1500, config=False); pg.evaluate("document.documentElement.classList.add('agenda-gratis')")
+    T.v('en la versión gratis no sale el botón de los números del mes', pg.locator('#planeador-dia .is-mas:visible').count() == 1)
+    b.close()
+T.fin()
