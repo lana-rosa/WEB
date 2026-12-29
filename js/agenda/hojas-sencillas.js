@@ -4,6 +4,7 @@
    Compras (27-dic-2026): cada renglón lleva un cuadrito para marcar «Comprado» sin abrirlo; lo recién marcado se queda en su sitio, tachado, y pasa a «Ya comprado» al volver a la hoja.
    Agujas (27-dic-2026): por medida; las medidas que se tocan y el botón para anotar fechas están en agujas.js.
    Catálogo (27-dic-2026): en orden alfabético; lo que era «Más datos» se llama «¿Cuánto debo cobrar?» y trae el cálculo de costos.js; las reglas de precio van debajo de la lista, tras un botón.
+   Ideas (29-dic-2026): la más nueva primero (`reciente`, la fecha se pone sola al empezar a escribir); «Hablar para escribir» queda junto a «Agregar idea» (`junto`).
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -30,7 +31,10 @@
       agregar: 'Agregar aguja', listo: 'Aguja guardada.', falta: 'Escoge la medida o el material.' },
     /* masBoton: otro nombre para el botón «Más datos» */
     { hoja: 'catalogo-precios', tabla: 'tabla-catalogo', basicos: [['producto', '¿Qué vendes?'], ['tamano', '¿De qué tamaño?'], ['precio', '¿Cuánto cobras?']], num: ['precio'], abajo: ['.ct-caja', '.herr-plegable'],
-      agregar: 'Agregar producto', masBoton: '¿Cuánto debo cobrar?', mas: 'Anota horas, materiales y empaque, y la agenda te lo calcula', listo: 'Producto guardado.', falta: 'Escribe qué vendes.' }
+      agregar: 'Agregar producto', masBoton: '¿Cuánto debo cobrar?', mas: 'Anota horas, materiales y empaque, y la agenda te lo calcula', listo: 'Producto guardado.', falta: 'Escribe qué vendes.' },
+    /* reciente: casilla de fecha que da el orden, de la más nueva a la más vieja; junto: lo que acompaña a «Agregar» arriba */
+    { hoja: 'mis-ideas', tabla: 'tabla-ideas', basicos: [['nota', '¿Qué idea tienes?'], ['tema', '¿Para qué es?']], solos: ['fecha'], reciente: 'fecha', junto: '.voz-barra', abajo: ['.tip-agenda', '.promo-eco'],
+      agregar: 'Agregar idea', masBoton: 'Cambiar la fecha', mas: 'La fecha se pone sola', listo: 'Idea guardada.', falta: 'Escribe tu idea.' }
   ];
   HOJAS.forEach(montar);
 
@@ -80,6 +84,7 @@
   var tabla = cuerpo.closest('.tabla-scroll'), arriba = el('div', 'pd-arriba no-imprimir'), agregar = boton('boton-primario pd-agregar', C.agregar), aviso = el('p', 'pd-aviso');
   aviso.setAttribute('role', 'status'); arriba.appendChild(agregar); arriba.appendChild(aviso);
   tabla.insertAdjacentElement('beforebegin', arriba);
+  if (C.junto && hoja.querySelector(C.junto)) arriba.insertBefore(hoja.querySelector(C.junto), aviso);
   agregar.addEventListener('click', function () {
     aviso.textContent = ''; filas().forEach(function (t) { var r = +t.dataset.fila; if (!t.hidden && vacia(r)) limpiarSolos(r); });
     F.agregar(TABLA);
@@ -92,7 +97,7 @@
   porEntregar.parentNode.style.order = 2; cerrados.parentNode.style.order = 5000;
   bc.addEventListener('click', function () { bc.setAttribute('aria-expanded', cuerpo.classList.toggle('ver-cerrados') ? 'true' : 'false'); });
 
-  function dia(r) { var f = C.fecha && N.leerFecha(val(r, C.fecha)); return f ? f.a * 10000 + f.m * 100 + f.d : 0; }
+  function dia(r) { var c = C.fecha || C.reciente, f = c && N.leerFecha(val(r, c)); return f ? f.a * 10000 + f.m * 100 + f.d : 0; }
   function num1(r) { return parseFloat(val(r, BASICOS[0][0]).replace(',', '.')) || 999; }
   function ordenar() {
     var trs = filas(), abierta = false, pend = [], cerr = [], nPend = 0;
@@ -108,7 +113,7 @@
     pend.concat(cerr).forEach(function (x) { x.tr.classList.toggle('pd-cerrado', cerr.indexOf(x) >= 0); });
     /* Con una ficha abierta nada cambia de sitio: se acomoda al cerrarla */
     if (!abierta || trs.some(function (t) { return !t.hidden && !t.style.order; })) {
-      pend.sort(function (a, b) { return C.numero ? (num1(a.r) - num1(b.r)) || a.r - b.r : C.fecha ? (a.d || 99999999) - (b.d || 99999999) || a.r - b.r : val(a.r, BASICOS[0][0]).localeCompare(val(b.r, BASICOS[0][0]), 'es', { sensitivity: 'base' }) || val(a.r, BASICOS[1][0]).localeCompare(val(b.r, BASICOS[1][0]), 'es', { sensitivity: 'base' }) || a.r - b.r; });
+      pend.sort(function (a, b) { return C.reciente ? b.d - a.d || b.r - a.r : C.numero ? (num1(a.r) - num1(b.r)) || a.r - b.r : C.fecha ? (a.d || 99999999) - (b.d || 99999999) || a.r - b.r : val(a.r, BASICOS[0][0]).localeCompare(val(b.r, BASICOS[0][0]), 'es', { sensitivity: 'base' }) || val(a.r, BASICOS[1][0]).localeCompare(val(b.r, BASICOS[1][0]), 'es', { sensitivity: 'base' }) || a.r - b.r; });
       cerr.sort(function (a, b) { return b.d - a.d || b.r - a.r; });
       pend.forEach(function (x, i) { x.tr.style.order = 3 + i; }); cerr.forEach(function (x, i) { x.tr.style.order = 5001 + i; });
     }
@@ -131,6 +136,14 @@
     var visible = tr.offsetParent !== null; (visible ? tr.querySelector('.ficha-cab') : agregar).focus({ preventScroll: true });
     (visible ? tr : arriba).scrollIntoView({ block: 'center' });
   });
+  if (C.reciente) {   // la ficha que ya está abierta al entrar no trae fecha: se le pone la de hoy al empezar a escribir (a una idea vieja sin fecha no se le inventa)
+    var nueva = 0, filaDe = function (e) { var t = e.target.closest('tr.ficha'); return t ? +t.dataset.fila : 0; };
+    cuerpo.addEventListener('focusin', function (e) { var r = filaDe(e); nueva = r && vacia(r) ? r : 0; });
+    cuerpo.addEventListener('input', function (e) {
+      var r = filaDe(e), f = r && document.getElementById(P.prefijo + r + '-' + C.reciente), h = new Date(); if (!f || r !== nueva || f === e.target) return;
+      nueva = 0; if (!f.value) { f.value = ('0' + h.getDate()).slice(-2) + '/' + ('0' + (h.getMonth() + 1)).slice(-2) + '/' + h.getFullYear(); f.dispatchEvent(new Event('input', { bubbles: true })); }
+    });
+  }
   if (C.marca) cuerpo.addEventListener('change', function (e) {
     var tr = e.target.closest('tr.ficha'), r = tr && +tr.dataset.fila; if (!tr || e.target.id !== P.prefijo + r + '-estado') return;
     var ck = document.getElementById(P.prefijo + r + '-' + C.marca[1]), si = e.target.value === C.marca[0];

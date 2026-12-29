@@ -74,7 +74,7 @@
       var prox = pr.map(function (p) { return { p: p, d: dif(p.fecha) }; }).filter(function (x) { return x.d !== null && x.d >= 0 && x.p.estado !== 'Terminado'; }).sort(function (a, b) { return a.d - b.d; })[0];
       if (prox) { var f = el('p', 'gr-resumen', 'Tu próxima fecha: '); var n = el('span', '', prox.p.proyecto); n.setAttribute('data-no-traducir', ''); f.appendChild(n); f.appendChild(document.createTextNode(prox.d === 0 ? ' · hoy' : ' · en ' + prox.d + (prox.d === 1 ? ' día' : ' días'))); k.appendChild(f); } }
     c.appendChild(k);
-    var id = filas('tabla-ideas', ['tema']).length, pt = filas('tabla-patrones', ['patron', 'tejido']).filter(function (p) { return p.patron; }), ap = filas('tabla-aprendi', ['tecnica', 'domino']).filter(function (p) { return p.tecnica; });
+    var id = filas('tabla-ideas', ['tema', 'nota']).length, pt = filas('tabla-patrones', ['patron', 'tejido']).filter(function (p) { return p.patron; }), ap = filas('tabla-aprendi', ['tecnica', 'domino']).filter(function (p) { return p.tecnica; });
     var k2 = tarjeta('Tu creatividad en números');
     k2.appendChild(kpis([['Ideas guardadas', id], ['Patrones', pt.length, pt.filter(function (p) { return p.tejido; }).length + ' ya tejidos'], ['Técnicas aprendidas', ap.length, ap.filter(function (p) { return p.domino; }).length + ' ya dominadas']]));
     c.appendChild(k2);
