@@ -116,3 +116,6 @@ Prueba: `probar_agenda_semana_sencilla.py`, `probar_agenda_versiones.py` y `prob
 
 **Prioridades del mes más sencilla (29-dic-2026, pedido de Jennifer; PUBLICADA con su sí).** Misma base (`ficha-sencilla.js`, `SOLA` = `ag-pm-mes`). A la vista: tres prioridades y meta de ventas. Plegado: planes, cómo te fue y mes. En `formas.js`: último mes de primero, «Agregar mes» nunca propone un mes que ya pasó, y el renglón dice «Lograste N de M».
 Prueba: `probar_agenda_prioridades_sencilla.py` y `probar_agenda_versiones.py`.
+
+**Mi visión del año más sencilla y por años (29-dic-2026, pedido de Jennifer; SIN PUBLICAR, espera su sí con fotos).** Antes era una sola hoja sin fichas; ahora es otra hoja de `formas.js` (`vision-anio`, una ficha por año) y de `ficha-sencilla.js`. Las casillas (`ag-vi-…`) no cambiaron: lo escrito queda como el primer año (si no tenía año, sale «Año sin nombre»). A la vista: sueño y tres metas. Plegado: palabra y frases, planes, año. En el Excel sale una fila por año.
+Prueba: `probar_agenda_vision_sencilla.py`.

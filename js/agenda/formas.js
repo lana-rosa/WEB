@@ -1,6 +1,6 @@
 /* Agenda para tejedoras: hojas de una sola ficha (27-oct-2026).
    1) Cada casilla de texto es un renglón que se puede ampliar (textarea que crece).
-   2) Algunas hojas (prioridades del mes, ficha de proyecto, mi semana tejiendo y ferias y mercados) guardan cada mes, proyecto, semana
+   2) Algunas hojas (mi visión del año, prioridades del mes, ficha de proyecto, mi semana tejiendo y ferias y mercados) guardan cada mes, proyecto, semana
       o feria como una ficha con su nombre, en una lista desplegable, y permiten agregar la siguiente.
    Los datos de la ficha que se está viendo siguen en los nombres de siempre (ag-nombre, ag-pm-mes…); las demás se guardan en datos._ver. */
 (function () {
@@ -23,6 +23,14 @@
 
   /* qué hoja tiene versiones, cómo se llama cada una, qué se ve a la derecha y cómo se propone la siguiente */
   var HOJAS = {
+    /* cada año aparte (29-dic-2026): antes la hoja guardaba uno solo y en enero había que borrarlo */
+    'vision-anio': {
+      nuevo: 'Agregar año', unidad: 'año', vacio: 'Año sin nombre', recientes: true,
+      nombre: function (c) { return String(c['ag-vi-anio'] || '').trim() || 'Año sin nombre'; },
+      chips: function (c) { var t = String(c['ag-vi-palabra'] || c['ag-vi-meta1'] || '').replace(/\s+/g, ' ').trim(); return t ? [[t.length > 60 ? t.slice(0, 60).replace(/\s+\S*$/, '') + '…' : t, '']] : []; },
+      inicial: function () { return { 'ag-vi-anio': String(new Date().getFullYear()) }; },
+      siguiente: function (c) { var h = new Date().getFullYear(), m = (String(c['ag-vi-anio'] || '').match(/20\d\d/) || [])[0]; return { 'ag-vi-anio': String(m ? Math.max(+m + 1, h) : h + 1) }; }
+    },
     'prioridades-mes': {
       nuevo: 'Agregar mes', unidad: 'mes', recientes: true, vacio: 'Mes sin nombre',
       nombre: function (c) { return String(c['ag-pm-mes'] || '').trim() || 'Mes sin nombre'; },

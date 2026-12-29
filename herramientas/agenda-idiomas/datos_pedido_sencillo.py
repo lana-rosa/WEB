@@ -102,4 +102,8 @@ FILAS = [
  ('Agregar mes', 'Add month', 'Adicionar mês'), ('¿Qué es lo más importante este mes?', 'What matters most this month?', 'O que é mais importante este mês?'), ('¿Cuánto quieres vender?', 'How much do you want to sell?', 'Quanto você quer vender?'),
  ('Planes del mes', 'Plans for the month', 'Planos do mês'), ('Proyectos, lo que quieres terminar, hábito y frase', 'Projects, what you want to finish, habit and phrase', 'Projetos, o que quer terminar, hábito e frase'),
  ('Para el final del mes', 'For the end of the month', 'Para o fim do mês'), ('Cambiar el mes', 'Change the month', 'Mudar o mês'), ('El mes se pone solo', 'The month is filled in for you', 'O mês é preenchido sozinho'),
+ # Mi visión del año más sencilla (29-dic-2026)
+ ('Agregar año', 'Add year', 'Adicionar ano'), ('Borrar este año', 'Delete this year', 'Apagar este ano'), ('¿Cuál es tu gran sueño para este año?', 'What is your big dream for this year?', 'Qual é o seu grande sonho para este ano?'), ('¿Cuáles son tus 3 metas grandes?', 'What are your 3 big goals?', 'Quais são suas 3 grandes metas?'),
+ ('Mi palabra y mis frases', 'My word and my phrases', 'Minha palavra e minhas frases'), ('Para leerlas cuando lo necesites', 'To read whenever you need them', 'Para ler quando precisar'), ('Planes del año', 'Plans for the year', 'Planos do ano'),
+ ('Lo que quieres tejer, aprender, cuidar y soltar', 'What you want to crochet, learn, look after and let go of', 'O que você quer crochetar, aprender, cuidar e soltar'), ('Cambiar el año', 'Change the year', 'Mudar o ano'), ('El año se pone solo', 'The year is filled in for you', 'O ano é preenchido sozinho'),
 ]
