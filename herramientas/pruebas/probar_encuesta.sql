@@ -23,6 +23,7 @@ grant usage on schema public to anon, authenticated;
 \ir ../cuentas-clientes/migracion-54-correo-encuesta-sencillo.sql
 \ir ../cuentas-clientes/migracion-55-correo-encuesta-sin-google.sql
 \ir ../cuentas-clientes/migracion-56-correo-encuesta-con-google.sql
+\ir ../cuentas-clientes/migracion-57-correo-encuesta-rosado.sql
 
 create function ped(p_correo text, p_dias numeric, p_tipo text default 'recogida', p_desc text default 'Osito', p_estado text default 'entregado', p_crm uuid default null) returns uuid language plpgsql as $$
 declare t uuid; p uuid; begin
@@ -57,7 +58,7 @@ do $$ declare w uuid; a uuid; b uuid; cod text; r jsonb; crm uuid := gen_random_
   r := fn_enviar_encuestas(true); perform ok((r->>'enviadas')::int=6 and (select count(*) from net.cola)=6,'encendida: 6 correos');
   perform ok((select count(*) from net.cola where body->'to'->>0='dos@x.co')=1,'máximo una al mes por persona');
   perform ok((select body->>'html' from net.cola where body->'to'->>0='web@x.co') ilike '%&lt;b>luz%','el nombre no mete código en el correo');
-  perform ok((select body->>'subject' from net.cola where body->'to'->>0='web@x.co')='Tu pedido LRW-1: ¿cómo te fue?' and (select body->>'subject' from net.cola where body->'to'->>0='cinco@x.co')='Tu pedido PED-1: ¿cómo te fue?','el asunto lleva el número del pedido');
+  perform ok((select bool_and(body->>'subject' like '💗 ¿Cómo te fue con tu %?' and body->>'html' not like '%g.page%') from net.cola),'asunto con el producto y correo sin Google');
   r := fn_enviar_encuestas(true); perform ok((r->>'enviadas')::int=0,'repetir no reenvía');
   select codigo into cod from crm_encuestas where correo='cinco@x.co';
   perform ok(encuesta_posventa('abc')->>'estado'='no_existe' and encuesta_posventa(repeat('0',48))->>'estado'='no_existe' and encuesta_posventa(null)->>'estado'='no_existe','código inventado no entra');

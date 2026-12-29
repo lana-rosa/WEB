@@ -39,6 +39,7 @@ button.boton[disabled] { opacity: .6; cursor: default; }
 #error { color: #B3123F; font-weight: 700; margin: 0 0 12px; }
 .nota { font-size: .85rem; color: #5F5F66; margin: 14px 0 0 !important; text-align: center; }
 .nota a { color: #C81B6D; }
+a.boton { display: block; box-sizing: border-box; background: #E01E79; color: #fff; padding: 14px 26px; border-radius: 999px; font-weight: 700; text-decoration: none; }
 [hidden] { display: none !important; }
 </style>
 </head>
@@ -48,6 +49,10 @@ button.boton[disabled] { opacity: .6; cursor: default; }
   <div role="status" aria-live="polite">
     <h1 id="titulo" tabindex="-1">Un momento…</h1>
     <p id="texto">Estamos abriendo tu encuesta.</p>
+  </div>
+  <div id="resena" hidden>
+    <p>¿Nos ayudas contando tu experiencia en Google?</p>
+    <a class="boton" href="https://g.page/r/Cae2iIji5j_XEAI/review" target="_blank" rel="noopener noreferrer">Dejar mi reseña en Google</a>
   </div>
   <form id="encuesta" novalidate hidden>
     <fieldset>
@@ -193,7 +198,7 @@ button.boton[disabled] { opacity: .6; cursor: default; }
     var falta = ['felicidad', 'atencion', 'a_tiempo'].filter(function (k) { return !r[k]; })[0];
     if (falta) { fallo('Te falta responder una pregunta.'); form.querySelector('[name=' + falta + ']').focus(); return; }
     var b = form.querySelector('button'); b.disabled = true; $('error').hidden = true;
-    pedir('responder', r).then(function (x) { if (x.estado === 'incompleta') { b.disabled = false; return fallo('Revisa tus respuestas e inténtalo otra vez.'); } mostrar(x.estado, true); })
+    pedir('responder', r).then(function (x) { if (x.estado === 'incompleta') { b.disabled = false; return fallo('Revisa tus respuestas e inténtalo otra vez.'); } mostrar(x.estado, true); $('resena').hidden = !(x.estado === 'gracias' && r.felicidad === '5'); })
       .catch(function () { b.disabled = false; fallo('No pudimos enviar tus respuestas. Revisa tu internet e inténtalo otra vez.'); });
   });
 })();
