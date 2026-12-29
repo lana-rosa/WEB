@@ -1,4 +1,4 @@
--- Migración 54 · Correo de la encuesta como carta sencilla (E36), para que Gmail no lo mande a Promociones. SIN APLICAR: espera el sí de Jennifer.
+-- Migración 54 · Correo de la encuesta como carta sencilla (E36), para que Gmail no lo mande a Promociones. APLICADA el 28-dic-2026 con el sí de Jennifer.
 -- Las dos pruebas (27 y 28-dic) cayeron en Promociones con SPF, DKIM y DMARC aprobados; el recibo, del mismo remitente, cae en Notificaciones.
 -- Cambia solo el texto, el diseño y el asunto (con el número del pedido, sin emoji ni botón). No cambia a quién ni cuándo se envía.
 
