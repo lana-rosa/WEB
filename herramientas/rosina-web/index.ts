@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v117 (29-dic-2026; pedido de Jennifer; SIN PUBLICAR la página, no desplegar antes): Diseña tu patrón más sencilla (sin los siete pasos; nombre y vueltas a la vista, lo demás en botones).
+// v117 (29-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Diseña tu patrón más sencilla (sin los siete pasos; nombre y vueltas a la vista, lo demás en botones).
 // v116 (29-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Lo que aprendí más sencilla (dos preguntas, cuadrito «Ya lo domino», cursos de Academy plegados debajo).
 // v115 (29-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Mis patrones guardados más sencilla (dos preguntas, cuadrito «Ya lo tejí», «Ya tejidos» plegados).
 // v114 (29-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): Mis ideas más sencilla (dos preguntas, la más nueva primero, «Hablar para escribir» junto a «Agregar idea»).
