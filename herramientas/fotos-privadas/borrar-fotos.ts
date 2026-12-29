@@ -1,4 +1,4 @@
-// BORRADOR, no desplegada. Una vez al día (pg_cron). {"dry":true} solo cuenta. Sin datos de entrada: solo borra lo que ya venció.
+// Una vez al día (pg_cron, todavía sin programar). {"dry":true} solo cuenta. Sin datos de entrada: solo borra lo que ya venció.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { borrar } from './nucleo.js';
 Deno.serve(async (req: Request) => {
