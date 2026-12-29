@@ -372,6 +372,7 @@ main.grid{gap:0;padding:0;max-width:none}
       </div>
       <div class="controles" id="acomodar" hidden>
         <label for="postura" style="flex:1 1 100%" id="lab-postura">¿Cómo se ve el muñeco?<select id="postura"><option value="">Sentado o parado</option><option value="lado">Acostado de lado</option></select></label>
+        <button type="button" id="aj-dedo" style="flex:1 1 100%">Mover las piezas con el dedo</button>
         <label for="aj-pieza" style="flex:1 1 100%">Acomodar una pieza<select id="aj-pieza"></select></label>
         <button type="button" class="sec min" data-aj="y" data-paso="0.3">Subir</button>
         <button type="button" class="sec min" data-aj="y" data-paso="-0.3">Bajar</button>
@@ -677,6 +678,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="tamano.js"></script>
 <script src="hilo3d.js"></script>
 <script src="vista3d.js"></script>
+<script src="mover.js"></script>
 <script src="plantilla.js"></script>
 <script src="canva-texto.js"></script>
 <script src="traductor.js"></script>
@@ -1186,7 +1188,7 @@ function anotar() { // pasa el diseño abierto a la biblioteca
 }
 function miniatura(otraVez) {
   const v = BIB[E.disenoId]; if (!v || v.borrado || document.body.classList.contains('casa') && !otraVez) return;
-  if (peli || (modo === 'pieza' && v.miniV && E.piezas.length > 1 && !v.miniPieza)) return; // la del muñeco armado vale más que la de una pieza
+  if (mover.prendido() || peli || (modo === 'pieza' && v.miniV && E.piezas.length > 1 && !v.miniPieza)) return; // la del muñeco armado vale más que la de una pieza
   const c = $('lienzo').parentNode.querySelector('canvas.lienzo:not([hidden])'); if (!c || !c.width || !c.clientWidth) return;
   const L = 300, o = document.createElement('canvas'), k = Math.min(c.width, c.height); o.width = o.height = L;
   o.getContext('2d').drawImage(c, (c.width - k) / 2, (c.height - k) / 2, k, k, 0, 0, L, L);
@@ -1219,6 +1221,7 @@ function casa() {
   if (juego) juego.lista();
 }
 function irCasa() {
+  dejarDeMover();
   if (escribiendo) { const antes = JSON.stringify(E.escritas); cerrarEscribir(); if (antes !== JSON.stringify(E.escritas)) pintar(); }
   pararPeli(); if (E.disenoId && BIB[E.disenoId]) { clearTimeout(tMini); if (peli) ver3d(); miniatura(true); }
   visor.girar(false); $('girar').textContent = 'Girar solo'; document.body.classList.add('casa'); casa(); window.scrollTo(0, 0); if (juego) juego.casa();
@@ -1273,7 +1276,7 @@ const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), 
 function listaVer(sola) { // sola: solo esa pieza, sin tocar lo que se está viendo
   const modo = sola ? 'pieza' : modoVer();
   return (sola ? [sola] : modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
-    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, cantidad: it.cantidad, escrita: !!it.escrita, w: it.res.anchoPunto, h: it.res.altoVuelta, altos: it.res.vueltas.map(v => v.alto || 1), marcas: it.res.vueltas.map(M.marcas), ovalo: it.res.resumen.ovalo || 0, ...(p => ({cose: p.cose, inicio: p.inicio, mechones: p.mechones || '', cara: p.cara, bordado: p.bordado || '', bordadoColor: p.bordadoColor, puas: p.bordado === 'puas', filasPlanas: !!it.res.resumen.filas}))(!enPlantilla() && E.piezas.find(x => x.id === it.key) || {}), postura: modo !== 'pieza' && !enPlantilla() && E.postura === 'lado' ? 'lado' : '', papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles, it.escrita ? (/^(hojas|orejas|petalos|corona|boton|caparazon|media-bola)/.test(it.papel || '') || it.suelta ? 'suelta' : 'relleno') : false)}))
+    .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, cantidad: it.cantidad, escrita: !!it.escrita, w: it.res.anchoPunto, h: it.res.altoVuelta, altos: it.res.vueltas.map(v => v.alto || 1), marcas: it.res.vueltas.map(M.marcas), ovalo: it.res.resumen.ovalo || 0, ...(p => ({cose: p.cose, inicio: p.inicio, mechones: p.mechones || '', cara: p.cara, bordado: p.bordado || '', bordadoColor: p.bordadoColor, puas: p.bordado === 'puas', filasPlanas: !!it.res.resumen.filas}))(!enPlantilla() && E.piezas.find(x => x.id === it.key) || {}), postura: modo !== 'pieza' && !enPlantilla() && E.postura === 'lado' && !mover.prendido() ? 'lado' : '', papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles, it.escrita ? (/^(hojas|orejas|petalos|corona|boton|caparazon|media-bola)/.test(it.papel || '') || it.suelta ? 'suelta' : 'relleno') : false)}))
     .map(l => l.escrita && l.papel === 'cabeza' && l.cara && l.cara.carita && l.geo.anillos ? Object.assign(l, {geo: LRCuerpo3D.abomba(l.geo, l.cara.carita, l.cara.mm)}) : l) // cachetes rellenos del cuerpo base para vestir
     .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l);
 }
@@ -1314,6 +1317,19 @@ function verPeli() {
   };
   peliT = setTimeout(sigue, base);
 }
+// ---------- mover piezas con el dedo (mover.js): solo cambia E.ajustes; las vueltas no ----------
+const mover = LRMover.crear({visor, marco: $('lienzo').parentNode, ajustes: () => E.ajustes || {}, papeles: () => Object.fromEntries(items().map(it => [it.key, it.papel])),
+  pone: n => { E.ajustes = Object.assign({}, E.ajustes, n); if (E.base) E.base.altoM = E.base.alto; ver3d(); guardar(); if (juego) juego.cambio(); }, alElegir: () => { if (juego) juego.cambio(); }});
+const sePuedeMover = () => !enDino() && items().filter(it => it.res).length > 1;
+function dejarDeMover() { if (!mover.prendido()) return; mover.prender(false); ver3d(); clearTimeout(tMini); tMini = setTimeout(miniatura, 900); }
+function guardaMovidas(antes, piezas) { // al tejer otra vez el muñeco en «Vestir», cada pieza queda donde ella la puso
+  const b = E.base, k = b.altoM ? b.alto / b.altoM : 1, de = {}; antes.piezas.forEach(p => { const a = (antes.ajustes || {})[p.id]; if (a && (a.m || a.c)) de[p.nombre] = a; }); if (!Object.keys(de).length) return;
+  E.piezas = piezas; const quieto = modo; modo = 'muneco'; let caras; try { caras = window.LRVisor3D.armar(listaVer()); } finally { modo = quieto; }
+  const mas = v => v.map((x, i) => i < 3 ? x : Math.round(x * k * 1000) / 1000), viejas = new Set(antes.piezas.map(p => p.nombre)), aj = Object.assign({}, E.ajustes);
+  piezas.forEach(p => { const a = de[p.nombre]; if (a) aj[p.id] = Object.assign({}, aj[p.id], a.m && {m: mas(a.m)}, a.c && {c: mas(a.c)}); });
+  Object.entries(LRMover.hereda(caras, Object.fromEntries(piezas.map(p => [p.id, p.papel])), aj, piezas.filter(p => !viejas.has(p.nombre)).map(p => p.id))).forEach(([id, c]) => { aj[id] = Object.assign({}, aj[id], {c}); });
+  E.ajustes = aj; b.altoM = b.alto;
+}
 function ver3d() {
   pararPeli(); peli = null; quitaPunto();
   const lista = listaVer(), total = lista.reduce((s, l) => s + l.vueltas, 0);
@@ -1329,6 +1345,7 @@ function ver3d() {
     sel.innerHTML = its.map(it => `<option value="${esc(it.key)}">${esc(it.nombre)}</option>`).join('');
     if (its.some(it => it.key === antes)) sel.value = antes;
   }
+  $('aj-dedo').hidden = !sePuedeMover() || !juego; mover.refresca();
 }
 // ---------- tocar un punto: en qué vuelta está y qué dice el patrón ----------
 const NOMBRE_OP = {pb: 'punto bajo', pd: 'punto deslizado', mpa: 'medio punto alto', pa: 'punto alto', pad: 'punto alto doble', aum: 'aumento', dism: 'disminución', dism3: 'disminución de 3', pina: 'piña', puff: 'puff', popcorn: 'popcorn', pat: 'punto alto triple', cruz: 'cruzado', hueco: 'calado', cang: 'punto cangrejo', picot: 'punto bajo con picot'};
@@ -1342,6 +1359,7 @@ function marcaRenglon() { // en la lista, solo si la pieza abierta es la del pun
   $('vueltas').querySelectorAll('[data-v]').forEach(x => { const si = +x.dataset.v === v; x.classList.toggle('tocada', si); if (si) b = x; }); return b;
 }
 visor.alTocar = h => {
+  if (mover.prendido()) return;
   if (peliT) pararPeli();
   if (visor.estaGirando()) visor.girar(false); $('girar').textContent = 'Girar solo';
   const it = h && items().find(x => x.key === h.key), v = it && it.res && it.res.vueltas[h.v - 1]; if (!v) { quitaPunto(); return; }
@@ -1685,8 +1703,8 @@ function verBases() {
 const huella = () => { const t = JSON.stringify([E.escritas, Object.values(E.pintura || {}).filter(x => Object.keys(x).length)]); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h; };
 const aMano = () => E.base.huella !== huella(); // cambió puntos o vueltas por su cuenta
 function ponerBase() { // teje otra vez el muñeco con lo escogido en «Vestir»
-  const b = E.base, r = LB.persona(b, E.muestra, window.LREscrito), era = (activo() || {}).nombre;
-  Object.assign(E, {piezas: r.piezas, escritas: r.escritas, ajustes: r.ajustes, armado: r.armado, pintura: {}, modo: 'libre'}); E.activa = Math.max(0, r.piezas.findIndex(p => p.nombre === era));
+  const b = E.base, r = LB.persona(b, E.muestra, window.LREscrito), era = (activo() || {}).nombre, antes = {piezas: E.piezas, ajustes: E.ajustes};
+  Object.assign(E, {piezas: r.piezas, escritas: r.escritas, ajustes: r.ajustes, armado: r.armado, pintura: {}, modo: 'libre'}); E.activa = Math.max(0, r.piezas.findIndex(p => p.nombre === era)); guardaMovidas(antes, r.piezas);
   if (!E.titulo || E.titulo === b.titulo) { E.titulo = r.titulo; $('titulo').value = r.titulo; } b.titulo = r.titulo; b.huella = huella(); cpDe = null;
 }
 function nuevoDesdeBase(m, linea, x) { E = Object.assign(vacio(), {muestra: {pb4: m.pb4, v4: m.v4}, linea}, x); cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = ''; escribiendo = pegando = false; $('pb4').value = m.pb4; $('v4').value = m.v4; $('linea').value = linea; visor.vista(-0.35, 0.1); }
@@ -1743,7 +1761,7 @@ function matDelDiseno() { // el material que tiene la misma muestra del diseño,
 function medirCon(m) { // {muneco: {alto, ancho} o null, pieza: {alto, ancho}}
   const antes = modo, cual = activo().key; let l; otraMuestra = m; modo = 'muneco'; try { l = listaVer(); } finally { modo = antes; otraMuestra = null; }
   const k = (E.muestra.pb4 / m.pb4 + E.muestra.v4 / m.v4) / 2, sin = {};
-  l.forEach(x => { x.postura = ''; if (x.ajuste) { x.ajuste = Object.assign({}, x.ajuste); ['x', 'y', 'z'].forEach(c => { if (x.ajuste[c]) x.ajuste[c] *= k; }); } if (x.papel === 'otra') sin[x.key] = true; });
+  l.forEach(x => { x.postura = ''; if (x.ajuste) { x.ajuste = Object.assign({}, x.ajuste); ['x', 'y', 'z'].forEach(c => { if (x.ajuste[c]) x.ajuste[c] *= k; }); ['m', 'c'].forEach(c => { if (x.ajuste[c]) x.ajuste[c] = x.ajuste[c].map((v, i) => i < 3 ? v : v * k); }); } if (x.papel === 'otra') sin[x.key] = true; });
   otraMuestra = m; let r; try { r = items().find(x => x.key === cual).res; } finally { otraMuestra = null; }
   const mia = l.find(x => x.key === cual), s = r && r.resumen, pieza = s && mia ? {ancho: s.anchoReal, alto: s.filas || s.esquinas ? s.altoReal : mia.geo.alto} : null;
   if (pieza && E.piezas.length === 1 && /^(Círculo|Óvalo plano)$/.test(activo().nombre)) { const c = TAM.medir(window.LRVisor3D.armar(l), {}); if (c) { const d = [c.ancho, c.alto, c.fondo].sort((x, y) => y - x); pieza.alto = d[0]; pieza.ancho = d[1]; } } // planas en redondo: se dice lo que miden acostadas
@@ -2106,6 +2124,7 @@ document.addEventListener('click', e => {
   else if (t.dataset.foto) { const id = t.dataset.hilo; if (t.dataset.foto === 'pincel') { colPincel = id; colorPincel(); } else { E.plantilla[t.dataset.foto] = id; todo(); } }
   else if (t.id === 'rosina-propone') rosinaPropone(t);
   else if (t.dataset.aj) { const k = $('aj-pieza').value; if (!k) return; E.ajustes = E.ajustes || {}; const a = E.ajustes[k] = E.ajustes[k] || {}; a[t.dataset.aj] = Math.round(((a[t.dataset.aj] || 0) + parseFloat(t.dataset.paso)) * 10) / 10; ver3d(); guardar(); }
+  else if (t.id === 'aj-dedo') { if (juego) juego.mover(); }
   else if (t.id === 'aj-reset') { const k = $('aj-pieza').value; if (E.ajustes) delete E.ajustes[k]; ver3d(); guardar(); }
   else if (t.dataset.cp) { cpDe = t.dataset.cp; $('cp-dice').textContent = ''; paletas(); }
   else if (t.dataset.tinte) { if (t.closest('.paleta').dataset.pal === 'cp') { if (cpDe && cpDe !== t.dataset.tinte) cambiarTinte(cpDe, t.dataset.tinte); } else { const c = $('te-color'); c.value = t.dataset.tinte; c.dispatchEvent(new Event('change', {bubbles: true})); } }
@@ -2192,7 +2211,7 @@ if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed'
 cerrarEscribir(); // si se cerró la página mirando «Escribir», la pieza vuelve a su forma
 if (!E.disenoId && habia) { E.disenoId = 'd-antes'; E.titulo = 'Mis piezas de antes'; if (!BIB['d-antes']) { const v = E.actualizado || 1; anotar(); BIB['d-antes'].actualizado = v; guardaBib(); } }
 document.body.classList.add('casa'); pintar(); casa(); verBases(); olvidarPasos();
-if (window.LRJuego) juego = LRJuego.iniciar({$, esc, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo,
+if (window.LRJuego) juego = LRJuego.iniciar({$, esc, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover,
   mios: () => vivos().filter(([k]) => !deEstudio(k)), nEstudio: () => vivos().filter(([k]) => deEstudio(k)).length, estudio: x => { if (x !== undefined) { verEstudio = x; $('h-buscar').value = ''; abierta = null; casa(); } return verEstudio; }, miniDe, nombreDe, hace, miniPronto: () => { clearTimeout(tMini); tMini = setTimeout(miniatura, 900); }, nFiguras: Object.keys(LB.FIGURAS).length, nPrendas: Object.keys(LB.PRENDAS).length, nPuntos: PT.lista ? PT.lista.length : 102});
 if (juego) juego.casa();
 }

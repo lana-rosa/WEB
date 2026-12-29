@@ -37,9 +37,11 @@
       estaGirando: function () { return activo().estaGirando(); },
       zoom: function (f) { liv.zoom(f); if (hil) hil.zoom(f); },
       vista: function (y, p) { pos = { y: y, p: p }; activo().vista(y, p); },
+      caras: function () { return activo().caras(); }, pantalla: function () { return activo().pantalla(); }, previa: function (m, k) { activo().previa(m, k); }, // para mover piezas con el dedo (mover.js)
       verTejido: function (si) { liv.verTejido(si); }
     };
     Object.defineProperty(api, 'tejido', { get: function () { return liv.tejido; } });
+    Object.defineProperty(api, 'quieto', { get: function () { return liv.quieto; }, set: function (si) { liv.quieto = si; if (hil) hil.quieto = si; } });
     Object.defineProperty(api, 'alTocar', { get: function () { return liv.alTocar; }, set: function (f) { liv.alTocar = f; if (hil) hil.alTocar = f; } });
     Object.defineProperty(api, 'alSoltar', { get: function () { return liv.alSoltar; }, set: function (f) { liv.alSoltar = f; } });
     Object.defineProperty(api, 'pincel', {
