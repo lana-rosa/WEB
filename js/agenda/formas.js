@@ -34,7 +34,7 @@
       }
     },
     'ficha-proyecto': {
-      nuevo: '➕ Agregar otro proyecto', unidad: 'proyecto', vacio: 'Proyecto sin nombre',
+      nuevo: 'Agregar ficha', unidad: 'proyecto', vacio: 'Proyecto sin nombre',
       nombre: function (c) { return String(c['ag-nombre'] || '').trim() || 'Proyecto sin nombre'; },
       chips: function (c) { var x = []; if (String(c['ag-para'] || '').trim()) x.push(['Para ' + String(c['ag-para']).trim().slice(0, 20), '']); if (String(c['ag-fin'] || '').trim()) x.push([String(c['ag-fin']).trim().slice(0, 14), '']); return x; },
       inicial: function () { return {}; }, siguiente: function () { return {}; }
