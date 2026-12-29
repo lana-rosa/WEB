@@ -119,4 +119,11 @@ FILAS = [
  # Lo que aprendí más sencilla (29-dic-2026)
  ('¿Qué aprendiste?', 'What did you learn?', 'O que você aprendeu?'), ('¿Dónde lo aprendiste?', 'Where did you learn it?', 'Onde você aprendeu?'), ('Practicando', 'Practicing', 'Praticando'), ('Ya los domino', 'Already mastered', 'Já domino'), ('Guardado.', 'Saved.', 'Salvo.'), ('Escribe qué aprendiste.', 'Write what you learned.', 'Escreva o que você aprendeu.'),
  ('Curso o tutorial', 'Course or tutorial', 'Curso ou tutorial'), ('Agregado a tu lista.', 'Added to your list.', 'Adicionado à sua lista.'), ('Agregado a tu lista. Escribe qué aprendiste en ese video.', 'Added to your list. Write what you learned in that video.', 'Adicionado à sua lista. Escreva o que você aprendeu nesse vídeo.'),
+ # Diseña tu patrón más sencilla (29-dic-2026)
+ ('¿Cómo se llama tu patrón?', 'What is your pattern called?', 'Como se chama a sua receita?'), ('¿Cómo se teje?', 'How is it made?', 'Como se tece?'),
+ ('Una vuelta por renglón. Si tiene cabeza, cuerpo u otras piezas, agrega una parte para cada una.', 'One round per line. If it has a head, a body or other pieces, add a part for each one.', 'Uma carreira por linha. Se tiver cabeça, corpo ou outras peças, adicione uma parte para cada uma.'),
+ ('Agregar otra parte', 'Add another part', 'Adicionar outra parte'), ('Lana, aguja, muestra y lo demás que se necesita', 'Yarn, hook, gauge and anything else needed', 'Lã, agulha, amostra e o que mais for preciso'),
+ ('Toca las que usaste y se escriben solas', 'Tap the ones you used and they are filled in for you', 'Toque nas que você usou e elas se escrevem sozinhas'), ('Armado, notas y fotos', 'Assembly, notes and photos', 'Montagem, notas e fotos'),
+ ('Cómo se unen las piezas y cómo te quedó', 'How the pieces are joined and how it turned out', 'Como as peças se unem e como ficou'), ('Armado y detalles', 'Assembly and details', 'Montagem e detalhes'), ('Qué es, nivel, medida y descripción', 'What it is, level, size and description', 'O que é, nível, medida e descrição'),
+ ('Ver e imprimir mi patrón', 'View and print my pattern', 'Ver e imprimir a minha receita'), ('Así le llegará a quien lo teja', 'This is how whoever makes it will see it', 'Assim chegará a quem for tecê-la'),
 ]

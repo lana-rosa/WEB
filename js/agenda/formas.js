@@ -66,7 +66,7 @@
       }
     },
     'disena-patron': {
-      nuevo: '➕ Diseñar otro patrón', unidad: 'patrón', vacio: 'Patrón sin nombre',
+      nuevo: 'Diseñar un patrón', unidad: 'patrón', vacio: 'Patrón sin nombre',
       nombre: function (c) { return String(c['ag-dp-nombre'] || '').trim() || 'Patrón sin nombre'; },
       chips: function (c) { var x = []; if (c['ag-dp-nivel']) x.push([c['ag-dp-nivel'], '']); if (c['ag-dp-probado']) x.push(['✓ Probado', 'ok']); return x; },
       inicial: function () { return {}; }, siguiente: function () { return {}; }
