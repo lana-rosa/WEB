@@ -16,7 +16,7 @@ const { chromium } = require('playwright'), [, , URL_, FOTO] = process.argv; let
     await va('[data-quien="mascota"]'); for (const t of L.tam) { await va(`[data-tam="${t}"]`); for (const e in L.mascotas) { await va(`[data-esp="${e}"]`); for (const [d] of L.mascotas[e]) { await va(`[data-dis="${d}"]`); await espera([w, t, e, d]); n++; } } }
     await va('[data-quien="pareja"]'); for (const a of ['m', 'h', 'a']) for (const c of ['m', 'h', 'a']) { await va(`[data-clase="${a}"][data-cual="0"]`); await va(`[data-clase="${c}"][data-cual="1"]`); await espera([w, 'pareja', a, c]); n++; }
     await va('#am-usar'); await p.waitForSelector('#am-pedido:not([hidden])'); const m = await p.evaluate(() => [document.getElementById('am-msj').textContent, document.getElementById('am-wa').href]);
-    ok(!/[^\x20-\x7e\náéíóúñÁÉÍÓÚÑ]/.test(m[0]), 'símbolos raros en el mensaje'); ok(!/undefined|null|NaN|abajo|arriba/.test(m[0].split('Referencia')[0]), 'palabras de más en el mensaje'); ok(decodeURIComponent(m[1].split('text=')[1]) === m[0], 'el enlace no lleva el mismo mensaje');
+    ok(!/[^\x20-\x7e\náéíóúñÁÉÍÓÚÑ]/.test(m[0]), 'símbolos raros en el mensaje: ' + JSON.stringify(m[0].match(/[^\x20-\x7e\náéíóúñÁÉÍÓÚÑ]/g))); ok(!/undefined|null|NaN|abajo|arriba/.test(m[0].split('Referencia')[0]), 'palabras de más en el mensaje'); ok(decodeURIComponent(m[1].split('text=')[1]) === m[0], 'el enlace no lleva el mismo mensaje');
     if (FOTO) { await va('[data-quien="mujer"]'); await p.setInputFiles('#am-archivo', FOTO); await espera('foto'); const v = await p.evaluate(() => document.getElementById('am-vimos').textContent); ok(/falda/.test(v), 'no vio la falda: ' + v); }
     console.log(w + ' puntos: ' + n + ' diseños revisados'); await p.close();
   }
