@@ -44,9 +44,16 @@
       return [x0 + g * x, a.y, z + a.z];
     } };
   }
+  // Las medidas fijas de cuerpo3d.js (grueso del cabello, holgura de la ropa) son para el punto del macramé: con otro hilo se dibuja a esa escala y se devuelve a la suya
+  function aEscala(piezas, f, dibuja) {
+    if (Math.abs(f - 1) < 1e-6) return dibuja(piezas);
+    var r = dibuja(piezas.map(function (p) { return Object.assign({}, p, { w: p.w / f, h: p.h / f, ovalo: (p.ovalo || 0) / f, geo: Object.assign({}, p.geo, { anillos: (p.geo.anillos || []).map(function (a) { return Object.assign({}, a, { r: a.r / f, y: a.y / f }); }) }) }); })), x = function (p) { return p.map(function (z) { return z * f; }); };
+    Object.keys(r.piezas).forEach(function (k) { var g = r.piezas[k].g; g.q.forEach(function (q) { q.p = q.p.map(x); }); (g.extras || []).forEach(function (e) { ['p', 'a', 'b'].forEach(function (c) { if (Array.isArray(e[c])) e[c] = x(e[c]); }); if (e.pts) e.pts = e.pts.map(x); ['r', 'w'].forEach(function (c) { if (e[c]) e[c] *= f; }); }); });
+    return Object.assign(r, { cabezaY: r.cabezaY * f, Rh: r.Rh * f, tapa: r.tapa * f });
+  }
   function poner(piezas) {
     var de = function (x) { return piezas.filter(function (p) { return p.papel === x; }); }, out = {}, pi = de('piernas-largas')[0], cu = de('cuerpo')[0], ca = de('cabeza')[0];
-    if (cu && (cu.ajuste || {}).parejo) return (raiz.LRCuerpo3D || require('./cuerpo3d.js')).poner(piezas, { vueltas: vueltas, malla: malla, pierna: pierna }); // cuerpo base para vestir (cuerpo-lr.js)
+    if (cu && (cu.ajuste || {}).parejo) return aEscala(piezas, cu.w / 0.4, function (l) { return (raiz.LRCuerpo3D || require('./cuerpo3d.js')).poner(l, { vueltas: vueltas, malla: malla, pierna: pierna }); }); // cuerpo base para vestir (cuerpo-lr.js)
     var k, vp = vueltas(pi), pr = pierna(vp, (pi.ovalo || 0) / 2, null, 0, 0), Lp = pr.alto, rt = pr.A[pr.A.length - 1].r, xp = rt * 1.04;
     out[pi.key] = { par: true, g: malla(vp, function (k, t) { return pr.pos(k, t, xp); }, function (k) { return [xp, pr.A[k].y + (k < 3 ? 1 : 0), pr.A[k].z]; }) };
     // cuerpo: óvalo ancho sobre las dos piernas, que se va redondeando hasta el cuello

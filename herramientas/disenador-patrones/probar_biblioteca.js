@@ -25,8 +25,8 @@ let mal = 0; const ver = (t, ok, x) => { if (!ok) mal++; console.log(ok ? 'bien'
     }, o);
     const p = await c.newPage(); p.setDefaultTimeout(15000); p.on('pageerror', e => ver('error en la página', false, e.message)); await p.goto(url); await listo(p); return { c, p, L };
   }
-  const listo = p => p.waitForFunction(() => document.querySelectorAll('.tarj').length && !document.querySelector('.tarj:not(:has(img)) .mini:empty'), null, { timeout: 15000 }).then(() => p.waitForTimeout(1500));
-  const fotos = p => p.locator('.tarj .mini img').count(), local = p => p.evaluate(() => JSON.parse(localStorage.getItem('lrBiblioteca')));
+  const listo = p => p.waitForFunction(() => document.querySelectorAll('#tarjetas .tarj').length && !document.querySelector('#tarjetas .tarj:not(:has(img)) .mini:empty'), null, { timeout: 15000 }).then(() => p.waitForTimeout(1500));
+  const fotos = p => p.locator('#tarjetas .tarj .mini img').count(), local = p => p.evaluate(() => JSON.parse(localStorage.getItem('lrBiblioteca')));
   const iguales = (n, menos = []) => VIVOS.filter(k => !menos.includes(k)).every(k => { const { mini, miniV, ...a } = viejos[k], { mini: _, miniV: __, ...z } = n[U + '/' + k] || {}; return JSON.stringify(a) === JSON.stringify(z) || Object.keys(a).every(x => JSON.stringify(a[x]) === JSON.stringify(z[x])); });
   const casos = {
     async 'su computador, con lo guardado como antes'() {
@@ -38,14 +38,14 @@ let mal = 0; const ver = (t, ok, x) => { if (!ok) mal++; console.log(ok ? 'bien'
     },
     async 'aparato nuevo y cambios entre dos'() {
       const n = nuevaNube(), A = await aparato(n), B = await aparato(n); ver('aparato nuevo: todas las fotos en una sola consulta', await fotos(A.p) === CON.length && A.L.trae === 1 && !A.L.uno, A.L.trae);
-      const k = CON[0]; await A.p.locator(`.tarj[data-k="${k}"] .abre`).click(); await A.p.waitForTimeout(2500); await A.p.locator('#titulo').fill('Cambiado en A'); await A.p.locator('#titulo').press('Enter'); await A.p.waitForTimeout(3500); await A.p.locator('#ir-casa').click(); await A.p.waitForTimeout(3000);
+      const k = CON[0]; await A.p.locator(`#tarjetas .tarj[data-k="${k}"] .abre`).click(); await A.p.waitForTimeout(2500); await A.p.locator('#titulo').fill('Cambiado en A'); await A.p.locator('#titulo').press('Enter'); await A.p.waitForTimeout(3500); await A.p.locator('#ir-casa').click(); await A.p.waitForTimeout(3000);
       const d = n[U + '/' + k], m = n[M + '/' + k]; ver('el cambio llegó a la cuenta, sin foto adentro', d.titulo === 'Cambiado en A' && !('mini' in d)); ver('su foto nueva va aparte', m.v === d.miniV && m.m.length > 1000 && m.v > (viejos[k].miniV || viejos[k].actualizado), m.m.length);
       ver('la foto se sube antes que su diseño', A.L.escribe.indexOf(M + '/' + k) < A.L.escribe.lastIndexOf(U + '/' + k)); ver('solo se escribió ese diseño', A.L.escribe.every(x => x.endsWith('/' + k)), A.L.escribe.length); ver('los demás, iguales', iguales(n, [k]));
-      await B.p.reload(); await listo(B.p); ver('el otro aparato ve el nombre y la foto nuevos', await B.p.locator(`.tarj[data-k="${k}"] b`).textContent() === 'Cambiado en A' && await B.p.locator(`.tarj[data-k="${k}"] img`).getAttribute('src') === m.m && B.L.uno === 1, B.L.uno);
-      const j = CON[1], antes = await B.p.locator('.tarj').count(); await B.p.locator(`[data-mas="${j}"]`).click(); await B.p.locator(`[data-copia="${j}"]`).click(); await B.p.waitForTimeout(3000);
-      const nueva = Object.keys(n).find(x => x.startsWith(U + '/d-') && / \(copia\)$/.test(n[x].titulo) && !viejos[x.slice(U.length + 1)]); ver('la copia lleva su foto', !!nueva && !!n[M + nueva.slice(U.length)] && await B.p.locator('.tarj').count() === antes + 1 && await fotos(B.p) === CON.length + 1);
-      await B.p.locator(`[data-mas="${j}"]`).click(); await B.p.locator(`[data-fuera="${j}"]`).click(); await B.p.waitForTimeout(300); const sin = await B.p.locator('.tarj').count(); await B.p.locator('#aviso button').click(); await B.p.waitForTimeout(3000);
-      ver('borrar y arrepentirse devuelve diseño y foto', sin === antes && await B.p.locator(`.tarj[data-k="${j}"] img`).count() === 1 && n[U + '/' + j].datos === viejos[j].datos); await A.c.close(); await B.c.close();
+      await B.p.reload(); await listo(B.p); ver('el otro aparato ve el nombre y la foto nuevos', await B.p.locator(`#tarjetas .tarj[data-k="${k}"] b`).textContent() === 'Cambiado en A' && await B.p.locator(`#tarjetas .tarj[data-k="${k}"] img`).getAttribute('src') === m.m && B.L.uno === 1, B.L.uno);
+      const j = CON[1], antes = await B.p.locator('#tarjetas .tarj').count(); await B.p.locator(`[data-mas="${j}"]`).click(); await B.p.locator(`[data-copia="${j}"]`).click(); await B.p.waitForTimeout(3000);
+      const nueva = Object.keys(n).find(x => x.startsWith(U + '/d-') && / \(copia\)$/.test(n[x].titulo) && !viejos[x.slice(U.length + 1)]); ver('la copia lleva su foto', !!nueva && !!n[M + nueva.slice(U.length)] && await B.p.locator('#tarjetas .tarj').count() === antes + 1 && await fotos(B.p) === CON.length + 1);
+      await B.p.locator(`[data-mas="${j}"]`).click(); await B.p.locator(`[data-fuera="${j}"]`).click(); await B.p.waitForTimeout(300); const sin = await B.p.locator('#tarjetas .tarj').count(); await B.p.locator('#aviso button').click(); await B.p.waitForTimeout(3000);
+      ver('borrar y arrepentirse devuelve diseño y foto', sin === antes && await B.p.locator(`#tarjetas .tarj[data-k="${j}"] img`).count() === 1 && n[U + '/' + j].datos === viejos[j].datos); await A.c.close(); await B.c.close();
     },
     async 'sin pasar todavía, sin base en el aparato y sin cuenta'() {
       const n = viejaNube(), A = await aparato(n); ver('cuenta como antes: salen igual', await fotos(A.p) === CON.length && !A.L.escribe.length && iguales(n)); await A.c.close();
