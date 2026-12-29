@@ -1782,7 +1782,7 @@ window.lrI18n.add("en", {
 "Para quién, fechas, colores, medidas, puntos, dibujo y contador de vueltas": "Who it is for, dates, colors, measurements, stitches, drawing and row counter",
 "Ya tienes 1 dato escrito aquí": "You already have 1 detail written here",
 "Ya tienes {n#} datos escritos aquí": "You already have {n} details written here",
-"Para quién y fechas": "Who for and dates",
+"Para quién y fechas": "Who it is for and dates",
 "Lana y muestra": "Yarn and gauge",
 "Patrón y medidas": "Pattern and measurements",
 "Dibujo y contador": "Drawing and counter",
