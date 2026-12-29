@@ -40,13 +40,18 @@
     if (c.precio < c.base) return ['mal', 'Tu precio no cubre ni los materiales: pierdes ' + plata(c.base - c.precio) + ' por cada pieza.'];
     if (c.hora > 0 && c.precio < c.costo) return ['alerta', 'Cubre los materiales, pero tu hora de trabajo te queda en ' + plata(c.horaReal) + ', menos de lo que vale (' + plata(c.hora) + ').'];
     if (c.margenDeseado > 0 && c.margen < c.margenDeseado) return ['alerta', 'Te deja ' + c.margen + ' % de ganancia y quieres ' + c.margenDeseado + ' %. Con ' + plata(c.sugerido) + ' lo logras.'];
+    if (!c.trabajo) return ['bien', 'Buen precio: te deja ' + c.margen + ' % de ganancia, sin contar tu hora de trabajo.'];
     return ['bien', 'Buen precio: te deja ' + (c.margen != null ? c.margen + ' % de ganancia' : 'ganancia') + ' después de pagar tu hora.'];
   }
-  var cabecera = null;
+  /* Las reglas y la gráfica van plegadas debajo de la lista (27-dic-2026) */
+  var cabecera = null, caja = null, verReglas = null;
+  function abrirReglas(si) { asegurarCabecera(); caja.classList.toggle('plegada', !si); verReglas.setAttribute('aria-expanded', String(si)); }
   function asegurarCabecera() {
     if (cabecera && hoja.contains(cabecera)) return cabecera;
     cabecera = el('div', 'ct-reglas no-imprimir'); cabecera.id = 'ct-reglas';
-    var ref = hoja.querySelector('.herr-rosina') || hoja.querySelector('header'); if (ref.closest('.herr-plegable')) ref = ref.closest('.herr-plegable'); ref.parentNode.insertBefore(cabecera, ref.nextSibling);   // la tira de Rosina ahora va plegada (6-nov-2026): las reglas de precio van después, no dentro
+    caja = el('div', 'ct-caja plegada no-imprimir'); verReglas = el('button', 'vs-mas', 'Mis reglas de precio y ganancias'); verReglas.type = 'button'; verReglas.setAttribute('aria-expanded', 'false'); verReglas.setAttribute('aria-controls', 'ct-reglas');
+    verReglas.addEventListener('click', function () { abrirReglas(caja.classList.contains('plegada')); }); caja.appendChild(verReglas); caja.appendChild(cabecera);
+    var ref = hoja.querySelector('.herr-rosina') || hoja.querySelector('header'); if (ref.closest('.herr-plegable')) ref = ref.closest('.herr-plegable'); ref.parentNode.insertBefore(caja, ref.nextSibling);   // la tira de Rosina ahora va plegada (6-nov-2026): las reglas de precio van después, no dentro
     return cabecera;
   }
   function pintarReglas(lista) {
@@ -57,7 +62,7 @@
     var fila = el('div', 'ct-campos');
     [['ct-hora', 'Mi hora de trabajo vale ($)', r.hora ? num(r.hora).toLocaleString('es-CO') : '', 'hora', '0'], ['ct-margen', 'Ganancia que quiero por pieza (%)', r.margen || '', 'margen', 'Ej. 40']].forEach(function (f) {
       var l = el('div', 'linea'); var lb = el('label', '', f[1]); lb.setAttribute('for', f[0]); var i = el('input'); i.id = f[0]; i.setAttribute('inputmode', 'numeric'); i.setAttribute('placeholder', f[4]); i.value = f[2];
-      i.addEventListener('change', function () { var v = num(i.value); if (f[3] === 'margen') v = Math.min(95, v); reglas()[f[3]] = v || ''; N.guardar(); pintarTodo(true); });
+      i.addEventListener('change', function () { var v = num(i.value); if (f[3] === 'margen') v = Math.min(95, v); reglas()[f[3]] = v || ''; N.guardar(); pintarTodo(true); if (window.lrFichas) window.lrFichas.refrescar(); });
       l.appendChild(lb); l.appendChild(i); fila.appendChild(l);
     });
     c.appendChild(fila);
@@ -92,6 +97,11 @@
       filas.forEach(function (p) { var li = el('li'); li.appendChild(el('span', '', p[0])); li.appendChild(el('b', '', p[1])); ul.appendChild(li); });
       td.appendChild(ul);
       var a = aviso(c); td.appendChild(el('p', 'ct-aviso ' + a[0], a[1]));
+      if (c.hayCosto && !c.margenDeseado) {
+        var br = el('button', 'boton-secundario boton-chico ct-ir-reglas', 'Escribir cuánto quiero ganar'); br.type = 'button';
+        br.addEventListener('click', function () { abrirReglas(true); var i = document.getElementById(num(reglas().hora) ? 'ct-margen' : 'ct-hora'); if (i) { i.scrollIntoView({ block: 'center' }); i.focus({ preventScroll: true }); } });
+        td.appendChild(br);
+      }
       if (c.sugerido && c.sugerido !== c.precio) {
         var bt = el('button', 'boton-secundario boton-chico ct-usar', 'Usar ' + plata(c.sugerido) + ' como mi precio'); bt.type = 'button';
         bt.addEventListener('click', function () { var e = campo(k, 'precio'); if (!e) return; e.value = '$ ' + c.sugerido.toLocaleString('es-CO'); N.datos()[e.id] = e.value; N.guardar(); if (window.lrFichas) window.lrFichas.refrescar(); pintarTodo(true); });
@@ -106,6 +116,7 @@
   new MutationObserver(function () { if (hoja.classList.contains('abierta')) programar(); }).observe(hoja, { attributes: true, attributeFilter: ['class'] });
   var tb = document.getElementById('tabla-catalogo'); if (tb) new MutationObserver(function (r) { if (r.some(function (x) { return [].some.call(x.addedNodes, function (n) { return n.nodeName === 'TR'; }); })) programar(); }).observe(tb, { childList: true });
   if (hoja.classList.contains('abierta')) programar();
-  window.lrCostos = { calcular: todos, margenPromedio: margenPromedio, pintar: pintarTodo };
+  window.lrCostos = { calcular: todos, margenPromedio: margenPromedio, pierde: function (k) { var c = de(k); return !!(c && c.hayCosto && c.precio > 0 && c.ganancia < 0); }, pintar: pintarTodo };
+  if (window.lrFichas) window.lrFichas.refrescar();   // el aviso «No cubre lo que te cuesta» de la lista necesita este cálculo
   document.dispatchEvent(new Event('costos-listos'));
 })();

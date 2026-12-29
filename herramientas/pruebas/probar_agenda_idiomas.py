@@ -36,9 +36,9 @@ with sync_playwright() as p:
         # todas las secciones, sin errores y con las tarjetas traducidas
         for i in range(1, 5):
             pg.locator('.pestana').nth(i).click(); pg.wait_for_timeout(350)
-        pg.locator('.pestana').nth(3).click(); pg.wait_for_timeout(350)   # Mi emprendimiento: tiene «Ver las otras 4 hojas»
+        pg.locator('.pestana').nth(3).click(); pg.wait_for_timeout(350)   # Mi emprendimiento: sus 4 entradas
         t = pg.inner_text('#vista-seccion') if pg.locator('#vista-seccion').count() else ''
-        T.v('[%s] la vista de sección está traducida' % idioma, 'páginas' in t.lower() if idioma == 'pt' else 'pages' in t.lower(), t[:120])
+        T.v('[%s] la vista de sección está traducida' % idioma, ('Meu dinheiro' if idioma == 'pt' else 'My money') in t, t[:120])
         pg.evaluate("window.lrAgendaConfig && window.lrAgendaConfig.abrir(true)"); pg.wait_for_timeout(400)
         T.v('[%s] Configuración traducida' % idioma, config in pg.inner_text('#agenda-config') or config in (pg.get_attribute('#agenda-config', 'aria-label') or ''), pg.inner_text('#agenda-config')[:100])
         T.v('[%s] el pie está traducido' % idioma, pie in pg.inner_text('footer'), pg.inner_text('footer')[:100])
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     # --- etapa 2: el cuerpo de las hojas y que lo guardado no cambie con el idioma
     for idioma in ('en', 'pt'):
         pg = abrir_en(b, idioma)
-        ids = pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista a[data-hoja]')].map(a => a.dataset.hoja)")
+        ids = pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista a[data-hoja]')].map(a => a.dataset.hoja).concat(Object.keys(window.lrEnMenu))")
         T.v('[%s] se pueden recorrer las %d hojas sin errores' % (idioma, len(ids)), len(ids) >= 30 and not pg.errs, pg.errs)
         sin = []
         for h in ids:

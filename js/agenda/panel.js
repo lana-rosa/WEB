@@ -273,12 +273,8 @@
 
   /* ---------- Vista de sección: las hojas de una sección como tarjetas ---------- */
   var POSES = [[/proyect/i, 'gancho'], [/material/i, 'ovillo'], [/emprend/i, 'cartel'], [/finanz/i, 'calculadora'], [/fecha|bienestar/i, 'flor']];   // la pose de Rosina de cada sección
-  /* 26-dic-2026 (Jennifer: «se ve mucha información»): cada sección abre con lo que más se usa; las otras hojas y las gráficas quedan detrás de un botón */
-  var MAS_USADAS = {
-    'Mis proyectos': ['proyectos-fila', 'coleccion-patrones', 'mis-ideas', 'semana-tejiendo'],
-    'Mi emprendimiento': ['control-pedidos', 'mis-clientas', 'fin-movimientos', 'catalogo-precios']
-  }, ABIERTAS = {};
-  var DESC = { 'semana-tejiendo': 'Qué vas a tejer cada día de la semana.', 'proyectos-fila': 'Lo que estás tejiendo y lo que sigue' };   // hojas cuyo subtítulo lleva un campo y no sirve como descripción
+  var ABIERTAS = {};   // 29-dic-2026: con las hojas unidas en pestañas, cada sección muestra todas sus entradas (5 o menos); solo las gráficas van detrás de un botón
+  var DESC = { 'proyectos-fila': 'Lo que estás tejiendo, su ficha y tu semana', 'coleccion-patrones': 'Guarda, diseña y calcula prendas a medida', 'mis-ideas': 'Escríbelas o dibújalas', 'vision-anio': 'Del año, del mes y lo que ya terminaste', 'recursos-rosina': 'Glosario, calculadoras y lo que aprendiste', 'fin-movimientos': 'Ventas, gastos, resumen, presupuesto y deudas', 'catalogo-precios': 'Cuánto cobras por cada producto y tus ferias' };   // hojas cuyo subtítulo lleva un campo y no sirve como descripción
   var vista = null;
   function crearVista() {
     vista = txt('section', 'vista-seccion no-imprimir'); vista.id = 'vista-seccion'; vista.hidden = true; vista.setAttribute('aria-labelledby', 'vs-titulo');
@@ -313,12 +309,7 @@
         b.addEventListener('click', function () { var on = caja.hidden; ABIERTAS[clave] = on; poner(on); });
         poner(!!ABIERTAS[clave]); vista.appendChild(b); vista.appendChild(caja);
       }
-      var usa = MAS_USADAS[titulo] || [], arriba = usa.map(function (id) { return enlaces.filter(function (a) { return a.dataset.hoja === id; })[0]; }).filter(Boolean), otras = enlaces.filter(function (a) { return arriba.indexOf(a) < 0; });
-      if (!arriba.length || !otras.length) { vista.appendChild(lista(enlaces)); }
-      else {
-        vista.appendChild(txt('h3', 'vs-sub', 'Lo que más se usa')); vista.appendChild(lista(arriba));
-        var go = lista(otras); go.id = 'vs-otras'; plegable(titulo + '|otras', 'Ver las otras ' + otras.length + ' hojas', 'Ver menos hojas', go);
-      }
+      vista.appendChild(lista(enlaces));
       if (window.lrDashboards && window.lrDashboards.hay(titulo)) {
         var db = txt('div', 'vs-dash'); db.id = 'vs-dash'; db.setAttribute('role', 'region'); db.setAttribute('aria-label', 'Cómo vas en ' + titulo);
         plegable(titulo + '|dash', 'Ver mis gráficas', 'Ocultar mis gráficas', db, function () { window.lrDashboards.pintar(titulo, db); });

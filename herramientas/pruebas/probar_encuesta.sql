@@ -13,13 +13,17 @@ create function fn_rol_actual() returns text language sql stable as $$ select nu
 create function fn_correo_compra_web(p uuid, e boolean default true) returns text language sql as $$ select 'x · <a href="https://g.page/r/Cae2iIji5j_XEAI/review" style="a">Deja tu reseña en Google</a></p>'::text $$;
 create table terceros(id uuid primary key default gen_random_uuid(), primer_nombre text, nombre_completo text, email text);
 create table inventario_items(id uuid primary key default gen_random_uuid(), tipo text, categoria_web text);
-create table pedidos_canal_venta(id uuid primary key default gen_random_uuid(), estado text, tercero_id uuid, referencia_crm_id uuid, tipo_entrega text, inventario_item_id uuid, descripcion_producto text);
+create table pedidos_canal_venta(id uuid primary key default gen_random_uuid(), estado text, tercero_id uuid, referencia_crm_id uuid, tipo_entrega text, inventario_item_id uuid, descripcion_producto text, consecutivo text default 'PED-1');
 create table pedidos_canal_lineas(pedido_id uuid, inventario_item_id uuid);
 create table pedidos_canal_historial(pedido_id uuid, estado text, created_at timestamptz);
-create table pedidos_web(id uuid primary key default gen_random_uuid(), correo text, nombre text, ciudad text, es_prueba boolean, es_digital boolean, erp_pedidos uuid[]);
+create table pedidos_web(referencia text default 'LRW-1', id uuid primary key default gen_random_uuid(), correo text, nombre text, ciudad text, es_prueba boolean, es_digital boolean, erp_pedidos uuid[]);
 create function trg() returns trigger language plpgsql as 'begin return new; end'; create trigger trg_correo_calificar after insert on pedidos_canal_venta for each row execute function trg();
 grant usage on schema public to anon, authenticated;
 \ir ../cuentas-clientes/migracion-51-encuesta-posventa.sql
+\ir ../cuentas-clientes/migracion-54-correo-encuesta-sencillo.sql
+\ir ../cuentas-clientes/migracion-55-correo-encuesta-sin-google.sql
+\ir ../cuentas-clientes/migracion-56-correo-encuesta-con-google.sql
+\ir ../cuentas-clientes/migracion-57-correo-encuesta-rosado.sql
 
 create function ped(p_correo text, p_dias numeric, p_tipo text default 'recogida', p_desc text default 'Osito', p_estado text default 'entregado', p_crm uuid default null) returns uuid language plpgsql as $$
 declare t uuid; p uuid; begin
@@ -54,6 +58,7 @@ do $$ declare w uuid; a uuid; b uuid; cod text; r jsonb; crm uuid := gen_random_
   r := fn_enviar_encuestas(true); perform ok((r->>'enviadas')::int=6 and (select count(*) from net.cola)=6,'encendida: 6 correos');
   perform ok((select count(*) from net.cola where body->'to'->>0='dos@x.co')=1,'máximo una al mes por persona');
   perform ok((select body->>'html' from net.cola where body->'to'->>0='web@x.co') ilike '%&lt;b>luz%','el nombre no mete código en el correo');
+  perform ok((select bool_and(body->>'subject' like '💗 ¿Cómo te fue con tu %?' and body->>'html' not like '%g.page%') from net.cola),'asunto con el producto y correo sin Google');
   r := fn_enviar_encuestas(true); perform ok((r->>'enviadas')::int=0,'repetir no reenvía');
   select codigo into cod from crm_encuestas where correo='cinco@x.co';
   perform ok(encuesta_posventa('abc')->>'estado'='no_existe' and encuesta_posventa(repeat('0',48))->>'estado'='no_existe' and encuesta_posventa(null)->>'estado'='no_existe','código inventado no entra');

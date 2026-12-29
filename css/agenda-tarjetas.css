@@ -60,6 +60,10 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 /* Pestañas dentro de una hoja unida (10-nov-2026): Mi panel | Mi tablero y Ficha de proyecto | Proyectos por tejer */
 .sub-pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .sub-pestana { min-height: 44px; padding: 8px 16px; border: 1.5px solid var(--rosa-medio); border-radius: 999px; background: var(--blanco); color: var(--rosa-texto); font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
+.sub-pestanas.tres { flex-wrap: nowrap; }
+@media (max-width: 640px) { .sub-pestanas.tres { gap: 6px; } .sub-pestanas.tres .sub-pestana { flex: 1 1 auto; padding: 8px 6px; font-size: .9rem; } }
+.sub-pestana.de-pago::after { content: ' 💎'; font-size: .85em; }
+@media (max-width: 640px) { .sub-pestanas.cuatro { display: grid; grid-template-columns: 1fr 1fr; } .sub-pestanas.cuatro .sub-pestana { padding: 6px; font-size: .9rem; line-height: 1.15; } }
 .sub-pestana:hover { background: var(--rosa-suave); }
 .sub-pestana[aria-current="page"] { background: var(--rosa-boton); border-color: var(--rosa-boton); color: var(--sobre-principal); cursor: default; }
 
@@ -164,6 +168,8 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   /* agujas */
   #mis-agujas .ag-pista { margin: 0 0 12px; color: #55555B; } #mis-agujas .ag-cuenta { margin: 12px 0 0; font-weight: 700; } #mis-agujas .ag-cuenta:empty { display: none; }
   #mis-agujas .agujas-grid label { min-height: 48px; } #mis-agujas .ag-fechas .sub-hoja { margin-top: 24px; } #mis-agujas .ag-fechas.plegada, #agenda #ag-fechas-ver[hidden] { display: none; }
+  /* catálogo */
+  #agenda .ct-caja.plegada .ct-reglas { display: none; } .hoja-sencilla:not(#x) .ct-caja .ct-reglas input { min-height: 48px; }
   /* cuadrito para marcar desde la lista (compras) */
   .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check) { position: relative; } .hoja-sencilla:not(#x) .ficha-cab-td:has(.pd-check:not([hidden])) .ficha-cab { padding-left: 66px; }
   .hoja-sencilla:not(#x) .pd-check { position: absolute; left: 6px; top: 6px; width: 54px; height: 52px; padding: 0; border: 0; background: none; cursor: pointer; } .hoja-sencilla:not(#x) .pd-check[hidden] { display: none; }

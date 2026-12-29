@@ -20,7 +20,7 @@ with sync_playwright() as p:
     frase(pg, 'gasté 18 mil en envío servientrega')
     fin = pg.evaluate("JSON.parse(localStorage.getItem('rosinaAgenda'))._fin.movs.map(m => [m.t, m.c, m.v])")
     T.v('la escritura natural reconoce lana, venta y envío como categorías del negocio', fin == [['g', 'Materiales (lanas)', 50000], ['i', 'Ventas', 120000], ['g', 'Transporte y envíos', 18000]], fin)
-    pg.evaluate("document.querySelector('#menu-hojas-lista a[data-hoja=\"fin-resumen\"]').click()"); pg.wait_for_timeout(500)
+    pg.evaluate("window.lrIrAHoja('fin-resumen')"); pg.wait_for_timeout(500)
     t = pg.inner_text('#fn-resultados')
     T.v('El Resumen del negocio cuenta todo lo anotado (utilidad $52.000)', '52.000' in t, t)
     pg.evaluate("window.lrIrAHoja('fin-movimientos')"); pg.wait_for_timeout(300); anotar(pg, 'g')   # «Ventas y gastos» empieza en «Venta o ingreso»
