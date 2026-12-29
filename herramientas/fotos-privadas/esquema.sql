@@ -1,5 +1,5 @@
--- BORRADOR (29-dic-2026): fotos de clientes de «Tu amigurumi en 3D» en almacenamiento privado. NO APLICADO en Supabase.
--- Falta el sí de Jennifer para la base de datos y cambiar politicas.html el mismo día. Pruebas: bash probar.sh
+-- Migración fotos_clientes_privadas (29-dic-2026): fotos de clientes de «Tu amigurumi en 3D» en almacenamiento privado. APLICADA en Supabase con el sí de Jennifer; vacía y sin conectar.
+-- Antes de encenderla: cambiar politicas.html el mismo día. Pruebas: bash probar.sh
 -- Plazos (texto de Jennifer aprobado por la abogada): 30 días desde la última conversación sin pedido; 90 días desde la entrega; reclamos, lo necesario.
 begin;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
@@ -122,4 +122,4 @@ revoke all on function public.fn_fotos_autorizacion_fija(), public.fn_foto_regis
 grant execute on function public.fn_foto_registrar(text,text,text,boolean,jsonb), public.fn_fotos_estado(timestamptz), public.fn_foto_borrada(text,text) to service_role;
 grant execute on function public.fn_foto_admin(text,text,uuid[],text,date) to authenticated;
 commit;
--- Aparte, cuando se apruebe: pg_cron diario que llame a borrar-fotos, primero con {"dry":true} durante unos días.
+-- Aparte, cuando se encienda: pg_cron diario que llame a borrar-fotos, primero con {"dry":true} durante unos días.
