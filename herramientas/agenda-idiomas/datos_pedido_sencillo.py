@@ -90,7 +90,7 @@ FILAS = [
  ('¿Cómo te fue?', 'How did it go?', 'Como foi?'), ('Para después de la feria: ventas, pedidos y qué mejorar', 'For after the fair: sales, orders and what to improve', 'Para depois da feira: vendas, pedidos e o que melhorar'),
  # Prendas a medida más sencilla (29-dic-2026)
  ('Agregar prenda', 'Add garment', 'Adicionar peça'), ('Borrar esta prenda', 'Delete this garment', 'Apagar esta peça'), ('¿Para quién es?', 'Who is it for?', 'Para quem é?'), ('¿Qué talla usa?', 'What size do they wear?', 'Que tamanho usa?'),
- ('¿Cuántos puntos te salen en 10 cm?', 'How many stitches do you get in 10 cm?', 'Quantos pontos dão em 10 cm?'), ('¿Cuántas vueltas te salen en 10 cm?', 'How many rows do you get in 10 cm?', 'Quantas carreiras dão em 10 cm?'),
+ ('¿Cuántos puntos te salen en 10 cm?', 'How many stitches do you get in 10 cm?', 'Quantos pontos dão em 10 cm?'), ('¿Cuántas vueltas te salen en 10 cm?', 'How many rows do you get in 10 cm?', 'Quantas voltas dão em 10 cm?'),
  ('Medidas de la clienta', 'Client measurements', 'Medidas da cliente'), ('Se llenan solas al elegir la talla', 'They fill in when you choose the size', 'São preenchidas ao escolher o tamanho'),
  ('{n#} medidas escritas. Revisa que sean las de tu clienta', '{n} measurements filled in. Check they match your client', '{n} medidas preenchidas. Confira se são as da sua cliente'),
  ('Cómo le queda, color y notas', 'Fit, color and notes', 'Caimento, cor e notas'), ('Ver cómo quedaría', 'See how it would look', 'Ver como ficaria'), ('La prenda en un maniquí y las piezas con sus medidas', 'The garment on a mannequin and the pieces with their measurements', 'A peça em um manequim e as partes com suas medidas'),
