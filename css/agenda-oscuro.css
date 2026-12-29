@@ -1169,8 +1169,10 @@ html[data-modo="oscuro"] #agenda .ficha-corta:not(#x) .vers-nueva,
 html[data-modo="oscuro"] #agenda .ficha-corta:not(#x) .vers-nueva:hover { background: var(--rosa-boton); border-color: var(--rosa-boton); color: #fff; }
 html[data-modo="oscuro"] .ficha-corta:not(#x) .fs-basicos .fs-preg,
 html[data-modo="oscuro"] .ficha-corta:not(#x) .fs-basicos .fp-titulo { color: #DEDBE0; }
-html[data-modo="oscuro"] .ficha-corta:not(#x) .fs-basicos textarea { background: #211D27; border: 1.5px solid #B98CA2; }
-html[data-modo="oscuro"] .ficha-corta:not(#x) .fs-basicos textarea:focus { outline: 3px solid #ED97C0; }
+html[data-modo="oscuro"] .ficha-corta:not(#x) .fs-basicos textarea,
+html[data-modo="oscuro"] .ficha-corta:not(#x) .fs-basicos select { background: #211D27; border: 1.5px solid #B98CA2; }
+html[data-modo="oscuro"] .ficha-corta:not(#x) .fs-basicos textarea:focus,
+html[data-modo="oscuro"] .ficha-corta:not(#x) .fs-basicos select:focus { outline: 3px solid #ED97C0; }
 html[data-modo="oscuro"] .ficha-corta:not(#x) .vers-borrar { background: none; border: 0; color: #ECA8A4; }
 }
 /* ---- de <style> de agenda-rosina.html ---- */

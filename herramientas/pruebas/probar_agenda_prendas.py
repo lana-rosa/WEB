@@ -11,7 +11,7 @@ def v(pg, i): return pg.input_value('#' + i)
 def sel(pg, i, x): pg.select_option('#' + i, x); pg.wait_for_timeout(250)
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
-    ctx = contexto(b, 390); pg = abrir(ctx, 'prendas-medida', 1800)
+    ctx = contexto(b, 390); pg = abrir(ctx, 'prendas-medida', 1800); [pg.click('#pr-b-' + x) for x in ('medidas', 'mas')]   # lo que no es básico está plegado (29-dic-2026)
     T.v('la hoja existe y abre', pg.evaluate("document.querySelector('#prendas-medida').classList.contains('abierta')"))
     T.v('sin prenda pide elegirla', 'Elige la prenda' in pg.inner_text('#pr-aviso'))
     sel(pg, 'ag-pr-prenda', 'Suéter'); sel(pg, 'ag-pr-talla', 'M')
