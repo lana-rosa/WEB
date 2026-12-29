@@ -45,6 +45,7 @@
       else d.push({ tipo: 'rubor', v: v + h * 1.25, t: x(0.75), r: mm / 20 * 1.15, color: '#F2A0A8' });
     });
     if (c.carita) NARIZ.forEach(function (q) { d.push({ tipo: 'boca', puntos: [-1, -0.5, 0, 0.5, 1].map(function (u) { return [v + h * q[0], 0.5 + u * q[1] * an]; }), w: q[2] * mm / 9, color: 'tejido', encima: q[3] * mm / 9 }); });
+    if (c.carita && c.carita.sinBoca) return d;
     if (c.carita) b([[v + h * 0.78, 0.5 - 0.72 * an], [v + h * 1.06, 0.5 - 0.42 * an], [v + h * 1.16, 0.5], [v + h * 1.06, 0.5 + 0.42 * an], [v + h * 0.78, 0.5 + 0.72 * an]], 0.15, '#c8585a');
     else b([[v + h * 0.95, 0.5 - 0.45 * an], [v + h * 1.02, 0.5], [v + h * 0.95, 0.5 + 0.45 * an]], 0.16, '#f0a08c');
     if (c.gafas) {
@@ -81,7 +82,7 @@
     return [{ key: 'cabezona', papel: 'armada', caras: L }];
   }
   // El juego de vestir: cuerpo base con piel, cabello, ropa y zapatos a gusto. o: { gen, peinado, arriba, abajo, alto, barba, hilos: { piel, pelo, arriba, abajo, zapatos } }
-  function vestir(o, hex) { return geometria(CU.crear({ gen: o.gen, pelo: o.peinado, arriba: o.arriba, abajo: o.abajo, alto: o.alto, barba: o.barba, hilos: o.hilos }, X), hex); }
+  function vestir(o, hex) { return geometria(CU.crear({ gen: o.gen, pelo: o.peinado, arriba: o.arriba, abajo: o.abajo, alto: o.alto, barba: o.barba, boca: o.boca, hilos: o.hilos }, X), hex); }
   var api = { CUERPO: CU, vestir: vestir, PLANTILLAS: PLANTILLAS, MODELOS: MODELOS, PELOS: PE.PELOS, busca: busca, piezas: piezas };
   if (nodo) module.exports = api; else raiz.LRMuneco = api;
 })(typeof window !== 'undefined' ? window : globalThis);

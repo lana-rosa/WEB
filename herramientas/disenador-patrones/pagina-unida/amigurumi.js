@@ -21,7 +21,7 @@
   var ANIMALES = { perro: 'Perrito', gato: 'Gatito', conejo: 'Conejito', oso: 'Osito' }, PIELES = ['piel claro', 'beige rosado', 'camel', 'café claro', 'café caramelo', 'café'];
   var PARTIDA = { m: { piel: 'piel claro', pelo: 'café', arriba: 'rosa fuerte', abajo: 'azul índigo', zapatos: 'blanco' }, h: { piel: 'piel claro', pelo: 'café', arriba: 'turquesa azulado', abajo: 'azul índigo', zapatos: 'blanco' } };
   var TAMS = LISTA.tam.map(String);
-  function figura(clase) { return { clase: clase, tam: '15', barba: false, esp: 'perro', dis: {}, pelo: { m: 'melena', h: 'clasico' }, arriba: { m: '0', h: '0' }, abajo: { m: '0', h: '0' }, col: {}, fijo: {}, parte: 'piel', x: 250, y: 250, z: 1, o: 1 }; }
+  function figura(clase) { return { clase: clase, tam: '15', barba: false, boca: false, esp: 'perro', dis: {}, pelo: { m: 'melena', h: 'clasico' }, arriba: { m: '0', h: '0' }, abajo: { m: '0', h: '0' }, col: {}, fijo: {}, parte: 'piel', x: 250, y: 250, z: 1, o: 1 }; }
   var E = { pant: 'quien', seg: 'modelo', pag: null, nombre: '', quien: 'mujer', modo: '', act: 0, figs: [figura('m'), figura('h')] }, foto = null; // foto: copia liviana, solo en memoria
   function F() { return E.figs[E.act]; }
   function visibles() { return E.quien === 'pareja' ? E.figs : [E.figs[0]]; }
@@ -80,7 +80,7 @@
     '.am-boton{display:inline-flex;align-items:center;justify-content:center;background:var(--rosa-boton,#C2185B);color:var(--sobre-principal,#fff);border:0;border-radius:16px;box-shadow:0 4px 0 #8C0F40;padding:10px 22px;font:600 1.05rem/1.1 var(--titulo,"DynaPuff",system-ui,sans-serif);cursor:pointer;min-height:48px;text-decoration:none}',
     '.am-publica{border:2px solid var(--rosa-suave,#FBE4EF);border-radius:14px;padding:4px 14px;margin:10px 0}.am-publica summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}.am-publica p,.am-publica ul{font-size:.92rem;margin:8px 0}.am-publica ul{padding-left:20px}',
     // la autorización de la foto
-    '.am-permiso details{margin:0 0 18px}.am-permiso{border:0;border-radius:24px;padding:0;width:min(600px,calc(100vw - 24px));max-height:min(88vh,88dvh);color:inherit;overflow:auto}.am-permiso::backdrop{background:#2b222880}.am-permiso>div{padding:20px 20px 0}.am-permiso h3{margin:0 0 8px!important;font-size:1.15rem;line-height:1.25}.am-permiso p{margin:0 0 10px;font-size:.95rem}.am-permiso a{color:var(--rosa-boton,#C2185B)}.am-permiso label{display:flex;gap:12px;align-items:flex-start;background:var(--rosa-suave,#FBE4EF);border-radius:14px;padding:12px;margin:0 0 18px;font-weight:700;cursor:pointer}.am-permiso input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--rosa-boton,#C2185B)}.am-permiso fieldset{border:2px solid var(--rosa-suave,#FBE4EF);border-radius:14px;padding:4px 14px 10px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px}.am-permiso legend{font-weight:700;padding:0 6px}.am-permiso fieldset label{margin:0;padding:10px 18px;align-items:center;min-height:44px}.am-permiso .am-fin{position:sticky;bottom:0;background:#fff;display:flex;flex-wrap:wrap;gap:10px;padding:12px 20px 16px;border-top:2px solid var(--rosa-suave,#FBE4EF)}.am-permiso .am-boton{flex:1 1 auto;margin:0}.am-permiso .am-boton:disabled{background:#8a7f85;box-shadow:none;cursor:not-allowed}',
+    '.am-permiso details{margin:0 0 18px}.am,.am-permiso{color-scheme:light only}.am-permiso{border:0;border-radius:24px;padding:0;width:min(600px,calc(100vw - 24px));max-height:min(88vh,88dvh);background:#fff;color:#2b2228;overflow:auto;scrollbar-width:thin}.am-permiso .am-falta{flex:1 0 100%;margin:0;font-weight:700;font-size:.92rem}.am-permiso::backdrop{background:#2b222880}.am-permiso>div{padding:20px 20px 0}.am-permiso h3{margin:0 0 8px!important;font-size:1.15rem;line-height:1.25}.am-permiso p{margin:0 0 10px;font-size:.95rem}.am-permiso a{color:var(--rosa-boton,#C2185B)}.am-permiso label{display:flex;gap:12px;align-items:flex-start;background:var(--rosa-suave,#FBE4EF);border-radius:14px;padding:12px;margin:0 0 18px;font-weight:700;cursor:pointer}.am-permiso input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--rosa-boton,#C2185B)}.am-permiso fieldset{border:2px solid var(--rosa-suave,#FBE4EF);border-radius:14px;padding:4px 14px 10px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px}.am-permiso legend{font-weight:700;padding:0 6px}.am-permiso fieldset label{margin:0;padding:10px 18px;align-items:center;min-height:44px}.am-permiso .am-fin{position:sticky;bottom:0;background:#fff;display:flex;flex-wrap:wrap;gap:10px;padding:12px 20px 16px;border-top:2px solid var(--rosa-suave,#FBE4EF)}.am-permiso .am-boton{flex:1 1 auto;margin:0}.am-permiso .am-boton:disabled{background:#8a7f85;box-shadow:none;cursor:not-allowed}',
     // pantallas bajitas: la frase de Rosina cede el lugar a las opciones
     '@media(max-width:719px) and (max-height:739px){.am-bandeja{height:max(58.5%,368px)}.am-op .am-rosina.am-sobra{display:none}.am-carta{min-height:78px}.am-pag{margin-top:5px}.am-chips+.am-cartas{margin-top:6px}.am-quien{gap:9px}.am-quien .am-rosina img{width:52px;height:52px}.am-quien .am-aviso{font-size:.8rem}.am-top{padding-top:6px;padding-bottom:6px}.am-tab{gap:0;font-size:.76rem;line-height:1}.am-ico{width:32px;height:32px}.am-ico img{width:34px;height:34px}.am-ico i{width:26px;height:26px}.am-cab{margin-bottom:4px}.am-tams .am-chip{min-height:50px}.am-cual p{margin-bottom:3px;font-size:.86rem}.am-cual .am-chips+p{margin-top:5px}.am-cab:not(:has(.am-seg)):not(:has(small)){min-height:26px}.am-con-foto .am-op .am-rosina:has(#am-vimos) img{display:none}.am-op #am-vimos{font-size:.84rem;padding:7px 10px;line-height:1.25}.am-op #am-vimos:before{display:none}.am-acomoda{font-size:.82rem;line-height:1.25;margin-top:6px}.am-acomoda p{margin-bottom:2px}.am-ajustes label{font-size:.8rem}.am-acomoda input{min-height:28px}}@media(max-width:719px){.am-op .am-rosina.am-lleno{display:none}}',
     // tableta acostada y computador: el muñeco a la izquierda y la bandeja a la derecha
@@ -148,17 +148,18 @@
   var LOGO = null; if (MARCA) { LOGO = new Image(); LOGO.src = MARCA + 'logo.webp'; }
   var CLASES = [['m', 'Mujer'], ['h', 'Hombre'], ['a', 'Mascota']];
   function vistas(f) { // lo que se puede cambiar en la parte abierta: modelo, color y, en el hombre, barba
-    var g = f.clase, p = f.parte; if (p === 'pelo') return [['modelo', 'Modelo'], ['color', 'Color']].concat(g === 'h' ? [['barba', 'Barba']] : []);
+    var g = f.clase, p = f.parte; if (p === 'piel' && g !== 'a') return [['modelo', 'Color'], ['boca', 'Boca']]; if (p === 'pelo') return [['modelo', 'Modelo'], ['color', 'Color']].concat(g === 'h' ? [['barba', 'Barba']] : []);
     return (p === 'arriba' || p === 'abajo') && f[p][g] !== '0' ? [['modelo', 'Modelo'], ['color', 'Color']] : [];
   }
   function bandeja(f) { // lo que se escoge en la parte que está abierta
-    var g = f.clase, p = f.parte, vs = vistas(f), v = vs.some(function (x) { return x[0] === E.seg; }) ? E.seg : 'modelo', par = E.quien === 'pareja', t = nombre(partes(f), p), sub = '', h = '', lleno = false, d = DICE[p];
+    var g = f.clase, p = f.parte, vs = vistas(f), v = vs.some(function (x) { return x[0] === E.seg; }) ? E.seg : 'modelo', par = E.quien === 'pareja', t = nombre(partes(f), p), sub = '', h = '', lleno = false, d = p === 'piel' && v === 'boca' ? ['idea', 'Los amigurumis casi siempre van sin boca. Tú escoges.'] : DICE[p];
     if (p === 'foto') { t = 'Acomoda tu foto'; h = f.vimos ? habla('feliz', esc(f.vimos), '', 'am-vimos') : ''; d = null; }
     else if (p === 'tam') { if (par) { t = 'Muñeco ' + (E.act + 1); h = '<div class="am-cual"><p>¿Quién es?</p>' + chips('clase', CLASES, f.clase, ' data-cual="' + E.act + '"', 'am-igual') + '<p>¿De qué tamaño?</p></div>'; }
       h += chips('tam', TAMS.map(function (x) { return [x, x, x + ' <small>cm</small>']; }), f.tam, '', 'am-igual am-tams'); }
     else if (p === 'dis') { h = chips('esp', Object.keys(ANIMALES).map(function (a) { return [a, ANIMALES[a]]; }), f.esp, '', 'am-igual') + cartas('dis', LISTA.mascotas[f.esp].map(function (x) { return [x[0], x[1], f.esp + '-' + x[0]]; }), diseno(f)[0]); lleno = true; }
+    else if (v === 'boca') h = chips('boca', [['no', 'Sin boca'], ['si', 'Con boca']], f.boca ? 'si' : 'no', '', 'am-igual am-barba');
     else if (v === 'barba') h = chips('barba', [['no', 'Sin barba'], ['si', 'Con barba y bigote']], f.barba ? 'si' : 'no', '', 'am-igual am-barba');
-    else if (v === 'color' || !vs.length && p !== 'arriba' && p !== 'abajo') { h = muestras_(f, p, t); sub = color(f, p); lleno = p !== 'piel'; }
+    else if (v === 'color' || p === 'piel' || !vs.length && p !== 'arriba' && p !== 'abajo') { h = muestras_(f, p, t); sub = color(f, p); lleno = p !== 'piel'; }
     else if (p === 'pelo') { h = cartas('pelo', LISTA.pelos[g].map(function (x) { return [x[0], x[1], 'p' + g + '-' + x[0]]; }), f.pelo[g], g); sub = nombre(LISTA.pelos[g], f.pelo[g]); lleno = true; }
     else { h = cartas(p, [['0', 'Sin prenda', 'a' + g + '-0']].concat(LISTA[p][g].map(function (x) { return [x[0], x[1], (p === 'arriba' ? 'a' : 'b') + g + '-' + x[0]]; })), f[p][g], g); sub = f[p][g] === '0' ? 'Escoge una' : nombre(LISTA[p][g], f[p][g]); }
     return '<div class="am-cab"><h3>' + esc(t) + (sub ? '<small aria-live="polite">' + esc(sub.charAt(0).toUpperCase() + sub.slice(1)) + '</small>' : '') + '</h3>' + (vs.length ? '<div class="am-seg" role="group" aria-label="Qué cambiar">' + vs.map(function (x) { return '<button type="button" data-seg="' + x[0] + '" aria-pressed="' + (x[0] === v) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div>' + h +
@@ -218,13 +219,13 @@
   // ---------- el pedido ----------
   function describe(f) { // título y renglones en palabras
     var g = f.clase; if (g === 'a') { var d = diseno(f); return { t: ANIMALES[f.esp] + ' de ' + f.tam + ' cm', l: [['Diseño', d[1].toLowerCase()], [d[4] > 1 ? 'Color principal' : 'Color', color(f, 'base')]].concat(d[4] > 1 ? [['Segundo color', color(f, 'dos')]] : []) }; }
-    var l = [['Piel', color(f, 'piel')], ['Cabello', nombre(LISTA.pelos[g], f.pelo[g]).toLowerCase() + ', color ' + color(f, 'pelo')]]; if (g === 'h' && f.barba) l.push(['Barba y bigote', 'sí']);
+    var l = [['Piel', color(f, 'piel')], ['Cabello', nombre(LISTA.pelos[g], f.pelo[g]).toLowerCase() + ', color ' + color(f, 'pelo')]]; if (g === 'h' && f.barba) l.push(['Barba y bigote', 'sí']); l.push(['Boca', f.boca ? 'con boca' : 'sin boca']);
     ['arriba', 'abajo'].forEach(function (p) { if (f[p][g] !== '0') l.push([nombre(LISTA[p][g], f[p][g]), color(f, p)]); }); if (f.arriba[g] === '0' && f.abajo[g] === '0') l.push(['Ropa', 'sin ropa por ahora']);
     return { t: (g === 'h' ? 'Hombre' : 'Mujer') + ' de ' + f.tam + ' cm', l: l.concat([['Zapatos', color(f, 'zapatos')]]) };
   }
   function referencia(f) { // abre el mismo diseño en el diseñador de Lana Rosa; no lleva el patrón
     var num = function (z) { return HILOS.map(function (h) { return h[0]; }).indexOf(color(f, z)); }, g = f.clase;
-    return g === 'a' ? ['LRV1', f.esp + f.tam, diseno(f)[0], [num('base'), num('dos')].join('.')].join('-') : ['LRV1', g + f.tam, f.pelo[g], f.arriba[g], f.abajo[g], g === 'h' && f.barba ? 'barba' : '0', ['piel', 'pelo', 'arriba', 'abajo', 'zapatos'].map(num).join('.')].join('-');
+    return g === 'a' ? ['LRV1', f.esp + f.tam, diseno(f)[0], [num('base'), num('dos')].join('.')].join('-') : ['LRV1', g + f.tam, f.pelo[g], f.arriba[g], f.abajo[g], (g === 'h' && f.barba ? 'barba' : f.boca ? '0' : '') + (f.boca ? '' : 'sinboca'), ['piel', 'pelo', 'arriba', 'abajo', 'zapatos'].map(num).join('.')].join('-');
   }
   function mensaje(conFoto) { // solo letras, asteriscos y guiones: los dibujitos y símbolos se dañan en algunos celulares
     var v = visibles(), par = v.length > 1;
@@ -287,14 +288,15 @@
     if (i === 'am-listo') { ir('final'); return; } if (i === 'am-seguir') { suena('atras'); ir('vestir'); return; } if (i === 'am-usar') { suena('toca'); abrirPedido(); return; }
     if (i === 'am-deshacer') { deshacer(); suena('atras'); pintarOpciones(); mostrar(); brinca(); return; }
     if (i === 'am-dado') { paso(); sorprende(); suena('dado'); pintarOpciones(); mostrar(); brinca(); return; }
-    var k = ['quien', 'act', 'clase', 'pelo', 'arriba', 'abajo', 'esp', 'dis', 'barba', 'tam', 'parte', 'seg', 'pag', 'hilo'].filter(function (x) { return d[x] !== undefined; })[0]; if (!k) return;
+    var k = ['quien', 'act', 'clase', 'pelo', 'arriba', 'abajo', 'esp', 'dis', 'barba', 'boca', 'tam', 'parte', 'seg', 'pag', 'hilo'].filter(function (x) { return d[x] !== undefined; })[0]; if (!k) return;
     if (k === 'parte') { f.parte = d.parte; if (d.parte !== 'foto') f.vimos = ''; E.seg = 'modelo'; E.pag = null; suena('toca'); pintarOpciones(); mostrar(); enfocar(k, d[k]); return; }
-    if (k === 'seg' || k === 'pag') { E[k] = k === 'pag' ? +d.pag : d.seg; suena('toca'); pintarOpciones(); if (k === 'seg') enfocar(k, d[k]); else (raiz.querySelector('[data-pag="' + (+d.pag + 1) + '"]:not(:disabled)') || raiz.querySelector('[data-pag]:not(:disabled)')).focus({ preventScroll: true }); return; }
+    if (k === 'seg' || k === 'pag') { E[k] = k === 'pag' ? +d.pag : d.seg; if (d.seg === 'boca') { girar(false); lado = 0; mostrar(); } suena('toca'); pintarOpciones(); if (k === 'seg') enfocar(k, d[k]); else (raiz.querySelector('[data-pag="' + (+d.pag + 1) + '"]:not(:disabled)') || raiz.querySelector('[data-pag]:not(:disabled)')).focus({ preventScroll: true }); return; }
     if (k === 'quien') { PASOS = []; E.pag = null; if (d.quien !== E.quien) quitarFoto(); } else if (k !== 'act') paso();
     if (k === 'quien') { var c = { mujer: 'm', hombre: 'h', mascota: 'a' }[d.quien]; E.quien = d.quien; E.act = 0; if (c) { if (E.figs[0].clase !== c) llegaClase(E.figs[0], c); } else if (!E.escogio && E.figs[0].clase !== 'a' && E.figs[0].clase === E.figs[1].clase) llegaClase(E.figs[1], E.figs[0].clase === 'h' ? 'm' : 'h'); } // la pareja empieza con mujer y hombre; después cada uno se cambia
     else if (k === 'act') { var pa = f.parte; E.act = +d.act; if (pa === 'tam' || pa === 'foto') F().parte = pa; E.pag = null; relee = true; }
     else if (k === 'clase') { E.escogio = true; E.act = +d.cual; llegaClase(F(), d.clase); F().parte = 'tam'; relee = true; }
     else if (k === 'barba') f.barba = d.barba === 'si';
+    else if (k === 'boca') { f.boca = d.boca === 'si'; girar(false); lado = 0; } // de frente, para verla
     else if (k === 'pelo') { f.pelo[g] = d.pelo; f.fijo.peinado = true; }
     else if (k === 'arriba' || k === 'abajo') { f[k][g] = d[k]; f.fijo['p-' + k] = true; }
     else if (k === 'esp') { f.esp = d.esp; E.pag = null; relee = true; }
@@ -315,7 +317,8 @@
   function cuadroDe(f) { return Math.round(LISTA.px * f.tam / 20 * (per(f) ? 1 : diseno(f)[5])); } // lado del cuadro: la misma escala para todos
   function capas(f) { // capas que se piden y cuántas hojas de datos trae cada una
     if (!per(f)) return [{ k: f.esp + f.tam + '-' + diseno(f)[0], z: 1 }];
-    var g = f.clase; return [{ k: g + f.tam + '-' + f.arriba[g] + '-' + f.abajo[g], z: 2 }].concat(g === 'h' && f.barba ? [{ k: 'b' + f.tam, z: 1 }] : [], [{ k: 'p' + g + f.tam + '-' + f.pelo[g], z: 1 }]);
+    var g = f.clase; return [{ k: g + f.tam + '-' + f.arriba[g] + '-' + f.abajo[g], z: 2 }].concat(f.boca ? [] : [{ k: 's' + g + f.tam, z: 1, c: 'piel' }], g === 'h' && f.barba ? [{ k: (f.boca ? 'b' : 'bs') + f.tam, z: 1 }] : [], // s…: parche de piel que tapa la boca; bs…: barba sin boca
+      [{ k: 'p' + g + f.tam + '-' + f.pelo[g], z: 1 }]);
   }
   var PAQ = {}, PEDIDOS = {}; window.LRCapa = function (k, hojas) { Object.keys(hojas).forEach(function (h) { PAQ[k + '-' + h] = hojas[h]; }); }; // paquetes de empacar.js: a trae la hoja 0 y b las otras tres
   function paquete(k, l) { var u = BASE + 'p/' + k + '-' + l + '.js' + V; return PEDIDOS[u] || (PEDIDOS[u] = new Promise(function (ok, mal) { var e = document.createElement('script'); e.onload = ok; e.onerror = function () { delete PEDIDOS[u]; mal(); }; e.src = u; document.head.appendChild(e); })); }
@@ -348,11 +351,11 @@
       if (t < 0.02) continue; if (t > 1) { r /= t; g /= t; b /= t; t = 1; }
       tenir(L, i, t, r, g, b);
     }
-    if (n < 4) return luz; var B = D[1], H = hilo(HEX[color(f, 'pelo')]);
-    hs.slice(1).forEach(function (hc) { // la barba y el cabello van encima donde quedan más adelante; si no, los tapan la ropa o los brazos
+    if (n < 4) return luz; var B = D[1];
+    hs.slice(1).forEach(function (hc, cual) { var H = hilo(HEX[color(f, ps[cual + 1].c || 'pelo')]); // la barba y el cabello van encima donde quedan más adelante; si no, los tapan la ropa o los brazos. El parche de la boca va siempre: nada le queda por delante
       var P = recorte(hc[0], x, y, LD).data, Q = recorte(hc[1], x, y, LD).data;
       for (i = 0; i < P.length; i += 4) {
-        var a = P[i + 3] / 255; if (!a || (B[i + 1] && L[i + 3] > 128 && Q[i + 1] > B[i + 1] + 4)) continue;
+        var a = P[i + 3] / 255; if (!a || (!ps[cual + 1].c && B[i + 1] && L[i + 3] > 128 && Q[i + 1] > B[i + 1] + 4)) continue;
         var s = Math.min(1, Q[i] / 255 / a); if (s > 0.02) tenir(P, i, s, H[0] * s, H[1] * s, H[2] * s);
         var o = L[i + 3] / 255 * (1 - a), T = a + o; for (z = 0; z < 3; z++) L[i + z] = (P[i + z] * a + L[i + z] * o) / T; L[i + 3] = T * 255; if (Q[i + 1] && a > 0.5) B[i + 1] = Q[i + 1];
       }
@@ -549,13 +552,14 @@
     '<p>Esta autorización es voluntaria. Si no la otorgo, podré solicitar mi amigurumi mediante una descripción manual o instrucciones proporcionadas directamente a Lana Rosa Crochet.</p><label><input type="checkbox" id="am-acepta-ia"> <span>Autorizo el procesamiento de mi fotografía mediante herramientas de inteligencia artificial externas.</span></label>' : '') +
     '<details class="am-publica"><summary>Conservación y eliminación de fotografías</summary><p>Las fotografías suministradas por los clientes para la personalización de amigurumis serán conservadas durante los siguientes periodos:</p><ul><li>Solicitudes de cotización sin pedido confirmado: hasta treinta (30) días calendario después de la última interacción con el cliente.</li><li>Pedidos confirmados: hasta noventa (90) días calendario después de la entrega del producto.</li><li>Reclamaciones o controversias: durante el tiempo estrictamente necesario para atenderlas y cumplir las obligaciones legales o contractuales aplicables.</li></ul>' +
     '<p>Una vez vencidos estos plazos, Lana Rosa Crochet procederá a eliminar las fotografías de sus sistemas, dispositivos y canales empresariales, así como a gestionar su eliminación de los servicios tecnológicos utilizados, de acuerdo con sus condiciones de funcionamiento y los periodos de respaldo aplicables.</p><p>La información documental que deba conservarse por obligaciones legales, contables o contractuales podrá mantenerse separadamente, sin que ello implique conservar indefinidamente las fotografías originales.</p><p>El titular podrá solicitar la supresión de sus fotografías cuando legalmente proceda, a través de contacto@lanarosacrochet.com.</p></details>' +
-    '</div><div class="am-fin"><button type="button" class="am-boton" id="am-sigue" disabled>Escoger mi foto</button><button type="button" class="am-sec" id="am-ahora-no">Ahora no</button></div>';
+    '</div><div class="am-fin"><p class="am-falta" id="am-falta" role="status"></p><button type="button" class="am-boton" id="am-sigue" disabled>Escoger mi foto</button><button type="button" class="am-sec" id="am-ahora-no">Ahora no</button></div>';
   raiz.appendChild(pide);
   var acepta = pide.querySelector('#am-acepta'), sigue = pide.querySelector('#am-sigue'), aceptaIA = pide.querySelector('#am-acepta-ia'), aceptaMenor = pide.querySelector('#am-acepta-menor'), menores = pide.querySelector('#am-menores');
   function menor() { var x = pide.querySelector('[name="am-menor"]:checked'); return x ? x.value : ''; }
   function completo() { return acepta.checked && (menor() === 'no' || (menor() === 'si' && aceptaMenor.checked)); } // con un menor en la foto hace falta además la autorización de su representante
-  document.getElementById('am-con-foto').addEventListener('click', function (ev) { if (abre) return; ev.preventDefault(); listo = false; [].forEach.call(pide.querySelectorAll('input'), function (x) { x.checked = false; }); menores.hidden = true; sigue.disabled = true; pide.showModal(); pide.scrollTop = 0; });
-  pide.addEventListener('change', function () { menores.hidden = menor() !== 'si'; if (menores.hidden) aceptaMenor.checked = false; sigue.disabled = !completo(); });
+  function queFalta() { var t = !acepta.checked ? 'Para seguir, marca la casilla de autorización.' : !menor() ? 'Para seguir, responde si en la foto sale un niño, niña o adolescente. Está más abajo.' : !completo() ? 'Para seguir, marca la autorización del padre, madre o representante legal.' : '', p = pide.querySelector('#am-falta'); p.textContent = t; p.hidden = !t; } // por qué el botón está gris
+  document.getElementById('am-con-foto').addEventListener('click', function (ev) { if (abre) return; ev.preventDefault(); listo = false; [].forEach.call(pide.querySelectorAll('input'), function (x) { x.checked = false; }); menores.hidden = true; sigue.disabled = true; queFalta(); pide.showModal(); pide.scrollTop = 0; });
+  pide.addEventListener('change', function () { menores.hidden = menor() !== 'si'; if (menores.hidden) aceptaMenor.checked = false; sigue.disabled = !completo(); queFalta(); });
   pide.querySelector('#am-ahora-no').addEventListener('click', function () { pide.close(); });
   sigue.addEventListener('click', function () { if (!completo()) return; listo = true; pide.close(); abre = true; entrada.click(); abre = false; });
   entrada.addEventListener('change', function () {

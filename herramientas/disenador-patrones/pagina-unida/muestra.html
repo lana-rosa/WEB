@@ -5,7 +5,8 @@
 <style>
 @font-face{font-family:"DynaPuff";font-weight:400 700;font-display:swap;src:url(marca/dynapuff-latin.woff2) format("woff2")}
 @font-face{font-family:"Hanken Grotesk";font-weight:400 800;font-display:swap;src:url(marca/hanken-grotesk-latin.woff2) format("woff2")}
-:root{color-scheme:light;--bg:#fff;--ink:#2b2228;--rosa-principal:#E74E96;--rosa-suave:#FBE4EF;--rosa-boton:#C2185B;--sobre-principal:#fff;--titulo:"DynaPuff","Hanken Grotesk",system-ui,sans-serif;--lados:max(5vw,16px)}
+:root,:root[data-theme]{color-scheme:light only!important}
+:root{--bg:#fff;--ink:#2b2228;--rosa-principal:#E74E96;--rosa-suave:#FBE4EF;--rosa-boton:#C2185B;--sobre-principal:#fff;--titulo:"DynaPuff","Hanken Grotesk",system-ui,sans-serif;--lados:max(5vw,16px)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow:clip}
 h1,h2,#tu-amigurumi h3{font-family:var(--titulo);font-weight:600}
@@ -27,7 +28,7 @@ button{font:inherit}
 @media(max-height:740px){.portada>div{gap:9px}.portada .ros{height:25vh}.portada .logo{width:min(36vw,150px)}.portada h1{font-size:clamp(28px,8vw,44px)}.portada p{font-size:1rem}.pasos{gap:4px 22px;margin:0}}
 @media(max-height:460px){.portada .ros{display:none}.portada .logo{width:130px}}
 @media(prefers-reduced-motion:no-preference){.portada .ros{animation:llega .6s cubic-bezier(.3,1.5,.5,1) both}@keyframes llega{from{transform:translateY(40px) scale(.85);opacity:0}}}
-dialog{border:0;border-radius:24px;padding:24px;width:min(520px,calc(100vw - 32px));color:var(--ink)}
+dialog{background:#fff;border:0;border-radius:24px;padding:24px;width:min(520px,calc(100vw - 32px));color:var(--ink)}
 dialog::backdrop{background:#2b222880}
 dialog h2{margin:0;color:#C2185B;font-size:1.6rem;line-height:1.15}
 dialog .cab{display:flex;align-items:center;gap:14px}
@@ -58,4 +59,4 @@ ver(true);e.addEventListener('click',function(){ver(false);var t=document.getEle
 document.addEventListener('am-portada',function(){ver(true);e.focus();});document.addEventListener('am-ayuda',function(){c.showModal();});c.addEventListener('click',function(x){if(x.target===c)c.close();});})();
 </script>
 <script src="img/lista.js?v=11"></script>
-<script src="js/amigurumi.js?v=15"></script>
+<script src="js/amigurumi.js?v=17"></script>
