@@ -4,7 +4,6 @@ Las filas que empiezan con «~» llevan solo el comienzo del texto: generar.py b
 FILAS = [
  # --- Tutorial de bienvenida (5 pasos cortos, 1-nov-2026)
  ('¡Bienvenida a tu agenda! 🌿', 'Welcome to your planner! 🌿', 'Bem-vinda à sua agenda! 🌿'),
- ('~Te muestro en un minuto lo más importante.', 'I will show you the most important things in a minute. You can skip the tutorial whenever you want and watch it again from ⚙️ Settings.', 'Mostro o mais importante em um minuto. Você pode pular o tutorial quando quiser e vê-lo de novo em ⚙️ Configurações.'),
  ('Configuración ⚙️', 'Settings ⚙️', 'Configurações ⚙️'),
  ('Aquí pones tu nombre y tu color, y guardas tu agenda: en un archivo, en tu cuenta o en tu Google Drive para verla igual en todos tus aparatos. También puedes conectar Google Calendar. Todo es opcional.',
   'Here you set your name and your color, and save your planner: in a file, in your account or in your Google Drive to see it the same on all your devices. You can also connect Google Calendar. Everything is optional.',
