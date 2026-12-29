@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v114 (29-dic-2026; pedido de Jennifer; SIN PUBLICAR la página, no desplegar antes): Mis ideas más sencilla (dos preguntas, la más nueva primero, «Hablar para escribir» junto a «Agregar idea»).
+// v114 (29-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Mis ideas más sencilla (dos preguntas, la más nueva primero, «Hablar para escribir» junto a «Agregar idea»).
 // v113 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): Mis logros más sencilla («Anotar un logro», un mes por renglón, años aparte).
 // v112 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): Mi visión del año más sencilla y con cada año aparte (sueño y tres metas; lo demás en botones).
 // v111 (29-dic-2026; pedido de Jennifer; Desplegada el 29-dic-2026): Prioridades del mes más sencilla (tres prioridades y meta de ventas; lo demás en botones).
