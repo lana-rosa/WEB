@@ -31,21 +31,24 @@
     // especie: perro (por defecto), gato, oso o conejo. Cambia el ancho del hocico, las orejas y la cola.
     var esp = o.especie || 'perro', anchoHocico = { perro: 36, gato: 30, oso: 34, conejo: 30 }[esp] || 36;
     var Mh = r6(anchoHocico * sW), Hm = Math.max(r6(72 * sW), Mh + 12);
+    // 'plano' (29-dic-2026, Jennifer: «con hocico se ve raro»): carita redonda sin hocico, con nariz, boca y bigotes bordados. En el gato, además, cabeza más grande, cuello más corto, orejas más altas y cola curva. Los demás hocicos quedan como estaban.
+    var plano = o.hocico === 'plano', gp = plano && esp === 'gato'; if (gp) Hm = Math.max(36, r6(80 * sW)); if (plano) Mh = r6(Hm * 0.36);
     var largo = { muycorto: 1, corto: 3, medio: 6, largo: 9 }[o.hocico] || 6, Lm = Math.max(1, Math.round(largo * sH));
-    var cab = hasta(6, Mh, 6).concat(veces(Mh, Lm));
+    var cab = hasta(6, Mh, 6).concat(veces(Mh, plano ? 0 : Lm));
     var mFin = cab.length, F = (Hm - Mh) / 6;
     cab = cab.concat(hasta(Mh + 6, Hm, 6)); var fFin = cab.length;
-    var S = Math.max(2, Math.round(10 * sH));
+    var S = Math.max(2, Math.round((plano ? 9 : 10) * sH));
     cab = cab.concat(veces(Hm, S)); var sFin = cab.length;
     cab = cab.concat(hasta(Hm - 6, 6, -6));
-    var ventanas = {}; for (var v = mFin + 1; v <= fFin; v++) ventanas[v] = { centro: 0.5, ancho: 0.6 };
+    var vOjo = plano ? Math.round(fFin * 0.52) : mFin + 3, ventanas = {}; if (!plano) for (var v = mFin + 1; v <= fFin; v++) ventanas[v] = { centro: 0.5, ancho: 0.6 };
     // marcas (28-dic-2026): 'mascara' (hocico), 'rayas', 'botas' (paticas), 'pecho', 'media' (parte de atrás), 'hombros' y 'brazos', 'parches' (los dos ojos), 'parche' (un ojo). Sin marcas todo queda como antes
     var marca = function (x) { return (o.marcas || '').split(' ').indexOf(x) >= 0; };
     function marcaCabeza(v, n, i) {
       var am = aMitad(n, i), lado = i + 0.5 - n / 2, s0 = par(12 * sW) / 2;
-      if (marca('mascara') && v <= mFin + 1) return true;
+      if (marca('mascara') && v <= (gp ? vOjo + Math.round(1.6 * sH) : mFin + 1)) return true;
       if (marca('botas') && v <= mFin) return true;
       if ((marca('parches') || (marca('parche') && lado > 0)) && v >= mFin + 1 && v <= mFin + Math.round(6 * sH) && Math.pow((Math.abs(lado) - s0 * 1.12) / (3.6 * sW), 2) + Math.pow((v - mFin - 3) / (3.6 * sH), 2) < 1) return true;
+      if (gp && marca('rayas') && v <= fFin) return v > Math.round(fFin * 0.62) && (am < 1 || Math.abs(am - Math.max(3, 5 * sW)) < 1); // tres rayitas en la frente
       return marca('rayas') && v > fFin && v < sFin + 4 * sH && (v - fFin) % Math.max(3, Math.round(4 * sH)) < Math.max(1, Math.round(1.6 * sH)) && am < n * 0.22;
     }
     function colorCabeza(v, n, i) {
@@ -60,7 +63,7 @@
       return dos;
     }
     var resCab = M.desdeCuentas({ nombre: 'Cabeza', cuentas: cab, ventanas: ventanas, color: colorCabeza, cerrada: true }, m);
-    var vOjo = mFin + 3, sep = par(12 * sW), nOjo = cab[vOjo - 1];
+    var nOjo = cab[vOjo - 1], sep = plano ? par(nOjo * 0.36) : par(12 * sW);
     var ojoMm = OJOS.reduce(function (a, b) { return Math.abs(b - 14 * o.alto / 20) < Math.abs(a - 14 * o.alto / 20) ? b : a; });
     var narizMm = Math.round(20 * o.alto / 20), vNariz = Math.max(2, Math.round(Mh / 12)), vNariz2 = Mh / 6;
     var detCab = [
@@ -74,15 +77,33 @@
     detCab.push({ tipo: 'boca', w: 0.08 * sB, puntos: [[0.9, 0], [1.6, -0.1], [2.1, -0.18]] });
     detCab.push({ tipo: 'boca', w: 0.08 * sB, puntos: [[0.9, 0], [1.6, 0.1], [2.1, 0.18]] });
     [-1, 1].forEach(function (k) { detCab.push({ tipo: 'rubor', v: vOjo - 1.5, t: 0.5 + k * (sep / 2 / nOjo + 0.07), r: 0.8 * sB }); });
-    piezas.push({ parte: 'cabeza', nombre: 'Cabeza con hocico', papel: 'cabeza-hocico', cantidad: 1, res: resCab, detalles: detCab,
+    if (plano) detCab = caritaPlana();
+    // La punta del tejido es el centro de la cara: x (a los lados) e y (hacia arriba) van en vueltas desde ese centro
+    function caritaPlana() {
+      var u = fFin / 10, en = function (x, y) { return [Math.hypot(x, y) * u, 0.5 + Math.atan2(x, y) / (2 * Math.PI)]; }, d = [], tO = sep / 2 / nOjo, k, q;
+      var hilo = function (l, w, color, sale) { d.push({ tipo: 'boca', w: w * sB, color: color, sale: sale || 0.05, puntos: l.map(function (z) { return en(z[0], z[1]); }) }); };
+      [-1, 1].forEach(function (z) { d.push({ tipo: 'ojo', v: vOjo, t: 0.5 + z * tO, mm: ojoMm, hundido: true }); });
+      for (k = 0; k <= 8; k++) { q = 1.15 * (1 - k / 8 * 0.85); hilo([[-q, 1.5 - k * 0.17], [0, 1.52 - k * 0.17], [q, 1.5 - k * 0.17]], 0.2, '#d9778f', 0.08); } // nariz en triángulo
+      hilo([[0, 0.15], [0, -0.3], [0, -0.75]], 0.12, 'contraste');
+      [-1, 1].forEach(function (z) {
+        hilo([[0, -0.75], [z * 0.45, -1.2], [z * 1.05, -1.25], [z * 1.5, -0.8]], 0.12, 'contraste');
+        if (esp === 'gato') [[0.35, 0.75], [-0.55, -0.6]].forEach(function (b) { hilo([[z * 3.6, b[0]], [z * 5, (b[0] + b[1]) / 2 + 0.05], [z * 6.4, b[1]]], 0.09, 'contraste'); });
+        var r = en(z * 4.4, -1.9); d.push({ tipo: 'rubor', v: r[0], t: r[1], r: 0.7 * sB });
+      });
+      return d;
+    }
+    if (plano) piezas.push({ parte: 'cabeza', nombre: 'Cabeza', papel: 'cabeza-hocico', cantidad: 1, res: resCab, detalles: detCab,
+      nota: 'Empieza por el centro de la cara, donde va la nariz. El inicio de cada vuelta (tu marcador) queda en el centro de abajo, bajo el mentón; la frente queda en la mitad de la vuelta. Pon los ojos antes de rellenar y borda la cara antes de cerrar.' });
+    else piezas.push({ parte: 'cabeza', nombre: 'Cabeza con hocico', papel: 'cabeza-hocico', cantidad: 1, res: resCab, detalles: detCab,
       nota: 'Empieza por la punta del hocico (V1 a V' + mFin + ', ' + base.toLowerCase() + '). El inicio de cada vuelta (tu marcador) queda en el centro de abajo, bajo el mentón; la frente queda en la mitad de la vuelta. Rellena antes de cerrar.' });
     armado.push('Ojos de ' + ojoMm + ' mm entre V' + vOjo + ' y V' + (vOjo + 1) + ' de la cabeza, con ' + sep + ' pb de separación: el centro de la frente está entre el punto ' + (nOjo / 2) + ' y el ' + (nOjo / 2 + 1) + ' de la V' + vOjo + '; un ojo entre los puntos ' + (nOjo / 2 - sep / 2) + ' y ' + (nOjo / 2 - sep / 2 + 1) + ', el otro entre los puntos ' + (nOjo / 2 + sep / 2) + ' y ' + (nOjo / 2 + sep / 2 + 1) + '.');
-    armado.push('Nariz (de seguridad o bordada) en la parte de arriba de la punta del hocico, entre V' + Math.max(2, Math.round(Mh / 12)) + ' y V' + (Mh / 6) + ', centrada con la frente. Boquita bordada debajo.');
+    if (plano) armado.push('Nariz bordada en triángulo rosado, justo encima del anillo mágico (V1 y V2), con la punta hacia abajo. Debajo, una puntada recta y la boquita en «w».' + (esp === 'gato' ? ' Borda dos bigotes a cada lado, a la altura de la nariz, desde V' + Math.round(fFin * 0.36) + ' hasta V' + Math.round(fFin * 0.64) + '.' : ''));
+    else armado.push('Nariz (de seguridad o bordada) en la parte de arriba de la punta del hocico, entre V' + Math.max(2, Math.round(Mh / 12)) + ' y V' + (Mh / 6) + ', centrada con la frente. Boquita bordada debajo.');
 
     // ---------- CUERPO: el inicio de la vuelta queda en el centro de la espalda ----------
     var Bm = r6(60 * sW), Nk = Math.min(Bm - 6, r6(36 * sW)), cue = hasta(6, Bm, 6), dFin = cue.length;
     cue = cue.concat(veces(Bm, Math.max(2, Math.round(10 * sH))));
-    var T = Math.max(4, Math.round(18 * sH)), D = (Bm - Nk) / 6, n = Bm, decs = {};
+    var T = Math.max(4, Math.round((gp ? 11 : 18) * sH)), D = (Bm - Nk) / 6, n = Bm, decs = {};
     var pasoD = Math.max(2, Math.floor(T / (D + 0.5))); for (var j = 0; j < D; j++) decs[1 + j * pasoD] = true; // como la versión 3: V22, V26, V30 y V34 a 20 cm
     for (var k = 0; k < T; k++) { if (decs[k]) n -= 6; cue.push(n); }
     var inicioLomo = dFin + 3, cadaPinta = Math.max(2, Math.round(3 * sH)), filasPinta = {};
@@ -108,7 +129,7 @@
     var pat = hasta(6, P, 6).concat(veces(P, Math.max(1, Math.round(3 * sH)))), vd = {};
     pat.push(P - d1); vd[pat.length] = { centro: 0.5, ancho: 2 * d1 / P }; // disminuciones juntas al frente: «8 pb, 4 dism, 8 pb»
     if (d2 > 0) { pat.push(L); vd[pat.length] = { centro: 0.5, ancho: 2 * d2 / (P - d1) }; }
-    var largoPata = Math.max(pat.length + 4, Math.round(24 * sH));
+    var largoPata = Math.max(pat.length + 4, Math.round((gp ? 20 : 24) * sH));
     while (pat.length < largoPata) pat.push(L);
     var filasPata = {}, iniP = Math.round(largoPata * 0.46), pasoP = Math.max(2, Math.round(largoPata / 6));
     if (o.pintas) [[1], [-3], [1], [-1]].forEach(function (d, x) { var f = iniP + x * pasoP; if (f <= largoPata) filasPata[f] = d; }); // como la versión 3: V11, V15, V19 y V23
@@ -138,8 +159,8 @@
       ore = [6]; for (var x = 9; x < E; x += 3) ore.push(x); ore.push(E);
       ore = ore.concat(veces(E, Math.max(2, Math.round(4 * sH))));
     } else if (tipoO === 'gato') { // triángulo pequeño
-      var Eg = r6(18 * sW); ore = [6]; for (var xg = 9; xg < Eg; xg += 3) ore.push(xg); ore.push(Eg);
-      ore = ore.concat(veces(Eg, Math.max(1, Math.round(2 * sH))));
+      var Eg = r6((gp ? 26 : 18) * sW); ore = [6]; for (var xg = 9; xg < Eg; xg += 3) ore.push(xg); ore.push(Eg);
+      ore = ore.concat(veces(Eg, Math.max(1, Math.round((gp ? 1 : 2) * sH))));
     } else if (tipoO === 'redondas') { // medio círculo
       var Er = r6(24 * sW); ore = hasta(6, Er, 6).concat(veces(Er, Math.max(1, Math.round(2 * sH))));
     } else if (tipoO === 'cortas') { // conejo enano: orejitas cortas y redondas
@@ -161,7 +182,7 @@
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
     piezas.push({ parte: 'oreja', nombre: NOMBRE_O[tipoO] || 'Orejas', papel: PAPEL_O[tipoO] || 'orejas-caidas', cantidad: 2, res: resOre,
-      detalles: tipoO === 'redondas' ? [{ tipo: 'redonda' }] : PAPEL_O[tipoO] === 'orejas-caidas' ? [{ tipo: 'ovalada' }] : undefined,
+      detalles: gp && tipoO === 'gato' ? [{ tipo: 'juntas' }] : tipoO === 'redondas' ? [{ tipo: 'redonda' }] : PAPEL_O[tipoO] === 'orejas-caidas' ? [{ tipo: 'ovalada' }] : undefined,
       nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. ' + (PAPEL_O[tipoO] === 'orejas-caidas' ? 'Dobla ese borde por la mitad y asegúralo con una puntada: así cae con forma. ' : '') + 'Deja hebra larga para coser.' });
 
     // ---------- COLA ----------
@@ -174,8 +195,8 @@
       var Te = Math.max(12, r3(21 * sW)), te = Math.max(9, r3(12 * sW)), colE = [6]; for (var ze = 9; ze <= Te; ze += 3) colE.push(ze); colE = colE.concat(veces(Te, Math.max(3, Math.round(11 * sH)))); for (ze = Te - 3; ze >= te; ze -= 3) colE.push(ze); colE = colE.concat(veces(te, Math.max(1, Math.round(2 * sH))));
       piezas.push({ parte: 'cola', nombre: 'Cola esponjosa', papel: 'cola', cantidad: 1, res: M.desdeCuentas({ nombre: 'Cola', cuentas: colE, color: function () { return cCola; } }, m), detalles: [{ tipo: 'sube' }], nota: 'Empieza por la punta. Rellénala suave, aplana y une con ' + Math.floor(te / 2) + ' pb. Para que se vea peluda, cepíllala un poquito.' });
     } else {
-      var tc = r3((tipoC === 'larga' ? 9 : 12) * sW), col = [6]; for (var z = 9; z < tc; z += 3) col.push(z); col.push(tc);
-      var punta = o.colaColor === 'punta' ? Math.max(2, Math.round(4 * sH)) : 0, colN = tipoC !== 'larga'; // color de manchas solo en la punta
+      var tc = r3((tipoC === 'larga' && !gp ? 9 : 12) * sW), col = [6]; for (var z = 9; z < tc; z += 3) col.push(z); col.push(tc);
+      var punta = o.colaColor === 'punta' ? Math.max(2, Math.round(4 * sH)) : 0, colN = tipoC !== 'larga' || gp; // color de manchas solo en la punta
       if (colN) { var yaC = col.length; col = col.concat(veces(tc, Math.max(3, Math.round(21 * sH) - yaC))).concat([tc * 2 / 3]); } // perrito 3.14: más larga y recogida al final
       else col = col.concat(veces(tc, Math.max(3, Math.round(22 * sH))));
       var resCol = M.desdeCuentas({ nombre: 'Cola', cuentas: col, color: function (v) { return punta ? (v <= punta ? dos : base) : marca('rayas') ? (v % Math.max(3, Math.round(4 * sH)) < Math.max(1, Math.round(1.6 * sH)) ? dos : base) : cCola; } }, m), ultC = col[col.length - 1];
@@ -308,7 +329,7 @@
   // Valores de partida de cada especie (se pueden cambiar después)
   var ESPECIES = {
     perro: { hocico: 'medio', orejas: 'caidas', cola: 'normal' },
-    gato: { hocico: 'muycorto', orejas: 'gato', cola: 'larga' },
+    gato: { hocico: 'plano', orejas: 'gato', cola: 'larga' },
     oso: { hocico: 'corto', orejas: 'redondas', cola: 'bolita' },
     conejo: { hocico: 'muycorto', orejas: 'largas', cola: 'bolita' }
   };
