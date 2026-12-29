@@ -79,6 +79,12 @@ body.juego #casa{padding-bottom:20px}
 .jg-pag{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:15px}.jg-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin-top:10px}.jg-fila:empty{display:none}
 .jg-extra{display:flex;flex-wrap:wrap;gap:8px}.jg-lado .jg-extra{margin-top:14px}#jg .jg-min[aria-pressed=true]{border-color:var(--jf);background:light-dark(#FFF0F6,#4a2436)}
 .jg-rosina{display:flex;align-items:center;gap:10px;margin:12px 0 0}.jg-rosina img{width:58px;height:58px;object-fit:contain;flex:none}.jg-rosina p{margin:0;background:var(--js);border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.35}
+/* mover piezas con el dedo */
+.jg-abajo{position:absolute;z-index:2;left:0;right:0;bottom:8px;display:flex;justify-content:center;pointer-events:none}.jg-abajo button{pointer-events:auto}
+.jg-seis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}#jg .jg-min:disabled{opacity:.45;cursor:default}
+.jg-mover .jg-dice{margin:0 auto;min-height:3em}.jg-mover .jg-dice.nota{margin-top:10px;min-height:0;font-size:14px}.jg-mover .jg-cab{margin-bottom:4px}
+.marco.moviendo canvas{touch-action:none;cursor:grab}body.juego[data-jp=mover] #jg .jg-escena .sobre.lado{display:flex}
+@media(max-height:700px) and (max-width:999px){.jg-mover .jg-dice.nota{display:none}}
 body.juego[data-jp=vestir] .jg-bandeja{height:min(54%,430px)}.jg-op{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 @media(max-height:700px) and (max-width:999px){.jg-rosina{display:none}.jg-ahora{margin:8px 0 6px;padding:8px}.jg-ahora .g{font-size:25px}.jg-top .logo{height:42px}}
 @media(max-height:700px) and (max-width:999px){.jg-parte img,.jg-op .jg-dice{display:none}.jg-cab{margin-bottom:4px}}

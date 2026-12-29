@@ -65,7 +65,7 @@
     var piso = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ opacity: 0.11 }));
     piso.rotation.x = -Math.PI / 2; piso.receiveShadow = true; escena.add(piso);
     var tex = texturaHilo(THREE), hebras = mate ? texturaHebras(THREE) : null, esfera = new THREE.SphereGeometry(1, 14, 10), pata = mate ? patita(THREE) : esfera;
-    var yaw = 0.35, pitch = 0.18, zoom = 1, girando = false, ult = 0, centro = new THREE.Vector3(), radio = 10, arrastre = null, actuales = [], lugar = [], fondoV = null, ojosV = [], sel = null, capa = null, barra = new THREE.CylinderGeometry(1, 1, 1, 6);
+    var yaw = 0.35, pitch = 0.18, zoom = 1, girando = false, ult = 0, centro = new THREE.Vector3(), radio = 10, arrastre = null, actuales = [], lugar = [], fondoV = null, ojosV = [], sel = null, capa = null, barra = new THREE.CylinderGeometry(1, 1, 1, 6), enfocado = false, mov = null;
     var V = function (p) { return new THREE.Vector3(p[0], p[1], p[2]); };
 
     function limpiar() { while (grupo.children.length) { var m = grupo.children.pop(); if (m.geometry && m.geometry !== esfera && m.geometry !== pata) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); if (m.dispose) m.dispose(); } }
@@ -86,8 +86,8 @@
       var inst = new THREE.InstancedMesh(pata, mat, quads.length * 2 + quads.filter(function (q) { return q.m; }).length * 5); inst.castShadow = true; inst.receiveShadow = true;
       var bolas = mate ? caras.filter(function (x) { return x.tipo === 'bola'; }).map(function (x) { return { p: V(x.p[0]), r: x.r }; }) : []; // el ojo hunde el tejido: debajo de él no se dibujan puntos, para que no lo tapen
       var motas = {}, m = new THREE.Matrix4(), k = 0, col2 = new THREE.Color();
-      quads.forEach(function (q) {
-        var ca = q.m && q.m.cabeza, p0 = V(q.p[ca ? 3 : 0]), p1 = V(q.p[ca ? 2 : 1]), p2 = V(q.p[ca ? 1 : 2]), p3 = V(q.p[ca ? 0 : 3]);
+      var ini = []; quads.forEach(function (q, iq) {
+        ini[iq] = k; var ca = q.m && q.m.cabeza, p0 = V(q.p[ca ? 3 : 0]), p1 = V(q.p[ca ? 2 : 1]), p2 = V(q.p[ca ? 1 : 2]), p3 = V(q.p[ca ? 0 : 3]);
         var c = p0.clone().add(p1).add(p2).add(p3).multiplyScalar(0.25);
         var U = p1.clone().sub(p0).add(p2.clone().sub(p3)).multiplyScalar(0.5), W = p3.clone().sub(p0).add(p2.clone().sub(p1)).multiplyScalar(0.5);
         var w = U.length(), h = W.length(); if (w < 1e-4 || h < 1e-4) return;
@@ -105,7 +105,7 @@
         if (mk && mk.r && !mk.atras) { // piña, popcorn y puff: una bolita de gajos que sale del tejido
           var R = Math.max(w, h), puff = mk.r === 'puff', cl = mk.r + mk.k, bo = motas[cl] || (motas[cl] = { tipo: mk.r, k: mk.k, l: [] });
           m.makeBasis(U.clone().multiplyScalar(R * (puff ? 0.7 : 0.76)), W.clone().multiplyScalar(h * (puff ? 0.88 : 0.78)), N.clone().multiplyScalar(R * (puff ? 0.62 : 0.8)));
-          m.setPosition(en(0, 0, R * 0.24)); bo.l.push([m.clone(), q.c]);
+          m.setPosition(en(0, 0, R * 0.24)); bo.l.push([m.clone(), q.c, q]);
           return;
         }
         if (mk && mk.f) { // abanico: todos los puntos salen del mismo punto y se abren arriba
@@ -153,9 +153,10 @@
           inst.setColorAt(k, col2); k++;
         });
       });
+      ini.push(k); mov = { quads: quads, ini: ini, inst: inst, fondo: gf, motas: [], sueltas: [], de: null };
       Object.keys(motas).forEach(function (cl) {
         var bo = motas[cl], ib = new THREE.InstancedMesh(gajos(THREE, bo.tipo, bo.k), new THREE.MeshLambertMaterial({ vertexColors: true, map: hebras || null }), bo.l.length); ib.castShadow = true; ib.receiveShadow = true;
-        bo.l.forEach(function (x, i) { ib.setMatrixAt(i, x[0]); ib.setColorAt(i, col2.set(x[1]).convertSRGBToLinear()); }); grupo.add(ib);
+        bo.l.forEach(function (x, i) { ib.setMatrixAt(i, x[0]); ib.setColorAt(i, col2.set(x[1]).convertSRGBToLinear()); }); grupo.add(ib); mov.motas.push({ m: ib, q: bo.l.map(function (x) { return x[2]; }) });
       });
       inst.count = k; inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; grupo.add(inst);
       // en «mate» los puntos tienen bulto: el bordado se apoya encima
@@ -173,6 +174,7 @@
       });
       // 3) ojos y nariz de seguridad, bordados
       caras.forEach(function (x) {
+        var antes = grupo.children.length;
         if (x.tipo === 'bola') {
           var b = new THREE.Mesh(esfera, new THREE.MeshStandardMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), roughness: 0.12, metalness: 0.15 }));
           b.position.copy(V(x.p[0])); b.scale.set(x.r * (x.ancho || 1), x.r, x.r * (x.prof || 1)); b.castShadow = true; grupo.add(b); ojosV.push(b);
@@ -188,8 +190,10 @@
           var d = new THREE.Mesh(new THREE.CircleGeometry(x.r, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(x.c).convertSRGBToLinear(), transparent: true, opacity: 0.45, depthWrite: false }));
           d.position.copy(V(x.p[0])); d.lookAt(V(x.p[0]).add(V(x.n))); grupo.add(d);
         }
+        for (var h = antes; h < grupo.children.length; h++) mov.sueltas.push({ m: grupo.children[h], x: x });
       });
       // encuadre: el piso bajo los pies
+      if (api.quieto && enfocado) { ponerMarca(); dibujar(); return; } enfocado = true; // quieto: la cámara no se corre mientras se mueven piezas
       grupo.position.set(0, 0, 0); grupo.updateMatrixWorld(true); // medir desde cero: si no, el muñeco siguiente queda corrido
       var caja = new THREE.Box3(); grupo.children.forEach(function (h) { if (!h.isInstancedMesh) caja.expandByObject(h); }); if (caja.isEmpty()) caja.setFromObject(grupo); // las argollas repetidas se miden mal: valen las demás
       caja.getCenter(centro);
@@ -239,8 +243,30 @@
     ['pointerup', 'pointercancel'].forEach(function (ev) { canvas.addEventListener(ev, function () { arrastre = null; }); });
     new ResizeObserver(dibujar).observe(canvas);
     var LV = raiz.LRVisor3D;
+    // Mientras se arrastra una pieza: se mueven sus puntos ya dibujados, sin volver a armar el muñeco
+    function previa(mueve, elegida) {
+      if (!mov) return; mueve = mueve || {}; var pf = mov.fondo.attributes.position, nf = mov.fondo.attributes.normal, i, M = new THREE.Matrix4(), v = new THREE.Vector3(), n = new THREE.Vector3(), co = new THREE.Color(), rosa = new THREE.Color('#F24A97').convertSRGBToLinear();
+      if (!mov.de) mov.de = { pf: pf.array.slice(), nf: nf.array.slice(), im: mov.inst.instanceMatrix.array.slice(), ic: mov.inst.instanceColor && mov.inst.instanceColor.array.slice(), mo: mov.motas.map(function (x) { return x.m.instanceMatrix.array.slice(); }), su: mov.sueltas.map(function (x) { x.m.updateMatrix(); x.m.matrixAutoUpdate = false; return x.m.matrix.clone(); }), T: {}, elegida: null };
+      var D = mov.de, ident = new THREE.Matrix4(), mats = {}, mat4 = function (x) { var k = x.de + '|' + x.lado; if (mats[k]) return mats[k]; var T = mueve[x.de] && mueve[x.de][x.lado]; return (mats[k] = T ? new THREE.Matrix4().set(T.R[0][0], T.R[0][1], T.R[0][2], T.t[0], T.R[1][0], T.R[1][1], T.R[1][2], T.t[1], T.R[2][0], T.R[2][1], T.R[2][2], T.t[2], 0, 0, 0, 1) : ident); };
+      function toca(x) { return mueve[x.de] || D.T[x.de]; }
+      mov.quads.forEach(function (q, iq) {
+        if (toca(q)) {
+          var A = mat4(q); for (i = iq * 6; i < iq * 6 + 6; i++) { v.fromArray(D.pf, i * 3).applyMatrix4(A).toArray(pf.array, i * 3); n.fromArray(D.nf, i * 3).transformDirection(A).toArray(nf.array, i * 3); }
+          for (i = mov.ini[iq]; i < mov.ini[iq + 1]; i++) M.fromArray(D.im, i * 16).premultiply(A).toArray(mov.inst.instanceMatrix.array, i * 16);
+        }
+        if (D.ic && elegida !== D.elegida && (q.de === elegida || q.de === D.elegida)) for (i = mov.ini[iq]; i < mov.ini[iq + 1]; i++) { co.fromArray(D.ic, i * 3); if (q.de === elegida) co.lerp(rosa, 0.3); co.toArray(mov.inst.instanceColor.array, i * 3); }
+      });
+      mov.motas.forEach(function (x, j) { x.q.forEach(function (q, k) { if (toca(q)) M.fromArray(D.mo[j], k * 16).premultiply(mat4(q)).toArray(x.m.instanceMatrix.array, k * 16); }); x.m.instanceMatrix.needsUpdate = true; });
+      mov.sueltas.forEach(function (x, j) { if (toca(x.x)) x.m.matrix.copy(D.su[j]).premultiply(mat4(x.x)); });
+      D.T = mueve; D.elegida = elegida; pf.needsUpdate = nf.needsUpdate = mov.inst.instanceMatrix.needsUpdate = true; if (mov.inst.instanceColor) mov.inst.instanceColor.needsUpdate = true; dibujar();
+    }
     LV.toque(canvas, function (e) { if (api.alTocar) api.alTocar(puntoEn(e)); });
     var api = {
+      quieto: false, caras: function () { return actuales; }, previa: previa,
+      pantalla: function () { // de un punto del muñeco a su lugar en el lienzo: [x, y, qué tan cerca está]
+        dibujar(); cam.updateMatrixWorld(true); grupo.updateMatrixWorld(true); var W = canvas.clientWidth, H = canvas.clientHeight, v = new THREE.Vector3(), o = new THREE.Vector3();
+        return function (p) { v.set(p[0], p[1], p[2]).applyMatrix4(grupo.matrixWorld); var d = -o.copy(v).applyMatrix4(cam.matrixWorldInverse).z; v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, -d]; };
+      },
       alTocar: null, marcar: function (h) { sel = h; ponerMarca(); dibujar(); },
       mostrar: function (piezas) { construir(LV.armar(piezas)); },
       mostrarCaras: function (caras) { construir(caras); }, // caras ya armadas (diseños que no son plantilla)

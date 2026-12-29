@@ -332,6 +332,31 @@
     };
   }
   var G = Math.PI / 180;
+  // Movimientos rígidos { R: 3x3, t } para las piezas que se mueven con el dedo (mover.js). En E.ajustes van como
+  // [giro x, y, z en grados (eje por ángulo), corrimiento x, y, z en cm], alrededor del centro de la pieza.
+  var RIG = (function () {
+    var I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+    function por(R, p) { return [0, 1, 2].map(function (i) { return R[i][0] * p[0] + R[i][1] * p[1] + R[i][2] * p[2]; }); }
+    function mm(A, B) { return [0, 1, 2].map(function (i) { return [0, 1, 2].map(function (j) { return A[i][0] * B[0][j] + A[i][1] * B[1][j] + A[i][2] * B[2][j]; }); }); }
+    function trans(R) { return [0, 1, 2].map(function (i) { return [R[0][i], R[1][i], R[2][i]]; }); }
+    function giro(e, a) { // eje unitario y ángulo en radianes
+      var c = Math.cos(a), s = Math.sin(a), k = 1 - c, x = e[0], y = e[1], z = e[2];
+      return [[c + x * x * k, x * y * k - z * s, x * z * k + y * s], [y * x * k + z * s, c + y * y * k, y * z * k - x * s], [z * x * k - y * s, z * y * k + x * s, c + z * z * k]];
+    }
+    function deVector(v) { var a = Math.hypot(v[0], v[1], v[2]); return a < 1e-9 ? I : giro([v[0] / a, v[1] / a, v[2] / a], a * G); }
+    function aVector(R) {
+      var c = Math.max(-1, Math.min(1, (R[0][0] + R[1][1] + R[2][2] - 1) / 2)), a = Math.acos(c), s = Math.sin(a); if (a < 1e-7) return [0, 0, 0];
+      if (s > 1e-4) return [R[2][1] - R[1][2], R[0][2] - R[2][0], R[1][0] - R[0][1]].map(function (x) { return x / (2 * s) * a / G; });
+      var k = [0, 1, 2].reduce(function (m, i) { return R[i][i] > R[m][m] ? i : m; }, 0), e = [0, 1, 2].map(function (i) { return R[i][k] + (i === k ? 1 : 0); }), l = Math.hypot(e[0], e[1], e[2]); return e.map(function (x) { return x / l * a / G; }); // media vuelta
+    }
+    function espejo(v) { return [v[0], -v[1], -v[2], -v[3], v[4], v[5]]; } // el mismo movimiento visto en el espejo (la otra oreja)
+    function de(v, P) { var R = deVector(v), q = por(R, P); return { R: R, t: [P[0] + v[3] - q[0], P[1] + v[4] - q[1], P[2] + v[5] - q[2]] }; }
+    function a(T, P) { var g = aVector(T.R), q = por(T.R, P); return g.concat([0, 1, 2].map(function (i) { return q[i] + T.t[i] - P[i]; })); }
+    function pasa(T, p) { var q = por(T.R, p); return [q[0] + T.t[0], q[1] + T.t[1], q[2] + T.t[2]]; }
+    function junta(A, B) { return { R: mm(A.R, B.R), t: pasa(A, B.t) }; } // primero B, después A
+    function inversa(T) { var R = trans(T.R), q = por(R, T.t); return { R: R, t: [-q[0], -q[1], -q[2]] }; }
+    return { nada: { R: I, t: [0, 0, 0] }, giro: giro, por: por, espejo: espejo, de: de, a: a, pasa: pasa, junta: junta, inversa: inversa };
+  })();
 
   function tiene(g, tipo) { return (g.detalles || []).some(function (d) { return d.tipo === tipo; }); }
   // Arma el muñeco: cada pieza tiene un papel (cuerpo, cabeza, orejas...).
@@ -546,7 +571,17 @@
         var sx = par ? (ix === 0 ? -1 : 1) : 1;
         return function (q) { var w = tr0(q); return [w[0] + sx * (aj.x || 0), w[1] + (aj.y || 0), w[2] + (aj.z || 0)]; };
       });
-      f.forEach(function (tr) {
+      if (g.q.length) { // movida con el dedo: «m» es de la pieza (en pares, la otra va en espejo) y «c» lo que se movió con la pieza donde está cosida
+        var cen = [0, 0, 0]; g.q.forEach(function (c) { for (var k = 0; k < 3; k++) cen[k] += (c.p[0][k] + c.p[2][k]) / 2 / g.q.length; });
+        var Ps = f.map(function (tr0) { return tr0(cen); }), Pm = [0, 1, 2].map(function (k) { return Ps.reduce(function (s, P) { return s + P[k]; }, 0) / Ps.length; }); if (!par) Ps = Ps.map(function () { return Pm; });
+        (salida.pivotes = salida.pivotes || {})[p.key] = { p: Ps, medio: Pm, par: par, fija: !!(dm && dm.quieta) };
+        if (aj.m || aj.c) f = f.map(function (tr0, ix) {
+          var T = aj.m ? RIG.de(par && ix === 0 ? RIG.espejo(aj.m) : aj.m, Ps[ix]) : RIG.nada; if (aj.c) T = RIG.junta(RIG.de(aj.c, Pm), T);
+          return function (q) { return RIG.pasa(T, tr0(q)); };
+        });
+      }
+      f.forEach(function (tr, lado) {
+        var desde = salida.length;
         g.q.forEach(function (c) {
           var p0 = tr(c.p[0]), nn = c.n ? sub(tr([c.p[0][0] + c.n[0], c.p[0][1] + c.n[1], c.p[0][2] + c.n[2]]), p0) : null;
           salida.push({ p: c.p.map(tr), c: c.c, n: nn, key: p.key, v: c.v, i: c.i, cara: c.cara });
@@ -559,6 +594,7 @@
           }
           else salida.push({ tipo: 'linea', p: [tr(x.a), tr(x.b)], w: x.w, c: x.color });
         });
+        for (var k = desde; k < salida.length; k++) { salida[k].de = p.key; salida[k].lado = lado; } // de qué pieza y de cuál copia es (también ojos y bordados)
       });
     });
     if (postura) { // acostado de lado, mirando a quien lo ve, con la cabeza a la izquierda
@@ -901,10 +937,11 @@
   }
   function crear(canvas) {
     var ctx = canvas.getContext('2d'), caras = [], centro = [0, 0, 0], radio = 1, piso = 0, ancho = 1;
-    var yaw = -0.3, pitch = 0.2, zoom = 1, girando = false, ult = 0, arrastre = null;
+    var yaw = -0.3, pitch = 0.2, zoom = 1, girando = false, ult = 0, arrastre = null, enfocado = false, antesDe = null;
     function preparar(lista) {
       caras = lista; var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
       caras.forEach(function (c) { c.p.forEach(function (p) { for (var k = 0; k < 3; k++) { if (p[k] < mn[k]) mn[k] = p[k]; if (p[k] > mx[k]) mx[k] = p[k]; } }); c.rgb = rgb(c.c); });
+      antesDe = null; if (api.quieto && enfocado) { dibujar(); return; } enfocado = true; // quieto: la cámara no se corre mientras se mueven piezas
       centro = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
       piso = mn[1]; ancho = Math.max(mx[0] - mn[0], mx[2] - mn[2]);
       radio = Math.max(1, Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2);
@@ -1114,7 +1151,21 @@
     ['pointerup', 'pointercancel'].forEach(function (ev) { canvas.addEventListener(ev, function () { arrastre = null; pintando = false; if (api.alSoltar) api.alSoltar(); }); });
     var ro = new ResizeObserver(function () { dibujar(); }); ro.observe(canvas);
     var api = {
-      tejido: true, costo: 0, pincel: null, alSoltar: null, alTocar: null,
+      tejido: true, costo: 0, pincel: null, alSoltar: null, alTocar: null, quieto: false,
+      caras: function () { return antesDe || caras; },
+      pantalla: function () { // de un punto del muñeco a su lugar en el lienzo: [x, y, qué tan cerca está]
+        var W = canvas.clientWidth, H = canvas.clientHeight, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), esc = zoom * Math.min(W, H) * 0.46 / radio, dist = radio * 4;
+        return function (p) { var x = p[0] - centro[0], y = p[1] - centro[1], z = p[2] - centro[2], x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, f = dist / (dist - z2); return [W / 2 + x1 * esc * f, H / 2 - y2 * esc * f, z2]; };
+      },
+      // Mientras se arrastra: mueve[pieza][copia] = { R, t }; elegida: la pieza que se aclara. No vuelve a armar el muñeco.
+      previa: function (mueve, elegida) {
+        antesDe = antesDe || caras; mueve = mueve || {};
+        caras = antesDe.map(function (c) {
+          var T = mueve[c.de] && mueve[c.de][c.lado], o = c; if (!T && c.de !== elegida) return c; o = Object.assign({}, c);
+          if (T) { o.p = c.p.map(function (q) { return RIG.pasa(T, q); }); if (c.n) o.n = RIG.por(T.R, c.n); }
+          if (c.de === elegida && !c.tipo) o.rgb = [c.rgb[0] * 0.62 + 97, c.rgb[1] * 0.62 + 30, c.rgb[2] * 0.62 + 57]; return o;
+        }); moviendo(); dibujar();
+      },
       marcar: function (h) { var d = h && deVuelta(caras, h); sel = d ? { q: h.q, desde: d.desde, hasta: d.hasta, color: colorMarca(caras[h.q].c) } : null; dibujar(); },
       mostrar: function (piezas) { preparar(armar(piezas)); },
       // Parejas: varios muñecos en una sola escena, uno al lado del otro y un poquito girados hacia el centro.
@@ -1128,6 +1179,6 @@
     return api;
   }
 
-  var exp = { crear: crear, cuadritos: cuadritos, armar: armar, juntar: juntar, deVuelta: deVuelta, hallado: hallado, colorMarca: colorMarca, toque: toque };
+  var exp = { crear: crear, cuadritos: cuadritos, armar: armar, juntar: juntar, deVuelta: deVuelta, hallado: hallado, colorMarca: colorMarca, toque: toque, rigido: RIG };
   if (typeof module !== 'undefined' && module.exports) module.exports = exp; else raiz.LRVisor3D = exp;
 })(this);
