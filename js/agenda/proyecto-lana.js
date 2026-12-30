@@ -71,17 +71,17 @@
         td.appendChild(el('p', 'iv-aviso info', 'Primero anota tus lanas en el Inventario de lanas para poder elegirlas aquí.'));
       } else {
         var f = el('div', 'pl-fila');
-        var sel = el('select', 'pl-sel'); sel.setAttribute('aria-label', 'Lana');
+        var sel = el('select', 'pl-sel');
         lanas.forEach(function (l) { var o = el('option', '', l.nombre + ' (' + num(l.ov) + ')'); o.value = l.nombre; sel.appendChild(o); });
         sel.setAttribute('data-no-traducir', '');
-        var c = el('input', 'pl-n'); c.type = 'number'; c.min = '0.5'; c.step = '0.5'; c.value = '1'; c.inputMode = 'decimal'; c.setAttribute('aria-label', 'Cuántos ovillos');
+        var c = el('input', 'pl-n'); c.type = 'number'; c.min = '0.5'; c.step = '0.5'; c.value = '1'; c.inputMode = 'decimal';
         var b = el('button', 'boton-secundario boton-chico', '➕ Agregar a la lista'); b.type = 'button';
         b.addEventListener('click', function () {
           var n = parseFloat(String(c.value).replace(',', '.')); if (!(n > 0)) { msg.textContent = T('Escribe cuántos ovillos (un número mayor que 0).'); msg.hidden = false; return; }
           delete errores[sin(nom)]; delete quitadas[sin(nom)];
           lista(nom).push({ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1000), lana: sel.value, n: n, hecho: false }); N.guardar();
         });
-        f.appendChild(sel); f.appendChild(c); f.appendChild(b); td.appendChild(f);
+        [['Lana', sel], ['Ovillos', c]].forEach(function (x) { var l = el('label', 'pd-campo pl-campo'); l.appendChild(el('span', '', x[0])); l.appendChild(x[1]); f.appendChild(l); }); f.appendChild(b); td.appendChild(f);
       }
       var pend = items.filter(function (i) { return !i.hecho; });
       if (pend.length && terminado(k)) {
