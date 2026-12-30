@@ -15,15 +15,16 @@
     c.nota.className = 'fc-nota no-imprimir' + (t && !si ? ' fc-mal' : ''); if (si) c.nota.setAttribute('data-no-traducir', ''); else c.nota.removeAttribute('data-no-traducir');
     c.nota.textContent = x; c.nota.hidden = !x;
   }
+  function ejemplo(campo) { var I = window.lrI18n, x = I && I.t ? I.t('Día/mes/año') : 'Día/mes/año'; if (campo.placeholder !== x) campo.placeholder = x; }   // el traductor no entra en las casillas donde se escribe
   function montar(campo) {
-    if (!campo || campo.dataset.fc) return; campo.dataset.fc = '1'; campo.classList.add('fc-campo'); campo.placeholder = 'Día/mes/año';
+    if (!campo || campo.dataset.fc) return; campo.dataset.fc = '1'; campo.classList.add('fc-campo'); ejemplo(campo);
     var a = document.createElement('span'), im = document.createElement('img'), d = document.createElement('input'), n = document.createElement('small'), c = { campo: campo, nota: n };
     a.className = 'fc-ancla no-imprimir'; im.src = '/img/agenda/menu/btn-calendario.webp?v=9'; im.alt = ''; im.width = 28; im.height = 28; im.className = 'fc-ic';
     d.type = 'date'; d.className = 'fc-dia'; d.min = '2000-01-01'; d.max = '2099-12-31'; d.setAttribute('aria-label', 'Elegir la fecha en el calendario');
     a.appendChild(im); a.appendChild(d); campo.insertAdjacentElement('afterend', a); n.hidden = true; n.setAttribute('role', 'status'); a.insertAdjacentElement('afterend', n);
     function traer() { var v = iso(campo.value); if (d.value !== v) d.value = v; }   // el calendario abre en la fecha que ya está escrita
     d.addEventListener('pointerdown', traer); d.addEventListener('focus', traer);
-    d.addEventListener('click', function () { try { d.showPicker(); } catch (e) {} });
+    /* abrirlo lo hace el propio navegador al tocarlo: con showPicker() además se abría y se cerraba */
     d.addEventListener('change', function () {
       var p = d.value.split('-'); if (d.value ? +p[0] < 2000 : d.validity.badInput) return;   // a medio escribir con el teclado
       campo.value = d.value ? p[2] + '/' + p[1] + '/' + p[0] : '';
@@ -34,9 +35,9 @@
     lista.push(c); nota(c);
   }
   function poner() { Object.keys(TABLAS).forEach(function (t) { var P = N.tablas[t]; if (P) TABLAS[t].forEach(function (col) { for (var r = 1; r <= P.n; r++) montar(document.getElementById(P.prefijo + r + '-' + col)); }); }); CAMPOS.forEach(function (id) { montar(document.getElementById(id)); }); }
-  function revisar() { poner(); lista = lista.filter(function (c) { return c.campo.isConnected; }); lista.forEach(function (c) { if (document.activeElement !== c.campo) nota(c); }); }
+  function revisar() { poner(); lista = lista.filter(function (c) { return c.campo.isConnected; }); lista.forEach(function (c) { ejemplo(c.campo); if (document.activeElement !== c.campo) nota(c); }); }
   var espera = 0; function pronto() { clearTimeout(espera); espera = setTimeout(revisar, 80); }
   Object.keys(TABLAS).forEach(function (t) { if (N.tablas[t]) new MutationObserver(pronto).observe(N.tablas[t].cuerpo, { childList: true }); });
   ['agenda-guardada', 'fichas-aplicadas'].forEach(function (e) { document.addEventListener(e, pronto); });
-  window.addEventListener('hashchange', pronto); revisar();
+  window.addEventListener('hashchange', pronto); revisar(); [900, 2500].forEach(function (ms) { setTimeout(revisar, ms); });   // el diccionario llega un poco después
 })();
