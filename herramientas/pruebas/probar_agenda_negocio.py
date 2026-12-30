@@ -28,6 +28,8 @@ with sync_playwright() as p:
     T.v('solo queda un «Total compra» entre las preguntas del pedido', pg.evaluate("[...document.querySelectorAll('#tabla-pedidos tr[data-fila=\"1\"] td[data-label]')].filter(td => td.offsetParent !== null && /total/i.test(td.dataset.label)).map(td => td.dataset.label)") == ['Total de la compra'] or pg.evaluate("document.querySelector('#ag-p1-totalcompra').closest('td').dataset.label") == '¿Cuánto vale?', pg.evaluate("[...document.querySelectorAll('#tabla-pedidos tr[data-fila=\"1\"] td[data-label]')].filter(td => td.offsetParent !== null && /total/i.test(td.dataset.label)).map(td => td.dataset.label)"))
     T.v('el total de la compra suma el envío ($273.000)', pg.input_value('#ag-p1-totalcompra') == '$273.000', pg.input_value('#ag-p1-totalcompra'))
     T.v('el saldo pendiente resta lo abonado ($173.000)', pg.input_value('#ag-p1-saldo') == '$173.000', pg.input_value('#ag-p1-saldo'))
+    T.v('mientras está «Cotizado» dice «Vale» y no «Debe» (30-dic-2026)', 'Vale $273.000' in meta(pg, 'tabla-pedidos', 1) and 'Debe' not in meta(pg, 'tabla-pedidos', 1), meta(pg, 'tabla-pedidos', 1))
+    pg.select_option('#ag-p1-estado', 'Pedido confirmado'); pg.wait_for_timeout(300)
     T.v('la ficha cerrada dice cuánto debe', 'Debe $173.000' in meta(pg, 'tabla-pedidos', 1), meta(pg, 'tabla-pedidos', 1))
     T.v('arriba se resume lo por cobrar', 'Por cobrar: $173.000' in pg.inner_text('#control-pedidos .resumen-pedidos'), pg.inner_text('#control-pedidos .resumen-pedidos'))
     pg.fill('#ag-p1-abono', '273000'); pg.wait_for_timeout(300)

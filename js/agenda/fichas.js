@@ -134,7 +134,7 @@
     if (L.extra === 'lana') chips = chips.concat(chipOvillos(valor(tabla, r, 'ovillos'), valor(tabla, r, 'minimo')));
     if (L.extra === 'pedido') {
       var sal = dinero(valor(tabla, r, 'saldo')), tot = dinero(valor(tabla, r, 'totalcompra'));
-      if (tot > 0 && sal > 0 && ev !== 'Cancelado') chips.push(['Debe $' + sal.toLocaleString('es-CO'), 'aviso']);
+      if (tot > 0 && sal > 0 && ev !== 'Cancelado') chips.push(ev === 'Cotizado' ? ['Vale $' + tot.toLocaleString('es-CO'), ''] : ['Debe $' + sal.toLocaleString('es-CO'), 'aviso']);
       else if (tot > 0 && sal <= 0) chips.push(['✓ Pagado', 'ok']);
     }
     if (L.ultimoAvance) {

@@ -332,3 +332,11 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 
 /* Ficha nueva abierta (30-dic-2026): ni «Agregar» ni «Aún no hay…» encima del formulario */
 @media screen { #agenda .hoja-sencilla.con-nueva :is(.pd-agregar, .vacio-ejemplo) { display: none; } }
+
+/* Resumen del negocio más corto (30-dic-2026) */
+#agenda #rs-mes .rs-parte .bj-cuerpo > .fin-caja { margin: 0 0 12px; } #agenda #rs-mes .rs-parte .gr-fila { margin: 0; } #agenda #rs-mes .rs-parte .bj-cuerpo > :last-child { margin-bottom: 0; }
+@media screen { #agenda #rs-mes .fin-vacio { margin: 4px 0 0; padding: 0; text-align: left; } #agenda #rs-mes .rs-parte { scroll-margin-top: 140px; } #agenda #rs-informe .inf-acceso { margin-top: 18px; } }
+@media (max-width: 480px) { #agenda #fin-resumen .rs-tabs { display: grid; grid-template-columns: auto auto auto; gap: 6px; } #agenda #fin-resumen .rs-tabs button { padding: 8px 6px; font-size: .95rem; white-space: nowrap; } }
+#agenda #rs-mes .rs-parte .bj-ic { display: flex; } #agenda #rs-mes .rs-parte .bj-ic img { width: 34px; height: 34px; }
+@media (max-width: 370px) { #agenda #fin-resumen .rs-tabs button { white-space: normal; line-height: 1.15; font-size: .9rem; } }
+#agenda .fin-cotiz { margin: 8px 0 0; font-size: .92rem; color: #5B5B63; }

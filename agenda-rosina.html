@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=3">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=41">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=43">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -910,7 +910,7 @@ main > :first-child { padding-top: 40px !important; }
 }
 </style>
 <script>try{var m=localStorage.getItem("lrAgendaModo");if(m==="oscuro"||(m!=="claro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-modo","oscuro")}catch(e){}</script>
-<link rel="stylesheet" href="/css/agenda-oscuro.css?v=59">
+<link rel="stylesheet" href="/css/agenda-oscuro.css?v=61">
 <!-- ICONOS:INICIO (generado) -->
 <link rel="icon" type="image/png" href="/img/favicon-agenda-256.png?v=8">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon-agenda.png?v=8">
@@ -1523,7 +1523,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <article class="hoja-agenda" id="fin-resumen">
         <header>
           <img class="avatar-sticker" src="/img/stickers/rosina-21-corazon-grande.webp" alt="" aria-hidden="true" loading="lazy" decoding="async" width="512" height="512">
-          <div><h3>Resumen del negocio</h3><p>Aquí solo se mira: tus números del negocio este mes, comparando meses y en el año. Lo que anotas en «Ventas y gastos» se suma solo.</p></div>
+          <div><h3>Resumen del negocio</h3><p>Aquí solo se mira. Lo que anotas en «Ventas y gastos» se suma solo.</p></div>
         </header>
         <div class="fin-mes no-imprimir">
           <button type="button" class="boton-secundario boton-chico" data-fin-mes="-1" aria-label="Mes anterior">‹</button>
@@ -1537,27 +1537,34 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
         <div class="rs-panel" id="rs-mes" role="tabpanel" aria-labelledby="rs-t-mes">
         <div class="fin-tarjetas" id="fin-tarjetas"></div>
-        <div class="fin-caja"><h4 class="sub-hoja">Resultados del mes</h4><div class="tabla-scroll"><table class="fa-tabla" id="fn-resultados"></table></div></div>
-        <div class="fin-caja">
+        <div class="fin-dos">
+          <div class="fin-caja"><h4 class="sub-hoja">Quién te debe</h4><div id="fn-cobrar"></div></div>
+          <div class="fin-caja"><h4 class="sub-hoja">Por pagar este mes</h4><div id="fn-pagar"></div></div>
+        </div>
+        <div class="fin-caja fin-rosina"><h4 class="sub-hoja">🐑 Rosina lee tus números</h4><ul class="fin-insights" id="fin-insights"></ul></div>
+        <section class="bj-tarjeta fin-caja rs-parte" data-parte="graficas"><h4 class="bj-t"><button type="button" class="bj-abrir" aria-expanded="false" aria-controls="rs-c-graficas"><span class="bj-ic" aria-hidden="true"><img src="/img/agenda/menu/btn-grafica.webp?v=9" alt="" width="34" height="34" loading="lazy" decoding="async"></span><span class="bj-tx"><span class="bj-nom">Gráficas</span><small class="bj-que">Tus ventas y gastos, en qué se va el dinero y tu meta</small></span></button></h4>
+        <div class="bj-cuerpo" id="rs-c-graficas">
+          <div class="fin-caja">
           <div class="fin-caja-cab"><h4 class="sub-hoja">Ventas y gastos del negocio</h4>
             <div class="fin-seg no-imprimir" role="group" aria-label="Meses a mostrar"><button type="button" data-fin-rango="6" aria-pressed="true">6 meses</button><button type="button" data-fin-rango="12" aria-pressed="false">12 meses</button></div></div>
           <div class="fin-grafica" id="fin-barras"></div>
           <div class="fin-leg"><span><i style="background:#6E9470"></i>Ingresos</span><span><i style="background:#C81B6D"></i>Gastos</span><span class="fin-leg-nota no-imprimir">Toca un mes para verlo en detalle</span></div>
           <details class="fin-tabla-vista no-imprimir"><summary>Ver como tabla</summary><div class="tabla-scroll"><table class="tabla-agenda fin-tabla" id="fin-evol-tabla"><thead><tr><th>Mes</th><th class="der">Ingresos</th><th class="der">Gastos</th><th class="der">Saldo</th></tr></thead><tbody></tbody></table></div></details>
         </div>
-        <div class="fin-dos">
           <div class="fin-caja"><h4 class="sub-hoja">Gastos por categoría</h4><div class="fin-dona-wrap"><div class="fin-grafica-dona" id="fin-dona"></div><ul class="fin-leyenda" id="fin-leyenda"></ul></div></div>
+          <div class="fin-dos gr-fila no-imprimir" id="gr-fila"></div>
+        </div></section>
+        <section class="bj-tarjeta fin-caja rs-parte" data-parte="cuentas"><h4 class="bj-t"><button type="button" class="bj-abrir" aria-expanded="false" aria-controls="rs-c-cuentas"><span class="bj-ic" aria-hidden="true"><img src="/img/agenda/menu/btn-recibo.webp?v=9" alt="" width="34" height="34" loading="lazy" decoding="async"></span><span class="bj-tx"><span class="bj-nom">Cuentas del mes</span><small class="bj-que">Cada ingreso y cada gasto, con su total</small></span></button></h4>
+        <div class="bj-cuerpo" id="rs-c-cuentas">
+          <div class="tabla-scroll"><table class="fa-tabla" id="fn-resultados"></table></div>
+        </div></section>
+        <section class="bj-tarjeta fin-caja rs-parte" data-parte="presupuesto"><h4 class="bj-t"><button type="button" class="bj-abrir" aria-expanded="false" aria-controls="rs-c-presupuesto"><span class="bj-ic" aria-hidden="true"><img src="/img/agenda/menu/btn-diana.webp?v=9" alt="" width="34" height="34" loading="lazy" decoding="async"></span><span class="bj-tx"><span class="bj-nom">Presupuesto, pagos fijos y deudas</span><small class="bj-que">Cómo vas con lo que planeaste y lo que debes</small></span></button></h4>
+        <div class="bj-cuerpo" id="rs-c-presupuesto">
           <div class="fin-caja"><h4 class="sub-hoja">Presupuesto del negocio este mes</h4><div id="fin-pres-resumen"></div></div>
-        </div>
-        <div class="fin-dos">
           <div class="fin-caja"><h4 class="sub-hoja">Gastos fijos del negocio este mes</h4><div id="fin-fijos-panel"></div></div>
           <div class="fin-caja"><h4 class="sub-hoja">Deudas del negocio</h4><div id="fin-deudas-panel"></div></div>
-        </div>
-        <div class="fin-caja fin-rosina"><h4 class="sub-hoja">🐑 Rosina lee tus números</h4><ul class="fin-insights" id="fin-insights"></ul></div>
-        <div class="fin-dos">
-          <div class="fin-caja"><h4 class="sub-hoja">Por cobrar (tus pedidos)</h4><div id="fn-cobrar"></div></div>
-          <div class="fin-caja"><h4 class="sub-hoja">Por pagar este mes</h4><div id="fn-pagar"></div></div>
-        </div>
+        </div></section>
+        <div id="rs-informe"></div>
         </div>
         <div class="rs-panel" id="rs-comp" role="tabpanel" aria-labelledby="rs-t-comp" hidden>
         <div class="fin-caja"><h4 class="sub-hoja">Este mes contra el anterior</h4><div class="tabla-scroll"><table class="fa-tabla" id="fa-comparar"></table></div></div>
@@ -3484,9 +3491,9 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var ing = sumar(l, 'i'), gas = sumar(l, 'g'), aho = sumar(l, 'a'), sal = ing - gas;
       var ingA = sumar(la, 'i'), gasA = sumar(la, 'g'), ahoA = sumar(la, 'a');
       el('fin-tarjetas').innerHTML =
-        '<div class="fin-tarj ing"><span>Ingresos</span><strong>' + plata(ing) + '</strong>' + delta(ing, ingA, nomAnt, false) + '</div>' +
-        '<div class="fin-tarj gas"><span>Gastos</span><strong>' + plata(gas) + '</strong>' + delta(gas, gasA, nomAnt, true) + '</div>' +
-        '<div class="fin-tarj sal' + (sal < 0 ? ' neg' : '') + '"><span>Saldo del mes</span><strong>' + plata(sal) + '</strong><small>' + (aho ? 'Te quedan ' + plata(sal - aho) + ' tras ahorrar' : (ing ? 'Ahorro posible: ' + Math.max(0, Math.round(sal / ing * 100)) + ' % de lo que entró' : '&nbsp;')) + '</small></div>' +
+        '<div class="fin-tarj ing"><span>Entró</span><strong>' + plata(ing) + '</strong>' + delta(ing, ingA, nomAnt, false) + '</div>' +
+        '<div class="fin-tarj gas"><span>Salió</span><strong>' + plata(gas) + '</strong>' + delta(gas, gasA, nomAnt, true) + '</div>' +
+        '<div class="fin-tarj sal' + (sal < 0 ? ' neg' : '') + '"><span>' + (sal < 0 ? 'Perdiste' : 'Te quedó') + '</span><strong>' + plata(sal) + '</strong><small>' + (aho ? 'Te quedan ' + plata(sal - aho) + ' tras ahorrar' : (ing ? 'Ahorro posible: ' + Math.max(0, Math.round(sal / ing * 100)) + ' % de lo que entró' : '&nbsp;')) + '</small></div>' +
         '<div class="fin-tarj aho"><span>Ahorrado e invertido</span><strong>' + plata(aho) + '</strong>' + (ing && aho ? '<small>' + Math.round(aho / ing * 100) + ' % de tus ingresos</small>' : delta(aho, ahoA, nomAnt, false)) + '</div>';
       pintarEvol();
       var por = porCategoria(l); pintarDona(por, gas); pintarFijosPanel(ing);
@@ -3898,14 +3905,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     /* --- resultados del negocio --- */
     function cobrarPedidos() {
-      var t = tablas['tabla-pedidos'], lista = [], total = 0, h0 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+      var t = tablas['tabla-pedidos'], lista = [], total = 0, cotizados = 0, h0 = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
       for (var r = 1; r <= t.n; r++) {
         var v = function(c) { var e = document.getElementById('ag-p' + r + '-' + c); return e ? e.value.trim() : ''; };
-        var precio = num(v('totalcompra')) || num(v('precio')), falta = precio - num(v('abono')); if (!precio || falta <= 0) continue;
+        var precio = num(v('totalcompra')) || num(v('precio')), falta = precio - num(v('abono')); if (!precio || falta <= 0 || v('estado') === 'Cancelado') continue;
+        if (v('estado') === 'Cotizado') { cotizados++; continue; }   // 30-dic-2026 (Jennifer): una cotización no es dinero que te deben
         var fe = leerFecha(v('entrega')), fecha = fe && !fe.sinAnio ? new Date(fe.a, fe.m - 1, fe.d) : null;
         lista.push({ cli: v('cliente'), ped: v('pedido'), falta: falta, fecha: fecha, vencido: !!(fecha && fecha < h0 && !/entreg|terminad|listo|despachad/i.test(v('estado'))) }); total += falta;
       }
-      return { lista: lista, total: total };
+      return { lista: lista, total: total, cotizados: cotizados };
     }
     function pintarNegocio() {
       var l = movsDe(mesSel.y, mesSel.m).filter(esNeg), ing = sumar(l, 'i'), gas = sumar(l, 'g'), util = ing - gas, a = mesAnt(mesSel);
@@ -3922,7 +3930,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       h += fila('<b>Total costos y gastos</b>', '<b>' + plata(gas) + '</b>', 'fa-total') + fila('<b>Utilidad del mes</b>', '<b class="' + (util < 0 ? 'gas' : 'ing') + '">' + plata(util) + '</b>', 'fa-total') + (ing ? fila('Margen', Math.round(util / ing * 100) + ' %') : '');
       el('fn-resultados').innerHTML = h + '</tbody>';
       var hc = ''; cob.lista.sort(function(x, y) { return y.falta - x.falta; }).slice(0, 8).forEach(function(c) { hc += '<div class="ff-fila"><span>' + esc(c.cli || 'Sin nombre') + (c.ped ? ' · ' + esc(c.ped) : '') + (c.vencido ? ' <em class="ft-alerta">⚠️ entrega vencida</em>' : '') + '</span><b>' + plata(c.falta) + '</b></div>'; });
-      el('fn-cobrar').innerHTML = hc ? hc + '<div class="ff-total">Te deben: <b>' + plata(cob.total) + '</b></div>' : '<p class="fin-vacio">Nada por cobrar. Los pedidos con abono incompleto aparecen aquí (viene de «Control de pedidos»).</p>';
+      el('fn-cobrar').innerHTML = hc ? hc + '<div class="ff-total">Te deben: <b>' + plata(cob.total) + '</b></div>' : '<p class="fin-vacio">Nadie te debe por ahora.</p>';
+      if (cob.cotizados) el('fn-cobrar').innerHTML += '<p class="fin-cotiz">Los pedidos en «Cotizado» no suman aquí. Cambia su estado cuando la clienta confirme.</p>';
       var ahora = new Date(), cy = ahora.getFullYear(), cm = ahora.getMonth() + 1, f = fin(), hp = '', totP = 0;
       f.fijos.forEach(function(x) { if (x.activo && x.t === 'g' && !movDeFijo(x, cy, cm)) { hp += '<div class="ff-fila"><span>' + esc(x.n) + ' <small class="ff-est">día ' + x.dia + '</small></span><b>' + plata(num(x.v)) + '</b></div>'; totP += num(x.v); } });
       f.deudas.forEach(function(d) { if (num(d.pagadas) < num(d.cuotas) && !movDeDeuda(d, cy, cm)) { hp += '<div class="ff-fila"><span>Cuota de ' + esc(d.n) + (d.dia ? ' <small class="ff-est">día ' + d.dia + '</small>' : '') + '</span><b>' + plata(num(d.cuota)) + '</b></div>'; totP += num(d.cuota); } });
@@ -4063,6 +4072,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       b.addEventListener('keydown', function(e) { var o = ['mes', 'comp', 'anio'], i = o.indexOf(b.dataset.rs); if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); var n = o[(i + (e.key === 'ArrowRight' ? 1 : 2)) % 3]; rsTab(n); el('rs-t-' + n).focus(); } });
     });
     window.lrResumenTab = rsTab;
+    /* 30-dic-2026 (Jennifer: Resumen más corto): lo del mes a la vista y tres partes que se abren al tocarlas, una a la vez; las gráficas se dibujan al abrirse, con el ancho real */
+    var rsPartes = document.querySelectorAll('#rs-mes .rs-parte');
+    rsPartes.forEach(function(p) { p.querySelector('.bj-abrir').addEventListener('click', function() {
+      var abre = !p.classList.contains('ver');
+      rsPartes.forEach(function(q) { var si = q === p && abre; q.classList.toggle('ver', si); q.querySelector('.bj-abrir').setAttribute('aria-expanded', String(si)); });
+      if (abre) { if (p.dataset.parte === 'graficas') { pintar(); if (window.lrGraficas) window.lrGraficas.finanzas(); } p.scrollIntoView({ block: 'nearest' }); }
+    }); });
     /* interruptor «Mi negocio / Personal» de «Mis números» y los rótulos de cada ámbito */
     var ROT = {
       n: { fpm: 'Cuánto quieres gastar en tu negocio por categoría y para qué está ahorrando tu negocio.', a: 'Metas de ahorro del negocio', b: 'Planes del negocio para el año', ffs: 'Lo que tu negocio paga cada mes y lo que todavía debe. Los gastos fijos se anotan solos.', fa: 'Pagos del negocio que se repiten cada mes', fn: '¿Qué paga tu negocio?', fb: 'Deudas y créditos del negocio', fdn: '¿Qué debe tu negocio?', fc: 'Tarjetas del negocio', fph: 'Arriendo del local, internet, programas…' },
@@ -4114,10 +4130,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       ped.forEach(function(p) { p.precio = num(p.totalcompra) || num(p.precio); });
       var hechos = function(p) { return /entreg|terminad|listo|despachad/i.test(p.estado); };
       var abiertos = ped.filter(function(p) { return !hechos(p); });
-      var porCobrar = ped.reduce(function(a, p) { return a + Math.max(0, num(p.precio) - num(p.abono)); }, 0);
+      var porCobrar = ped.reduce(function(a, p) { return a + (/^(Cotizado|Cancelado)$/.test(p.estado) ? 0 : Math.max(0, num(p.precio) - num(p.abono))); }, 0);
       var prox = abiertos.filter(function(p) { var f = leerFecha(p.entrega); return f && !f.sinAnio && dias(f) >= 0 && dias(f) <= 7; });
       var venc = abiertos.filter(function(p) { var f = leerFecha(p.entrega); return f && !f.sinAnio && dias(f) < 0; });
-      var valorPed = ped.reduce(function(a, p) { return a + num(p.precio); }, 0);
+      var valorPed = ped.reduce(function(a, p) { return a + (/^(Cotizado|Cancelado)$/.test(p.estado) ? 0 : num(p.precio)); }, 0);
       if (ped.length) {
         g += '<div class="tab-grupo" style="--c:' + COL.pedidos + '"><h4>Pedidos</h4><div class="tab-tarjetas">' +
           k(COL.pedidos, '📦', 'Pedidos en curso', abiertos.length, ped.length + ' en total, ' + (ped.length - abiertos.length) + ' entregados') +
@@ -4570,16 +4586,16 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=97" defer></script>
+<script src="/js/agenda/idioma.js?v=100" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=19" defer></script>
 <script src="/js/agenda/tour.js?v=9" defer></script>
-<script src="/js/agenda/fichas.js?v=13" defer></script>
+<script src="/js/agenda/fichas.js?v=14" defer></script>
 <script src="/js/agenda/formas.js?v=12" defer></script>
 <script src="/js/agenda/merceria.js?v=2" defer></script>
 <script src="/js/agenda/meses.js?v=1" defer></script>
 <script src="/js/agenda/dinero.js?v=3" defer></script>
-<script src="/js/agenda/pedidos.js?v=3" defer></script>
+<script src="/js/agenda/pedidos.js?v=4" defer></script>
 <script src="/js/agenda/conexiones.js?v=6" defer></script>
 <script src="/js/agenda/anio.js?v=2" defer></script>
 <script src="/js/agenda/portada.js?v=7" defer></script>
@@ -4596,7 +4612,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/vacios.js?v=5" defer></script>
 <script src="/js/agenda/hojas-sencillas.js?v=12" defer></script>
 <script src="/js/agenda/agujas.js?v=1" defer></script>
-<script src="/js/agenda/panel.js?v=43" defer></script>
+<script src="/js/agenda/panel.js?v=44" defer></script>
 <script src="/js/agenda/miles.js?v=1" defer></script>
 <script src="/js/agenda/voz.js?v=7" defer></script>
 <script src="/js/agenda/tinta.js?v=2" defer></script>
@@ -4606,7 +4622,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/menu-lateral.js?v=3" defer></script>
 <script src="/js/agenda/metas-ventas.js?v=7" defer></script>
 <script src="/js/agenda/graficas.js?v=9" defer></script>
-<script src="/js/agenda/clientas-historial.js?v=4" defer></script>
+<script src="/js/agenda/clientas-historial.js?v=5" defer></script>
 <script src="/js/agenda/costos.js?v=3" defer></script>
 <script src="/js/agenda/inventario-mov.js?v=7" defer></script>
 <script src="/js/agenda/proyecto-lana.js?v=5" defer></script>
@@ -4617,7 +4633,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/cronometro.js?v=4" defer></script>
 <script src="/js/agenda/abonos.js?v=3" defer></script>
 <script src="/js/agenda/presupuesto.js?v=1" defer></script>
-<script src="/js/agenda/pedido-proyecto.js?v=2" defer></script>
+<script src="/js/agenda/pedido-proyecto.js?v=3" defer></script>
 <script src="/js/agenda/compras-inventario.js?v=3" defer></script>
 <script src="/js/agenda/clientas-perfil.js?v=5" defer></script>
 <script src="/js/agenda/validar-agenda.js?v=1" defer></script>
@@ -4625,8 +4641,8 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/ficha-sencilla.js?v=7" defer></script>
 <script src="/js/agenda/fecha-calendario.js?v=1" defer></script>
 <script src="/js/agenda/inventario.js?v=3" defer></script>
-<script src="/js/agenda/informe.js?v=6" defer></script>
-<script src="/js/agenda/dashboards.js?v=11" defer></script>
+<script src="/js/agenda/informe.js?v=8" defer></script>
+<script src="/js/agenda/dashboards.js?v=12" defer></script>
 <script src="/js/agenda/ayuda.js?v=4" defer></script>
 <script src="/js/agenda/prendas.js?v=2" defer></script>
 <script src="/js/agenda/promo.js?v=3" defer></script>

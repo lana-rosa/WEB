@@ -1930,15 +1930,15 @@ Tu diario, tus pausas y hábitos, y tu brújula	Your diary, your breaks and habi
 Regalo listo	Gift ready	Presente pronto
 Las que vienen	Coming up	As próximas
 Listas y ya pasadas	Ready and past	Prontas e já passadas
-Idea de regalo y Google Calendar	Gift idea and Google Calendar	Ideia de presente e Google Calendar
+Idea de regalo y Google Calendar	Gift idea and Google Calendar	Ideia de presente e Google Agenda
 Fecha guardada.	Date saved.	Data salva.
 Escoge qué se celebra o escribe para quién.	Choose what is being celebrated or write who it is for.	Escolha o que se comemora ou escreva para quem.
 ¿Cómo te sentiste?	How did you feel?	Como você se sentiu?
-¿Qué tejiste?	What did you crochet?	O que você teceu?
+¿Qué tejiste?	What did you crochet?	O que você crochetou?
 Anotar el día de hoy	Write about today	Anotar o dia de hoje
 Una frase para recordar y la fecha	A line to remember and the date	Uma frase para lembrar e a data
 Día guardado.	Day saved.	Dia salvo.
-Escoge cómo te sentiste o escribe qué tejiste.	Choose how you felt or write what you crocheted.	Escolha como você se sentiu ou escreva o que teceu.
+Escoge cómo te sentiste o escribe qué tejiste.	Choose how you felt or write what you crocheted.	Escolha como você se sentiu ou escreva o que crochetou.
 Hoy hice mi pausa	I took my break today	Hoje fiz minha pausa
 día este mes	day this month	dia este mês
 días este mes	days this month	dias este mês
@@ -1959,7 +1959,7 @@ En Villamaría, a la hora que acordemos	In Villamaría, at the time we agree on	
 Los que compraste y los que puedes comprar	The ones you bought and the ones you can buy	As que você comprou e as que pode comprar
 Clases y puntos paso a paso	Classes and stitches step by step	Aulas e pontos passo a passo
 La Tienda, la Mercería, la Revista y más	The Shop, the Haberdashery, the Magazine and more	A Loja, o Armarinho, a Revista e mais
-Ver en Google Calendar	See in Google Calendar	Ver no Google Calendar
+Ver en Google Calendar	See in Google Calendar	Ver no Google Agenda
 Ver todos mis números	See all my numbers	Ver todos os meus números
 ¡Bienvenida a tu agenda!	Welcome to your planner!	Bem-vinda à sua agenda!
 En un minuto te muestro lo más importante: qué hacer primero, dónde está cada cosa y cómo pedir ayuda.	In one minute I will show you the most important things: what to do first, where everything is and how to ask for help.	Em um minuto mostro o mais importante: o que fazer primeiro, onde está cada coisa e como pedir ajuda.
@@ -1968,7 +1968,7 @@ Toca lo que quieres hacer hoy, por ejemplo «Anotar un pedido». La agenda abre 
 Todo está en este menú	Everything is in this menu	Tudo está neste menu
 Toca una sección para ver sus hojas.	Tap a section to see its pages.	Toque em uma seção para ver as páginas dela.
 ¿No encuentras algo?	Can’t find something?	Não encontra algo?
-Toca «Buscar» y escribe una hoja, una clienta o un pedido.	Tap “Search” and type a page, a client or an order.	Toque em «Buscar» e escreva uma página, uma cliente ou uma encomenda.
+Toca «Buscar» y escribe una hoja, una clienta o un pedido.	Tap “Search” and type a page, a client or an order.	Toque em «Buscar» e escreva uma página, uma cliente ou um pedido.
 También puedes tocar «Ayuda» (?) y preguntarle a Rosina.	You can also tap “Help” (?) and ask Rosina.	Você também pode tocar em «Ajuda» (?) e perguntar à Rosina.
 Tu cuenta y tu copia	Your account and your backup	Sua conta e sua cópia
 Toca tu foto para poner tu nombre, elegir colores, guardar una copia de tu agenda o instalarla como app.	Tap your photo to add your name, choose colors, save a backup of your planner or install it as an app.	Toque na sua foto para colocar seu nome, escolher cores, salvar uma cópia da sua agenda ou instalá-la como app.
@@ -1994,6 +1994,17 @@ Volver a mi agenda	Back to my planner	Voltar à minha agenda
 Día/mes/año	Day/month/year	Dia/mês/ano
 Elegir la fecha en el calendario	Choose the date on the calendar	Escolher a data no calendário
 No entiendo esta fecha. Toca el calendario o escríbela así: 15/1/2027.	I don’t understand this date. Tap the calendar or write it day first, like this: 15/1/2027.	Não entendo esta data. Toque no calendário ou escreva assim: 15/1/2027.
+Aquí solo se mira. Lo que anotas en «Ventas y gastos» se suma solo.	This page is just for looking. What you write in “Sales and expenses” adds up by itself.	Aqui é só para olhar. O que você anota em «Vendas e despesas» se soma sozinho.
+Quién te debe	Who owes you	Quem deve a você
+Nadie te debe por ahora.	Nobody owes you right now.	Ninguém deve a você por enquanto.
+Gráficas	Charts	Gráficos
+Tus ventas y gastos, en qué se va el dinero y tu meta	Your sales and expenses, where the money goes and your goal	Suas vendas e despesas, para onde vai o dinheiro e sua meta
+Cuentas del mes	Month’s accounts	Contas do mês
+Cada ingreso y cada gasto, con su total	Each income and expense, with its total	Cada receita e cada despesa, com seu total
+Presupuesto, pagos fijos y deudas	Budget, fixed payments and debts	Orçamento, pagamentos fixos e dívidas
+Cómo vas con lo que planeaste y lo que debes	How you are doing with your plan and what you owe	Como você vai com o que planejou e o que deve
+Vale {v}	Price {v}	Valor {v}
+Los pedidos en «Cotizado» no suman aquí. Cambia su estado cuando la clienta confirme.	Orders marked “Quoted” don’t add up here. Change their status when the client confirms.	Os pedidos em «Orçado» não somam aqui. Mude o status quando a cliente confirmar.
 Avisos de hoy	Today's alerts	Avisos de hoje
 Entrega atrasada: {n} · saldo {v}	Late delivery: {n} · balance {v}	Entrega atrasada: {n} · saldo {v}
 Entrega de hoy: {n} · saldo {v}	Delivery today: {n} · balance {v}	Entrega de hoje: {n} · saldo {v}

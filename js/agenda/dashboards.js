@@ -120,7 +120,7 @@
       var sinE = pe.filter(function (p) { return !p.estado; }).length; if (sinE) items.push({ n: 'Sin estado', c: '#E3D5DB', v: sinE });
       var w2 = el('div', 'db-donut-wrap'); w2.appendChild(donut(items, items.reduce(function (s, i) { return s + i.v; }, 0), 'Pedidos por estado'));
       w2.appendChild(leyenda(items.filter(function (i) { return i.v; }).map(function (i) { return [i.n, i.c, i.v]; }))); kp.appendChild(w2);
-      var cobrar = pe.filter(function (p) { return !/entreg|cancel/i.test(p.estado); }).reduce(function (s, p) { return s + Math.max(0, (num(p.totalcompra) || num(p.precio)) - num(p.abono)); }, 0);
+      var cobrar = pe.filter(function (p) { return !/entreg|cancel|cotizad/i.test(p.estado); }).reduce(function (s, p) { return s + Math.max(0, (num(p.totalcompra) || num(p.precio)) - num(p.abono)); }, 0);
       var sem = pe.filter(function (p) { var d = dif(p.entrega); return d !== null && d >= 0 && d <= 7 && !/entreg|cancel/i.test(p.estado); }).length;
       kp.appendChild(kpis([['Por cobrar', plata(cobrar)], ['Entregas esta semana', sem]]));
     }

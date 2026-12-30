@@ -33,7 +33,7 @@
     var total = 0, saldo = 0, activos = 0, ultima = null, lista = [];
     suyos.forEach(function (p) {
       var t = num(p.totalcompra) || num(p.precio); total += t;
-      var s = Math.max(0, t - num(p.abono)); saldo += s;
+      var s = p.estado === 'Cotizado' ? 0 : Math.max(0, t - num(p.abono)); saldo += s;
       var ent = /entreg/i.test(p.estado); if (!ent) activos++;
       var f = N.leerFecha ? N.leerFecha(p.entrega) : null; if (f && !f.sinAnio && valor(f) <= hoyV) { if (!ultima || valor(f) > valor(ultima)) ultima = f; }
       lista.push({ txt: p.pedido || 'Pedido', valor: t, estado: p.estado, f: f && !f.sinAnio ? f : null });
