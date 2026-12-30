@@ -165,6 +165,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - La sección «Mi emprendimiento» se llama «Negocio» en menú, título, lista de hojas e índice. **El nombre es llave** en `COLOR_GRUPO`, `dashboards.js` (T y SECCION), `membresia.js` (TEXTOS) y `POSES` de `panel.js`. La lista de la ventana de planes y `politicas.html#membresia` siguen con el nombre viejo: texto comercial/legal, va con lo de la abogada.
 - Guía v124. Prueba: `probar_agenda_ficha_nueva.py`.
 
-## Arreglos del segundo recorrido (30-dic-2026, SIN PUBLICAR, espera el sí de Jennifer)
+## Arreglos del segundo recorrido (30-dic-2026, PUBLICADOS con el sí de Jennifer)
 - `hojas-sencillas.js`: una ficha en blanco que otra hoja llena sola (la clienta de un pedido) se cierra si la persona no había entrado a escribir en ella (`tocada`) y la hoja no está a la vista; así «Agregar» queda visible.
 - Presupuesto: «Agregar meta» y «Agregar plan» usan `boton-secundario` (tenían la clase del contenedor y salían grises). Prueba de ambos: `probar_agenda_ficha_nueva.py` (56). La guía de Rosina no cambia.
