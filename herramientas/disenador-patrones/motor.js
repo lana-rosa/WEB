@@ -279,13 +279,13 @@
     });
     return out;
   }
-  function comprimir(etq) {
+  function comprimir(etq, larga) { // larga: repeticiones de más de 3 pasos (texturas.js)
     var runs = [];
     etq.forEach(function (t) { if (runs.length && runs[runs.length - 1][1] === t) runs[runs.length - 1][0]++; else runs.push([1, t]); });
     var it = runs.map(function (r) { return r[0] + ' ' + r[1]; }), res = [], i = 0;
     while (i < it.length) {
       var mejor = null;
-      [2, 3].forEach(function (per) {
+      (larga ? [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : [2, 3]).forEach(function (per) {
         var k = 1;
         while (i + (k + 1) * per <= it.length && it.slice(i + k * per, i + (k + 1) * per).join('|') === it.slice(i, i + per).join('|')) k++;
         if (k >= 2 && (!mejor || k * per > mejor[0] * mejor[1])) mejor = [k, per];
@@ -313,7 +313,7 @@
     }
     return bloques.map(function (b, k) {
       var seg = []; b.t.forEach(function (q) { var u = seg[seg.length - 1]; if (u && u.h === q.h) u.t.push(q.t); else seg.push({ h: q.h, t: [q.t] }); });
-      var x = seg.map(function (s) { if (s.h) visto = true; return (visto ? HEB[s.h] : '') + comprimir(s.t); }).join(', ')
+      var x = seg.map(function (s) { if (s.h) visto = true; return (visto ? HEB[s.h] : '') + comprimir(s.t, vu.tex); }).join(', ')
         .replace(/(\d+) junto(\d)(\w+)/g, function (_, n, c, p) { var t = c + ' ' + p + ' en el mismo punto'; return n === '1' ? t : '(' + t + ') ×' + n; })
         .replace(/(\d+) (piña|puff|popcorn|cruzado|calado)/g, function (_, n, p) { return n + ' ' + p + (n === '1' ? '' : 's'); }).replace(/(^|[^\d])1 aum de 3/g, function (_, a) { return a + '3 pb en el mismo punto'; }).replace(/(\d+) salta/g, 'salta $1');
       return { color: b.c, texto: (k === 0 && vu.cad ? vu.cad + (vu.fila ? ' cad; desde la segunda cadena, ' : ' cad; ') : '') + x + (vu.cad && !vu.fila ? ' alrededor' : '') + (vu.resto && k === bloques.length - 1 ? ', deja ' + vu.resto + ' sin tejer' : '') };

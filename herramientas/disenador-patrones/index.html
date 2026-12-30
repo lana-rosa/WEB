@@ -681,6 +681,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="vista3d.js"></script>
 <script src="mover.js"></script>
 <script src="resumen.js"></script>
+<script src="texturas.js"></script>
 <script src="plantilla.js"></script>
 <script src="canva-texto.js"></script>
 <script src="traductor.js"></script>
@@ -750,9 +751,9 @@ let pasos = [], rehechos = [], base = {de: null, t: ''}, tPaso = null;
 const TOPE_PASOS = 80;
 function fotoE() { // el diseño sin lo que no es un cambio: hora, pieza abierta y piezas que solo se están mirando en «Escribir»
   const x = Object.assign({}, E); ['actualizado', 'activa', 'activaP', 'disenoId'].forEach(k => delete x[k]);
-  ['escritas', 'pintura', 'ajustes'].forEach(k => { x[k] = Object.assign({}, x[k]); });
-  Object.entries(x.escritas).forEach(([k, w]) => { if (!w.intacta) return; delete x.escritas[k]; if (w.intacta.pintura) x.pintura[k] = w.intacta.pintura; });
-  ['escritas', 'pintura', 'ajustes'].forEach(k => { const o = {}; Object.keys(x[k]).sort().forEach(j => { const y = x[k][j]; if (y && Object.keys(y).length) o[j] = y; }); delete x[k]; if (Object.keys(o).length) x[k] = o; });
+  ['escritas', 'pintura', 'ajustes', 'texturas'].forEach(k => { x[k] = Object.assign({}, x[k]); });
+  Object.entries(x.escritas).forEach(([k, w]) => { if (!w.intacta) return; const w0 = w.intacta; if (w0.era) x.escritas[k] = w0.era; else delete x.escritas[k]; if (w0.pintura) x.pintura[k] = w0.pintura; if (w0.textura) x.texturas[k] = w0.textura; });
+  ['escritas', 'pintura', 'ajustes', 'texturas'].forEach(k => { const o = {}; Object.keys(x[k]).sort().forEach(j => { const y = x[k][j]; if (y && Object.keys(y).length) o[j] = y; }); delete x[k]; if (Object.keys(o).length) x[k] = o; });
   return JSON.stringify(Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])));
 }
 function olvidarPasos() { pasos = []; rehechos = []; base = {de: E, t: fotoE()}; botonesPaso(); }
@@ -769,7 +770,7 @@ function queCambio(a, b) { // {dice, key}: en palabras, lo que es distinto entre
   if (a.modo !== b.modo) return {dice: 'el tipo de muñeco'};
   const va = pa.filter(p => !de(pb, p.id)), vb = pb.filter(p => !de(pa, p.id));
   if (va.length + vb.length > 1) return {dice: 'las piezas'}; if (va.length + vb.length) return {dice: 'la pieza ' + ((va[0] || vb[0]).nombre || ''), key: vb[0] && vb[0].id};
-  for (const [c, t] of [['escritas', 'las vueltas'], ['pintura', 'los puntos pintados'], ['ajustes', 'el acomodo'], ['progreso', 'las vueltas marcadas']]) { const x = a[c] || {}, y = b[c] || {}, l = [...new Set(Object.keys(x).concat(Object.keys(y)))].filter(k => !igualJ(x[k], y[k])); if (l.length) return l.length > 1 ? {dice: t} : {dice: t + nom(l[0]), key: l[0]}; }
+  for (const [c, t] of [['escritas', 'las vueltas'], ['pintura', 'los puntos pintados'], ['ajustes', 'el acomodo'], ['texturas', 'la textura'], ['progreso', 'las vueltas marcadas']]) { const x = a[c] || {}, y = b[c] || {}, l = [...new Set(Object.keys(x).concat(Object.keys(y)))].filter(k => !igualJ(x[k], y[k])); if (l.length) return l.length > 1 ? {dice: t} : {dice: t + nom(l[0]), key: l[0]}; }
   const l = pb.filter(p => !igualJ(p, de(pa, p.id))); if (a.linea !== b.linea) return {dice: 'la línea de hilo'}; if (l.length > 1) return {dice: 'varias piezas'};
   if (l.length) { const p = l[0], q = de(pa, p.id), c = Object.keys(Object.assign({}, p, q)).find(k => !igualJ(p[k], q[k])); return {dice: (NOMBRE_CAMBIO[c] || 'un detalle') + (c === 'nombre' ? ' de la pieza' : nom(p.id)), key: p.id}; }
   if (a.titulo !== b.titulo) return {dice: 'el nombre del diseño'}; if (!igualJ(a.muestra, b.muestra)) return {dice: 'la muestra'};
@@ -872,10 +873,26 @@ const conUnas = p => /^(patas-(4|pie)|pies)/.test(p.papel);
 const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); if (!p || !it.res || it.res.resumen.filas) return it; const d = [...(p.unas && conUnas(p) ? unasDe(p, it.res) : []), ...(p.cara && /^cabeza/.test(p.papel) ? caraDe(p, it.res) || [] : []), ...(p.cara && p.cara.bor ? rostroDe(p, it.res) : []), ...(p.bordado ? bordadoDe(p, it.res) : [])]; return d.length ? Object.assign({}, it, {detalles: d}) : it; };
 const RES = window.LRResumen;
 const conBebe = it => (it.res && it.detalles && it.detalles.some(d => d.tipo === 'ojo' || d.tipo === 'nariz') ? Object.assign({}, it, {detalles: RES.bordar(it.detalles, it.res, E.muestra)}) : it);
-const armadoDe = () => { const l = (enPlantilla() ? plantillaRes().armado : E.armado) || []; return E.bebe ? RES.armado(l, avisosBebe()) : l; };
+const armadoDe = () => { const l = ((enPlantilla() ? plantillaRes().armado : E.armado) || []).concat(E.texturas && !enDino() ? TX.dice(sinTextura(), E.texturas, nomHilo) : []); return E.bebe ? RES.armado(l, avisosBebe()) : l; };
 const avisosBebe = () => RES.avisos(enPlantilla() ? items() : E.piezas.map(p => ({nombre: p.nombre, papel: p.papel, mechones: p.mechones, botones: p.bordado === 'botones', gafas: (p.cara || {}).gafas})), (enPlantilla() ? plantillaRes().armado : E.armado) || []);
 let otraMuestra = null; // solo mientras se mide el diseño con la muestra de otro material
-items = () => { const l = itemsBase().map(conEscrita).map(conPintura).map(conCara).map(it => E.bebe ? conBebe(it) : it); return otraMuestra ? l.map(it => it.res ? Object.assign({}, it, {res: TAM.conMuestra(it.res, otraMuestra)}) : it) : l; };
+// ---------- texturas por zona (texturas.js): E.texturas[pieza] = {zona: punto}. Van encima de las vueltas, sin cambiarlas ----------
+const TX = window.LRTexturas;
+const conTextura = it => { const t = !enDino() && (E.texturas || {})[it.key]; return t ? TX.aplica(it, t).it : it; };
+const sinTextura = () => itemsBase().map(conEscrita).map(conPintura).map(conCara);
+const nomHilo = c => { const h = porId[c]; return h ? h.nombre.toLowerCase() : 'de otro color'; };
+const sePuedeTextura = () => !enDino() && sinTextura().some(TX.sirve);
+function ponTextura(k, z, p) { // «liso» quita lo de esa zona; en toda la pieza, quita todo
+  const T = Object.assign({}, E.texturas), x = Object.assign({}, T[k]); if (p === 'liso') { if (z === 'toda') Object.keys(x).forEach(y => delete x[y]); else if (x.toda) x[z] = 'liso'; else delete x[z]; } else { if (z === 'toda') Object.keys(x).forEach(y => delete x[y]); x[z] = p; }
+  if (Object.keys(x).length) T[k] = x; else delete T[k]; if (Object.keys(T).length) E.texturas = T; else delete E.texturas; todo();
+}
+// Si cambia el color de una parte («Solo lo rosa»), la textura sigue al color nuevo
+let colAntes = {de: null, c: {}};
+function cuidaTexturas() {
+  const T = E.texturas; if (colAntes.de !== E.disenoId) colAntes = {de: E.disenoId, c: {}}; if (!T) return;
+  sinTextura().forEach(it => { const t = T[it.key]; if (!t || !it.res || !Object.keys(t).some(z => z[0] === 'c')) return; const a = colAntes.c[it.key], b = TX.colores(it); if (a && a.length === b.length) { const n = {}; Object.keys(t).forEach(z => { const i = z[0] === 'c' && !b.includes(z.slice(2)) ? a.indexOf(z.slice(2)) : -1; n[i >= 0 ? 'c:' + b[i] : z] = t[z]; }); E.texturas = Object.assign({}, E.texturas, {[it.key]: n}); } colAntes.c[it.key] = b; });
+}
+items = () => { const l = sinTextura().map(conTextura).map(it => E.bebe ? conBebe(it) : it); return otraMuestra ? l.map(it => it.res ? Object.assign({}, it, {res: TAM.conMuestra(it.res, otraMuestra)}) : it) : l; };
 const activo = () => { const it = items(); return it[Math.min(enPlantilla() ? (E.activaP || 0) : E.activa, it.length - 1)]; };
 const hexMapa = mapa => c => (mapa[c] && porId[mapa[c]] ? porId[mapa[c]].hex : '#cccccc');
 
@@ -1377,7 +1394,7 @@ function marcaRenglon() { // en la lista, solo si la pieza abierta es la del pun
   $('vueltas').querySelectorAll('[data-v]').forEach(x => { const si = +x.dataset.v === v; x.classList.toggle('tocada', si); if (si) b = x; }); return b;
 }
 visor.alTocar = h => {
-  if (mover.prendido()) return;
+  if (mover.prendido()) return; if (juego && juego.toco(h)) return;
   if (peliT) pararPeli();
   if (visor.estaGirando()) visor.girar(false); $('girar').textContent = 'Girar solo';
   const it = h && items().find(x => x.key === h.key), v = it && it.res && it.res.vueltas[h.v - 1]; if (!v) { quitaPunto(); return; }
@@ -1400,7 +1417,7 @@ function avance() {
   $('barra').style.width = total ? (100 * h / total) + '%' : '0';
 }
 let chipVisto = '';
-function pintar() { setTimeout(paletas); chips(); const ch = $('chips').querySelector('[aria-pressed=true]'); if (ch && ch.dataset.i + E.modo !== chipVisto) $('chips').scrollLeft = ch.offsetLeft - $('chips').offsetLeft - 60; if (ch) chipVisto = ch.dataset.i + E.modo; // la pieza elegida queda a la vista (solo al cambiar: si se corre durante un toque, el toque se pierde)
+function pintar() { cuidaTexturas(); setTimeout(paletas); chips(); const ch = $('chips').querySelector('[aria-pressed=true]'); if (ch && ch.dataset.i + E.modo !== chipVisto) $('chips').scrollLeft = ch.offsetLeft - $('chips').offsetLeft - 60; if (ch) chipVisto = ch.dataset.i + E.modo; // la pieza elegida queda a la vista (solo al cambiar: si se corre durante un toque, el toque se pierde)
   formulario(); render(); hilos(); parecidos(); colorPincel(); if (juego) juego.cambio(); }
 // ---------- pincel ----------
 let colPincel = null, pendiente = false;
@@ -1529,7 +1546,7 @@ function verVista(v) {
 }
 // Mirar «Escribir» sin cambiar nada no convierte la pieza: al salir vuelve a su forma y a lo que tenía pintado
 function cerrarEscribir() {
-  Object.entries(E.escritas || {}).forEach(([k, w]) => { if (!w.intacta) return; if (w.intacta.pintura) { E.pintura = E.pintura || {}; E.pintura[k] = w.intacta.pintura; } delete E.escritas[k]; });
+  Object.entries(E.escritas || {}).forEach(([k, w]) => { if (!w.intacta) return; if (w.intacta.pintura) { E.pintura = E.pintura || {}; E.pintura[k] = w.intacta.pintura; } if (w.intacta.textura) E.texturas = Object.assign({}, E.texturas, {[k]: w.intacta.textura}); if (w.intacta.era) E.escritas[k] = w.intacta.era; else delete E.escritas[k]; });
   escribiendo = pegando = false; editando = null; seguroV = null;
 }
 const tocada = k => { delete escrita(k).intacta; };
@@ -1538,9 +1555,11 @@ function abrirTejer(pega) {
   pegando = !!pega;
   const it = activo(); if (!it || enDino()) return;
   E.escritas = E.escritas || {};
-  if (!escrita(it.key)) {
+  const era = escrita(it.key), tex = (E.texturas || {})[it.key];
+  if (!era || tex) { // la textura también queda escrita en las vueltas
     const s = it.res && it.res.resumen;
-    E.escritas[it.key] = {filas: it.res ? it.res.vueltas.map(v => guardaFila(v, c => it.mapa[c] || hiloDe('blanco', E.linea))) : [], cerrada: !!(s && s.cerrada), plana: !!(s && s.plana), intacta: {pintura: (E.pintura || {})[it.key] || null}};
+    E.escritas[it.key] = {cerrada: !!(s && s.cerrada), plana: !!(s && s.plana), ...era, filas: it.res ? it.res.vueltas.slice(0, era ? era.filas.length : undefined).map(v => guardaFila(v, c => it.mapa[c] || hiloDe('blanco', E.linea))) : [], intacta: {pintura: (E.pintura || {})[it.key] || null, ...(tex ? {textura: tex} : {}), ...(era ? {era} : {})}};
+    if (tex) { E.texturas = Object.assign({}, E.texturas); delete E.texturas[it.key]; if (!Object.keys(E.texturas).length) delete E.texturas; }
     if (E.pintura) delete E.pintura[it.key]; // lo pintado ya quedó en las vueltas
   }
   if (visor.pincel) $('pincel').click();
@@ -1682,7 +1701,7 @@ const FICHA = window.LRFicha.iniciar({
 window.LRFicha.vista = (y, p) => { ponerModo('muneco'); ver3d(); visor.girar(false); visor.vista(y, p); }; // para las fotos de las pruebas
 // Piezas que vienen de una traducción: [{nombre, cantidad, ida, filas}]. Sin ninguna queda una pieza vacía para escribir.
 function ponerPiezas(l, r) { // r: lo que armado.js leyó del patrón (ojos, armado)
-  E.modo = 'libre'; E.piezas = []; E.escritas = {}; E.pintura = {}; E.progreso = {}; E.ajustes = {}; E.activa = 0; E.armado = r && r.armado || []; const ids = {};
+  E.modo = 'libre'; E.piezas = []; E.escritas = {}; E.pintura = {}; E.progreso = {}; E.ajustes = {}; delete E.texturas; E.activa = 0; E.armado = r && r.armado || []; const ids = {};
   (l.length ? l : [{nombre: 'Pieza 1', cantidad: 1, filas: []}]).forEach(x => {
     const q = {id: nuevaId(), nombre: x.nombre, forma: 'bola', ancho: 6, alto: 6, color: x.filas.length ? x.filas[0].col[0] : hiloDe('blanco', E.linea), cantidad: x.cantidad, cerrada: false, franjas: [], manchas: []}; q.papel = x.papel || adivinar(q); ids[x.nombre] = q.id;
     if (x.desde > 1) q.inicio = x.desde;
@@ -1723,6 +1742,7 @@ const aMano = () => E.base.huella !== huella(); // cambió puntos o vueltas por 
 function ponerBase() { // teje otra vez el muñeco con lo escogido en «Vestir»
   const b = E.base, r = LB.persona(b, E.muestra, window.LREscrito), era = (activo() || {}).nombre, antes = {piezas: E.piezas, ajustes: E.ajustes};
   Object.assign(E, {piezas: r.piezas, escritas: r.escritas, ajustes: r.ajustes, armado: r.armado, pintura: {}, modo: 'libre'}); E.activa = Math.max(0, r.piezas.findIndex(p => p.nombre === era)); guardaMovidas(antes, r.piezas);
+  if (E.texturas) { const T = {}; antes.piezas.forEach(p => { const n = r.piezas.find(x => x.nombre === p.nombre); if (n && E.texturas[p.id]) T[n.id] = E.texturas[p.id]; }); if (Object.keys(T).length) E.texturas = T; else delete E.texturas; }
   if (!E.titulo || E.titulo === b.titulo) { E.titulo = r.titulo; $('titulo').value = r.titulo; } b.titulo = r.titulo; b.huella = huella(); cpDe = null;
 }
 function nuevoDesdeBase(m, linea, x) { E = Object.assign(vacio(), {muestra: {pb4: m.pb4, v4: m.v4}, linea}, x); cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = ''; escribiendo = pegando = false; $('pb4').value = m.pb4; $('v4').value = m.v4; $('linea').value = linea; visor.vista(-0.35, 0.1); }
@@ -2231,7 +2251,7 @@ if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed'
 cerrarEscribir(); // si se cerró la página mirando «Escribir», la pieza vuelve a su forma
 if (!E.disenoId && habia) { E.disenoId = 'd-antes'; E.titulo = 'Mis piezas de antes'; if (!BIB['d-antes']) { const v = E.actualizado || 1; anotar(); BIB['d-antes'].actualizado = v; guardaBib(); } }
 document.body.classList.add('casa'); pintar(); casa(); verBases(); olvidarPasos();
-if (window.LRJuego) juego = LRJuego.iniciar({$, esc, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
+if (window.LRJuego) juego = LRJuego.iniciar({$, esc, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, TX, sinTextura, nomHilo, sePuedeTextura, ponTextura, visor, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
   mios: () => vivos().filter(([k]) => !deEstudio(k)), nEstudio: () => vivos().filter(([k]) => deEstudio(k)).length, estudio: x => { if (x !== undefined) { verEstudio = x; $('h-buscar').value = ''; abierta = null; casa(); } return verEstudio; }, miniDe, nombreDe, hace, miniPronto: () => { clearTimeout(tMini); tMini = setTimeout(miniatura, 900); }, nFiguras: Object.keys(LB.FIGURAS).length, nPrendas: Object.keys(LB.PRENDAS).length, nPuntos: PT.lista ? PT.lista.length : 102});
 if (juego) juego.casa();
 }
