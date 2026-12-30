@@ -691,3 +691,4 @@ body.dib-bloqueo { overflow: hidden; }
 #agenda .mas-acciones > summary { display: inline-flex; align-items: center; cursor: pointer; list-style: none; }
 #agenda .mas-acciones > summary::-webkit-details-marker { display: none; }
 #agenda .mas-acciones .mas-lista { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+@media (min-width: 821px) { #agenda .mas-acciones { text-align: left; } #agenda .mas-acciones .mas-lista { justify-content: flex-start; } }   /* a la derecha lo tapaba el botón redondo de Ayuda (30-dic-2026) */
