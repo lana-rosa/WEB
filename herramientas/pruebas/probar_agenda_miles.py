@@ -12,7 +12,7 @@ with sync_playwright() as p:
     T.v('meta del mes: 1500000 se ve 1.500.000', pg.input_value('#mv-meta') == '1.500.000', pg.input_value('#mv-meta'))
     pg.click('#mv-meta'); pg.keyboard.press('Home'); pg.keyboard.press('ArrowRight'); pg.keyboard.type('9')
     T.v('al escribir en medio, el cursor se queda en su sitio', pg.input_value('#mv-meta') == '19.500.000', pg.input_value('#mv-meta'))
-    hoja_con('#fm-meta'); pg.click('#fm-meta'); pg.keyboard.type('2500000', delay=15); pg.click('#fm-n')
+    hoja_con('#fm-abrir'); pg.click('#fm-abrir'); pg.click('#fm-meta'); pg.keyboard.type('2500000', delay=15); pg.click('#fm-n')
     T.v('meta de ahorro conserva el «$ »', pg.input_value('#fm-meta') == '$ 2.500.000', pg.input_value('#fm-meta'))
     hoja_con('#fin-agregar'); anotar(pg, 'i', mas=True); pg.click('#fin-cm'); pg.keyboard.type('45000', delay=15); pg.click('#fin-v'); pg.keyboard.type('120000', delay=15)
     T.v('«Ventas y gastos»: costo de materiales y valor con puntos', pg.input_value('#fin-cm') == '45.000' and pg.input_value('#fin-v') == '120.000', (pg.input_value('#fin-cm'), pg.input_value('#fin-v')))

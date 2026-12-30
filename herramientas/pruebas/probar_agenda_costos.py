@@ -51,7 +51,7 @@ with sync_playwright() as p:
     D3 = {'ag-duena': 'Sara', 'ag-ct1-producto': 'A', 'ag-ct1-materiales': '14000', 'ag-ct1-precio': '20000', 'ag-ct2-producto': 'B', 'ag-ct2-materiales': '5000', 'ag-ct2-precio': '10000',
           '_fin': {'fijos': [{'id': 'a', 'n': 'Arriendo', 'v': '300000', 't': 'g', 'activo': True, 'dia': '5'}], 'deudas': [], 'movs': []}}
     pg = abrir(contexto(b, 1280, 900, datos=D3, config_abierta=False), 'fin-presupuesto', 2600, config=False)
-    t3 = pg.inner_text('#metas-ventas')
+    pg.click('.mv-abrir'); t3 = pg.inner_text('#metas-ventas')
     T.v('equilibrio con el margen del catálogo (30 % y 50 % → promedio 40 %, 2 productos): 300.000 ÷ 0,40 = 750.000', 'Tu margen es 40 % (promedio de 2 productos' in t3 and '$ 750.000 al mes' in t3, t3)
     pg.close()
     pg = abrir(contexto(b, 390, 844, datos=DATOS, config_abierta=False), 'catalogo-precios', 2400, config=False)
