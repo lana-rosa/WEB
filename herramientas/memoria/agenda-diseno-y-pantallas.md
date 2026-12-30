@@ -189,3 +189,7 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 ## «Presupuesto y metas» más corta (30-dic-2026, PUBLICADA con el sí de Jennifer)
 - `#fin-presupuesto`: primero la meta de ventas (`#metas-ventas`; antes quedaba después de «Siguiente hoja»), con «¿Cuánto necesito vender al mes?» detrás de su botón (`.mv-abrir`). Del presupuesto se ven solo las categorías con valor (`verPres`, clase `.sin-valor`); metas y planes a la vista y su formulario con «Agregar meta / plan» (`panelFF`).
 - Celular: vacía 3,0 → 1,5 pantallas; con datos 4,6 → 2,4. Datos guardados iguales. Al imprimir salen todas las categorías. En diciembre la suma de planes ya no dice «los 1 mes». Prueba: `probar_agenda_presupuesto_corta.py`.
+
+## Un solo nombre: «Fechas» (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- La sección decía «Fechas y bienestar» (menú y título), «Fechas» (barra del celular) y «Hojas de Bienestar» (lista). Ahora es «Fechas» en todas partes; adentro siguen «Calendario» y «Mi bienestar». El nombre es llave en `COLOR_GRUPO`, `dashboards.js` (`T` y `SECCION`) y `membresia.js` (`TEXTOS`).
+- `politicas.html` y la ventana de planes (`membresia.js`, líneas 57 y 101) siguen diciendo «Fechas y bienestar»: textos legales, se cambian junto con «Mi emprendimiento»→«Negocio» cuando la abogada apruebe. Prueba: `probar_agenda_nombre_fechas.py`.
