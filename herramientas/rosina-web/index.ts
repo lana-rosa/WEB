@@ -2,10 +2,10 @@
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
 // v127 (30-dic-2026; sí de Jennifer; página PUBLICADA): al anotar un abono, un pedido «Cotizado» pasa solo a «Pedido confirmado».
-// v126 (30-dic-2026; sí de Jennifer; página PUBLICADA): un pedido «Cotizado» no cuenta como dinero que te deben.
-// v125 (30-dic-2026; pedido de Jennifer; página PUBLICADA): Resumen del negocio más corto (lo del mes a la vista; Gráficas, Cuentas del mes y Presupuesto se abren al tocarlas).
-// v124 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): la sección «Mi emprendimiento» se llama «Negocio»; «¿Cómo va?» empieza en el primer estado; «Agregar» se esconde con una ficha nueva abierta.
-// v123 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): calendario en las fechas de pedidos y proyectos.
+// v126 (30-dic-2026; sí de Jennifer; Desplegada el 30-dic-2026): un pedido «Cotizado» no cuenta como dinero que te deben.
+// v125 (30-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): Resumen del negocio más corto (lo del mes a la vista; Gráficas, Cuentas del mes y Presupuesto se abren al tocarlas).
+// v124 (30-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): la sección «Mi emprendimiento» se llama «Negocio»; «¿Cómo va?» empieza en el primer estado; «Agregar» se esconde con una ficha nueva abierta.
+// v123 (30-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): calendario en las fechas de pedidos y proyectos.
 // v122 (30-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): Configuración en seis partes que se abren al tocarlas; copias primero y «Borrar» aparte.
 // v121 (30-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): tutorial de bienvenida con otro orden (qué hacer primero, menú, buscar y ayuda, cuenta).
 // v120 (30-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): «Más en Inicio» con cuatro botones; Aprende y compra en cinco renglones, Planeador y Mi tablero con lo secundario detrás de botones.

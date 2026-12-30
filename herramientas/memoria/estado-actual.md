@@ -25,6 +25,7 @@
   25-dic: Rosina (web) ya aclara que el precio es por cada muñeco (Supabase v93, probado en el chat real).
   26-dic: guía v92-v94 («agenda más sencilla») desplegada (Supabase v95, igual al repositorio; probada con 4 preguntas reales); EN/PT de buscar, secciones e inicio revisados y «Ver las otras N hojas» ya traduce cualquier número. 
   26-dic (tarde): guía v95-v96 (Control de pedidos y Mis clientas sencillos) desplegada (Supabase v96, igual al repositorio; probada con 5 preguntas reales, incluida «Mi tablero» ya corregida). Sin pendientes de este chat en la guía.
+  30-dic: guía v114-v126 (hojas sencillas, Configuración en partes, «Negocio», Resumen más corto, «Cotizado») desplegada (Supabase v100, igual al repositorio; probada con 9 preguntas reales). Faltan: decisión de Jennifer sobre el abono de un «Cotizado»; EN/PT de v118-v121 y v123; aclarar «Gráficas» en la guía.
   29-dic: guía v104-v113 (catálogo, Mis proyectos y Mi emprendimiento en pestañas, hojas sencillas, logros) desplegada (Supabase v99, igual al repositorio; probada con 12 preguntas reales). Falta (menor): frase «Mi semana tejiendo no está en Mis metas» en la guía.
   27-dic: guía v97-v103 (proyectos, ventas y gastos, ayuda, lanas, compras, agujas; hojas sencillas) desplegada (Supabase v98, igual al repositorio; probada con 5 preguntas reales). Sin pendientes de este chat en la guía.
   Quien siga: chat nuevo con el texto de arranque de `agenda-casa-y-rosina.md`; pendientes en `PENDIENTES.md` («Agenda · Rosina e idiomas»).
