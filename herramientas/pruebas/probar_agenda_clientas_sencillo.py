@@ -20,7 +20,7 @@ with sync_playwright() as p:
         T.v(t + 'las dos pestañas caben en un renglón', pg.evaluate("new Set([...document.querySelectorAll('#mis-clientas .sub-pestana')].map(e => e.getBoundingClientRect().top)).size") == 1)
         pg.click(H + '.pd-agregar'); pg.wait_for_timeout(500)
         T.v(t + 'una clienta nueva pide solo nombre y WhatsApp, y sale de primera', pg.evaluate(CASILLAS, 4) == ['nombre', 'whatsapp'] and pg.evaluate(LISTA)[0] == 'Clienta nueva', [pg.evaluate(CASILLAS, 4), pg.evaluate(LISTA)])
-        pg.click(H + '.pd-agregar'); pg.wait_for_timeout(400); T.v(t + 'tocar «Agregar» dos veces no deja fichas repetidas', pg.evaluate(LISTA).count('Clienta nueva') == 1, pg.evaluate(LISTA))
+        pg.evaluate("document.querySelector('#mis-clientas .pd-agregar').click()"); pg.wait_for_timeout(400); T.v(t + 'tocar «Agregar» dos veces no deja fichas repetidas', pg.evaluate(LISTA).count('Clienta nueva') == 1, pg.evaluate(LISTA))
         pg.click(H + 'tr.abierta .pd-listo'); pg.wait_for_timeout(400); T.v(t + '«Listo» sin escribir no deja nada guardado', pg.evaluate(LISTA) == ['ángela', 'Luz', 'María'] and not datos(pg).get('ag-cl4-desde'), [pg.evaluate(LISTA), datos(pg).get('ag-cl4-desde')])
         pg.click(H + '.pd-agregar'); pg.wait_for_timeout(400); pg.fill('#ag-cl4-nombre', 'Berta'); pg.fill('#ag-cl4-whatsapp', '3105550000'); pg.wait_for_timeout(500)
         T.v(t + 'mientras se escribe la ficha no cambia de sitio', pg.evaluate(LISTA)[0] == 'Berta')

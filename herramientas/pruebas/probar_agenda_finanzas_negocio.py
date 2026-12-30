@@ -9,7 +9,7 @@ T = Prueba()
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM, args=['--no-sandbox'])
     ctx = contexto(b, 1280, 900, datos={'ag-duena': 'Sara'}); pg = abrir(ctx, 'fin-movimientos', 1500)
-    T.v('«Mis números» ya no es sección aparte: está dentro de «Mi emprendimiento» (26-dic-2026)', 'Mis números' not in pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista .menu-grupo')].map(b => b.textContent)") and pg.evaluate("document.querySelectorAll('.pestana')[3].getAttribute('aria-selected')") == 'true')
+    T.v('«Mis números» ya no es sección aparte: está dentro de «Negocio» (26-dic-2026)', 'Mis números' not in pg.evaluate("[...document.querySelectorAll('#menu-hojas-lista .menu-grupo')].map(b => b.textContent)") and pg.evaluate("document.querySelectorAll('.pestana')[3].getAttribute('aria-selected')") == 'true')
     nombres = pg.evaluate("['fin-resumen','fin-movimientos','fin-presupuesto','fin-fijos'].map(i => document.querySelector('#' + i + ' h3').textContent)")
     T.v('las hojas de finanzas tienen sus nombres nuevos', nombres == ['Resumen del negocio', 'Ventas y gastos', 'Presupuesto y metas', 'Gastos fijos, tarjetas y deudas'], nombres)
     anotar(pg, 'i', mas=True); filtros(pg)

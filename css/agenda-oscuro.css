@@ -1232,6 +1232,13 @@ html[data-modo="oscuro"] #agenda .pn-ir { background: #211D27; border: 1.5px sol
 html[data-modo="oscuro"] #agenda .pn-ir small { color: #CFCBD1; }
 html[data-modo="oscuro"] #agenda .pn-ir:hover { background: #3A1B2A; }
 html[data-modo="oscuro"] #agenda .pn-ir:focus-visible { outline: 3px solid #ED97C0; }
+@media screen {
+html[data-modo="oscuro"] #agenda .fc-campo::placeholder { color: #C5BFC8; }
+html[data-modo="oscuro"] #agenda .fc-dia { border: 0; }
+html[data-modo="oscuro"] #agenda .fc-ancla:focus-within .fc-ic { outline: 3px solid #ED97C0; }
+html[data-modo="oscuro"] #agenda .fc-nota { color: #CFCBD1; }
+html[data-modo="oscuro"] #agenda .fc-mal { color: #ECA8A4; }
+}
 /* ---- de <style> de agenda-rosina.html ---- */
 html[data-modo="oscuro"] { --rosa-suave: #3A1B2A; --lila-suave: #151735; --lila-claro: #17193A; --blanco-hueso: #16131A; --tinta: #DEDBE0; --tinta-suave: #CAC5CD; --blanco: #211D27; }
 html[data-modo="oscuro"] body { background: var(--blanco-hueso); color: #DEDBE0; }

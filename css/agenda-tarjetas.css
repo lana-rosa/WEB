@@ -318,3 +318,17 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 #agenda #aprende-compra .bj-ic .ic-l { width: 34px; height: 34px; margin: 0; } #agenda .pn-otras { margin-bottom: 18px; }
 #agenda .is-mas { margin: 0 0 12px; } #agenda .is-mas[hidden], #agenda #pl-hoy[hidden], #agenda .pl-vistas[hidden], #agenda .portada-opciones[hidden] { display: none !important; }
 @media screen { #agenda .is-plegado:not(.ver), #agenda #tablero-agenda.is-corto #tab-grupos { display: none; } #agenda #tablero-agenda.is-corto .tab-lectura { float: none; width: auto; margin: 0 0 14px; } }
+
+/* Calendario en las fechas de pedidos y proyectos (30-dic-2026, pedido de Jennifer; js/agenda/fecha-calendario.js) */
+@media screen {
+  #agenda .hoja-agenda .fc-campo { padding-right: 54px; vertical-align: top; } #agenda .fc-campo::placeholder { color: #6B6B73; opacity: 1; }
+  #agenda .fc-ancla { position: relative; display: block; width: 100%; height: 0; } #agenda .fc-ic { position: absolute; right: 12px; bottom: 11px; width: 28px; height: 28px; pointer-events: none; }
+  #agenda .fc-dia { position: absolute; right: 2px; bottom: 1px; width: 48px; height: 48px; min-height: 0; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: 16px; }
+  #agenda .fc-dia::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+  #agenda .fc-ancla:focus-within .fc-ic { outline: 3px solid #C81B6D; outline-offset: 4px; border-radius: 6px; }
+  #agenda .fc-nota { display: block; margin: 6px 0 0; font: 400 .92rem/1.35 'Hanken Grotesk', sans-serif; color: #5B5B63; } #agenda .fc-nota:not(.fc-mal)::first-letter { text-transform: uppercase; } #agenda .fc-nota[hidden] { display: none; } #agenda .fc-mal { color: #B3261E; font-weight: 600; }
+}
+@media print { .fc-ancla, .fc-nota { display: none !important; } .fc-campo::placeholder { color: transparent !important; } }
+
+/* Ficha nueva abierta (30-dic-2026): ni «Agregar» ni «Aún no hay…» encima del formulario */
+@media screen { #agenda .hoja-sencilla.con-nueva :is(.pd-agregar, .vacio-ejemplo) { display: none; } }

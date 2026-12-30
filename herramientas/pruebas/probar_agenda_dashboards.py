@@ -32,11 +32,11 @@ with sync_playwright() as p:
     T.v('Mis materiales: 8 ovillos, 3 lanas, 1 por acabarse', 'Ovillos en total\n8' in a.replace('\n\n', '\n') and 'Lanas distintas\n3' in a.replace('\n\n', '\n') and 'Por acabarse\n1' in a.replace('\n\n', '\n'), a)
     T.v('Mis materiales: ovillos por marca y compras 1 de 2', 'Alize' in a and 'Comprado · 1' in a and 'Por comprar · 1' in a, a)
     a = seccion(pg, 4)
-    T.v('Mi emprendimiento: ventas de 6 meses con gráfica', pg.locator('.vs-dash svg.gr-svg').count() >= 1 and 'Tus ventas de los últimos 6 meses' in a, a)
-    T.v('Mi emprendimiento: este mes vas mejor ($ 500.000 contra $ 300.000: el total «Ventas» de movimientos manda sobre las fichas más pequeñas)', '$ 500.000 contra $ 300.000' in a, a)
-    T.v('Mi emprendimiento: pedidos por estado y por cobrar $ 50.000', 'En proceso · 1' in a and 'Entregado · 1' in a and '$ 50.000' in a, a)
-    T.v('Mi emprendimiento: clientas 2, nuevas 1, lo que más vendes', 'Clientas\n2' in a.replace('\n\n', '\n') and 'Nuevas este mes\n1' in a.replace('\n\n', '\n') and 'Osito' in a, a)
-    a = seccion(pg, 4)   # «Mis números» está dentro de Mi emprendimiento
+    T.v('Negocio: ventas de 6 meses con gráfica', pg.locator('.vs-dash svg.gr-svg').count() >= 1 and 'Tus ventas de los últimos 6 meses' in a, a)
+    T.v('Negocio: este mes vas mejor ($ 500.000 contra $ 300.000: el total «Ventas» de movimientos manda sobre las fichas más pequeñas)', '$ 500.000 contra $ 300.000' in a, a)
+    T.v('Negocio: pedidos por estado y por cobrar $ 50.000', 'En proceso · 1' in a and 'Entregado · 1' in a and '$ 50.000' in a, a)
+    T.v('Negocio: clientas 2, nuevas 1, lo que más vendes', 'Clientas\n2' in a.replace('\n\n', '\n') and 'Nuevas este mes\n1' in a.replace('\n\n', '\n') and 'Osito' in a, a)
+    a = seccion(pg, 4)   # «Mis números» está dentro de Negocio
     T.v('Finanzas: ingresos y gastos de 6 meses', 'Lo que entra y lo que sale' in a and pg.locator('.vs-dash svg.gr-svg').count() >= 2, a)
     T.v('Finanzas: este mes te quedan $ 300.000', 'te quedan $ 300.000' in a, a)
     T.v('Finanzas: utilidad por mes también se ve', 'Utilidad de cada mes' in a, a)
@@ -47,7 +47,7 @@ with sync_playwright() as p:
     T.v('no se imprime', pg.evaluate("getComputedStyle(document.querySelector('.vs-dash')) && true"))
     T.v('las tarjetas de las hojas siguen a la vista', pg.locator('.vs-hojas .vs-hoja').count() >= 2)   # Fechas y bienestar: 2 entradas desde el 29-dic-2026
     pg.evaluate("document.getElementById('control-pedidos').classList.add('sin-membresia')"); a = seccion(pg, 4)
-    T.v('con la membresía vencida, Mi emprendimiento no muestra su tablero', 'Cómo vas' not in a)
+    T.v('con la membresía vencida, Negocio no muestra su tablero', 'Cómo vas' not in a)
     pg.close()
     pg = abrir(contexto(b, 1280, 900, datos={'ag-duena': 'Sara'}, config_abierta=False), '', 2200, config=False)
     T.v('sin datos: cada sección explica qué anotar (sin errores)', all(('Cómo vas' in seccion(pg, i)) for i in (2, 3, 4, 5)) and not pg.errs, pg.errs)

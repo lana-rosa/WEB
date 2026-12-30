@@ -25,7 +25,7 @@ with sync_playwright() as p:
         pg.evaluate("window.open = () => null; document.getElementById('enviar-compras').addEventListener('click', e => e.preventDefault())"); pg.click('#enviar-compras'); u = urllib.parse.unquote(pg.get_attribute('#enviar-compras', 'href'))
         T.v(t + 'WhatsApp lleva solo lo que falta', 'Relleno' in u and 'Ojos' in u and 'Alize' not in u and 'Marcadores' not in u, u)
         pg.click(H + '.pd-agregar'); pg.wait_for_timeout(500); T.v(t + 'un material nuevo pide solo tres casillas, sin «Más datos»', pg.evaluate(CASILLAS, 5) == ['material', 'color', 'cantidad'] and not pg.locator(fila(5) + '.pd-mas').count(), pg.evaluate(CASILLAS, 5))
-        T.v(t + 'vacío no tiene cuadrito', not pg.locator(fila(5) + '.pd-check').is_visible()); pg.click(H + '.pd-agregar'); pg.wait_for_timeout(300); T.v(t + 'tocar «Agregar» dos veces no deja fichas repetidas', pg.evaluate(LISTA).count('Material nuevo') == 1)
+        T.v(t + 'vacío no tiene cuadrito', not pg.locator(fila(5) + '.pd-check').is_visible()); pg.evaluate("document.querySelector('#lista-compras .pd-agregar').click()"); pg.wait_for_timeout(300); T.v(t + 'tocar «Agregar» dos veces no deja fichas repetidas', pg.evaluate(LISTA).count('Material nuevo') == 1)
         pg.fill('#ag-c5-material', 'Hilo'); pg.wait_for_timeout(400); pg.click(fila(5) + '.pd-listo'); pg.wait_for_timeout(500)
         T.v(t + '«Listo» guarda, avisa y acomoda', pg.evaluate(LISTA) == ['Hilo', 'Lana Alize', 'Ojos', 'Relleno'] and pg.inner_text(H + '.pd-aviso') == 'Material guardado.' and datos(pg)['ag-c5-material'] == 'Hilo', pg.evaluate(LISTA))
         pg.evaluate("lrIrAHoja('inventario-lanas')"); pg.wait_for_timeout(400); pg.evaluate("lrIrAHoja('lista-compras')"); pg.wait_for_timeout(500)
