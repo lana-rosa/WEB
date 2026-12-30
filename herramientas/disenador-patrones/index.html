@@ -685,6 +685,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="texturas.js"></script>
 <script src="relleno.js"></script>
 <script src="costura.js"></script>
+<script src="simbolos.js"></script>
 <script src="plantilla.js"></script>
 <script src="canva-texto.js"></script>
 <script src="traductor.js"></script>
@@ -1241,6 +1242,7 @@ function anotar() { // pasa el diseño abierto a la biblioteca
 }
 function miniatura(otraVez) {
   const v = BIB[E.disenoId]; if (!v || v.borrado || document.body.classList.contains('casa') && !otraVez) return;
+  if (visor.conSimbolos) { clearTimeout(tMini); tMini = setTimeout(miniatura, 900); return; } // con los símbolos puestos no se toma la foto: espera a que salga
   if (mover.prendido() || peli || (modo === 'pieza' && v.miniV && E.piezas.length > 1 && !v.miniPieza)) return; // la del muñeco armado vale más que la de una pieza
   const c = $('lienzo').parentNode.querySelector('canvas.lienzo:not([hidden])'); if (!c || !c.width || !c.clientWidth) return;
   const L = 300, o = document.createElement('canvas'), k = Math.min(c.width, c.height); o.width = o.height = L;
@@ -2285,7 +2287,7 @@ if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed'
 cerrarEscribir(); // si se cerró la página mirando «Escribir», la pieza vuelve a su forma
 if (!E.disenoId && habia) { E.disenoId = 'd-antes'; E.titulo = 'Mis piezas de antes'; if (!BIB['d-antes']) { const v = E.actualizado || 1; anotar(); BIB['d-antes'].actualizado = v; guardaBib(); } }
 document.body.classList.add('casa'); pintar(); casa(); verBases(); olvidarPasos();
-if (window.LRJuego) juego = LRJuego.iniciar({$, esc, M, hastaPunto, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, TX, sinTextura, nomHilo, sePuedeTextura, ponTextura, RL, sePuedeRelleno, ponRelleno, CO, sePuedeCostura, costuras, visor, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
+if (window.LRJuego) juego = LRJuego.iniciar({$, esc, M, hastaPunto, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, TX, sinTextura, nomHilo, sePuedeTextura, ponTextura, RL, sePuedeRelleno, ponRelleno, CO, sePuedeCostura, costuras, sePuedeSimbolos: () => items().some(it => it.res), visor, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
   mios: () => vivos().filter(([k]) => !deEstudio(k)), nEstudio: () => vivos().filter(([k]) => deEstudio(k)).length, estudio: x => { if (x !== undefined) { verEstudio = x; $('h-buscar').value = ''; abierta = null; casa(); } return verEstudio; }, miniDe, nombreDe, hace, miniPronto: () => { clearTimeout(tMini); tMini = setTimeout(miniatura, 900); }, nFiguras: Object.keys(LB.FIGURAS).length, nPrendas: Object.keys(LB.PRENDAS).length, nPuntos: PT.lista ? PT.lista.length : 102});
 if (juego) juego.casa();
 }

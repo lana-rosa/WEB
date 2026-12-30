@@ -37,7 +37,7 @@
       estaGirando: function () { return activo().estaGirando(); },
       zoom: function (f) { liv.zoom(f); if (hil) hil.zoom(f); },
       vista: function (y, p) { pos = { y: y, p: p }; activo().vista(y, p); },
-      caras: function () { return activo().caras(); }, pantalla: function () { return activo().pantalla(); }, previa: function (m, k) { activo().previa(m, k); }, deUna: function (f) { activo().deUna(f); }, enfocar: function (h) { activo().enfocar(h); }, hilvan: function (h) { activo().hilvan(h); }, // para mover piezas con el dedo (mover.js)
+      caras: function () { return activo().caras(); }, pantalla: function () { return activo().pantalla(); }, previa: function (m, k) { activo().previa(m, k); }, deUna: function (f) { activo().deUna(f); }, enfocar: function (h) { activo().enfocar(h); }, hilvan: function (h) { activo().hilvan(h); }, simbolos: function (l) { api.conSimbolos = !!l; activo().simbolos(l); }, // para mover piezas con el dedo (mover.js)
       verTejido: function (si) { liv.verTejido(si); }
     };
     Object.defineProperty(api, 'tejido', { get: function () { return liv.tejido; } });
