@@ -1234,7 +1234,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="#mis-clientas" data-hoja="mis-clientas">💕 Clientas y contactos</a>
           <a href="#fin-movimientos" data-hoja="fin-movimientos">💰 Mi dinero</a>
           <a href="#catalogo-precios" data-hoja="catalogo-precios">🏷️ Precios y ferias</a>
-          <p class="menu-grupo">Fechas y bienestar</p>
+          <p class="menu-grupo">Fechas</p>
           <a href="#calendario-anual" data-hoja="calendario-anual">🗓️ Calendario</a>
           <a href="#diario-tejido" data-hoja="diario-tejido">🧘 Mi bienestar</a>
         </nav>
@@ -1298,7 +1298,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <button type="button" class="atajo" data-ir="fin-presupuesto"><span class="atajo-ic" aria-hidden="true">🐷</span><span><strong>Presupuesto y metas</strong><small>Topes de gasto y ahorros, tuyos o del negocio</small></span></button>
           <button type="button" class="atajo" data-ir="fin-fijos"><span class="atajo-ic" aria-hidden="true">🔁</span><span><strong>Gastos fijos, tarjetas y deudas</strong><small>Pagos del mes, tarjetas y cuotas</small></span></button>
         </div></div>
-        <div class="indice-grupo" style="--c:#FDE3EE"><h4>Fechas y bienestar</h4><div class="atajos">
+        <div class="indice-grupo" style="--c:#FDE3EE"><h4>Fechas</h4><div class="atajos">
           <button type="button" class="atajo" data-ir="calendario-anual"><span class="atajo-ic" aria-hidden="true">🗓️</span><span><strong>Calendario del año</strong><small>Todas tus fechas en un vistazo</small></span></button>
           <button type="button" class="atajo" data-ir="fechas-especiales"><span class="atajo-ic" aria-hidden="true">🎁</span><span><strong>Fechas especiales</strong><small>Cumpleaños y celebraciones</small></span></button>
           <button type="button" class="atajo" data-ir="diario-tejido"><span class="atajo-ic" aria-hidden="true">📔</span><span><strong>Diario de tejido</strong><small>Cómo te sentiste tejiendo</small></span></button>
@@ -4301,17 +4301,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       else if (n.tagName === 'A' && grupos.length) grupos[grupos.length - 1].links.push(n);
     });
     var COL = ['#F5C2DB', '#F28FC0', '#B9BCF9', '#F28FC0', '#FDE3EE'];
-    var COLOR_GRUPO = { 'Inicio': '#F5C2DB', 'Mi tablero': '#E6E7FD', 'Mis proyectos': '#F28FC0', 'Mis materiales': '#B9BCF9', 'Negocio': '#F28FC0', 'Fechas y bienestar': '#FDE3EE' };
+    var COLOR_GRUPO = { 'Inicio': '#F5C2DB', 'Mi tablero': '#E6E7FD', 'Mis proyectos': '#F28FC0', 'Mis materiales': '#B9BCF9', 'Negocio': '#F28FC0', 'Fechas': '#FDE3EE' };
     var colorDe = function(g, i) { return COLOR_GRUPO[g.t] || COL[i % COL.length]; };
-    var etiqueta = function(t) { return t === 'Fechas y bienestar' ? 'Bienestar' : t.replace(/^Mis |^Mi /, '').replace(/^./, function(c) { return c.toUpperCase(); }); };
-    var CORTOS = { 'Fechas y bienestar': 'Fechas' };   /* 26-dic-2026: en la barra del celular todos los nombres se ven siempre y deben caber */
+    var etiqueta = function(t) { return t.replace(/^Mis |^Mi /, '').replace(/^./, function(c) { return c.toUpperCase(); }); };
     var nav = document.getElementById('pestanas-agenda'), selector = document.getElementById('selector-hoja'), lista = document.getElementById('selector-hoja-lista'), etqLista = document.getElementById('selector-hoja-etq');
     var ICONOS_LATERAL = ['panel', 'proyectos', 'materiales', 'emprendimiento', 'fechas'].map(function(n) {
       return '<img class="ic-lateral ic-dibujo" src="/img/agenda/menu/' + n + '.svg?v=4" width="40" height="40" alt="" aria-hidden="true" decoding="async">';
     });
     var botones = grupos.map(function(g, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'pestana'; b.setAttribute('role', 'tab');
-      b.style.setProperty('--c', colorDe(g, i)); b.innerHTML = (ICONOS_LATERAL[i] || '') + '<span class="p-largo">' + (i === 0 ? 'Mi panel' : g.t) + '</span><span class="p-corto">' + (i === 0 ? 'Panel' : (CORTOS[g.t] || etiqueta(g.t))) + '</span>';
+      b.style.setProperty('--c', colorDe(g, i)); b.innerHTML = (ICONOS_LATERAL[i] || '') + '<span class="p-largo">' + (i === 0 ? 'Mi panel' : g.t) + '</span><span class="p-corto">' + (i === 0 ? 'Panel' : etiqueta(g.t)) + '</span>';
       b.addEventListener('click', function() {
         var destino = g.links[0]; if (!destino) return;
         if (i > 0 && g.links.length > 1 && window.lrSeccion) {
@@ -4690,7 +4689,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/fecha-calendario.js?v=1" defer></script>
 <script src="/js/agenda/inventario.js?v=3" defer></script>
 <script src="/js/agenda/informe.js?v=8" defer></script>
-<script src="/js/agenda/dashboards.js?v=12" defer></script>
+<script src="/js/agenda/dashboards.js?v=13" defer></script>
 <script src="/js/agenda/ayuda.js?v=4" defer></script>
 <script src="/js/agenda/prendas.js?v=2" defer></script>
 <script src="/js/agenda/promo.js?v=3" defer></script>
@@ -4703,7 +4702,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/drive-merge.js?v=1" defer></script>
 <script type="module" src="/js/agenda/drive-sync.js?v=7"></script>
 <script type="module" src="/js/agenda/drive-archivos.js?v=4"></script>
-<script type="module" src="/js/agenda/membresia.js?v=12"></script>
+<script type="module" src="/js/agenda/membresia.js?v=13"></script>
 <script src="/js/agenda/ecosistema.js?v=1" defer></script>
 <script src="/js/agenda/dibujo.js?v=15" defer></script>
 <script src="/js/agenda/muestras.js?v=1" defer></script>
