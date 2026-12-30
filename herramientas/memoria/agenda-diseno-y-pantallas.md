@@ -247,3 +247,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Títulos en la lana del proyecto y en las medidas de la clienta (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `proyecto-lana.js`: «Lana» y «Ovillos» como títulos visibles (`label.pd-campo.pl-campo`). `css/agenda-colores.css` (al final): `.cl-p-campo` en letra normal de 16 px, sin mayúsculas. Solo diseño, sin guía nueva. Prueba: `probar_agenda_titulos_lana_medidas.py`.
+
+## Minutos a mano en «Tiempo tejido» (30-dic-2026, en ESPERA del sí de Jennifer)
+- `cronometro.js`: título `label.ct-olvido` «¿Se te olvidó el cronómetro? Anota los minutos» ligado a la casilla, sin el «min» suelto, y «Sumar»/«Restar» juntos (`.ct-par`). Las cuentas no cambian. Guía v143. Prueba: `probar_agenda_minutos_titulo.py`.
