@@ -61,6 +61,8 @@
   function val(r, c) { var e = document.getElementById(P.prefijo + r + '-' + c); return !e ? '' : e.type === 'checkbox' ? (e.checked ? '1' : '') : String(e.value || '').trim(); }
   function filas() { return Array.prototype.slice.call(cuerpo.querySelectorAll('tr.ficha')); }
   function vacia(r) { return P.cols.every(function (c) { var id = typeof c === 'string' ? c : c.id; return (C.solos || []).indexOf(id) >= 0 || (id === 'estado' && puesto[r] && val(r, id) === C.inicio) || !val(r, id); }); }
+  var tocada = {};   // fichas en las que la persona entró a escribir
+  cuerpo.addEventListener('focusin', function (e) { var f = e.target.closest('tr.ficha'); if (f && !e.target.closest('.ficha-cab-td')) tocada[+f.dataset.fila] = true; });
   var puesto = {}, nuevas = {};   // puesto: filas a las que la agenda les puso sola el estado inicial; nuevas: fichas que se abrieron en blanco y siguen abiertas
   /* Una ficha que solo tiene lo que se llena solo (la fecha de hoy) cuenta como vacía: se limpia para que no quede un renglón fantasma */
   function limpiarSolos(r) { var cambio = false; (puesto[r] ? ['estado'] : []).concat(C.solos || []).forEach(function (c) { var e = document.getElementById(P.prefijo + r + '-' + c); if (e && e.value) { e.value = ''; N.datos()[e.id] = ''; cambio = true; } }); delete puesto[r]; if (cambio) N.guardar(); }
@@ -122,10 +124,13 @@
   function num1(r) { return parseFloat(val(r, BASICOS[0][0]).replace(',', '.')) || 999; }
   function ordenar() {
     var trs = filas(), abierta = false, hayNueva = false, pend = [], cerr = [], nPend = 0;
+    /* La ficha en blanco que otra hoja llenó sola (la clienta de un pedido) se cierra: así la lista se ve completa y con «Agregar» */
+    var ajena = hoja.classList.contains('abierta') ? 0 : Object.keys(nuevas).filter(function (k) { return !tocada[k] && !vacia(+k); })[0];
+    if (ajena) { delete nuevas[ajena]; F.cerrar(TABLA, +ajena); return; }
     trs.forEach(function (tr) {
       preparar(tr);
       var ab = !tr.hidden && tr.classList.contains('abierta'), nr = +tr.dataset.fila;
-      if (!ab) { delete nuevas[nr]; if (puesto[nr]) { if (vacia(nr)) limpiarSolos(nr); else delete puesto[nr]; } } else if (vacia(nr)) nuevas[nr] = true;
+      if (!ab) { delete nuevas[nr]; delete tocada[nr]; if (puesto[nr]) { if (vacia(nr)) limpiarSolos(nr); else delete puesto[nr]; } } else if (vacia(nr)) nuevas[nr] = true;
       if (nuevas[nr]) hayNueva = true; verInicio(nr);
       if (tr.hidden) { tr.style.order = ''; mas(tr, false); return; }
       if (tr.classList.contains('abierta')) abierta = true; else mas(tr, false);
