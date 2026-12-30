@@ -111,7 +111,7 @@
       var tot = num(vp(k, 'totalcompra')); if (tot === null) tot = num(vp(k, 'precio'));
       var l1 = el('p', 'pd-res'); l1.setAttribute('data-no-traducir', ''); l1.textContent = T(vp(k, 'cliente') ? 'Del pedido de ' + vp(k, 'cliente') : 'Del pedido ' + k); td.appendChild(l1);
       var det = []; if (vp(k, 'pedido')) det.push(vp(k, 'pedido')); if (vp(k, 'entrega')) det.push('entrega ' + vp(k, 'entrega'));
-      if (tot !== null && tot > 0) { var falta = Math.max(0, tot - (num(vp(k, 'abono')) || 0)); det.push(falta > 0 ? 'falta por cobrar ' + pesos(falta) : 'pagado completo'); }
+      if (tot !== null && tot > 0) { var falta = Math.max(0, tot - (num(vp(k, 'abono')) || 0)); det.push(falta > 0 && vp(k, 'estado') === 'Cotizado' ? 'cotizado en ' + pesos(tot) : falta > 0 ? 'falta por cobrar ' + pesos(falta) : 'pagado completo'); }
       if (det.length) { var l2 = el('p', 'pd-linea'); l2.setAttribute('data-no-traducir', ''); l2.textContent = det.join(' · '); td.appendChild(l2); }
       var b = el('button', 'boton-secundario boton-chico', 'Ver pedido'); b.type = 'button'; b.addEventListener('click', function () { irA('control-pedidos', 'tabla-pedidos', k); }); td.appendChild(b);
     });

@@ -107,7 +107,8 @@
     var gastos = todosGastos.filter(function (f) { return enMes(f.fecha); }), gas = gastos.reduce(function (s, f) { return s + pesos(f.valor); }, 0);
     var ped = filas('tabla-pedidos', ['cliente', 'pedido', 'entrega', 'estado', 'precio', 'totalcompra', 'abono']);
     var activos = ped.filter(function (p) { return !/entreg|cancel|despachad|terminad/i.test(p.estado); });
-    var cobrar = activos.reduce(function (s, p) { return s + Math.max(0, (pesos(p.totalcompra) || pesos(p.precio)) - pesos(p.abono)); }, 0);
+    var saldoDe = function (p) { return p.estado === 'Cotizado' ? 0 : Math.max(0, (pesos(p.totalcompra) || pesos(p.precio)) - pesos(p.abono)); };   // una cotización no es deuda (30-dic-2026)
+    var cobrar = activos.reduce(function (s, p) { return s + saldoDe(p); }, 0);
     var todosProy = filas('tabla-fila', ['proyecto', 'para', 'fecha', 'estado']).filter(function (p) { return p.proyecto; });
     var proy = todosProy.filter(function (p) { return p.estado !== 'Terminado'; });
     proy.sort(function (a, b) { return (a.estado === 'Tejiendo' ? 0 : 1) - (b.estado === 'Tejiendo' ? 0 : 1); });
@@ -132,7 +133,6 @@
     /* Avisos de hoy y consejo de Rosina (Plus, etapa 1, 31-oct-2026): solo leen lo ya escrito; no guardan nada (salvo el «Entendido» del consejo) */
     var dif = function (t) { var f = N.leerFecha ? N.leerFecha(t) : null; return (!f || f.sinAnio) ? null : Math.round((new Date(f.a, f.m - 1, f.d) - hoy) / 86400000); };
     var av = [], quien = function (p) { return p.cliente || p.pedido || 'pedido'; };
-    var saldoDe = function (p) { return Math.max(0, (pesos(p.totalcompra) || pesos(p.precio)) - pesos(p.abono)); };
     /* av: [prioridad, nivel, texto, hoja, días, grupo]; dentro de cada prioridad, primero el más atrasado / el que vence antes */
     activos.forEach(function (p) {
       var d = dif(p.entrega); if (d === null || d > 3) return;

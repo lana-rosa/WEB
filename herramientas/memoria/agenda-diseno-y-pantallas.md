@@ -173,3 +173,7 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - `#fin-resumen` pasó de 5,2 a 2,2 pantallas de celular. A la vista: Entró, Salió, Te quedó (o Perdiste), ahorrado, «Quién te debe», «Por pagar este mes» y «Rosina lee tus números». Tres partes `.rs-parte` se abren al tocarlas, una a la vez: Gráficas, Cuentas del mes, Presupuesto/pagos fijos/deudas. El informe quedó al final (`#rs-informe`). No se quitó nada; al imprimir salen todas.
 - Las gráficas se redibujan al abrirse porque miden el ancho de su caja. `graficas.js` llena `#gr-fila`, que ahora está escrita en el HTML.
 - Prueba: `probar_agenda_resumen.py`. Guía de Rosina v125: la despliega el chat 3 después de publicar.
+
+## Un pedido «Cotizado» no es deuda (30-dic-2026, decisión de Jennifer; SIN PUBLICAR, espera su sí con fotos)
+- «Cotizado» no suma en «Quién te debe», Mi panel, Mi tablero, gráficas de Negocio, informe del mes, historial de la clienta ni resumen de pedidos; la ficha dice «Vale $…» y no «Debe $…». «Cancelado» tampoco suma ya en «Quién te debe» ni en Mi tablero (antes sí: era un error).
+- Un «Cotizado» con abono tampoco cuenta mientras no se cambie el estado. Prueba: `probar_agenda_cotizado.py`. Guía de Rosina v126.

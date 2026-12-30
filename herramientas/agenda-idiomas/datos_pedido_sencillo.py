@@ -161,4 +161,6 @@ FILAS = [
  ('Gráficas', 'Charts', 'Gráficos'), ('Tus ventas y gastos, en qué se va el dinero y tu meta', 'Your sales and expenses, where the money goes and your goal', 'Suas vendas e despesas, para onde vai o dinheiro e sua meta'),
  ('Cuentas del mes', 'Month’s accounts', 'Contas do mês'), ('Cada ingreso y cada gasto, con su total', 'Each income and expense, with its total', 'Cada receita e cada despesa, com seu total'),
  ('Presupuesto, pagos fijos y deudas', 'Budget, fixed payments and debts', 'Orçamento, pagamentos fixos e dívidas'), ('Cómo vas con lo que planeaste y lo que debes', 'How you are doing with your plan and what you owe', 'Como você vai com o que planejou e o que deve'),
+ # Cotizado no es deuda (30-dic-2026)
+ ('Vale {v}', 'Price {v}', 'Vale {v}'), ('Los pedidos en «Cotizado» no suman aquí. Cambia su estado cuando la clienta confirme.', 'Orders marked “Quoted” don’t add up here. Change their status when the client confirms.', 'Os pedidos em «Orçado» não somam aqui. Mude o status quando a cliente confirmar.'),
 ]

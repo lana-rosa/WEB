@@ -1968,6 +1968,8 @@ window.lrI18n.add("pt", {
 "Cada ingreso y cada gasto, con su total": "Cada receita e cada despesa, com seu total",
 "Presupuesto, pagos fijos y deudas": "Orçamento, pagamentos fixos e dívidas",
 "Cómo vas con lo que planeaste y lo que debes": "Como você vai com o que planejou e o que deve",
+"Vale {v}": "Vale {v}",
+"Los pedidos en «Cotizado» no suman aquí. Cambia su estado cuando la clienta confirme.": "Os pedidos em «Orçado» não somam aqui. Mude o status quando a cliente confirmar.",
 "Avisos de hoy": "Avisos de hoje",
 "Entrega atrasada: {n} · saldo {v}": "Entrega atrasada: {n} · saldo {v}",
 "Entrega de hoy: {n} · saldo {v}": "Entrega de hoje: {n} · saldo {v}",
