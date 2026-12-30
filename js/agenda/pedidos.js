@@ -35,7 +35,7 @@
     if (!p) { p = document.createElement('p'); p.className = 'resumen-pedidos aviso-auto no-imprimir'; var a = hoja.querySelector('.aviso-alarma'); (a || hoja.querySelector('header')).insertAdjacentElement('afterend', p); }
     var deuda = 0, n = 0, vendido = 0;
     for (var r = 1; r <= T.n; r++) {
-      var est = campo(r, 'estado').value; if (est === 'Cancelado') continue;
+      var est = campo(r, 'estado').value; if (est === 'Cancelado' || est === 'Cotizado') continue;
       var tot = num(campo(r, 'totalcompra').value); if (tot === null) continue;
       vendido += tot; var sal = num(campo(r, 'saldo').value) || 0; if (sal > 0) { deuda += sal; n++; }
     }

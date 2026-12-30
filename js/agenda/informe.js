@@ -50,7 +50,7 @@
       if (e === 'Entregado' && enMes(r.entrega, y, m)) { entregados++; entTotal += num(r.totalcompra); }
       if (e === 'Cancelado') return;
       if (e && e !== 'Entregado') activos++;
-      var saldo = num(r.totalcompra) - num(r.abono); if (saldo > 0 && num(r.totalcompra) > 0) { porCobrar += saldo; conSaldo++; }
+      var saldo = num(r.totalcompra) - num(r.abono); if (saldo > 0 && num(r.totalcompra) > 0 && e !== 'Cotizado') { porCobrar += saldo; conSaldo++; }
     });
     var nuevas = filas('tabla-clientas', ['nombre', 'desde']).filter(function (r) { return r.nombre && enMes(r.desde, y, m); }).length;
     var mv = window.lrMetasVentas ? window.lrMetasVentas.calcular(y, m) : null;
