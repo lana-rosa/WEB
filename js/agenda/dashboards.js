@@ -1,6 +1,6 @@
 /* Agenda para tejedoras: un tablero gráfico al abrir cada sección (Plus, 31-oct-2026, pedido de Sara: «en cada sección un dashboard que muestre cómo estamos»).
    Se pinta arriba de las tarjetas de la vista de sección (panel.js llama a lrDashboards.pintar). Solo lee las hojas; no guarda nada ni se imprime.
-   Mis proyectos · Mis materiales · Mi emprendimiento · Mis números · Fechas y bienestar (Mi panel y Mi tablero ya son tableros).
+   Mis proyectos · Mis materiales · Negocio · Mis números · Fechas y bienestar (Mi panel y Mi tablero ya son tableros).
    Las secciones de membresía no muestran su tablero cuando sus hojas están bloqueadas (el candado no se filtra). Los textos largos van en HTML para que el traductor los alcance;
    dentro de los SVG solo van números. Los nombres que escribe la persona llevan data-no-traducir. */
 (function () {
@@ -105,7 +105,7 @@
     var li = filas('tabla-agujas', ['medida']), ya = {}; li.forEach(function (a) { ya['ag-a' + String(a.medida || '').replace(',', '-')] = 1; });
     return li.length + Array.prototype.filter.call(document.querySelectorAll('#agujas-grid input:checked'), function (i) { return !ya[i.id]; }).length;
   }
-  T['Mi emprendimiento'] = function (c) {
+  T['Negocio'] = function (c) {
     var ms = seisMeses(); (window.lrDinero ? window.lrDinero.registros() : []).forEach(function (v) { if (v.tipo !== 'venta' && v.tipo !== 'ingreso') return; ms.forEach(function (m) { if (enMes(v.f, m.y, m.m)) m.v += v.v; }); });   /* lector único del dinero (4-nov-2026) */
     var kv = tarjeta('Tus ventas de los últimos 6 meses', 'fin-movimientos', 'Ver ventas');
     if (!ms.some(function (m) { return m.v; })) kv.appendChild(vacio('Cuando anotes ventas en «Ventas y gastos», aquí verás cómo van mes a mes.'));
@@ -173,7 +173,7 @@
     var kpz = tarjeta('Tus pausas activas', 'registro-pausas', 'Ver registro'), barra = el('div', 'fin-progreso'), ii = el('i'); ii.style.width = Math.round(pa / 31 * 100) + '%'; barra.appendChild(ii);
     kpz.appendChild(kpis([['Días con pausas activas', pa, 'de 31 días del mes']])); kpz.appendChild(barra); c.appendChild(kpz);
   };
-  var SECCION = { 'Mis materiales': 'inventario-lanas', 'Mi emprendimiento': 'control-pedidos', 'Mis números': 'fin-presupuesto', 'Fechas y bienestar': 'calendario-anual' };
+  var SECCION = { 'Mis materiales': 'inventario-lanas', 'Negocio': 'control-pedidos', 'Mis números': 'fin-presupuesto', 'Fechas y bienestar': 'calendario-anual' };
 
   window.lrDashboards = {
     hay: function (titulo) { return !!T[titulo] && !(SECCION[titulo] && bloqueada(SECCION[titulo])); },

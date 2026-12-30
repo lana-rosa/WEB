@@ -36,7 +36,7 @@ with sync_playwright() as p:
         T.v(n + 'Mis patrones lleva a «Diseña tu patrón» con la sección Mis proyectos marcada', pg.evaluate("document.getElementById('disena-patron').classList.contains('abierta')") and pg.evaluate("document.querySelectorAll('.pestana')[1].getAttribute('aria-selected')") == 'true' and pg.locator('#disena-patron .sub-pestana').count() == 3)
         pg.evaluate("window.lrIrAHoja('mis-clientas')"); pg.wait_for_timeout(400)
         pg.evaluate("document.querySelector('#mis-clientas .sub-pestana:not([aria-current])').click()"); pg.wait_for_timeout(500)
-        T.v(n + 'Mis clientas lleva a Contactos con Mi emprendimiento marcado', pg.evaluate("document.getElementById('contactos').classList.contains('abierta')") and pg.evaluate("document.querySelectorAll('.pestana')[3].getAttribute('aria-selected')") == 'true' and pg.locator('#contactos .sub-pestana').count() == 2)
+        T.v(n + 'Mis clientas lleva a Contactos con Negocio marcado', pg.evaluate("document.getElementById('contactos').classList.contains('abierta')") and pg.evaluate("document.querySelectorAll('.pestana')[3].getAttribute('aria-selected')") == 'true' and pg.locator('#contactos .sub-pestana').count() == 2)
         # 29-dic-2026: Mis proyectos en 5 entradas; cada hoja sigue a un toque, en un renglón y con su dibujo
         G = [['proyectos-fila', 'ficha-proyecto', 'semana-tejiendo'], ['coleccion-patrones', 'disena-patron', 'prendas-medida'], ['mis-ideas', 'hoja-puntos'], ['vision-anio', 'prioridades-mes', 'anio-tejiendo'], ['recursos-rosina', 'lo-que-aprendi'],
              ['control-pedidos'], ['mis-clientas', 'contactos'], ['fin-movimientos', 'fin-resumen', 'fin-presupuesto', 'fin-fijos'], ['catalogo-precios', 'ferias-mercados'],
@@ -48,7 +48,7 @@ with sync_playwright() as p:
                 if h != g[0]: pg.click('#%s .sub-pestana[data-hoja=%s]' % (g[0], h)); pg.wait_for_timeout(150)
                 ok = pg.evaluate("([h, d]) => { const e = document.getElementById(h), t = [...e.querySelectorAll('.sub-pestana')]; return e.classList.contains('abierta') && new Set(t.map(x => x.offsetTop)).size <= (t.length > 3 && innerWidth < 640 ? 2 : 1) && !t.some(x => x.scrollWidth > x.clientWidth + 1) && !!e.querySelector('.hoja-ic') && document.getElementById('selector-hoja-lista').value === d && document.querySelector('#menu-hojas-lista a.activa').dataset.hoja === d && document.documentElement.scrollWidth <= innerWidth }", [h, g[0]])
                 if not ok: mal.append(h)
-        T.v(n + 'las 13 hojas de Mis proyectos, las 9 de Mi emprendimiento y las 5 de Fechas y bienestar abren desde sus 11 entradas', not mal, mal)
+        T.v(n + 'las 13 hojas de Mis proyectos, las 9 de Negocio y las 5 de Fechas y bienestar abren desde sus 11 entradas', not mal, mal)
         pg.click('#buscar-lupa'); pg.fill('#caja-buscar input', 'visión'); pg.wait_for_timeout(500); T.v(n + 'Buscar encuentra «Mi visión del año» por su nombre', 'Mi visión del año' in pg.inner_text('.bus-lista'), pg.inner_text('.bus-lista'))
         
         for q, r in (('catálogo', 'Mi catálogo de precios'), ('ventas', 'Ventas y gastos'), ('deudas', 'Gastos fijos, tarjetas y deudas'), ('ferias', 'Ferias y mercados'), ('diario', 'Diario de tejido'), ('pausas', 'Registro de pausas activas'), ('brújula', 'Mi brújula')): pg.fill('#caja-buscar input', q); pg.wait_for_timeout(400); T.v(n + 'Buscar «%s» encuentra «%s»' % (q, r), r in pg.inner_text('.bus-lista'), pg.inner_text('.bus-lista'))

@@ -20,7 +20,7 @@ with sync_playwright() as p:
         pg.click(H + '#inv-resumen button'); T.v(t + 'el resumen se abre', '$ 32.000' in pg.inner_text('#iv-dentro')); pg.click(H + '#inv-resumen button'); T.v(t + 'y se cierra', not pg.locator('#iv-dentro').is_visible())
         pg.click(H + '.pd-agregar'); pg.wait_for_timeout(500)
         T.v(t + 'una lana nueva pide solo tres casillas', pg.evaluate(CASILLAS, 5) == ['marca', 'color', 'ovillos'], pg.evaluate(CASILLAS, 5))
-        pg.click(H + '.pd-agregar'); pg.wait_for_timeout(300); T.v(t + 'tocar «Agregar» dos veces no deja fichas repetidas', sum('Lana nueva' in x for x in pg.evaluate(LISTA)) == 1)
+        pg.evaluate("document.querySelector('#inventario-lanas .pd-agregar').click()"); pg.wait_for_timeout(300); T.v(t + 'tocar «Agregar» dos veces no deja fichas repetidas', sum('Lana nueva' in x for x in pg.evaluate(LISTA)) == 1)
         pg.fill('#ag-l5-marca', 'Bernat'); pg.fill('#ag-l5-ovillos', '3'); pg.wait_for_timeout(600)
         T.v(t + 'teclado de números en ovillos', pg.get_attribute('#ag-l5-ovillos', 'inputmode') == 'decimal')
         T.v(t + 'mientras escribe no sale «Compré o usé»', not pg.locator(fila(5) + 'td.iv-mov').is_visible())

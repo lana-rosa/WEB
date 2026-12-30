@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=3">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=40">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=41">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -1229,7 +1229,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <a href="#inventario-lanas" data-hoja="inventario-lanas">🧶 Inventario de lanas</a>
           <a href="#mis-agujas" data-hoja="mis-agujas"><svg class="ic-aguja" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 20L18 6"/><ellipse cx="18.6" cy="5.4" rx="1" ry="2.4" transform="rotate(45 18.6 5.4)"/><path d="M16.5 7.5C21 10 21 15 14.5 15.5"/></svg> Mis agujas</a>
           <a href="#lista-compras" data-hoja="lista-compras">🛍️ Lista de compras</a>
-          <p class="menu-grupo">Mi emprendimiento</p>
+          <p class="menu-grupo">Negocio</p>
           <a href="#control-pedidos" data-hoja="control-pedidos">📦 Control de pedidos</a>
           <a href="#mis-clientas" data-hoja="mis-clientas">💕 Clientas y contactos</a>
           <a href="#fin-movimientos" data-hoja="fin-movimientos">💰 Mi dinero</a>
@@ -1285,7 +1285,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <button type="button" class="atajo" data-ir="mis-agujas"><span class="atajo-ic" aria-hidden="true"><svg class="ic-aguja" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 20L18 6"/><ellipse cx="18.6" cy="5.4" rx="1" ry="2.4" transform="rotate(45 18.6 5.4)"/><path d="M16.5 7.5C21 10 21 15 14.5 15.5"/></svg></span><span><strong>Mis agujas</strong><small>Tallas y ganchillos</small></span></button>
           <button type="button" class="atajo" data-ir="lista-compras"><span class="atajo-ic" aria-hidden="true">🛍️</span><span><strong>Lista de compras</strong><small>Lo que te falta</small></span></button>
         </div></div>
-        <div class="indice-grupo" style="--c:#F28FC0"><h4>Mi emprendimiento</h4><div class="atajos">
+        <div class="indice-grupo" style="--c:#F28FC0"><h4>Negocio</h4><div class="atajos">
           <button type="button" class="atajo" data-ir="control-pedidos"><span class="atajo-ic" aria-hidden="true">📦</span><span><strong>Control de pedidos</strong><small>Entregas y estados</small></span></button>
           <button type="button" class="atajo" data-ir="mis-clientas"><span class="atajo-ic" aria-hidden="true">💕</span><span><strong>Mis clientas</strong><small>Contactos y cumpleaños</small></span></button>
           <button type="button" class="atajo" data-ir="fin-movimientos"><span class="atajo-ic" aria-hidden="true">💰</span><span><strong>Ventas y gastos</strong><small>Lo que vendes y lo que gastas, en un solo lugar</small></span></button>
@@ -4237,10 +4237,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       else if (n.tagName === 'A' && grupos.length) grupos[grupos.length - 1].links.push(n);
     });
     var COL = ['#F5C2DB', '#F28FC0', '#B9BCF9', '#F28FC0', '#FDE3EE'];
-    var COLOR_GRUPO = { 'Inicio': '#F5C2DB', 'Mi tablero': '#E6E7FD', 'Mis proyectos': '#F28FC0', 'Mis materiales': '#B9BCF9', 'Mi emprendimiento': '#F28FC0', 'Fechas y bienestar': '#FDE3EE' };
+    var COLOR_GRUPO = { 'Inicio': '#F5C2DB', 'Mi tablero': '#E6E7FD', 'Mis proyectos': '#F28FC0', 'Mis materiales': '#B9BCF9', 'Negocio': '#F28FC0', 'Fechas y bienestar': '#FDE3EE' };
     var colorDe = function(g, i) { return COLOR_GRUPO[g.t] || COL[i % COL.length]; };
     var etiqueta = function(t) { return t === 'Fechas y bienestar' ? 'Bienestar' : t.replace(/^Mis |^Mi /, '').replace(/^./, function(c) { return c.toUpperCase(); }); };
-    var CORTOS = { 'Mi emprendimiento': 'Negocio', 'Fechas y bienestar': 'Fechas' };   /* 26-dic-2026: en la barra del celular todos los nombres se ven siempre y deben caber */
+    var CORTOS = { 'Fechas y bienestar': 'Fechas' };   /* 26-dic-2026: en la barra del celular todos los nombres se ven siempre y deben caber */
     var nav = document.getElementById('pestanas-agenda'), selector = document.getElementById('selector-hoja'), lista = document.getElementById('selector-hoja-lista'), etqLista = document.getElementById('selector-hoja-etq');
     var ICONOS_LATERAL = ['panel', 'proyectos', 'materiales', 'emprendimiento', 'fechas'].map(function(n) {
       return '<img class="ic-lateral ic-dibujo" src="/img/agenda/menu/' + n + '.svg?v=4" width="40" height="40" alt="" aria-hidden="true" decoding="async">';
@@ -4594,9 +4594,9 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/compras-semana.js?v=1" defer></script>
 <script src="/js/agenda/planeador.js?v=4" defer></script>
 <script src="/js/agenda/vacios.js?v=5" defer></script>
-<script src="/js/agenda/hojas-sencillas.js?v=10" defer></script>
+<script src="/js/agenda/hojas-sencillas.js?v=11" defer></script>
 <script src="/js/agenda/agujas.js?v=1" defer></script>
-<script src="/js/agenda/panel.js?v=42" defer></script>
+<script src="/js/agenda/panel.js?v=43" defer></script>
 <script src="/js/agenda/miles.js?v=1" defer></script>
 <script src="/js/agenda/voz.js?v=7" defer></script>
 <script src="/js/agenda/tinta.js?v=2" defer></script>
@@ -4626,7 +4626,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/fecha-calendario.js?v=1" defer></script>
 <script src="/js/agenda/inventario.js?v=3" defer></script>
 <script src="/js/agenda/informe.js?v=6" defer></script>
-<script src="/js/agenda/dashboards.js?v=10" defer></script>
+<script src="/js/agenda/dashboards.js?v=11" defer></script>
 <script src="/js/agenda/ayuda.js?v=4" defer></script>
 <script src="/js/agenda/prendas.js?v=2" defer></script>
 <script src="/js/agenda/promo.js?v=3" defer></script>
@@ -4639,7 +4639,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/drive-merge.js?v=1" defer></script>
 <script type="module" src="/js/agenda/drive-sync.js?v=7"></script>
 <script type="module" src="/js/agenda/drive-archivos.js?v=4"></script>
-<script type="module" src="/js/agenda/membresia.js?v=11"></script>
+<script type="module" src="/js/agenda/membresia.js?v=12"></script>
 <script src="/js/agenda/ecosistema.js?v=1" defer></script>
 <script src="/js/agenda/dibujo.js?v=15" defer></script>
 <script src="/js/agenda/muestras.js?v=1" defer></script>

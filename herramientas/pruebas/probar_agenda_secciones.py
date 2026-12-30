@@ -18,7 +18,7 @@ with sync_playwright() as p:
         T.v(g + 'sin gráficas ni ceros al abrir', not pg.is_visible('.vs-dash') and pg.is_visible('text=Ver mis gráficas'))
         pg.click('.vs-hoja:has-text("Mis metas")'); pg.wait_for_timeout(400); T.v(g + '«Mis metas» abre la visión del año', pg.is_visible('#vision-anio'))
         sec(pg, 3); foto(pg, 'p2-negocio-%d' % w); v = vis(pg)
-        T.v(g + 'Mi emprendimiento abre con sus 4 entradas, sin botón de más hojas', v == ['Control de pedidos', 'Clientas y contactos', 'Mi dinero', 'Precios y ferias'] and pg.locator('#vs-otras').count() == 0 and not des(pg), v)
+        T.v(g + 'Negocio abre con sus 4 entradas, sin botón de más hojas', v == ['Control de pedidos', 'Clientas y contactos', 'Mi dinero', 'Precios y ferias'] and pg.locator('#vs-otras').count() == 0 and not des(pg), v)
         pg.click('text=Ver mis gráficas'); pg.wait_for_timeout(300)
         T.v(g + 'las gráficas se ven al pedirlas, sin desborde', pg.is_visible('.vs-dash .db-grid') and not des(pg))
         pg.click('text=Ocultar mis gráficas'); T.v(g + 'y se ocultan', not pg.is_visible('.vs-dash'))
