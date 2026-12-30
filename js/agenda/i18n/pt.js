@@ -2003,6 +2003,8 @@ window.lrI18n.add("pt", {
 "Rosina hace las cuentas por ti": "A Rosina faz as contas por você",
 "Lo que necesitas para tu primer amigurumi": "O que você precisa para o seu primeiro amigurumi",
 "Stickers y fondos para tu celular": "Stickers e fundos para o seu celular",
+"Día/mes": "Dia/mês",
+"No entiendo esta fecha. Toca el calendario o escríbela así: 15/1.": "Não entendi esta data. Toque no calendário ou escreva assim: 15/1.",
 "Avisos de hoy": "Avisos de hoje",
 "Entrega atrasada: {n} · saldo {v}": "Entrega atrasada: {n} · saldo {v}",
 "Entrega de hoy: {n} · saldo {v}": "Entrega de hoje: {n} · saldo {v}",

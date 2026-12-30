@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=4">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=45">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=46">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -2899,6 +2899,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       a = hoy.getFullYear();
       if (fechaValida(a, m, d) && new Date(a, m - 1, d) < new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) a++;
     }
+    if (!conAnio && m === 2 && d === 29) while (!fechaValida(a, m, d)) a++;   // 29 de febrero sin año: el próximo año bisiesto
     if (!fechaValida(a, m, d)) return null;
     return { a: a, m: m, d: d, sinAnio: !conAnio };
   }
@@ -4260,7 +4261,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       }
       /* Clientas y fechas */
       var cl = filas('tabla-clientas', ['nombre', 'whatsapp', 'cumpleanos', 'compras', 'notas']);
-      var cumples = cl.map(function(c) { var q = leerFecha(c.cumpleanos); return q ? { n: c.nombre, d: dias(q) } : null; }).filter(function(c) { return c && c.d >= 0 && c.d <= 30; }).sort(function(a, b) { return a.d - b.d; });
+      var cumples = cl.map(function(c) { var q = leerFecha(c.cumpleanos); if (q) q = leerFecha(q.d + '/' + q.m); return q ? { n: c.nombre, d: dias(q) } : null; }).filter(function(c) { return c && c.d >= 0 && c.d <= 30; }).sort(function(a, b) { return a.d - b.d; });
       var fe = filas('tabla-fechas', ['fecha', 'ocasion', 'para', 'idea', 'listo']).filter(function(x) { var q = leerFecha(x.fecha); return q && dias(q) >= 0 && dias(q) <= 30 && !x.listo; });
       if (cl.length || fe.length) {
         g += '<div class="tab-grupo" style="--c:#F5C2DB"><h4>Clientas y fechas</h4><div class="tab-tarjetas">' +
@@ -4635,7 +4636,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=108" defer></script>
+<script src="/js/agenda/idioma.js?v=109" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=19" defer></script>
 <script src="/js/agenda/tour.js?v=10" defer></script>
@@ -4688,7 +4689,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/validar-agenda.js?v=1" defer></script>
 <script src="/js/agenda/fotos-proyecto.js?v=3" defer></script>
 <script src="/js/agenda/ficha-sencilla.js?v=7" defer></script>
-<script src="/js/agenda/fecha-calendario.js?v=2" defer></script>
+<script src="/js/agenda/fecha-calendario.js?v=3" defer></script>
 <script src="/js/agenda/inventario.js?v=3" defer></script>
 <script src="/js/agenda/informe.js?v=8" defer></script>
 <script src="/js/agenda/dashboards.js?v=13" defer></script>
