@@ -25,7 +25,7 @@
   25-dic: Rosina (web) ya aclara que el precio es por cada muñeco (Supabase v93, probado en el chat real).
   26-dic: guía v92-v94 («agenda más sencilla») desplegada (Supabase v95, igual al repositorio; probada con 4 preguntas reales); EN/PT de buscar, secciones e inicio revisados y «Ver las otras N hojas» ya traduce cualquier número. 
   26-dic (tarde): guía v95-v96 (Control de pedidos y Mis clientas sencillos) desplegada (Supabase v96, igual al repositorio; probada con 5 preguntas reales, incluida «Mi tablero» ya corregida). Sin pendientes de este chat en la guía.
-  30-dic (noche): guía v128-v137 desplegada (Supabase v102); deuda y abono probados bien; «meta de ventas» falla 3 de 4: falta una frase en la guía (espera el sí de Jennifer). v131-v137 sin preguntas de prueba; v138 (cantidad 1 en pedidos) llegó después y falta desplegarla.
+  30-dic (noche): guía v128-v142 desplegada (Supabase v103, igual a `main`) y probada (meta de ventas 5/5, abonos, cantidad 1, Mi semana). Sin pendientes de guía.
   30-dic (tarde): guía v127 desplegada (Supabase v101): «Gráficas» es un botón de «Este mes»; EN/PT de v118-v123 revisados (4 retoques PT); pausa guiada probada en pantalla EN/PT.
   30-dic: guía v114-v126 (hojas sencillas, Configuración en partes, «Negocio», Resumen más corto, «Cotizado») desplegada (Supabase v100, igual al repositorio; probada con 9 preguntas reales). Faltan: decisión de Jennifer sobre el abono de un «Cotizado»; EN/PT de v118-v121 y v123; aclarar «Gráficas» en la guía.
   29-dic: guía v104-v113 (catálogo, Mis proyectos y Mi emprendimiento en pestañas, hojas sencillas, logros) desplegada (Supabase v99, igual al repositorio; probada con 12 preguntas reales). Falta (menor): frase «Mi semana tejiendo no está en Mis metas» en la guía.

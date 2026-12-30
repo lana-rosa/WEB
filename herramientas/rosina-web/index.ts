@@ -1,11 +1,11 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v142 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): «Deshacer» al borrar una tarea del Planeador y al quitar una lana de un proyecto.
-// v141 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): «Deshacer» al quitar un abono.
-// v140 (30-dic-2026; sí de Jennifer): aclara dónde está la meta de ventas (Mi dinero → Presupuesto, no Mis metas → Del mes). Falta desplegar.
-// v139 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): los abonos se anotan en un solo lugar, «Pagos de este pedido»; «Total abonado» solo muestra la suma.
-// v138 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): cantidad 1 cuando un pedido tiene valor por unidad y no tiene cantidad.
+// v142 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): «Deshacer» al borrar una tarea del Planeador y al quitar una lana de un proyecto.
+// v141 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): «Deshacer» al quitar un abono.
+// v140 (30-dic-2026; sí de Jennifer; Desplegada el 30-dic-2026): aclara dónde está la meta de ventas (Mi dinero → Presupuesto, no Mis metas → Del mes).
+// v139 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): los abonos se anotan en un solo lugar, «Pagos de este pedido»; «Total abonado» solo muestra la suma.
+// v138 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): cantidad 1 cuando un pedido tiene valor por unidad y no tiene cantidad.
 // v137 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): calendario en el cumpleaños de Mis clientas.
 // v136 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): Recursos de Rosina con seis tarjetas y grupos cerrados.
 // v135 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): los botones de Dibujar llevan nombre y lo menos usado está en «Más opciones».
