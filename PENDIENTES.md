@@ -464,6 +464,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] **Ideas para después:** galería «De tu foto a tu amigurumi» con 3 o 4 casos reales con permiso (la pregunta frecuente de Manizales ya está publicada, #941). Logos de terceros solo si Jennifer los manda.
 
 ## 🧶 Diseño de patrones (pasa a un proyecto de Claude el 25-dic-2026; detalle en `herramientas/memoria/diseno-patrones.md`, sección «Estado al 25-dic-2026»)
+- [ ] **Relleno de cada pieza en el diseñador (30-dic):** EN su diseñador con su sí (`1798634663-80ba`; archivos en línea comparados y sus 144 diseños guardados iguales antes y después). Falta: que lo pruebe en su celular y comparar la forma con piezas tejidas (después del 12-ene).
 - [ ] **Guía punto por punto con medidor de tiempo (30-dic):** EN su diseñador con su sí (`1798600385-8a9a`), probada en pantalla (`probar_guia.js`) y comprobada en línea. Falta: que la pruebe en su celular y medir una pieza real (después del 12-ene).
 - [ ] **Texturas por zona en el diseñador (30-dic):** EN su diseñador con su sí (`1798597113-d669`), comprobado leyendo la base y los archivos en línea. Falta: que las pruebe en su celular y comparar con una muestra tejida (después del 12-ene).
 - [ ] **Conejo sin hocico (29-dic):** EN sus dos páginas con su sí (`1798593561-83c6` y `1798593565-8594`), revisado archivo por archivo. Falta que lo mire en su celular y tejerlo.

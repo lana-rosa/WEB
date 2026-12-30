@@ -362,7 +362,10 @@
 
   function tiene(g, tipo) { return (g.detalles || []).some(function (d) { return d.tipo === tipo; }); }
   // Arma el muñeco: cada pieza tiene un papel (cuerpo, cabeza, orejas...).
-  function armar(piezas) { return marcar(unirPatas(armarSin(piezas), piezas), piezas); }
+  function armar(piezas) {
+    var c = unirPatas(armarSin(piezas), piezas); if (piezas.some(function (p) { return p.relleno != null; })) c = (raiz.LRRelleno || require('./relleno.js')).aplica(c, piezas); // cuánto relleno lleva cada una
+    return marcar(c, piezas);
+  }
   // Patas unidas al cuerpo: el borde de arriba de cada pata sube hasta tocar el tejido (cosidas debajo);
   // en cuatro patas y con la pata cerrada arriba, el muslo se recuesta contra el costado. Solo cambia el dibujo, no las cuentas.
   function ladoCerrado(p, c4) { return p.escrita && /^patas-4/.test(p.papel) && p.geo.alto > c4.geo.radio * 1.7 && p.geo.anillos[p.geo.anillos.length - 1].r < p.geo.radio * 0.65; }
