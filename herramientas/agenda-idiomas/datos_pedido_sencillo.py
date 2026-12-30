@@ -163,4 +163,6 @@ FILAS = [
  ('Presupuesto, pagos fijos y deudas', 'Budget, fixed payments and debts', 'Orçamento, pagamentos fixos e dívidas'), ('Cómo vas con lo que planeaste y lo que debes', 'How you are doing with your plan and what you owe', 'Como você vai com o que planejou e o que deve'),
  # Cotizado no es deuda (30-dic-2026)
  ('Vale {v}', 'Price {v}', 'Valor {v}'), ('Los pedidos en «Cotizado» no suman aquí. Cambia su estado cuando la clienta confirme.', 'Orders marked “Quoted” don’t add up here. Change their status when the client confirms.', 'Os pedidos em «Orçado» não somam aqui. Mude o status quando a cliente confirmar.'),
+ # Un abono confirma el pedido (30-dic-2026)
+ ('Como ya abonó, el pedido pasó a «Pedido confirmado». Puedes cambiarlo en «¿Cómo va?».', 'Since a deposit was paid, the order is now “Order confirmed”. You can change it in “How is it going?”.', 'Como já houve um pagamento, o pedido passou para «Pedido confirmado». Você pode mudar em «Como está?».'),
 ]
