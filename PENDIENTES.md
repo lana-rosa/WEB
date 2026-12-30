@@ -376,7 +376,7 @@ Detalle en `herramientas/marketing-agenda/ESTRATEGIA-TEJER-PARA-VENDER.md`, `her
 
 ## 🌐 Agenda · Rosina e idiomas (chat 3; cierre 28-nov-2026)
 - [ ] **Decisión de Jennifer (30-dic, de la v126):** si un pedido «Cotizado» con abono pasa solo a «Pedido confirmado». Mientras tanto, Rosina dice que cuenta como deuda solo al cambiar de estado.
-- [ ] **EN/PT del bloque «Calendario en las fechas» (v123) y de los cambios de v118 a v121 en `datos_pedido_sencillo.py`:** sin revisar todavía en este chat (la v122 sí se revisó el 30-dic).
+- [x] **EN/PT del bloque «Calendario en las fechas» (v123) y de los cambios de v118 a v121 en `datos_pedido_sencillo.py`:** revisados el 30-dic-2026 (lectura de las filas de cada cambio y prueba de que el diccionario se genera). Se corrigieron en portugués: «Google Calendar» → «Google Agenda» (2 filas), «teceu» → «crochetou» (2), «Vale {v}» → «Valor {v}» y «encomenda» → «pedido»; el resto quedó igual.
 - [ ] **Guía de Rosina, ajuste menor (30-dic, chat 3):** a «¿Dónde veo mis gráficas del negocio?» Rosina dijo «dentro verás tres pestañas: toca Gráficas»; en realidad «Gráficas» es un botón dentro de la pestaña «Este mes». Aclararlo en la guía y desplegar junto con el próximo cambio.
 - [ ] **Guía de Rosina, ajuste menor (29-dic, chat 3):** a veces Rosina ubica «Mi semana tejiendo» dentro de «Mis metas» (pestaña «Del mes»); en realidad está en Mis proyectos → Proyectos → pestaña «Mi semana». La guía ya lo dice bien; falta una frase explícita («no está en Mis metas») junto a la línea de las pestañas de Mis proyectos. Corregir y desplegar junto con el próximo cambio de la guía. Verificado el 29-dic-2026: 2 de 3 intentos salieron mal.
 
