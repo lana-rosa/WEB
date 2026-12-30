@@ -1949,7 +1949,7 @@ window.lrI18n.add("en", {
 "Ayuda y privacidad": "Help and privacy",
 "La bienvenida y dónde se guardan tus datos": "The welcome tour and where your data is saved",
 "Dejar la agenda en blanco": "Leave the planner blank",
-"Baja un archivo con toda tu agenda, para no perderla o pasarla a otro celular.": "Downloads a file with your whole planner, so you don’t lose it or to move it to another phone.",
+"Baja un archivo con toda tu agenda, para no perderla o pasarla a otro celular.": "Downloads a file with your whole planner, so you don’t lose it or can move it to another phone.",
 "Opcional y gratis: la vuelves a tener aunque borres el historial.": "Optional and free: you get it back even if you clear your history.",
 "Recupera tu agenda desde el archivo que guardaste.": "Restores your planner from the file you saved.",
 "Usarla en otro programa": "Use it in another program",
