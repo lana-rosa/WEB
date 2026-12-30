@@ -116,7 +116,7 @@
       return P.propio({ titulo: E.titulo || 'Sin nombre', disenador: con('disenador'), final: await paraPdf(F.fotos.final), tejido: true, piezas: piezas, extras: extras, hilos: [], malas: malas, mide: false,
         resumen: [tam === 'Pendiente' ? '' : tam, String(v('nivel')).trim() ? 'Nivel ' + v('nivel').toLowerCase() : '', piezas.length + ' partes'].filter(Boolean).join('   ·   '),
         ficha: [['Tamaño aproximado', tam], ['Nivel', con('nivel')], ['Aguja', con('aguja', 'mm')], ['Muestra', con('muestra')], ['Tiempo', String(v('tiempo')).trim() || 'Cerca de ' + (min < 90 ? min + ' minutos' : P.cm(min / 60) + ' horas') + ' de solo tejido (estimado, sin rellenar ni coser)']],
-        materiales: v('materiales'), caracteristicas: v('caracteristicas'), armado: v('armado'), observaciones: v('observaciones') });
+        materiales: ctx.materiales ? ctx.materiales(v('materiales')) : v('materiales'), caracteristicas: v('caracteristicas'), armado: v('armado'), observaciones: v('observaciones') });
     }
     async function pdfPropio() {
       var E = ctx.E(), its = ctx.items().filter(function (i) { return i.res; }), pts = 0, piezas = [], v = valor;
@@ -138,7 +138,7 @@
       return P.propio({ titulo: E.titulo || 'Sin nombre', disenador: con('disenador'), final: fin || ctx.dibujo(null), finalEsDibujo: !fin, tejido: !!F.tejido, piezas: piezas, extras: extras,
         resumen: [tam === P0 ? '' : tam, String(v('nivel')).trim() ? 'Nivel ' + v('nivel').toLowerCase() : '', its.length + (its.length === 1 ? ' pieza' : ' piezas')].filter(Boolean).join('   ·   '),
         ficha: [['Tamaño aproximado', tam], ['Nivel', con('nivel')], ['Aguja', con('aguja', 'mm')], ['Muestra', E.muestra.pb4 + ' pb y ' + E.muestra.v4 + ' vueltas en 4 cm'], ['Hilo', ctx.linea()], ['Tiempo', String(v('tiempo')).trim() || est + ' de solo tejido (estimado, sin rellenar ni coser)'], ['Piezas', String(its.reduce(function (a, z) { return a + z.cantidad; }, 0))], ['Puntos en total', pts.toLocaleString('es-CO')]],
-        hilos: ctx.hilos(), materiales: v('materiales'), caracteristicas: v('caracteristicas'), armado: v('armado'), observaciones: v('observaciones') });
+        hilos: ctx.hilos(), materiales: ctx.materiales ? ctx.materiales(v('materiales')) : v('materiales'), caracteristicas: v('caracteristicas'), armado: v('armado'), observaciones: v('observaciones') });
     }
 
     // ---------- traducción ----------

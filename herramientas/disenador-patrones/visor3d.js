@@ -294,6 +294,7 @@
     // Ojos, nariz y uñitas: v = vuelta (van entre la V v y la siguiente), t = lugar en la vuelta (0,5 = frente).
     var extras = [];
     function deLaPieza(p) { var u = res.vueltas[Math.max(0, Math.min(res.vueltas.length, Math.round(p[0])) - 1)]; return hexDe(u.col[Math.min(u.n - 1, Math.floor(p[1] * u.n))]); } // bordado con el mismo hilo de la pieza (la nariz)
+    function contraste(h) { var z = parseInt(String(h).slice(1), 16); return ((z >> 16) * 3 + (z >> 8 & 255) * 6 + (z & 255)) / 10 < 85 ? '#f6f3ee' : '#2b2729'; } // bigotes y boca: hilo claro sobre un tejido muy oscuro
     function sobre(k, t, sale) { var a = an[Math.max(0, Math.min(an.length - 1, k))], p0 = pt(a.r, a.y, t, null, k), nn = normal(Math.min(an.length - 2, k), t); return [p0[0] + nn[0] * sale, p0[1] + nn[1] * sale, p0[2] + nn[2] * sale]; }
     function sobreF(v, t, sale) {
       var k0 = Math.max(0, Math.min(an.length - 1, Math.floor(v))), k1 = Math.min(an.length - 1, k0 + 1), f = Math.max(0, Math.min(1, v - k0));
@@ -308,7 +309,7 @@
       else if (d.tipo === 'una') extras.push({ tipo: 'linea', a: sobre(d.v, d.t, 0.04), b: sobre(d.v2, d.t, 0.04), w: d.w || 0.09, color: d.color || '#2b2729' });
       // Bordados de la cara: rubor (cachete rosado), boca y cejas (puntos [v, t] sobre la pieza, con v decimal).
       else if (d.tipo === 'rubor') extras.push({ tipo: 'rubor', p: sobreF(d.v, d.t, d.sale || 0.03), solido: d.solido, n: normalF(d.v, d.t), r: d.r || 0.45, color: d.color || '#F28FC0' });
-      else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sale || (d.sombra ? 0.07 : 0.03)); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color === 'tejido' ? deLaPieza(d.puntos[0]) : d.color || '#3b2a31', sombra: !!d.sombra, encima: d.encima || 0, toque: d.color === 'tejido' });
+      else if (d.tipo === 'boca' || d.tipo === 'ceja') extras.push({ tipo: 'curva', pts: d.puntos.map(function (q) { return sobreF(q[0], q[1], d.sale || (d.sombra ? 0.07 : 0.03)); }), n: normalF(d.puntos[Math.floor(d.puntos.length / 2)][0], d.puntos[Math.floor(d.puntos.length / 2)][1]), w: d.w || 0.07, color: d.color === 'tejido' ? deLaPieza(d.puntos[0]) : d.color === 'contraste' ? contraste(deLaPieza(d.puntos[0])) : d.color || '#3b2a31', sombra: !!d.sombra, encima: d.encima || 0, toque: d.color === 'tejido' });
     });
     var zonas = (detalles || []).filter(function (d) { return d.tipo === 'zonas'; })[0] || null;
     return { q: q, extras: extras, adentro: res.resumen.adentro || 0, alto: an[an.length - 1].y, radio: plana ? maxR * Math.PI / 2 : maxR, anillos: an, zonas: zonas, detalles: detalles || null };
@@ -527,6 +528,7 @@
           [-1, 1].forEach(function (s) { f.push(mat(0, horizontal ? s * 90 * G : 0, s * -12 * G, s * Rh * (horizontal ? 0.98 : 0.92), cabezaY + Rh * 0.55 - L, orejaZ, s < 0)); }); break;
         case 'orejas-paradas':
           if (p.escrita && L < r * 1.8) { [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -30 * G, s * (Rh * 0.52 + L * 0.42), cabezaY + Hh * 0.5 - Rh * 0.2 + L * 0.72, orejaZ, s < 0)); }); break; } // cortas y anchas: hundidas en la cabeza
+          if (tiene(g, 'juntas')) { [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -24 * G, s * (Rh * 0.5 + L * 0.4), cabezaY + Rh * 0.74 + L * 0.86, orejaZ, s < 0)); }); break; } // gato: las esquinas no se salen de la cabeza
           [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -28 * G, s * Math.max(Rh * 0.62 + r * 0.35, Rh * 0.42 + L * 0.47), cabezaY + Rh * 0.72 + L * 0.9, orejaZ, s < 0)); }); break;
         case 'brazos':
           var yh = Hc * 0.85, rc = 0;

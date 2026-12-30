@@ -79,14 +79,23 @@ body.juego #casa{padding-bottom:20px}
 .jg-pag{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:15px}.jg-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin-top:10px}.jg-fila:empty{display:none}
 .jg-extra{display:flex;flex-wrap:wrap;gap:8px}.jg-lado .jg-extra{margin-top:14px}#jg .jg-min[aria-pressed=true]{border-color:var(--jf);background:light-dark(#FFF0F6,#4a2436)}
 .jg-rosina{display:flex;align-items:center;gap:10px;margin:12px 0 0}.jg-rosina img{width:58px;height:58px;object-fit:contain;flex:none}.jg-rosina p{margin:0;background:var(--js);border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.35}
+/* resumen a la vista */
+.jg-tira{flex:none;display:flex;gap:8px;width:100%;max-width:640px;margin:0 auto 6px;padding:0 14px}.jg-tira[hidden]{display:none}
+#jg .jg-datos{flex:1;min-width:0;min-height:46px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;padding:3px 4px;border-radius:14px;border:2px solid var(--js);background:var(--jc);color:var(--ink);font-weight:400}
+.jg-datos span{display:block;font-size:12.5px;line-height:1.2;text-align:center}.jg-datos span+span{border-left:1px solid var(--jb)}.jg-datos b{display:block;font:600 15px/1.2 'DynaPuff','Hanken Grotesk',sans-serif;color:var(--jt);white-space:nowrap}
+#jg .jg-bebe{flex:none;width:106px;min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;padding:3px 8px;border-radius:14px;border:2px solid var(--js);background:var(--jc);color:var(--jt);font-size:13px;font-weight:700;line-height:1.15;text-align:left}
+#jg .jg-bebe[aria-pressed=true]{background:var(--jf);border-color:var(--jf);color:#fff}#jg .jg-bebe svg.i{width:20px;height:20px}
+#dlg-resumen{border:0;border-radius:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);padding:14px 18px 20px;overflow-y:auto}#dlg-resumen::backdrop{background:#0006}
+#dlg-resumen h3{margin:16px 0 6px;font-size:17px}#rs-todo>button{width:100%;min-height:48px;margin-top:12px}.rs-mide{display:grid;gap:8px;margin-top:10px;font-weight:400}.rs-mide>span+span{display:flex;gap:8px}.rs-mide input{flex:1;min-width:0;min-height:46px}.rs-mide button{min-height:46px}
 /* mover piezas con el dedo */
 .jg-abajo{position:absolute;z-index:2;left:0;right:0;bottom:8px;display:flex;justify-content:center;pointer-events:none}.jg-abajo button{pointer-events:auto}
 .jg-seis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}#jg .jg-min:disabled{opacity:.45;cursor:default}
 .jg-mover .jg-dice{margin:0 auto;min-height:3em}.jg-mover .jg-dice.nota{margin-top:10px;min-height:0;font-size:14px}.jg-mover .jg-cab{margin-bottom:4px}
-.marco.moviendo canvas{touch-action:none;cursor:grab}body.juego[data-jp=mover] #jg .jg-escena .sobre.lado{display:flex}
+.marco.moviendo canvas{touch-action:none;cursor:grab}body.juego[data-jp=mover] #jg .jg-escena .sobre.lado{display:flex;top:4px}
 @media(max-height:700px) and (max-width:999px){.jg-mover .jg-dice.nota{display:none}}
-body.juego[data-jp=vestir] .jg-bandeja{height:min(54%,430px)}.jg-op{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
+body.juego[data-jp=vestir] .jg-bandeja{height:min(calc(58% + 18px),430px)}.jg-op{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden}
 @media(max-height:700px) and (max-width:999px){.jg-rosina{display:none}.jg-ahora{margin:8px 0 6px;padding:8px}.jg-ahora .g{font-size:25px}.jg-top .logo{height:42px}}
+@media(max-height:780px) and (max-width:999px){body.juego[data-jp=vestir] .jg-rosina{display:none}}
 @media(max-height:700px) and (max-width:999px){.jg-parte img,.jg-op .jg-dice{display:none}.jg-cab{margin-bottom:4px}}
 @media(max-height:520px) and (max-width:999px){#jg.fijo .jg-top{padding-block:4px}#jg .jg-dos{flex-direction:row}.jg-dos .jg-bandeja{width:54%;height:auto!important;border-radius:22px 0 0 0;overflow-y:auto}.jg-escena{min-width:0}}
 @media(max-width:380px){#jg .jg-op .jg-min{padding:4px 9px;font-size:13.5px}.jg-fila{gap:8px}}

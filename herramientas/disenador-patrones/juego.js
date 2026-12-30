@@ -5,7 +5,7 @@
   'use strict';
   function iniciar(D) {
     var $ = D.$, esc = D.esc, P = 'taller', antes = 'camino', parte = null, alSalir = 'camino', ver = 'modelo', pag = 0, minis = {}, visorM = null, tMini = null, abierto = null, conSonido = false, SON = null;
-    var T = { atras: 'M15 5l-7 7 7 7', sig: 'M9 5l7 7-7 7', mano: 'M12 3v18M3 12h18M12 3L9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', undo: 'M9 5L4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3', menu: 'M4 7h16M4 12h16M4 17h16', lista: 'M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11', play: 'M8 5l11 7-11 7z', para: 'M8 5v14M16 5v14', ok: 'M5 13l5 5L20 7' };
+    var T = { atras: 'M15 5l-7 7 7 7', sig: 'M9 5l7 7-7 7', bebe: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9 11v.5M15 11v.5M9 15c2 1.7 4 1.7 6 0M12 4c-1.5 1-1 3 .5 3', mano: 'M12 3v18M3 12h18M12 3L9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', undo: 'M9 5L4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3', menu: 'M4 7h16M4 12h16M4 17h16', lista: 'M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11', play: 'M8 5l11 7-11 7z', para: 'M8 5v14M16 5v14', ok: 'M5 13l5 5L20 7' };
     function i(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + T[n] + '"/></svg>'; }
     function red(a, n, t, x) { return '<button type="button" class="jg-red" data-j="' + a + '" aria-label="' + t + '" title="' + t + '"' + (x || '') + '>' + i(n) + '</button>'; }
     function cab(izq, t, der) { return '<header class="jg-top">' + izq + '<h1' + (t.length > 26 ? ' class="largo"' : '') + '>' + esc(t) + '</h1>' + der + '</header>'; }
@@ -107,7 +107,7 @@
     function seViste() { return !!partes(); }
     function camino() {
       var l = piezas(), s = sigue(l), tot = l.reduce(function (a, p) { return a + p.tot; }, 0), van = l.reduce(function (a, p) { return a + p.van; }, 0), m = D.miniDe(D.E.disenoId), y = (jg.querySelector('.jg-camino') || {}).scrollTop || 0;
-      jg.innerHTML = cab(red('casa', 'atras', 'Volver a mi taller'), titulo(), red('menu', 'menu', 'Menú')) + '<div class="jg-cuerpo"><div class="jg-camino"><section class="jg-todo"><div class="m">' + (m ? '<img alt="" src="' + m + '">' : '') + '</div><div><p>' + van + ' de ' + tot + ' vueltas en total</p><div class="jg-barra"><i style="width:' + (tot ? 100 * van / tot : 0) + '%"></i></div><div class="bs">' + (seViste() ? '<button type="button" class="jg-min" data-j="vestir">Vestirlo</button>' : '<button type="button" class="jg-min" data-j="forma">Forma y color</button>') + '<button type="button" class="jg-min" data-j="muneco">Verlo en 3D</button>' + botonMover() + '</div></div></section>' + (l.length ? nodos(l) : '<p class="jg-dice">Este diseño todavía no tiene piezas.</p>') + '</div><div class="jg-pie">' + (s ? '<button type="button" class="jg-gran si" data-j="pieza" data-n="' + s.n + '">' + (s.van ? 'Seguir con: ' : 'Empezar con: ') + esc(nom(s).toLowerCase()) + '</button>' : l.length ? '<button type="button" class="jg-gran si" data-j="ficha">Ver cómo se arma</button>' : '<button type="button" class="jg-gran si" data-j="patron">Escribir la primera pieza</button>') + '</div></div>';
+      jg.innerHTML = cab(red('casa', 'atras', 'Volver a mi taller'), titulo(), red('menu', 'menu', 'Menú')) + tira() + '<div class="jg-cuerpo"><div class="jg-camino"><section class="jg-todo"><div class="m">' + (m ? '<img alt="" src="' + m + '">' : '') + '</div><div><p>' + van + ' de ' + tot + ' vueltas en total</p><div class="jg-barra"><i style="width:' + (tot ? 100 * van / tot : 0) + '%"></i></div><div class="bs">' + (seViste() ? '<button type="button" class="jg-min" data-j="vestir">Vestirlo</button>' : '<button type="button" class="jg-min" data-j="forma">Forma y color</button>') + '<button type="button" class="jg-min" data-j="muneco">Verlo en 3D</button>' + botonMover() + '</div></div></section>' + (l.length ? nodos(l) : '<p class="jg-dice">Este diseño todavía no tiene piezas.</p>') + '</div><div class="jg-pie">' + (s ? '<button type="button" class="jg-gran si" data-j="pieza" data-n="' + s.n + '">' + (s.van ? 'Seguir con: ' : 'Empezar con: ') + esc(nom(s).toLowerCase()) + '</button>' : l.length ? '<button type="button" class="jg-gran si" data-j="ficha">Ver cómo se arma</button>' : '<button type="button" class="jg-gran si" data-j="patron">Escribir la primera pieza</button>') + '</div></div>';
       jg.querySelector('.jg-camino').scrollTop = y; trazar(); fotos();
     }
 
@@ -132,7 +132,7 @@
     function vuelta(nueva) {
       var l = piezas(), p = l[actual()]; if (!p || !p.tot) { if (!ancha()) { P = 'camino'; document.body.dataset.jp = P; camino(); return; } p = l.find(function (x) { return x.tot; }); if (!p) { herramientas('patron'); return; } escoge(p.n); }
       if (nueva || !jg.querySelector('.jg-vuelta')) { aSuLugar(); jg.innerHTML = '<div class="jg-cab0"></div><div class="jg-dos jg-vuelta"><div class="jg-lado"></div><div class="jg-escena">' + TAP + '<p class="jg-chapa"></p></div><div class="jg-bandeja"></div></div>'; alEscenario(); }
-      var an = ancha(), hecho = p.van >= p.tot, s = sigue(l.filter(function (x) { return x.n !== p.n; })) || null; jg.querySelector('.jg-cab0').innerHTML = cab(red(an ? 'casa' : 'camino', 'atras', an ? 'Volver a mi taller' : 'Volver a las piezas'), an ? titulo() : nom(p), an ? red('menu', 'menu', 'Menú') : red('patron', 'lista', 'Ver el patrón completo'));
+      var an = ancha(), hecho = p.van >= p.tot, s = sigue(l.filter(function (x) { return x.n !== p.n; })) || null; jg.querySelector('.jg-cab0').innerHTML = cab(red(an ? 'casa' : 'camino', 'atras', an ? 'Volver a mi taller' : 'Volver a las piezas'), an ? titulo() : nom(p), an ? red('menu', 'menu', 'Menú') : red('patron', 'lista', 'Ver el patrón completo')) + tira();
       if (an) { var la = jg.querySelector('.jg-lado'), y = la.scrollTop; la.innerHTML = nodos(l) + '<div class="jg-extra" style="justify-content:center">' + (seViste() ? '<button type="button" class="jg-min" data-j="vestir">Vestirlo</button>' : '<button type="button" class="jg-min" data-j="forma">Forma y color</button>') + '<button type="button" class="jg-min" data-j="muneco">Verlo en 3D</button>' + botonMover() + '</div>'; la.scrollTop = y; trazar(); fotos(); }
       jg.querySelector('.jg-bandeja').innerHTML = (an ? '<div class="jg-cab"><h2>' + esc(nom(p)) + '</h2></div>' : '') + '<div class="jg-cuenta"><span>' + p.van + ' ' + p.l + (p.van === 1 ? '' : 's') + (p.van === 1 ? ' hecha' : ' hechas') + '</span><span>' + p.tot + ' en total</span></div><div class="jg-barra"><i style="width:' + 100 * p.van / p.tot + '%"></i></div>' + tarjeta(p) + '<button type="button" class="jg-gran jg-ver" data-j="patron">' + i('lista') + 'Ver el patrón completo</button><div class="jg-pie"><button type="button" class="jg-gran jg-cuad" data-j="menos" aria-label="Desmarcar la última" title="Desmarcar la última"' + (p.van ? '' : ' disabled') + '>' + i('undo') + '</button><button type="button" class="jg-gran jg-cuad" data-j="peli" aria-label="Ver cómo se teje" title="Ver cómo se teje">' + i('play') + '</button>' + (hecho ? s ? '<button type="button" class="jg-gran si" data-j="pieza" data-n="' + s.n + '">Sigue: ' + esc(nom(s).toLowerCase()) + '</button>' : '<button type="button" class="jg-gran si" data-j="ficha">Ver cómo se arma</button>' : '<button type="button" class="jg-gran si" data-j="hecha">¡' + (p.l === 'fila' ? 'Fila' : 'Vuelta') + ' hecha!</button>') + '</div>';
       if (D.modo() !== 'pieza') { D.ponerModo('pieza'); } muestra(p);
@@ -163,7 +163,7 @@
     function vestir(nueva) {
       var ps = partes(); if (!ps) { pon('camino'); return; } var p = ps.find(function (x) { return x.k === parte; }) || ps.find(function (x) { return x.k === 'pelo'; }) || ps[0]; parte = p.k;
       if (nueva || !jg.querySelector('.jg-vestir')) { aSuLugar(); jg.innerHTML = '<div class="jg-cab0"></div><div class="jg-dos jg-vestir"><div class="jg-escena">' + TAP + '<div class="jg-partes iz"></div><div class="jg-partes de"></div><div class="jg-abajo">' + botonMover() + '</div></div><div class="jg-bandeja"></div></div>'; alEscenario(); if (D.modo() !== 'muneco') { D.ponerModo('muneco'); D.ver3d(); } }
-      jg.querySelector('.jg-cab0').innerHTML = cab(red('casa', 'atras', 'Volver a mi taller'), titulo(), red('menu', 'menu', 'Menú'));
+      jg.querySelector('.jg-cab0').innerHTML = cab(red('casa', 'atras', 'Volver a mi taller'), titulo(), red('menu', 'menu', 'Menú')) + tira();
       var mitad = Math.ceil(ps.length / 2), bot = function (x) { var o = x.m && opciones(x.m).find(function (q) { return q[2]; }), im = x.k !== 'piel' && o && o[0] && IMG[x.k] && D.E.base ? '<img alt="" src="' + IMG[x.k](o[0]) + '.webp">' : x.k === 'especie' && o ? '<img alt="" src="mini/b-c-' + o[0] + '.webp">' : D.E.base && IMG[x.k] && x.k !== 'piel' ? '<img class="nada" alt="" src="' + IMG[x.k](falta(x.k)) + '.webp">' : x.k === 'mat' ? OVILLO : x.nu ? '<span class="nu">' + (o ? o[0] : '') + '</span>' : x.c && $(x.c) && (x.k === 'piel' || !x.m) ? '<span class="mu" style="background:' + D.hexId($(x.c).value) + '"></span>' : ''; return '<button type="button" class="jg-parte" data-j="parte" data-k="' + x.k + '" aria-pressed="' + (x.k === parte) + '">' + im + x.t + '</button>'; };
       jg.querySelector('.iz').innerHTML = ps.slice(0, mitad).map(bot).join(''); jg.querySelector('.de').innerHTML = ps.slice(mitad).map(bot).join('');
       var hayC = p.c && $(p.c), color = hayC && (!p.m || ver === 'color'), l = opciones(color ? p.c : p.m), N = porPagina(color), t = Math.ceil(l.length / N) || 1; if (pag == null) pag = Math.max(0, Math.floor(l.findIndex(function (o) { return o[2]; }) / N)); pag = Math.min(pag, t - 1); var va = l.slice(pag * N, pag * N + N);
@@ -177,11 +177,28 @@
       jg.querySelector('.jg-bandeja').innerHTML = h + '</div><div class="jg-pie"><button type="button" class="jg-gran jg-cuad" data-j="deshacer" aria-label="Deshacer el último cambio" title="Deshacer"' + ($('paso-atras').disabled ? ' disabled' : '') + '>' + i('undo') + '</button><button type="button" class="jg-gran si" data-j="tejer">Tejerlo ' + i('sig') + '</button></div>'; pisar();
     }
 
+    // ---------- resumen a la vista y «es para un bebé» (resumen.js) ----------
+    function miles(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, '.'); }
+    function tira() {
+      var r = D.resumen(); if (!r.puntos) return '<div class="jg-tira" hidden></div>';
+      return '<div class="jg-tira"><button type="button" class="jg-datos" data-j="resumen" title="Ver el resumen completo"><span><b>' + (r.alto ? r.alto + ' cm' : '…') + '</b>' + (r.que || 'de alto') + '</span><span><b>' + miles(r.puntos) + '</b>puntos</span><span><b>' + miles(r.m) + ' m</b>de hilo</span></button>' + (r.sinBebe ? '' : '<button type="button" class="jg-bebe" data-j="bebe" aria-pressed="' + r.bebe + '">' + i('bebe') + '<span>Es para un bebé</span></button>') + '</div>';
+    }
+    function alDia() { var t = jg.querySelector('.jg-tira'); if (t) t.outerHTML = tira(); if ($('dlg-resumen').open) detalle(); }
+    function detalle() {
+      var r = D.resumen(), d = function (a, b) { return '<div class="dato"><b>' + a + '</b><span>' + b + '</span></div>'; };
+      $('rs-todo').innerHTML = '<div class="datos">' + d(r.alto ? 'Unos ' + r.alto + ' cm' : '…', r.que || 'de alto') + d(miles(r.puntos), 'puntos') + d('Unos ' + miles(r.m) + ' m', 'de hilo') + d(r.piezas, r.piezas === 1 ? 'pieza' : 'piezas') + '</div>'
+        + (r.sinBebe ? '' : '<button type="button" class="' + (r.bebe ? '' : 'sec') + '" data-j="bebe" aria-pressed="' + r.bebe + '">' + (r.bebe ? '✓ Es para un bebé' : 'Es para un bebé') + '</button><p class="nota">' + (r.bebe ? 'Los ojos y la nariz van bordados, en el 3D y en las instrucciones. Cose cada pieza por todo el borde y hálala con fuerza antes de entregarlo.' : 'Cambia los ojos y la nariz de seguridad por bordados.') + '</p>' + (r.avisos.length ? '<p class="nota"><b>Mira también:</b></p><ul class="nota">' + r.avisos.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' : ''))
+        + '<h3>Hilo de cada color</h3><div class="hilos">' + r.hilos.map(function (x) { var h = x.h, n = h.nombre || ''; return '<div class="hilo"><span class="sw" style="background:' + h.hex + '"></span><span><b>' + esc(n.charAt(0).toUpperCase() + n.slice(1)) + ' · ' + esc(h.codigo) + '</b><small>' + esc(h.linea) + '</small></span><b class="cant">' + miles(Math.max(1, Math.ceil(x.m))) + ' m</b></div>'; }).join('') + '</div>'
+        + '<p class="nota">' + (r.medido ? 'Calculado con lo que mediste: ' + String(r.cm).replace('.', ',') + ' cm por punto, con 15 % de más.' : 'Es un cálculo sin medir: puede cambiar bastante según qué tan flojo tejes. Lleva 15 % de más.') + ' No cuenta los mechones de cabello ni lo que se borda.</p>'
+        + '<label for="rs-diez" class="rs-mide"><span>Para que sea más exacto: teje 10 puntos bajos, destéjelos y mide la hebra (cm)</span><span><input id="rs-diez" type="number" inputmode="decimal" min="5" max="100" step="0.5" value="' + (r.medido ? Math.round(r.cm * 100) / 10 : '') + '"><button type="button" class="sec" data-j="mide">Guardar</button></span></label>';
+    }
+    $('rs-cerrar').onclick = function () { $('dlg-resumen').close(); };
+
     // ---------- mover piezas con el dedo (mover.js) ----------
     function botonMover() { return D.sePuedeMover() ? '<button type="button" class="jg-min" data-j="mover">Mover piezas</button>' : ''; }
     function moverla(nueva) {
       if (nueva || !jg.querySelector('.jg-mover')) {
-        aSuLugar(); jg.innerHTML = cab(red('listo', 'atras', 'Volver'), 'Mover piezas', '<span class="vac"></span>') + '<div class="jg-dos jg-mover"><div class="jg-escena">' + TAP + '</div><div class="jg-bandeja"></div></div>'; alEscenario();
+        aSuLugar(); jg.innerHTML = cab(red('listo', 'atras', 'Volver'), 'Mover piezas', '<span class="vac"></span>') + tira() + '<div class="jg-dos jg-mover"><div class="jg-escena">' + TAP + '</div><div class="jg-bandeja"></div></div>'; alEscenario();
         D.ponerModo('muneco'); D.mover.prender(true); D.mover.libre(true); D.ver3d(); D.mover.libre(false); // la cámara se acomoda una vez y luego se queda quieta
       }
       var k = D.mover.elegida(), it = k && D.items().find(function (x) { return x.key === k; }), no = it ? '' : ' disabled';
@@ -203,6 +220,7 @@
       patron: function () { herramientas('patron'); }, forma: function () { herramientas('forma'); }, hilos: function () { herramientas('hilos'); }, ficha: function () { herramientas(sigue(piezas()) || !D.E.base ? 'ficha' : 'forma'); if (!$('det-armado').hidden) $('det-armado').open = true; },
       mover: function () { alSalir = P === 'mover' ? alSalir : P; pon('mover'); }, listo: function () { if (alSalir === 'todo') { D.ponerModo('muneco'); herramientas('patron'); } else pon(alSalir); },
       mueve: function (t) { suena('pone'); D.mover.paso(t.dataset.q, +t.dataset.d); }, original: function () { suena('atras'); D.mover.original(); },
+      resumen: function () { detalle(); $('dlg-resumen').showModal(); }, bebe: function () { suena('pone'); D.ponerBebe(!D.resumen().bebe); alDia(); }, mide: function () { D.mideHilo(parseFloat(String($('rs-diez').value).replace(',', '.'))); suena('pone'); detalle(); },
       muneco: function () { D.ponerModo('muneco'); herramientas('patron'); },
       pieza: function (t) { escoge(+t.dataset.n); D.pintar(); pon('vuelta'); }, hecha: function () { marca(1); }, menos: function () { marca(-1); },
       otra: function () { var p = piezas()[actual()]; marca(-p.tot); },
@@ -213,7 +231,7 @@
     };
     function $id() { var b = jg.querySelector('[data-j=peli]'); if (!b) return; var va = D.enPeli(); b.innerHTML = i(va ? 'para' : 'play'); b.setAttribute('aria-label', va ? 'Parar' : 'Ver cómo se teje'); if (va) { jg.querySelector('.jg-chapa').hidden = true; setTimeout(function mira() { if (P !== 'vuelta') return; if (D.enPeli()) { setTimeout(mira, 300); } else { $id(); setTimeout(function () { if (P === 'vuelta' && !D.enPeli()) muestra(piezas()[actual()]); }, 900); } }, 300); } else muestra(piezas()[actual()]); }
     // los botones del juego no llegan al diseñador de abajo (algunos usan los mismos datos)
-    document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-j]'); if (!t || t.disabled || !t.closest('#jg,#menu')) return; e.stopPropagation(); if ($('menu').open && t.dataset.j !== 'sonido') $('menu').close(); if (!/^(pone|hecha|menos|otra|deshacer|sonido|mueve|original)$/.test(t.dataset.j)) suena('toca'); HACE[t.dataset.j](t); }, true);
+    document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-j]'); if (!t || t.disabled || !t.closest('#jg,#menu,#dlg-resumen')) return; e.stopPropagation(); if ($('menu').open && t.dataset.j !== 'sonido') $('menu').close(); if (!/^(pone|hecha|menos|otra|deshacer|sonido|mueve|original|bebe|mide)$/.test(t.dataset.j)) suena('toca'); HACE[t.dataset.j](t); }, true);
     $('jg-cero').onclick = function () { $('h-nuevo').click(); };
     $('ir-casa').addEventListener('click', function (e) { e.stopPropagation(); if (D.escribiendo()) { D.cerrarEscribir(); D.pintar(); } pon(D.E.piezas.length || D.enPlantilla() ? antes : 'camino'); });
     $('casa').addEventListener('click', function (e) { if (P === 'bases' && e.target.closest('[data-ba]')) pinta(true); });
@@ -226,7 +244,7 @@
       abierto: function (k, ficha) { var mismo = k === abierto && !/^(taller|bases|disenos)$/.test(antesDe); abierto = k; if (ficha) return; pon(mismo ? antesDe : 'camino'); },
       antesDeAbrir: function () { antesDe = P; },
       nuevo: function () { abierto = D.E.disenoId; parte = null; ver = 'modelo'; pag = null; pon(seViste() ? 'vestir' : 'camino'); if (P === 'vestir') D.miniPronto(); },
-      cambio: function () { if (P === 'camino' || P === 'vuelta' || P === 'vestir' || P === 'mover') pinta(false); }, mover: function () { HACE.mover(); }
+      cambio: function () { if (P === 'camino' || P === 'vuelta' || P === 'vestir' || P === 'mover') pinta(false); }, mover: function () { HACE.mover(); }, resumen: alDia
     };
   }
   var antesDe = 'taller';
