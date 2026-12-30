@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v137 (30-dic-2026; pedido de Jennifer; en ESPERA de su sí): calendario en el cumpleaños de Mis clientas.
+// v137 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): calendario en el cumpleaños de Mis clientas.
 // v136 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Recursos de Rosina con seis tarjetas y grupos cerrados.
 // v135 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): los botones de Dibujar llevan nombre y lo menos usado está en «Más opciones».
 // v134 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): la primera sección se llama «Inicio» en toda la agenda (antes «Panel» y «Mi panel»).
