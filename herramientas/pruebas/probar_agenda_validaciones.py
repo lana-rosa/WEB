@@ -17,7 +17,7 @@ with sync_playwright() as p:
     T.v('al escribir -50000 en el valor por unidad se quita el signo y queda 50.000', '-' not in d['ag-p1-valorunidad'] and sal(d['ag-p1-valorunidad']).endswith('50.000'), d['ag-p1-valorunidad'])
     T.v('el total se calcula con el valor sin signo (positivo)', '-' not in d['ag-p1-totalcompra'] and sal(d['ag-p1-totalcompra']).endswith('50.000'), d['ag-p1-totalcompra'])
     T.v('avisa «No puede ser negativo»', 'No puede ser negativo' in pg.inner_text(td(1, 'valorunidad')), pg.inner_text(td(1, 'valorunidad')))
-    pg.fill('#ag-p1-abono', '-30000'); pg.wait_for_timeout(700); d = g(pg)
+    poner_abono(pg, 1, '-30000'); pg.wait_for_timeout(700); d = g(pg)
     T.v('un abono con signo menos queda sin signo y el saldo no crece (80.000 total → 50.000 si valor 50.000 − 30.000 = 20.000)', '-' not in d['ag-p1-abono'] and sal(d['ag-p1-saldo']) == '$20.000', (d['ag-p1-abono'], d['ag-p1-saldo']))
     pg.fill('#ag-p1-costoenvio', '−5000'); pg.wait_for_timeout(600)
     T.v('también quita el signo menos «largo» (−) al pegar', '−' not in g(pg)['ag-p1-costoenvio'] and g(pg)['ag-p1-costoenvio'].replace(' ', '').endswith('5.000'), g(pg)['ag-p1-costoenvio'])

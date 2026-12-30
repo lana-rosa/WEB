@@ -160,10 +160,11 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   #agenda .lista-sencilla:not(#x) tr.abierta > td.celda-cal { width: auto; text-align: left; } #agenda .lista-sencilla:not(#x) td.celda-cal .boton-cal { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: .95rem; }
   @media (min-width: 821px) { #agenda .lista-sencilla:not(#x) td.celda-cal .boton-cal { width: max-content; } }
   #agenda .lista-sencilla:not(#x) td.pd-basico textarea, #agenda .lista-sencilla:not(#x) td.pd-basico select { min-height: 50px; padding: 11px 14px; border: 1.5px solid #B98CA2; border-radius: 12px; background: #fff; font-size: 1.0625rem; font-weight: 500; }
-  /* las casillas de «Más datos», con el mismo recuadro (30-dic-2026, pedido de Jennifer); «Saldo» se calcula solo: fondo suave, sin recuadro */
+  /* las casillas de «Más datos», con el mismo recuadro (30-dic-2026, pedido de Jennifer); «Saldo» y «Total abonado» se calculan solos: fondo suave, sin recuadro */
   #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico) > :is(textarea, select) { min-height: 50px; padding: 11px 14px; border: 1.5px solid #B98CA2; border-radius: 12px; background: #fff; font-size: 1.0625rem; font-weight: 500; }
   #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico) > textarea.fc-campo { padding-right: 54px; }
   #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico) > :is(textarea, select):focus { outline: 3px solid #C81B6D; outline-offset: 1px; }
+  #agenda #tabla-pedidos:not(#x) td[data-col="abono"][data-label]:not(.pd-basico) > textarea[readonly],
   #agenda #tabla-pedidos:not(#x) td[data-col="saldo"][data-label]:not(.pd-basico) > textarea { border-color: transparent; background: #F6EFF3; }
   #agenda .lista-sencilla:not(#x) td.pd-basico textarea:focus, #agenda .lista-sencilla:not(#x) td.pd-basico select:focus { outline: 3px solid #C81B6D; outline-offset: 1px; }
   #agenda #tabla-pedidos .ped-cat { margin-bottom: 8px; } #agenda #tabla-pedidos .ped-cat:disabled { display: none; }

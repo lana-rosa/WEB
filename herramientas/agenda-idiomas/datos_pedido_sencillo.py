@@ -200,4 +200,6 @@ FILAS = [
     ('Día/mes', 'Day/month', 'Dia/mês'),
     ('No entiendo esta fecha. Toca el calendario o escríbela así: 15/1.', 'I don’t understand this date. Tap the calendar or write it like this: 15/1.', 'Não entendi esta data. Toque no calendário ou escreva assim: 15/1.'),
     ('Puse 1 porque no había cantidad. Cámbiala si son más.', 'I set it to 1 because there was no quantity. Change it if there are more.', 'Coloquei 1 porque não havia quantidade. Mude se forem mais.'),
+    ('Total abonado', 'Total paid so far', 'Total já pago'),
+    ('Se suma solo con los pagos que anotes en «Pagos de este pedido».', 'It adds up by itself from the payments you record in “Payments for this order”.', 'Soma sozinho com os pagamentos que você anotar em “Pagamentos deste pedido”.'),
 ]

@@ -29,7 +29,7 @@ with sync_playwright() as p:
         T.v(t + 'mientras se escribe, la ficha no cambia de sitio', pg.evaluate(LISTA)[0] == 4)
         pg.click(fila(4) + '.pd-mas button'); T.v(t + '«Más datos» muestra todo lo demás', set(['telefono', 'obs', 'reserva', 'cantidad', 'valorunidad', 'costoenvio', 'abono', 'saldo', 'medio', 'direccion', 'forma', 'envio']) <= set(pg.evaluate(CASILLAS, 4)), pg.evaluate(CASILLAS, 4))
         T.v(t + 'con «Más datos» también salen abonos, presupuesto, proyecto y Google Calendar', all(pg.locator(fila(4) + s).is_visible() for s in ('td.pd-abonos', 'td.pd-presup', '.boton-cal')))
-        pg.fill('#ag-p4-abono', '10000'); pg.wait_for_timeout(300); T.v(t + 'el saldo se calcula igual', pg.input_value('#ag-p4-saldo') == '$20.000', pg.input_value('#ag-p4-saldo'))
+        poner_abono(pg, 4, '10000'); pg.wait_for_timeout(300); T.v(t + 'el saldo se calcula igual', pg.input_value('#ag-p4-saldo') == '$20.000', pg.input_value('#ag-p4-saldo'))
         T.v(t + 'sin desplazamiento horizontal', pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
         pg.click(fila(4) + '.pd-listo'); pg.wait_for_timeout(500)
         T.v(t + '«Listo» cierra, avisa y deja el pedido en su lugar por fecha', pg.evaluate(LISTA) == [4, 3, 1] and pg.inner_text('#control-pedidos .pd-aviso') == 'Pedido guardado.' and pg.locator('#tabla-pedidos tr.abierta').count() == 0, pg.evaluate(LISTA))

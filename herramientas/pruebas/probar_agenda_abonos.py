@@ -43,7 +43,7 @@ with sync_playwright() as p:
     T.v('Mi panel sigue calculando lo que falta por cobrar (80.000 − 50.000)', '30.000' in pg.inner_text('.pn-mes'), pg.inner_text('.pn-mes'))
     # abono escrito a mano mayor que el total
     pg.evaluate("window.lrIrAHoja('control-pedidos')"); pg.wait_for_timeout(600); abrir_fichas(pg)
-    pg.fill('#ag-p1-abono', '$ 90.000'); pg.wait_for_timeout(900)
+    poner_abono(pg, 1, '$ 90.000'); pg.wait_for_timeout(900)
     T.v('si escriben a mano un abono mayor que el total, avisa', 'mayor que el total' in pg.inner_text(f1), pg.inner_text(f1))
     # vaciar el pedido borra su lista
     pg.fill('#ag-p2-cliente', ''); pg.wait_for_timeout(800)
