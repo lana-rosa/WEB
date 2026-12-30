@@ -14,7 +14,7 @@
     var papel = document.createElement('div'); papel.id = 'jg-papel'; papel.setAttribute('aria-hidden', 'true'); document.body.append(papel);
     var marco = $('lienzo').parentNode, lugarMarco = marco.parentNode, sigueMarco = marco.nextSibling;
     var gr = document.createElement('div'); gr.className = 'grupo g-juego';
-    gr.innerHTML = '<button type="button" class="op en-diseno" data-j="casa">Mi taller</button><button type="button" class="op en-diseno" data-j="camino">Las piezas, paso a paso</button><button type="button" class="op en-diseno" data-j="patron">El patrón completo</button><button type="button" class="op en-diseno" data-j="forma">Forma y color</button><button type="button" class="op en-diseno" data-j="texturas">Texturas por zona</button><button type="button" class="op en-diseno" data-j="minutos">Minutos de cada pieza</button><button type="button" class="op en-diseno" data-j="hilos">Hilos</button><button type="button" class="op en-diseno" data-j="ficha">Ficha y PDF</button>' +
+    gr.innerHTML = '<button type="button" class="op en-diseno" data-j="casa">Mi taller</button><button type="button" class="op en-diseno" data-j="camino">Las piezas, paso a paso</button><button type="button" class="op en-diseno" data-j="patron">El patrón completo</button><button type="button" class="op en-diseno" data-j="forma">Forma y color</button><button type="button" class="op en-diseno" data-j="texturas">Texturas por zona</button><button type="button" class="op en-diseno" data-j="relleno">Relleno de cada pieza</button><button type="button" class="op en-diseno" data-j="minutos">Minutos de cada pieza</button><button type="button" class="op en-diseno" data-j="hilos">Hilos</button><button type="button" class="op en-diseno" data-j="ficha">Ficha y PDF</button>' +
       '<button type="button" class="op en-taller" data-j="cero">Empezar de cero</button><button type="button" class="op en-taller" data-j="pedido">Abrir un pedido de «Tu amigurumi en 3D»</button><button type="button" class="op" data-j="sonido" aria-pressed="false">Prender los sonidos</button>';
     $('menu').querySelector('.menu-tit').after(gr);
     $('ir-casa').querySelector('span').textContent = 'Volver'; $('ir-casa').setAttribute('aria-label', 'Volver a las piezas');
@@ -36,7 +36,7 @@
     function ancha() { return innerWidth >= 1000; }
 
     // ---------- una foto pequeña de cada pieza, una por una para no frenar el aparato ----------
-    function huella(it) { var h = 5381, t = it.key + JSON.stringify(it.mapa) + it.res.vueltas.map(function (v) { return v.texto; }).join('|') + (it.detalles ? it.detalles.length : ''); for (var n = 0; n < t.length; n++) h = (h * 33 ^ t.charCodeAt(n)) >>> 0; return h + ':' + t.length; }
+    function huella(it, sinRelleno) { var h = 5381, t = it.key + JSON.stringify(it.mapa) + it.res.vueltas.map(function (v) { return v.texto; }).join('|') + (it.detalles ? it.detalles.length : '') + (sinRelleno ? '' : '|' + D.RL.de(D.E.relleno, it.key)); for (var n = 0; n < t.length; n++) h = (h * 33 ^ t.charCodeAt(n)) >>> 0; return h + ':' + t.length; }
     function visorChico() { if (!visorM) { var c = document.createElement('div'); c.style.cssText = 'position:fixed;left:-999px;top:0;width:150px;height:150px'; c.innerHTML = '<canvas style="width:150px;height:150px"></canvas>'; document.body.append(c); visorM = { c: c.firstChild, v: raiz.LRHilo3D && D.hayHilo ? raiz.LRHilo3D.crear(c.firstChild, { aspecto: 'mate' }) : raiz.LRVisor3D.crear(c.firstChild) }; } return visorM; }
     function fotos() {
       clearTimeout(tMini); var falta = [...jg.querySelectorAll('[data-mini]')].find(function (e) { return !e.dataset.ya; }); if (!falta) return;
@@ -79,7 +79,7 @@
     }
     function pinta(nueva) {
       if (P === 'taller') taller(); else if (P === 'bases' || P === 'disenos') { if (nueva) jg.innerHTML = cab(red('taller', 'atras', 'Volver a mi taller'), P === 'bases' ? (D.ba.que === 'cuerpos' ? 'Diseñar un muñeco' : 'Figuras y ropa') : D.estudio() ? 'Para aprender' : 'Mis diseños', '<span class="vac"></span>'); }
-      else if (P === 'camino') camino(); else if (P === 'vuelta') vuelta(nueva); else if (P === 'vestir') vestir(nueva); else if (P === 'mover') moverla(nueva); else if (P === 'textura') textura(nueva); else if (P === 'guia') GU.pinta(nueva);
+      else if (P === 'camino') camino(); else if (P === 'vuelta') vuelta(nueva); else if (P === 'vestir') vestir(nueva); else if (P === 'mover') moverla(nueva); else if (P === 'textura') textura(nueva); else if (P === 'relleno') relleno(nueva); else if (P === 'guia') GU.pinta(nueva);
     }
     function taller() {
       var mios = D.mios(), n = D.nEstudio(), v = mios[0], h = '';
@@ -165,7 +165,7 @@
     function porPagina(sw) { return sw ? (ancha() || innerHeight > 700 ? 28 : 14) : ancha() ? 12 : innerHeight > 760 ? 8 : 4; }
     function vestir(nueva) {
       var ps = partes(); if (!ps) { pon('camino'); return; } var p = ps.find(function (x) { return x.k === parte; }) || ps.find(function (x) { return x.k === 'pelo'; }) || ps[0]; parte = p.k;
-      if (nueva || !jg.querySelector('.jg-vestir')) { aSuLugar(); jg.innerHTML = '<div class="jg-cab0"></div><div class="jg-dos jg-vestir"><div class="jg-escena">' + TAP + '<div class="jg-partes iz"></div><div class="jg-partes de"></div><div class="jg-abajo">' + botonMover() + '</div></div><div class="jg-bandeja"></div></div>'; alEscenario(); if (D.modo() !== 'muneco') { D.ponerModo('muneco'); D.ver3d(); } }
+      if (nueva || !jg.querySelector('.jg-vestir')) { aSuLugar(); jg.innerHTML = '<div class="jg-cab0"></div><div class="jg-dos jg-vestir"><div class="jg-escena">' + TAP + '<div class="jg-partes iz"></div><div class="jg-partes de"></div><div class="jg-abajo">' + botonMover().replace('Mover piezas', 'Mover') + '</div></div><div class="jg-bandeja"></div></div>'; alEscenario(); if (D.modo() !== 'muneco') { D.ponerModo('muneco'); D.ver3d(); } }
       jg.querySelector('.jg-cab0').innerHTML = cab(red('casa', 'atras', 'Volver a mi taller'), titulo(), red('menu', 'menu', 'Menú')) + tira();
       var mitad = Math.ceil(ps.length / 2), bot = function (x) { var o = x.m && opciones(x.m).find(function (q) { return q[2]; }), im = x.k !== 'piel' && o && o[0] && IMG[x.k] && D.E.base ? '<img alt="" src="' + IMG[x.k](o[0]) + '.webp">' : x.k === 'especie' && o ? '<img alt="" src="mini/b-c-' + o[0] + '.webp">' : D.E.base && IMG[x.k] && x.k !== 'piel' ? '<img class="nada" alt="" src="' + IMG[x.k](falta(x.k)) + '.webp">' : x.k === 'mat' ? OVILLO : x.nu ? '<span class="nu">' + (o ? o[0] : '') + '</span>' : x.c && $(x.c) && (x.k === 'piel' || !x.m) ? '<span class="mu" style="background:' + D.hexId($(x.c).value) + '"></span>' : ''; return '<button type="button" class="jg-parte" data-j="parte" data-k="' + x.k + '" aria-pressed="' + (x.k === parte) + '">' + im + x.t + '</button>'; };
       jg.querySelector('.iz').innerHTML = ps.slice(0, mitad).map(bot).join(''); jg.querySelector('.de').innerHTML = ps.slice(mitad).map(bot).join('');
@@ -199,7 +199,7 @@
     $('mi-cerrar').onclick = function () { $('dlg-minutos').close(); };
 
     // ---------- mover piezas con el dedo (mover.js) ----------
-    function botonMover() { return (D.sePuedeMover() ? '<button type="button" class="jg-min" data-j="mover">Mover piezas</button>' : '') + (D.sePuedeTextura() ? '<button type="button" class="jg-min" data-j="texturas">Texturas</button>' : ''); }
+    function botonMover() { return (D.sePuedeMover() ? '<button type="button" class="jg-min" data-j="mover">Mover piezas</button>' : '') + (D.sePuedeTextura() ? '<button type="button" class="jg-min" data-j="texturas">Texturas</button>' : '') + (D.sePuedeRelleno() ? '<button type="button" class="jg-min" data-j="relleno">Relleno</button>' : ''); }
     function moverla(nueva) {
       if (nueva || !jg.querySelector('.jg-mover')) {
         aSuLugar(); jg.innerHTML = cab(red('listo', 'atras', 'Volver'), 'Mover piezas', '<span class="vac"></span>') + tira() + '<div class="jg-dos jg-mover"><div class="jg-escena">' + TAP + '</div><div class="jg-bandeja"></div></div>'; alEscenario();
@@ -225,7 +225,7 @@
         if (muestras[k]) b.innerHTML = '<img alt="" src="' + muestras[k] + '">'; muestras3d();
       }, 20);
     }
-    function senala(k) { clearTimeout(tSel); D.visor.previa({}, k); tSel = setTimeout(function () { if (P === 'textura') D.visor.previa({}, null); }, 900); } // se pinta un momento, para saber cuál es
+    function senala(k) { clearTimeout(tSel); D.visor.previa({}, k); tSel = setTimeout(function () { if (P === 'textura' || P === 'relleno') D.visor.previa({}, null); }, 900); } // se pinta un momento, para saber cuál es
     function textura(nueva) {
       var l = D.sinTextura().filter(D.TX.sirve); if (!l.length) { pon('camino'); return; }
       if (nueva || !jg.querySelector('.jg-textura')) { aSuLugar(); jg.innerHTML = cab(red('sale', 'atras', 'Volver'), 'Texturas', '<span class="vac"></span>') + tira() + '<div class="jg-dos jg-textura"><div class="jg-escena">' + TAP + '</div><div class="jg-bandeja"></div></div>'; alEscenario(); D.ponerModo('muneco'); D.ver3d(); }
@@ -238,6 +238,30 @@
       h += '<p class="jg-dice nota">' + (n > 5 ? 'Esta parte es muy pequeña para casi todas las texturas.' : n ? 'Las apagadas no se pueden aquí: son pocos puntos o cambian en cada vuelta.' : 'La cuenta de cada vuelta no cambia; el patrón ya sale escrito con este punto.') + '</p>';
       jg.querySelector('.jg-bandeja').innerHTML = h + '<div class="jg-pie"><button type="button" class="jg-gran jg-cuad" data-j="deshacer" aria-label="Deshacer el último cambio" title="Deshacer"' + ($('paso-atras').disabled ? ' disabled' : '') + '>' + i('undo') + '</button><button type="button" class="jg-gran si" data-j="sale">Listo</button></div>';
       jg.querySelectorAll('.jg-rueda').forEach(function (e, q) { e.scrollLeft = y[q] || 0; var b = e.querySelector('[aria-pressed=true]'); if (b && (b.offsetLeft < e.scrollLeft || b.offsetLeft + b.offsetWidth > e.scrollLeft + e.clientWidth)) e.scrollLeft = b.offsetLeft - 14; }); muestras3d(); pisar();
+    }
+
+    // ---------- relleno de cada pieza (relleno.js): qué pieza y cuánto ----------
+    var rlK = null, deLado = false, tRl = null, fotosRl = {};
+    function rellenables() { return D.sinTextura().filter(D.RL.sirve); }
+    function fotosRelleno() { // la misma pieza con cada relleno, una por una para no frenar el aparato
+      var b = jg.querySelector('[data-rl]:not([data-ya])'); if (!b) return; clearTimeout(tRl);
+      tRl = setTimeout(function () {
+        if (P !== 'relleno') return; b.dataset.ya = 1; var it = D.items().find(function (x) { return x.key === b.dataset.rl; }), k = b.dataset.h; if (!it) return;
+        if (fotosRl[k] == null) try { var l = D.listaVer(it); if (+b.dataset.nv === 100) delete l[0].relleno; else l[0].relleno = +b.dataset.nv; visorChico(); visorM.v.vista(-0.95, 0.16); visorM.v.mostrar(l); fotosRl[k] = recorta(visorM.c); } catch (e) { fotosRl[k] = ''; }
+        if (fotosRl[k]) b.innerHTML = '<img alt="" src="' + fotosRl[k] + '">'; fotosRelleno();
+      }, 20);
+    }
+    function gira() { D.visor.vista(deLado ? -1.35 : -0.45, 0.12); var b = jg.querySelector('[data-j=delado]'); if (b) b.textContent = deLado ? 'Verlo de frente' : 'Verlo de lado'; setTimeout(pisar, 60); }
+    function relleno(nueva) {
+      var l = rellenables(), RL = D.RL; if (!l.length) { pon('camino'); return; }
+      if (nueva || !jg.querySelector('.jg-relleno')) { aSuLugar(); jg.innerHTML = cab(red('sale', 'atras', 'Volver'), 'Relleno', '<span class="vac"></span>') + tira() + '<div class="jg-dos jg-relleno"><div class="jg-escena">' + TAP + '<div class="jg-abajo"><button type="button" class="jg-min" data-j="delado"></button></div></div><div class="jg-bandeja"></div></div>'; alEscenario(); D.ponerModo('muneco'); D.ver3d(); deLado = false; gira(); }
+      var it = rlK === '*' ? null : l.find(function (x) { return x.key === rlK; }) || l.find(function (x) { return x.papel === 'cuerpo'; }) || l[0]; if (it) rlK = it.key; var R = D.E.relleno, m = it || l.find(function (x) { return x.papel === 'cuerpo'; }) || l[0], ns = it ? [RL.de(R, rlK)] : [...new Set(l.map(function (x) { return RL.de(R, x.key); }))], va = ns.length === 1 ? RL.nivel(ns[0]) : null, y = (jg.querySelector('.jg-rueda') || {}).scrollLeft || 0;
+      var av = va && [...new Set((it ? [it] : l).map(function (x) { return RL.aviso(x, va.n); }).filter(Boolean))][0], hm = m.key + ':' + huella(D.items().find(function (x) { return x.key === m.key; }), true);
+      var h = '<div class="jg-rueda" role="group" aria-label="Qué pieza">' + (l.length > 1 ? '<button type="button" class="jg-min" data-j="rlpieza" data-k="*" aria-pressed="' + !it + '">Todas</button>' : '') + l.map(function (x) { return '<button type="button" class="jg-min" data-j="rlpieza" data-k="' + esc(x.key) + '" aria-pressed="' + (x.key === rlK) + '">' + esc(x.nombre.replace(/\s*\([^)]*\)/g, '')) + (RL.de(R, x.key) !== 100 ? ' •' : '') + '</button>'; }).join('') + '</div>';
+      h += '<div class="jg-cartas" role="group" aria-label="Cuánto relleno">' + RL.NIVELES.map(function (q) { var k = hm + ':' + q.n, im = fotosRl[k]; return '<button type="button" class="jg-carta" data-j="rlnivel" data-n="' + q.n + '" aria-pressed="' + (va === q) + '"><span class="mt" data-rl="' + esc(m.key) + '" data-nv="' + q.n + '" data-h="' + esc(k) + '"' + (im ? ' data-ya="1"><img alt="" src="' + im + '">' : '>') + '</span>' + q.t + '</button>'; }).join('') + '</div>';
+      h += '<p class="jg-dice">' + (va ? va.d : 'Cada pieza lleva un relleno distinto.') + '</p>' + (av ? '<p class="jg-aviso">' + av + '</p>' : '') + '<p class="jg-dice nota">Las vueltas no cambian. La forma es aproximada.</p>';
+      jg.querySelector('.jg-bandeja').innerHTML = h + '<div class="jg-pie"><button type="button" class="jg-gran jg-cuad" data-j="deshacer" aria-label="Deshacer el último cambio" title="Deshacer"' + ($('paso-atras').disabled ? ' disabled' : '') + '>' + i('undo') + '</button><button type="button" class="jg-gran si" data-j="sale">Listo</button></div>';
+      var e = jg.querySelector('.jg-rueda'), b = e.querySelector('[aria-pressed=true]'); e.scrollLeft = y; if (b && (b.offsetLeft < y || b.offsetLeft + b.offsetWidth > y + e.clientWidth)) e.scrollLeft = b.offsetLeft - 14; fotosRelleno(); pisar();
     }
 
     // ---------- herramientas completas ----------
@@ -255,6 +279,8 @@
       mover: function () { alSalir = P === 'mover' ? alSalir : P; pon('mover'); }, listo: function () { if (alSalir === 'todo') { D.ponerModo('muneco'); herramientas('patron'); } else pon(alSalir); },
       texturas: function () { if (P !== 'textura') alSalir = P; if (D.escribiendo()) { D.cerrarEscribir(); D.pintar(); } if (P === 'vuelta' || P === 'todo') { var a = D.items()[actual()]; if (a) txK = a.key; } pon('textura'); }, sale: function () { if (alSalir === 'todo') { D.ponerModo('muneco'); herramientas('patron'); } else pon(alSalir); },
       txpieza: function (t) { txK = t.dataset.k; txZ = 'toda'; textura(); senala(txK); }, txzona: function (t) { txZ = t.dataset.k; textura(); }, txpunto: function (t) { clearTimeout(tSel); suena('pone'); D.ponTextura(txK, txZ, t.dataset.k); },
+      relleno: function () { if (P !== 'relleno') alSalir = P; if (D.escribiendo()) { D.cerrarEscribir(); D.pintar(); } if (P === 'vuelta' || P === 'todo') { var a = D.items()[actual()]; if (a) rlK = a.key; } pon('relleno'); }, delado: function () { deLado = !deLado; gira(); },
+      rlpieza: function (t) { rlK = t.dataset.k; relleno(); if (rlK !== '*') senala(rlK); }, rlnivel: function (t) { clearTimeout(tSel); suena('pone'); D.ponRelleno(rlK, +t.dataset.n); },
       mueve: function (t) { suena('pone'); D.mover.paso(t.dataset.q, +t.dataset.d); }, original: function () { suena('atras'); D.mover.original(); },
       resumen: function () { detalle(); $('dlg-resumen').showModal(); }, bebe: function () { suena('pone'); D.ponerBebe(!D.resumen().bebe); alDia(); }, mide: function () { D.mideHilo(parseFloat(String($('rs-diez').value).replace(',', '.'))); suena('pone'); detalle(); },
       muneco: function () { D.ponerModo('muneco'); herramientas('patron'); },
@@ -269,7 +295,7 @@
     Object.assign(HACE, GU.hace);
     function $id() { var b = jg.querySelector('[data-j=peli]'); if (!b) return; var va = D.enPeli(); b.innerHTML = i(va ? 'para' : 'play'); b.setAttribute('aria-label', va ? 'Parar' : 'Ver cómo se teje'); if (va) { jg.querySelector('.jg-chapa').hidden = true; setTimeout(function mira() { if (P !== 'vuelta') return; if (D.enPeli()) { setTimeout(mira, 300); } else { $id(); setTimeout(function () { if (P === 'vuelta' && !D.enPeli()) muestra(piezas()[actual()]); }, 900); } }, 300); } else muestra(piezas()[actual()]); }
     // los botones del juego no llegan al diseñador de abajo (algunos usan los mismos datos)
-    document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-j]'); if (!t || t.disabled || !t.closest('#jg,#menu,#dlg-resumen,#dlg-minutos')) return; e.stopPropagation(); if ($('menu').open && t.dataset.j !== 'sonido') $('menu').close(); if (!/^(pone|hecha|menos|otra|deshacer|sonido|mueve|original|bebe|mide|txpunto|guia\w+)$/.test(t.dataset.j)) suena('toca'); HACE[t.dataset.j](t); }, true);
+    document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-j]'); if (!t || t.disabled || !t.closest('#jg,#menu,#dlg-resumen,#dlg-minutos')) return; e.stopPropagation(); if ($('menu').open && t.dataset.j !== 'sonido') $('menu').close(); if (!/^(pone|hecha|menos|otra|deshacer|sonido|mueve|original|bebe|mide|txpunto|rlnivel|guia\w+)$/.test(t.dataset.j)) suena('toca'); HACE[t.dataset.j](t); }, true);
     $('jg-cero').onclick = function () { $('h-nuevo').click(); };
     $('ir-casa').addEventListener('click', function (e) { e.stopPropagation(); if (D.escribiendo()) { D.cerrarEscribir(); D.pintar(); } pon(D.E.piezas.length || D.enPlantilla() ? antes : 'camino'); });
     $('casa').addEventListener('click', function (e) { if (P === 'bases' && e.target.closest('[data-ba]')) pinta(true); });
@@ -281,8 +307,8 @@
       taller3d: function () { if (P !== 'todo') { antes = 'camino'; pon('todo'); } },
       abierto: function (k, ficha) { var mismo = k === abierto && !/^(taller|bases|disenos)$/.test(antesDe); abierto = k; if (ficha) return; pon(mismo ? antesDe : 'camino'); },
       antesDeAbrir: function () { antesDe = P; },
-      nuevo: function () { abierto = D.E.disenoId; parte = null; txK = null; txZ = 'toda'; ver = 'modelo'; pag = null; pon(seViste() ? 'vestir' : 'camino'); if (P === 'vestir') D.miniPronto(); },
-      cambio: function () { if (P === 'camino' || P === 'vuelta' || P === 'vestir' || P === 'mover' || P === 'textura' || P === 'guia') pinta(false); }, toco: function (h) { if (P !== 'textura') return false; var it = h && D.sinTextura().find(function (x) { return x.key === h.key; }); if (it && D.TX.sirve(it)) { txK = it.key; txZ = 'toda'; suena('toca'); textura(); senala(txK); } return true; }, mover: function () { HACE.mover(); }, resumen: alDia
+      nuevo: function () { abierto = D.E.disenoId; parte = null; txK = null; rlK = null; txZ = 'toda'; ver = 'modelo'; pag = null; pon(seViste() ? 'vestir' : 'camino'); if (P === 'vestir') D.miniPronto(); },
+      cambio: function () { if (P === 'camino' || P === 'vuelta' || P === 'vestir' || P === 'mover' || P === 'textura' || P === 'relleno' || P === 'guia') pinta(false); }, toco: function (h) { if (P === 'relleno') { var x = h && rellenables().find(function (y) { return y.key === h.key; }); if (x) { rlK = x.key; suena('toca'); relleno(); senala(rlK); } return true; } if (P !== 'textura') return false; var it = h && D.sinTextura().find(function (x) { return x.key === h.key; }); if (it && D.TX.sirve(it)) { txK = it.key; txZ = 'toda'; suena('toca'); textura(); senala(txK); } return true; }, mover: function () { HACE.mover(); }, resumen: alDia
     };
   }
   var antesDe = 'taller';
