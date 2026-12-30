@@ -891,7 +891,7 @@ const itemsBase = items;
 const conUnas = p => /^(patas-(4|pie)|pies)/.test(p.papel);
 const conCara = it => { const p = !enPlantilla() && E.piezas.find(x => x.id === it.key); if (!p || !it.res || it.res.resumen.filas) return it; const d = [...(p.unas && conUnas(p) ? unasDe(p, it.res) : []), ...(p.cara && /^cabeza/.test(p.papel) ? caraDe(p, it.res) || [] : []), ...(p.cara && p.cara.bor ? rostroDe(p, it.res) : []), ...(p.bordado ? bordadoDe(p, it.res) : [])]; return d.length ? Object.assign({}, it, {detalles: d}) : it; };
 const RES = window.LRResumen;
-const conBebe = it => (it.res && it.detalles && it.detalles.some(d => d.tipo === 'ojo' || d.tipo === 'nariz') ? Object.assign({}, it, {detalles: RES.bordar(it.detalles, it.res, E.muestra)}) : it);
+const conBebe = it => enDino() ? Object.assign({}, it, {nota: RES.nota(it.nota)}, it.papel === 'dino-ojo' ? {detalles: [{tipo: 'bordado'}]} : {}) : (it.res && it.detalles && it.detalles.some(d => d.tipo === 'ojo' || d.tipo === 'nariz') ? Object.assign({}, it, {detalles: RES.bordar(it.detalles, it.res, E.muestra)}) : it);
 const armadoDe = () => { const l = ((enPlantilla() ? plantillaRes().armado : E.armado) || []).concat(E.texturas && !enDino() ? TX.dice(sinTextura(), E.texturas, nomHilo) : []).concat(E.relleno && !enDino() ? RL.dice(sinTextura(), E.relleno) : []); return E.bebe ? RES.armado(l, avisosBebe()) : l; };
 const avisosBebe = () => RES.avisos(enPlantilla() ? items() : E.piezas.map(p => ({nombre: p.nombre, papel: p.papel, mechones: p.mechones, botones: p.bordado === 'botones', gafas: (p.cara || {}).gafas})), (enPlantilla() ? plantillaRes().armado : E.armado) || []);
 let otraMuestra = null; // solo mientras se mide el diseño con la muestra de otro material
@@ -1188,7 +1188,7 @@ function cuentaHilos() { // [{id, h, m, cuanto}] de más a menos usado
 let resu = {alto: null, texto: ''};
 function resumen() {
   const h = cuentaHilos(); let pts = 0, n = 0; items().forEach(it => { if (!it.res) return; n += it.cantidad; it.res.vueltas.forEach(v => { pts += v.n * it.cantidad; }); });
-  return {alto: resu.de === E.disenoId ? resu.alto : null, que: resu.que, puntos: pts, piezas: n, m: RES.aprox(h.reduce((s, x) => s + x.m, 0)), hilos: h, bebe: !!E.bebe, sinBebe: enDino(), avisos: E.bebe ? avisosBebe() : [], cm: cmPunto(), medido: !!(E.cmPunto || cmMio())};
+  return {alto: resu.de === E.disenoId ? resu.alto : null, que: resu.que, puntos: pts, piezas: n, m: RES.aprox(h.reduce((s, x) => s + x.m, 0)), hilos: h, bebe: !!E.bebe, dino: !!enDino(), avisos: E.bebe ? avisosBebe() : [], cm: cmPunto(), medido: !!(E.cmPunto || cmMio())};
 }
 function mideHilo(diez) { // lo que midió al destejer 10 pb; vacío = volver al cálculo
   const id = matDelDiseno(), v = diez > 0 ? Math.round(diez) / 10 : null; E.cmPunto = null;
@@ -1741,7 +1741,7 @@ const FICHA = window.LRFicha.iniciar({
   hexDe: n => { const id = buscaHilo(n) || buscaHilo(String(n).split(' ')[0]); return id ? porId[id].hex : '#cccccc'; },
   linea: () => { const h = deLinea(E.linea)[0] || {}; return (h.linea || '') + (h.marca ? ' (' + h.marca + ')' : ''); },
   aguja: () => E.linea === LINEA0 ? '2,5 mm' : '', alto: () => { const o = enPlantilla(); return o && o.alto ? String(o.alto) : ''; },
-  armado: () => armadoDe(), materiales: t => (E.bebe ? RES.materiales(t) : t),
+  armado: () => armadoDe(), materiales: t => (E.bebe ? RES.materiales(t, enDino() ? 'café' : '') : t),
   hilos: () => cuentaHilos().map(({h, m, cuanto}) => ({hex: h.hex || '#cccccc', nombre: h.nombre.charAt(0).toUpperCase() + h.nombre.slice(1) + ' · ' + h.codigo, cuanto: cuanto + (/ m$/.test(cuanto) ? '' : ' · unos ' + Math.ceil(m) + ' m')})),
   nuevo: x => { E = Object.assign(vacio(), x); ponerPiezas([]); cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = ''; escribiendo = pegando = false; ponerModo('pieza'); irTaller(); pintar(); verVista('ficha'); return E.disenoId; },
   ver3d: () => { ponerModo('muneco'); verVista('patron'); ver3d(); window.scrollTo(0, 0); },
@@ -2031,11 +2031,11 @@ let mcp = null, haciendoFoto = false;
 const mcpListo = (async () => { try { mcp = await window.claude?.use?.('mcp'); } catch (e) { mcp = null; } return mcp; })();
 const colN = id => porId[id] ? porId[id].nombre.toLowerCase() : 'blanco';
 function descripcionReal() {
-  const base = 'Fotografía realista de producto de un amigurumi tejido a mano a crochet, en punto bajo con hilo de algodón mate, con los puntos bien visibles, relleno y suave, ' + (E.bebe ? 'ojos y nariz bordados con hilo negro, sin piezas plásticas' : 'ojos de seguridad negros brillantes') + ', estilo de muñeco tierno con cabeza grande, cara con boquita y cachetes rosados bordados. ';
+  const base = 'Fotografía realista de producto de un amigurumi tejido a mano a crochet, en punto bajo con hilo de algodón mate, con los puntos bien visibles, relleno y suave, ' + (E.bebe ? (enDino() ? 'ojos tejidos y bordados, sin piezas plásticas' : 'ojos y nariz bordados con hilo negro, sin piezas plásticas') : 'ojos de seguridad negros brillantes') + ', estilo de muñeco tierno con cabeza grande, cara con boquita y cachetes rosados bordados. ';
   const fondo = ' Está sobre una mesa de madera clara, con fondo rosado suave desenfocado y luz natural suave. Sin textos, sin letras ni logos.';
   if (enDino()) {
     const D = E.dino;
-    return base + `Un dinosaurio de pie, de unos ${D.alto} cm, tejido en hilo chenille suave y afelpado, color ${colN(D.principal)}, con una panza ovalada color ${colN(D.panza)} con borde ${colN(D.borde)}, una cresta en una sola tira redondeados color ${colN(D.cresta)} desde la cabeza hasta la cola, hojitas ${colN(D.cresta)} en la punta de la cola, ojos grandes blancos con pupila café, sonrisa bordada, un brazo en la cintura y el otro levantado saludando, piernas cortas con deditos.` + fondo;
+    return base + `Un dinosaurio de pie, de unos ${D.alto} cm, tejido en hilo chenille suave y afelpado, color ${colN(D.principal)}, con una panza ovalada color ${colN(D.panza)} con borde ${colN(D.borde)}, una cresta en una sola tira redondeados color ${colN(D.cresta)} desde la cabeza hasta la cola, hojitas ${colN(D.cresta)} en la punta de la cola, ojos grandes blancos con pupila café${E.bebe ? ' bordada con hilo' : ''}, sonrisa bordada, un brazo en la cintura y el otro levantado saludando, piernas cortas con deditos.` + fondo;
   }
   const tejido = figuras => window.LRCanvaTexto.crear({figuras, nombre: colN, hex: id => porId[id] && porId[id].hex, linea: E.linea});
   if (enPersona()) return tejido([{tipo: 'persona', P: E.persona}]);
@@ -2128,7 +2128,7 @@ function docPedido() {
   const e = esc, mapaT = Object.assign({}, ...lista.map(it => it.mapa)), col = c => { const hh = porId[mapaT[c]]; return hh ? hh.nombre.toUpperCase() : c; };
   let h = `<h1>${e(P.nombre)} · Radicado ${e(P.radicado)}</h1>`;
   h += `<p><b>Pedido de Personaliza</b> (diseño armado por la clienta en «Arma tu muñeco»). Código: ${e('[LR3D · ' + Object.entries(P.codigo).map(([k, v]) => k + '=' + v).join(' · ') + ']')}</p>`;
-  h += `<p><b>Materiales:</b> hilo de macramé Miratex en ${[...ids].map(id => porId[id]).filter(Boolean).map(x => e(x.nombre) + ' (' + e(x.codigo) + ')').join(', ')}; aguja de 2,5 mm; ${E.bebe ? 'hilo negro para bordar los ojos' : 'ojos de seguridad'}; relleno; aguja lanera.</p>`;
+  h += `<p><b>Materiales:</b> hilo de macramé Miratex en ${[...ids].map(id => porId[id]).filter(Boolean).map(x => e(x.nombre) + ' (' + e(x.codigo) + ')').join(', ')}; aguja de 2,5 mm; ${E.bebe ? `hilo ${enDino() ? 'café' : 'negro'} para bordar los ojos` : 'ojos de seguridad'}; relleno; aguja lanera.</p>`;
   h += `<p><b>Muestra:</b> ${E.muestra.pb4} pb y ${E.muestra.v4} vueltas en 4 cm. <b>Tamaño:</b> unos ${e(P.codigo.tam)} cm. <b>Medidas aproximadas:</b> cambian si se teje más apretado o más flojo; revisa con la regla en la vuelta que indica cada pieza.</p>`;
   h += `<p><b>Cambio de color:</b> el último lazo del punto anterior se hace con el color nuevo.</p>`;
   lista.forEach(it => {
