@@ -692,3 +692,25 @@ body.dib-bloqueo { overflow: hidden; }
 #agenda .mas-acciones > summary::-webkit-details-marker { display: none; }
 #agenda .mas-acciones .mas-lista { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
 @media (min-width: 821px) { #agenda .mas-acciones { text-align: left; } #agenda .mas-acciones .mas-lista { justify-content: flex-start; } }   /* a la derecha lo tapaba el botón redondo de Ayuda (30-dic-2026) */
+
+/* Herramientas del dibujo con nombre (30-dic-2026, pedido de Jennifer) */
+#hoja-puntos > header p { display: none; }
+#puntos-nav[hidden], .dib-extra[hidden] { display: none; }
+#puntos-nav { justify-content: space-between; flex-wrap: nowrap; max-width: 460px; }
+.puntos-mas { margin: 12px 0 0; }
+.dib-barra { gap: 10px 22px; }
+.dib-barra .dib-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dib-barra .dib-usar button, .dib-barra .dib-otras button, .dib-barra .dib-otras .dib-subir, .dib-extra button { min-height: 44px; padding: 6px 14px; gap: 7px; font: 700 .95rem 'Hanken Grotesk', sans-serif; color: #3A2A33; border-radius: 999px; }
+.dib-barra .dib-colores { gap: 8px; }
+.dib-extra { flex: 1 1 100%; padding: 14px; border: 1.5px solid #F7C6DE; border-radius: 16px; background: #fff; }
+.dib-extra .dib-tit { margin: 0 0 8px; font: 700 1rem 'Hanken Grotesk', sans-serif; color: #3A2A33; }
+.dib-extra .dib-dedo { display: flex; gap: 10px; margin: 10px 0; min-height: 44px; font-size: 1rem; cursor: pointer; } .dib-extra .dib-dedo input { width: 22px; height: 22px; }
+.dib-extra .dib-todo { color: #B3261E; border-color: #B3261E; }
+.dib-barra .dib-rueda { order: 0; margin: 0; }
+@media (max-width: 640px) { .dib-barra .dib-usar, .dib-barra .dib-colores, .dib-barra .dib-otras { flex: 1 1 100%; } .dib-barra .dib-usar button { flex: 1 1 0; padding: 6px 4px; } .dib-barra .dib-otras > * { flex: 1 1 auto; } .dib-extra .dib-fila button { flex: 1 1 auto; } }
+@media (orientation: landscape) and (max-height: 520px) { .dib-completo .dib-otras { order: -1; } .dib-completo .dib-barra .dib-fila { flex: 1 1 100%; } .dib-completo .dib-barra .dib-usar button { flex: 1 1 100%; } }
+.dib-mas::after { content: ''; width: 8px; height: 8px; margin: -4px 2px 0 4px; border-right: 2.4px solid currentColor; border-bottom: 2.4px solid currentColor; transform: rotate(45deg); }
+.dib-mas[aria-expanded="true"]::after { margin-top: 5px; transform: rotate(225deg); }
+@media (max-width: 640px) { .dib-barra .dib-usar button { flex-direction: column; gap: 2px; padding: 6px 2px; border-radius: 16px; font-size: .92rem; } .dib-barra .dib-otras button, .dib-barra .dib-otras .dib-subir { padding: 6px 8px; font-size: .86rem; gap: 4px; } .dib-extra .dib-fila .dib-ancho { flex: 1 1 0; padding: 6px 4px; font-size: .9rem; } .dib-extra { padding: 12px; } }
+.dib-completo .dib-colores { padding: 4px; }
+@media not all and (any-pointer: coarse) { .dib-extra .dib-dedo { display: none; } .dib-extra .dib-fila + .dib-fila { margin-top: 12px; } .dib-extra .dib-dedo + .dib-fila { margin-top: 12px; } }   /* sin pantalla táctil no hay dedo */

@@ -46,6 +46,7 @@ with sync_playwright() as p:
     pg.set_input_files('#dibujo-proyecto input[type=file]', ruta); pg.wait_for_timeout(700)
     T.v('subir una foto la deja de fondo y guardada (reducida)', (guardado(pg).get('_dib', {}).get('ficha-proyecto:k1', {}).get('img') or '').startswith('data:image/jpeg') and pg.is_visible('#dibujo-proyecto .dib-foto'))
     if pg.get_attribute('.dib-abrir', 'aria-expanded') == 'false': pg.click('.dib-abrir'); pg.wait_for_timeout(300)
+    pg.click('#dibujo-proyecto .dib-mas'); pg.wait_for_timeout(200)   # descargar está en «Más opciones» (30-dic-2026)
     with pg.expect_download() as d: pg.click('#dibujo-proyecto [data-acc="bajar"]')
     T.v('se puede bajar el dibujo como imagen', d.value.suggested_filename.endswith('.png'), d.value.suggested_filename)
     pg.click('#ficha-proyecto .vers-item:nth-child(2) .vers-cab'); pg.wait_for_timeout(300)

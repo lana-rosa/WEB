@@ -179,4 +179,13 @@ FILAS = [
     ('Se repite cada año.', 'It repeats every year.', 'Repete todo ano.'),
     ('💎 7 días gratis con todas las hojas. Después, Inicio (con Mi tablero) y Mis proyectos siguen gratis; las demás secciones desde $5.000 al mes.', '💎 7 days free with all the pages. After that, Home (with My board) and My projects stay free; the other sections start at $5,000 COP a month.', '💎 7 dias grátis com todas as páginas. Depois, Início (com Meu quadro) e Meus projetos continuam grátis; as demais seções a partir de $5.000 COP por mês.'),
     ('Inicio', 'Home', 'Início'),
+    ('Borrador', 'Eraser', 'Borracha'),
+    ('Más opciones', 'More options', 'Mais opções'),
+    ('Grosor de la línea', 'Line thickness', 'Espessura da linha'),
+    ('Fina', 'Thin', 'Fina'),
+    ('Gruesa', 'Thick', 'Grossa'),
+    ('Dibujar con el dedo', 'Draw with my finger', 'Desenhar com o dedo'),
+    ('Descargar dibujo', 'Download drawing', 'Baixar desenho'),
+    ('Borrar todo', 'Erase everything', 'Apagar tudo'),
+    ('dibuja con el dedo, el lápiz digital o el mouse. En «Más opciones» puedes cambiar el grosor de la línea y descargar tu dibujo.', 'draw with your finger, a stylus or the mouse. In “More options” you can change the line thickness and download your drawing.', 'desenhe com o dedo, a caneta digital ou o mouse. Em «Mais opções» você pode mudar a espessura da linha e baixar seu desenho.'),
 ]
