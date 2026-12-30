@@ -40,6 +40,25 @@
   }
   tp.addEventListener('change', function (e) { var m = /-(\d+)-abono$/.exec(String(e.target.id || '').replace(PD.prefijo, '-')); if (m) confirmar(+m[1]); });
 
+  /* «Deshacer» al quitar un abono (30-dic-2026, pedido de Jennifer). Vive solo en memoria y vale mientras el pedido siga como quedó al quitarlo:
+     si después se anota otro pago, se cambia de agenda o se vacía la ficha, deja de ofrecerse. Quitar varios seguidos se deshace uno por uno. */
+  var quitados = {};
+  function marca(k) { return JSON.stringify([val(k, 'cliente'), val(k, 'pedido'), num(val(k, 'abono')), leer(k)]); }
+  function quitar(k, valor, nuevo, id) {
+    var q = { v: valor, texto: val(k, 'abono'), lista: leer(k).slice(), datos: N.datos() };
+    if (id) { var l = lista(k), i = l.findIndex(function (x) { return x.id === id; }); if (i < 0) return; l.splice(i, 1); }
+    delete errores['p' + k]; ponerAbono(k, nuevo()); q.marca = marca(k); (quitados[k] = quitados[k] || []).push(q); pintar();
+  }
+  function ultimoQuitado(k) {
+    var l = quitados[k], q = l && l[l.length - 1]; if (!q) return null;
+    if (q.datos !== N.datos() || q.marca !== marca(k)) { delete quitados[k]; return null; }
+    return q;
+  }
+  function deshacer(k) {
+    var q = ultimoQuitado(k); if (!q) { pintar(); return; }
+    quitados[k].pop(); datos()['p' + k] = q.lista; ponerAbono(k, num(q.texto) || 0); pintar();
+  }
+
   function cerrarCasilla(k) {
     var e = campo(k, 'abono'), td = e && e.closest('td'); if (!td || document.activeElement === e) return;
     var n = num(val(k, 'abono')), abierta = n !== null && (n < 0 || suma(k) > n || vacio(k)), nota = td.querySelector('.pd-nota');
@@ -50,7 +69,7 @@
   function pintar() {
     tp.querySelectorAll('tr.ficha').forEach(function (tr) {
       var k = +tr.getAttribute('data-fila'), td = tr.querySelector('td.pd-abonos'); cerrarCasilla(k);
-      if (vacio(k)) { if (td) td.remove(); var d0 = datos(); if (d0['p' + k]) { delete d0['p' + k]; N.guardar(); } return; }
+      if (vacio(k)) { delete quitados[k]; if (td) td.remove(); var d0 = datos(); if (d0['p' + k]) { delete d0['p' + k]; N.guardar(); } return; }
       if (!td) { td = el('td', 'pd-abonos no-imprimir'); td.setAttribute('data-col', 'pagos'); var ref = tr.querySelector('td[data-col="saldo"]'); tr.insertBefore(td, ref ? ref.nextSibling : tr.querySelector('td.celda-cal')); }
       var ac = document.activeElement; if (ac && ac.tagName === 'INPUT' && td.contains(ac)) return;
       td.textContent = '';
@@ -69,14 +88,19 @@
         var ul = el('ul', 'pd-lista'); ul.setAttribute('data-no-traducir', '');
         if (base > 0) { var l0 = el('li'); l0.appendChild(el('span', '', T('Anticipo anotado: ' + pesos(base))));
           var q0 = el('button', 'enlace-copia', '✕'); q0.type = 'button'; q0.setAttribute('aria-label', T('Quitar este abono'));
-          q0.addEventListener('click', function () { delete errores[clave]; ponerAbono(k, suma(k)); }); l0.appendChild(q0); ul.appendChild(l0); }
+          q0.addEventListener('click', function () { quitar(k, base, function () { return suma(k); }); }); l0.appendChild(q0); ul.appendChild(l0); }
         items.forEach(function (it) {
           var li = el('li'); li.appendChild(el('span', '', (fechaCorta(it.f) ? fechaCorta(it.f) + ' · ' : '') + pesos(it.v)));
           var q = el('button', 'enlace-copia', '✕'); q.type = 'button'; q.setAttribute('aria-label', T('Quitar este abono'));
-          q.addEventListener('click', function () { var l = lista(k), i = l.findIndex(function (x) { return x.id === it.id; }); if (i < 0) return; var v = +l[i].v || 0; l.splice(i, 1); delete errores[clave]; var a = num(val(k, 'abono')) || 0; ponerAbono(k, a < suma(k) + v ? suma(k) : a - v); });
+          q.addEventListener('click', function () { var v = +it.v || 0, a = num(val(k, 'abono')) || 0; quitar(k, v, function () { return a < suma(k) + v ? suma(k) : a - v; }, it.id); });
           li.appendChild(q); ul.appendChild(li);
         });
         td.appendChild(ul);
+      }
+      var qt = ultimoQuitado(k);
+      if (qt) {
+        var av = el('p', 'iv-aviso alerta pd-deshacer'); av.setAttribute('data-no-traducir', ''); av.setAttribute('role', 'status'); av.appendChild(el('span', '', T('Quitaste el abono de ' + pesos(qt.v) + '.')));
+        var dz = el('button', 'boton-secundario boton-chico', T('Deshacer')); dz.type = 'button'; dz.addEventListener('click', function () { deshacer(k); }); av.appendChild(dz); td.appendChild(av);
       }
       var msg = el('p', 'iv-aviso mal'); msg.setAttribute('role', 'alert'); msg.textContent = errores[clave] || ''; msg.hidden = !msg.textContent;
       if (falta === null || falta > 0) {
