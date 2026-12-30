@@ -159,7 +159,7 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - No usar `showPicker()`: el navegador ya lo abre al tocarlo y se cerraba. `color-casilla.js` le reserva 48 px para que «Color» y «Dictar» no lo tapen.
 - Para sumarlo a otra hoja: su columna en `TABLAS` o su id en `CAMPOS`. Guía v123. Prueba: `probar_agenda_fecha_calendario.py`.
 
-## Tres arreglos del recorrido (30-dic-2026, SIN PUBLICAR, espera el sí de Jennifer)
+## Tres arreglos del recorrido (30-dic-2026, PUBLICADOS con el sí de Jennifer)
 - `hojas-sencillas.js`: con una ficha abierta en blanco la hoja lleva `con-nueva` (se esconden «Agregar» y `.vacio-ejemplo`) hasta cerrarla; vale para las 12 hojas de lista. Al abrir una ficha ya escrita, «Agregar» sigue.
 - `inicio` en HOJAS (pedidos «Cotizado», proyectos «Por empezar»): la opción vacía solo se lee como ese estado; se guarda al escribir otra casilla y se quita si la ficha queda vacía. A las fichas viejas sin estado no se les pone.
 - La sección «Mi emprendimiento» se llama «Negocio» en menú, título, lista de hojas e índice. **El nombre es llave** en `COLOR_GRUPO`, `dashboards.js` (T y SECCION), `membresia.js` (TEXTOS) y `POSES` de `panel.js`. La lista de la ventana de planes y `politicas.html#membresia` siguen con el nombre viejo: texto comercial/legal, va con lo de la abogada.

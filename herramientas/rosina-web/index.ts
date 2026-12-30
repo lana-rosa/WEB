@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v124 (30-dic-2026; pedido de Jennifer; SIN PUBLICAR la página, no desplegar antes): la sección «Mi emprendimiento» se llama «Negocio»; «¿Cómo va?» empieza en el primer estado; «Agregar» se esconde con una ficha nueva abierta.
+// v124 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): la sección «Mi emprendimiento» se llama «Negocio»; «¿Cómo va?» empieza en el primer estado; «Agregar» se esconde con una ficha nueva abierta.
 // v123 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): calendario en las fechas de pedidos y proyectos.
 // v122 (30-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): Configuración en seis partes que se abren al tocarlas; copias primero y «Borrar» aparte.
 // v121 (30-dic-2026; pedido de Jennifer; Desplegada el 30-dic-2026): tutorial de bienvenida con otro orden (qué hacer primero, menú, buscar y ayuda, cuenta).
