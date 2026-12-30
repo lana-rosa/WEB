@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v139 (30-dic-2026; pedido de Jennifer; página en ESPERA de su sí): los abonos se anotan en un solo lugar, «Pagos de este pedido»; «Total abonado» solo muestra la suma.
+// v139 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): los abonos se anotan en un solo lugar, «Pagos de este pedido»; «Total abonado» solo muestra la suma.
 // v138 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): cantidad 1 cuando un pedido tiene valor por unidad y no tiene cantidad.
 // v137 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): calendario en el cumpleaños de Mis clientas.
 // v136 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): Recursos de Rosina con seis tarjetas y grupos cerrados.
