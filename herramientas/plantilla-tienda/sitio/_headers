@@ -2,3 +2,6 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+/panel.htm
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store
