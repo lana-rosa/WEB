@@ -2,12 +2,13 @@
    En «Precio y pago» de cada pedido sale «Pagos de este pedido»: cuánto se ha abonado, cuánto falta, la lista de abonos con su fecha y «Registrar abono».
    El campo `ag-pN-abono` SIGUE siendo el total abonado (lo leen Mi panel, el informe, las clientas, el tablero y Excel): registrar un abono lo suma ahí y quitarlo lo resta.
    Lo que la persona ya había escrito en «Abono» queda como «Anticipo anotado» (lo que no está en la lista). No deja registrar más de lo que falta (el saldo).
-   La lista vive en `datos._abonos['pN'] = [{ id, f: 'AAAA-MM-DD', v: valor }]` (entra sola en copias, nube y Drive). Si el pedido se vacía, su lista se borra. */
+   La lista vive en `datos._abonos['pN'] = [{ id, f: 'AAAA-MM-DD', v: valor }]` (entra sola en copias, nube y Drive). Si el pedido se vacía, su lista se borra.
+   30-dic-2026 (Jennifer): al anotar un abono (con el botón o a mano) en un pedido «Cotizado», pasa solo a «Pedido confirmado» y lo avisa. Quitar un abono o abrir la agenda no cambia ningún estado. */
 (function () {
   'use strict';
   var N = window.lrAgendaNucleo, tp = document.getElementById('tabla-pedidos');
   if (!N || !tp || !N.tablas['tabla-pedidos']) return;
-  var PD = N.tablas['tabla-pedidos'], MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], errores = {};
+  var PD = N.tablas['tabla-pedidos'], MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'], errores = {}, confirmados = {};
   function el(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
   function T(t) { return window.lrI18n && window.lrI18n.t ? window.lrI18n.t(t) : t; }
   function campo(k, c) { return document.getElementById(PD.prefijo + k + '-' + c); }
@@ -28,6 +29,15 @@
     e.dispatchEvent(new Event('input', { bubbles: true })); N.guardar(); if (window.lrFichas && window.lrFichas.refrescar) window.lrFichas.refrescar();
   }
 
+  /* quien da un abono ya confirmó: el pedido «Cotizado» pasa a «Pedido confirmado», como si la persona lo eligiera */
+  function confirmar(k) {
+    var e = campo(k, 'estado'); if (!e || e.value !== 'Cotizado' || !(num(val(k, 'abono')) > 0)) return;
+    e.value = 'Pedido confirmado'; N.datos()[e.id] = e.value; confirmados[k] = true;
+    e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true }));
+    N.guardar(); if (window.lrFichas && window.lrFichas.refrescar) window.lrFichas.refrescar(); programar();
+  }
+  tp.addEventListener('change', function (e) { var m = /-(\d+)-abono$/.exec(String(e.target.id || '').replace(PD.prefijo, '-')); if (m) confirmar(+m[1]); });
+
   function pintar() {
     tp.querySelectorAll('tr.ficha').forEach(function (tr) {
       var k = +tr.getAttribute('data-fila'), td = tr.querySelector('td.pd-abonos');
@@ -42,6 +52,8 @@
       else if (falta <= 0 && tot > 0) { res.className = 'pd-res ok'; res.textContent = T('✓ Pagado completo · ' + pesos(abon)); }
       else res.textContent = T('Abonado ' + pesos(abon) + ' de ' + pesos(tot) + ' · Falta ' + pesos(falta));
       td.appendChild(res);
+      if (val(k, 'estado') !== 'Pedido confirmado') delete confirmados[k];
+      if (confirmados[k]) { var cf = el('p', 'iv-aviso bien pd-confirmado', T('✓ Como ya abonó, el pedido pasó a «Pedido confirmado». Puedes cambiarlo en «¿Cómo va?».')); cf.setAttribute('data-no-traducir', ''); cf.setAttribute('role', 'status'); td.appendChild(cf); }
       if (tot !== null && abon > tot) { var ex = el('p', 'iv-aviso mal', 'El abono es mayor que el total de la compra: revisa los valores.'); ex.setAttribute('role', 'alert'); td.appendChild(ex); }
       if (suma(k) > abon) { var ds = el('p', 'iv-aviso mal', 'Cambiaste el abono a mano y ahora es menor que la suma de los pagos de la lista: revisa los valores.'); ds.setAttribute('role', 'alert'); td.appendChild(ds); }
       if (base > 0 || items.length) {
@@ -67,7 +79,7 @@
           if (!(n > 0)) { errores[clave] = T('Escribe cuánto abonó (un número mayor que 0).'); }
           else if (fa === null) { errores[clave] = T('Primero escribe el total de la compra.'); }
           else if (n > fa) { errores[clave] = 'Ese abono es mayor que lo que falta por cobrar (' + pesos(fa) + '). Escribe un valor menor o igual.'; }
-          else { delete errores[clave]; lista(k).push({ id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 1000), f: fe.value || hoyTxt(), v: n }); ponerAbono(k, (num(val(k, 'abono')) || 0) + n); return; }
+          else { delete errores[clave]; lista(k).push({ id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 1000), f: fe.value || hoyTxt(), v: n }); ponerAbono(k, (num(val(k, 'abono')) || 0) + n); confirmar(k); return; }
           msg.textContent = errores[clave]; msg.hidden = false;
         });
         f.appendChild(c); f.appendChild(fe); f.appendChild(b); td.appendChild(f); if (s) td.appendChild(s);

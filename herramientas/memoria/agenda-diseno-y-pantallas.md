@@ -176,4 +176,8 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Un pedido «Cotizado» no es deuda (30-dic-2026, decisión de Jennifer; PUBLICADO con su sí)
 - «Cotizado» no suma en «Quién te debe», Mi panel, Mi tablero, gráficas de Negocio, informe del mes, historial de la clienta ni resumen de pedidos; la ficha dice «Vale $…» y no «Debe $…». «Cancelado» tampoco suma ya en «Quién te debe» ni en Mi tablero (antes sí: era un error).
-- Un «Cotizado» con abono tampoco cuenta mientras no se cambie el estado. Prueba: `probar_agenda_cotizado.py`. Guía de Rosina v126.
+- Un «Cotizado» que ya traía abono tampoco cuenta mientras no se cambie el estado. Prueba: `probar_agenda_cotizado.py`. Guía de Rosina v126.
+
+## Un abono confirma el pedido (30-dic-2026, decisión de Jennifer; SIN PUBLICAR, espera su sí con fotos)
+- `confirmar(k)` en `js/agenda/abonos.js`: al registrar un abono (botón) o escribirlo en la casilla, «Cotizado» pasa a «Pedido confirmado» y sale un aviso verde en «Pagos de este pedido». No cambia estados al abrir la agenda, ni al quitar abonos, ni en otros estados; si la persona vuelve a «Cotizado», se respeta.
+- El traductor (`partir` en `idioma.js`) quita el símbolo inicial antes de buscar: en `datos_*.py` la fila va SIN «✓ ». Prueba: `probar_agenda_abono_confirma.py`. Guía de Rosina v127.

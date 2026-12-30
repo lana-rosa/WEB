@@ -1970,6 +1970,7 @@ window.lrI18n.add("pt", {
 "Cómo vas con lo que planeaste y lo que debes": "Como você vai com o que planejou e o que deve",
 "Vale {v}": "Vale {v}",
 "Los pedidos en «Cotizado» no suman aquí. Cambia su estado cuando la clienta confirme.": "Os pedidos em «Orçado» não somam aqui. Mude o status quando a cliente confirmar.",
+"Como ya abonó, el pedido pasó a «Pedido confirmado». Puedes cambiarlo en «¿Cómo va?».": "Como já houve um pagamento, o pedido passou para «Pedido confirmado». Você pode mudar em «Como está?».",
 "Avisos de hoy": "Avisos de hoje",
 "Entrega atrasada: {n} · saldo {v}": "Entrega atrasada: {n} · saldo {v}",
 "Entrega de hoy: {n} · saldo {v}": "Entrega de hoje: {n} · saldo {v}",
