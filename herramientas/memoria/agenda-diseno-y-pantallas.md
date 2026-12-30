@@ -213,3 +213,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Dibujar: botones con nombre (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `montar()` de `js/agenda/dibujo.js` (sirve para la Hoja de dibujo y para el «Dibujo del diseño» de cada proyecto): a la vista Dibujar, Borrador, Deshacer y colores; en «Más opciones» (`.dib-extra`) grosor, dedo (solo pantallas táctiles), descargar y borrar todo. «Agregar página» quedó debajo; las flechas (`#puntos-nav`) solo salen con dos páginas o más. Estilos al final de `css/agenda-fichas.css`. No cambia cómo se guardan los dibujos (`lrDibStore`). Guía v135. Prueba: `probar_agenda_dibujar_nombres.py` (73).
+
+## Recursos de Rosina más corta (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- `js/agenda/recursos.js`: la hoja abre con seis tarjetas (`.rr-pestanas [data-rr]`); `mostrar(cual)` deja ver un solo recurso y `mostrar('')` vuelve al menú (`#rr-volver`, `#rr-titulo`). `pliegue()` arma los grupos cerrados. Se quitaron los botones de categoría de Glosario y Paletas (los grupos los reemplazan). En ≤640 px las abreviaturas son renglones (`.rr-ab-lista`); la tabla medía 597 px y corría la página de lado. Al imprimir se abren los grupos y, desde el menú, sale el glosario. Estilos en `css/agenda-colores.css`. Guía v136. Prueba: `probar_agenda_recursos_sencillo.py` (143).

@@ -701,8 +701,19 @@ html[data-modo="oscuro"] .tip-teclado { color: #CAC5CD; }
 html[data-modo="oscuro"] .color-chip { background: #211D27; border: 1.5px solid var(--rosa-boton, #E01E79); color: var(--rosa-texto); }
 html[data-modo="oscuro"] .color-chip[aria-expanded="true"] { background: var(--rosa-boton, #E01E79); color: #fff; }
 html[data-modo="oscuro"] body .barra-agenda.flotante { background: #211D27; }
-html[data-modo="oscuro"] #recursos-rosina .rr-pestanas button { background: #211D27; border: 1.5px solid #8D496B; color: #ED97C0; }
-html[data-modo="oscuro"] #recursos-rosina .rr-pestanas button[aria-selected="true"] { background: #E01E79; color: #fff; border-color: #EA88B6; }
+html[data-modo="oscuro"] #recursos-rosina .rr-pestanas button { background: #211D27; border: 1.5px solid #8D496B; color: #EEE8EC; }
+html[data-modo="oscuro"] #recursos-rosina .rr-pestanas button:hover { background: #331421; }
+html[data-modo="oscuro"] #recursos-rosina .rr-pestanas strong { color: #F1ABCC; }
+html[data-modo="oscuro"] #recursos-rosina .rr-pestanas small { color: #D4CFD6; }
+html[data-modo="oscuro"] #recursos-rosina .rr-pliegue { background: #211D27; border: 1.5px solid #683850; }
+html[data-modo="oscuro"] #recursos-rosina .rr-pliegue > summary::after,
+html[data-modo="oscuro"] #recursos-rosina .rr-ab-lista summary::after { border-right: 2.4px solid #F1ABCC; border-bottom: 2.4px solid #F1ABCC; }
+html[data-modo="oscuro"] #recursos-rosina .rr-n { color: #D4CFD6; }
+html[data-modo="oscuro"] #recursos-rosina .rr-ab { border-bottom: 1px solid #542E40; }
+html[data-modo="oscuro"] #recursos-rosina .rr-ab > span:first-child { color: #D4CFD6; }
+@media (hover: hover) {
+html[data-modo="oscuro"] #recursos-rosina .rr-pliegue > summary:hover { background: #331421; }
+}
 html[data-modo="oscuro"] #recursos-rosina .rr-etq { color: #ED97C0; }
 html[data-modo="oscuro"] #recursos-rosina .rr-buscar input { background: #211D27; border: 1.5px solid #8D496B; }
 html[data-modo="oscuro"] #recursos-rosina .rr-chip { background: #17193A; border: 1.5px solid #2A2C55; color: #9B9DD4; }
@@ -747,7 +758,6 @@ html[data-modo="oscuro"] #recursos-rosina .rr-color i { border: 1px solid rgba(2
 html[data-modo="oscuro"] #recursos-rosina .rr-color small { color: #D1CCD3; }
 html[data-modo="oscuro"] #recursos-rosina .rr-marco { background: transparent; border: 0; }
 html[data-modo="oscuro"] #recursos-rosina .rr-ck-prog { color: var(--rosa-texto); }
-html[data-modo="oscuro"] #recursos-rosina .rr-ck-grupo { background: #211D27; border: 1.5px solid #683850; }
 html[data-modo="oscuro"] #recursos-rosina .rr-st-t { color: var(--rosa-texto); }
 html[data-modo="oscuro"] #recursos-rosina .rr-st { background: #211D27; border: 1.5px solid #683850; }
 html[data-modo="oscuro"] #recursos-rosina .rr-tema { background: #211D27; border: 1.5px solid #683850; }

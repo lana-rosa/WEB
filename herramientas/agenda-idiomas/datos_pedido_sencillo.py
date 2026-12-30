@@ -188,4 +188,13 @@ FILAS = [
     ('Descargar dibujo', 'Download drawing', 'Baixar desenho'),
     ('Borrar todo', 'Erase everything', 'Apagar tudo'),
     ('dibuja con el dedo, el lápiz digital o el mouse. En «Más opciones» puedes cambiar el grosor de la línea y descargar tu dibujo.', 'draw with your finger, a stylus or the mouse. In “More options” you can change the line thickness and download your drawing.', 'desenhe com o dedo, a caneta digital ou o mouse. Em «Mais opções» você pode mudar a espessura da linha e baixar seu desenho.'),
+    ('¿Qué quieres consultar?', 'What would you like to look up?', 'O que você quer consultar?'),
+    ('Todos los recursos', 'All resources', 'Todos os recursos'),
+    ('Elegir idiomas', 'Choose languages', 'Escolher idiomas'),
+    ('Qué significa cada punto y cada técnica', 'What each stitch and technique means', 'O que significa cada ponto e cada técnica'),
+    ('Los puntos en 9 idiomas', 'Stitches in 9 languages', 'Os pontos em 9 idiomas'),
+    ('Colores que combinan bien', 'Colors that go well together', 'Cores que combinam bem'),
+    ('Rosina hace las cuentas por ti', 'Rosina does the math for you', 'A Rosina faz as contas por você'),
+    ('Lo que necesitas para tu primer amigurumi', 'What you need for your first amigurumi', 'O que você precisa para o seu primeiro amigurumi'),
+    ('Stickers y fondos para tu celular', 'Stickers and wallpapers for your phone', 'Stickers e fundos para o seu celular'),
 ]
