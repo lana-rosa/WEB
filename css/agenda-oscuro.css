@@ -497,6 +497,14 @@ html[data-modo="oscuro"] .pl-cuadro-d,
 html[data-modo="oscuro"] .pl-cuadro-x { background: #28222A; border-color: #413945; }
 html[data-modo="oscuro"] .pl-cuadro > small { color: #CAC5CD; }
 html[data-modo="oscuro"] .pl-cuadro-vacio { color: #CAC5CD; }
+html[data-modo="oscuro"] .dib-barra .dib-usar button,
+html[data-modo="oscuro"] .dib-barra .dib-otras button,
+html[data-modo="oscuro"] .dib-barra .dib-otras .dib-subir,
+html[data-modo="oscuro"] .dib-extra button { color: #EEE8EC; }
+html[data-modo="oscuro"] .dib-extra { background: #211D27; border: 1.5px solid #683850; }
+html[data-modo="oscuro"] .dib-extra .dib-tit { color: #EEE8EC; }
+html[data-modo="oscuro"] .dib-extra .dib-todo { color: #ECA8A4; border-color: #ECA8A4; }
+html[data-modo="oscuro"] .dib-mas::after { border-right: 2.4px solid currentColor; border-bottom: 2.4px solid currentColor; }
 /* ---- de /css/agenda-diseno.css ---- */
 html[data-modo="oscuro"]:root { --rosa-emp: #4E2539; --tinta-ayuda: #CAC5CD; --linea-diseno: #6B3B52; }
 html[data-modo="oscuro"] .hoja-agenda > header h3 { color: #ED97C0; }

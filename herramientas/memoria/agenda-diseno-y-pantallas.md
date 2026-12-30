@@ -210,3 +210,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Botón «Más ⋯» a la izquierda en computador (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `css/agenda-fichas.css` (`.mas-acciones`, desde 821 px): a la derecha lo tapaba el botón redondo de Ayuda. Celular y tableta quedan igual. Prueba: `probar_agenda_boton_mas.py` (81). Idea sin decidir: llamarlo «Imprimir», porque solo trae las dos formas de imprimir la hoja.
+
+## Dibujar: botones con nombre (30-dic-2026, en ESPERA del sí de Jennifer)
+- `montar()` de `js/agenda/dibujo.js` (sirve para la Hoja de dibujo y para el «Dibujo del diseño» de cada proyecto): a la vista Dibujar, Borrador, Deshacer y colores; en «Más opciones» (`.dib-extra`) grosor, dedo (solo pantallas táctiles), descargar y borrar todo. «Agregar página» quedó debajo; las flechas (`#puntos-nav`) solo salen con dos páginas o más. Estilos al final de `css/agenda-fichas.css`. No cambia cómo se guardan los dibujos (`lrDibStore`). Guía v135. Prueba: `probar_agenda_dibujar_nombres.py` (73).
