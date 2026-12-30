@@ -4,6 +4,8 @@
    Lo que la persona ya había escrito en «Abono» queda como «Anticipo anotado» (lo que no está en la lista). No deja registrar más de lo que falta (el saldo).
    La lista vive en `datos._abonos['pN'] = [{ id, f: 'AAAA-MM-DD', v: valor }]` (entra sola en copias, nube y Drive). Si el pedido se vacía, su lista se borra.
    30-dic-2026 (Jennifer): al anotar un abono (con el botón o a mano) en un pedido «Cotizado», pasa solo a «Pedido confirmado» y lo avisa. Quitar un abono o abrir la agenda no cambia ningún estado. */
+/* 30-dic-2026 (Jennifer): los abonos se anotan en un solo lugar, «Pagos de este pedido». La casilla `abono` se ve como «Total abonado» y no se escribe; solo queda abierta
+   si trae algo que haya que arreglar a mano (negativo, menor que la suma de la lista o en un pedido sin nombre). El anticipo de antes también se puede quitar con su ✕. */
 (function () {
   'use strict';
   var N = window.lrAgendaNucleo, tp = document.getElementById('tabla-pedidos');
@@ -38,10 +40,36 @@
   }
   tp.addEventListener('change', function (e) { var m = /-(\d+)-abono$/.exec(String(e.target.id || '').replace(PD.prefijo, '-')); if (m) confirmar(+m[1]); });
 
+  /* «Deshacer» al quitar un abono (30-dic-2026, pedido de Jennifer). Vive solo en memoria y vale mientras el pedido siga como quedó al quitarlo:
+     si después se anota otro pago, se cambia de agenda o se vacía la ficha, deja de ofrecerse. Quitar varios seguidos se deshace uno por uno. */
+  var quitados = {};
+  function marca(k) { return JSON.stringify([val(k, 'cliente'), val(k, 'pedido'), num(val(k, 'abono')), leer(k)]); }
+  function quitar(k, valor, nuevo, id) {
+    var q = { v: valor, texto: val(k, 'abono'), lista: leer(k).slice(), datos: N.datos() };
+    if (id) { var l = lista(k), i = l.findIndex(function (x) { return x.id === id; }); if (i < 0) return; l.splice(i, 1); }
+    delete errores['p' + k]; ponerAbono(k, nuevo()); q.marca = marca(k); (quitados[k] = quitados[k] || []).push(q); pintar();
+  }
+  function ultimoQuitado(k) {
+    var l = quitados[k], q = l && l[l.length - 1]; if (!q) return null;
+    if (q.datos !== N.datos() || q.marca !== marca(k)) { delete quitados[k]; return null; }
+    return q;
+  }
+  function deshacer(k) {
+    var q = ultimoQuitado(k); if (!q) { pintar(); return; }
+    quitados[k].pop(); datos()['p' + k] = q.lista; ponerAbono(k, num(q.texto) || 0); pintar();
+  }
+
+  function cerrarCasilla(k) {
+    var e = campo(k, 'abono'), td = e && e.closest('td'); if (!td || document.activeElement === e) return;
+    var n = num(val(k, 'abono')), abierta = n !== null && (n < 0 || suma(k) > n || vacio(k)), nota = td.querySelector('.pd-nota');
+    if (td.getAttribute('data-label') !== 'Total abonado') td.setAttribute('data-label', 'Total abonado');
+    if (e.readOnly === abierta) e.readOnly = !abierta;
+    if (!nota) td.appendChild(el('span', 'pd-nota no-imprimir', 'Se suma solo con los pagos que anotes en «Pagos de este pedido».'));
+  }
   function pintar() {
     tp.querySelectorAll('tr.ficha').forEach(function (tr) {
-      var k = +tr.getAttribute('data-fila'), td = tr.querySelector('td.pd-abonos');
-      if (vacio(k)) { if (td) td.remove(); var d0 = datos(); if (d0['p' + k]) { delete d0['p' + k]; N.guardar(); } return; }
+      var k = +tr.getAttribute('data-fila'), td = tr.querySelector('td.pd-abonos'); cerrarCasilla(k);
+      if (vacio(k)) { delete quitados[k]; if (td) td.remove(); var d0 = datos(); if (d0['p' + k]) { delete d0['p' + k]; N.guardar(); } return; }
       if (!td) { td = el('td', 'pd-abonos no-imprimir'); td.setAttribute('data-col', 'pagos'); var ref = tr.querySelector('td[data-col="saldo"]'); tr.insertBefore(td, ref ? ref.nextSibling : tr.querySelector('td.celda-cal')); }
       var ac = document.activeElement; if (ac && ac.tagName === 'INPUT' && td.contains(ac)) return;
       td.textContent = '';
@@ -58,14 +86,21 @@
       if (suma(k) > abon) { var ds = el('p', 'iv-aviso mal', 'Cambiaste el abono a mano y ahora es menor que la suma de los pagos de la lista: revisa los valores.'); ds.setAttribute('role', 'alert'); td.appendChild(ds); }
       if (base > 0 || items.length) {
         var ul = el('ul', 'pd-lista'); ul.setAttribute('data-no-traducir', '');
-        if (base > 0) { var l0 = el('li'); l0.appendChild(el('span', '', T('Anticipo anotado: ' + pesos(base)))); ul.appendChild(l0); }
+        if (base > 0) { var l0 = el('li'); l0.appendChild(el('span', '', T('Anticipo anotado: ' + pesos(base))));
+          var q0 = el('button', 'enlace-copia', '✕'); q0.type = 'button'; q0.setAttribute('aria-label', T('Quitar este abono'));
+          q0.addEventListener('click', function () { quitar(k, base, function () { return suma(k); }); }); l0.appendChild(q0); ul.appendChild(l0); }
         items.forEach(function (it) {
           var li = el('li'); li.appendChild(el('span', '', (fechaCorta(it.f) ? fechaCorta(it.f) + ' · ' : '') + pesos(it.v)));
           var q = el('button', 'enlace-copia', '✕'); q.type = 'button'; q.setAttribute('aria-label', T('Quitar este abono'));
-          q.addEventListener('click', function () { var l = lista(k), i = l.findIndex(function (x) { return x.id === it.id; }); if (i < 0) return; var v = +l[i].v || 0; l.splice(i, 1); delete errores[clave]; ponerAbono(k, Math.max(0, (num(val(k, 'abono')) || 0) - v)); });
+          q.addEventListener('click', function () { var v = +it.v || 0, a = num(val(k, 'abono')) || 0; quitar(k, v, function () { return a < suma(k) + v ? suma(k) : a - v; }, it.id); });
           li.appendChild(q); ul.appendChild(li);
         });
         td.appendChild(ul);
+      }
+      var qt = ultimoQuitado(k);
+      if (qt) {
+        var av = el('p', 'iv-aviso alerta pd-deshacer'); av.setAttribute('data-no-traducir', ''); av.setAttribute('role', 'status'); av.appendChild(el('span', '', T('Quitaste el abono de ' + pesos(qt.v) + '.')));
+        var dz = el('button', 'boton-secundario boton-chico', T('Deshacer')); dz.type = 'button'; dz.addEventListener('click', function () { deshacer(k); }); av.appendChild(dz); td.appendChild(av);
       }
       var msg = el('p', 'iv-aviso mal'); msg.setAttribute('role', 'alert'); msg.textContent = errores[clave] || ''; msg.hidden = !msg.textContent;
       if (falta === null || falta > 0) {
@@ -75,6 +110,7 @@
         var b = el('button', 'boton-secundario boton-chico', '＋ Registrar abono'); b.type = 'button';
         var s = null; if (falta !== null && falta > 0) { s = el('button', 'enlace-copia pd-saldo', 'Poner lo que falta'); s.type = 'button'; s.addEventListener('click', function () { c.value = String(falta); c.focus(); }); }
         b.addEventListener('click', function () {
+          if (total(k) === null && window.lrCantidadUno) window.lrCantidadUno(k);   // con valor por unidad y sin cantidad, cuenta 1
           var n = num(c.value), fa = total(k) === null ? null : total(k) - (num(val(k, 'abono')) || 0);
           if (!(n > 0)) { errores[clave] = T('Escribe cuánto abonó (un número mayor que 0).'); }
           else if (fa === null) { errores[clave] = T('Primero escribe el total de la compra.'); }
@@ -91,6 +127,7 @@
   var espera = 0;
   function programar() { clearTimeout(espera); espera = setTimeout(pintar, 250); }
   document.addEventListener('agenda-guardada', programar);
+  tp.addEventListener('focusout', function (e) { if (/-abono$/.test(e.target.id || '')) programar(); });
   new MutationObserver(programar).observe(tp, { childList: true });
   new MutationObserver(programar).observe(document.getElementById('control-pedidos') || tp, { attributes: true, attributeFilter: ['class'] });
   programar();

@@ -311,6 +311,8 @@ body.config-sola .pestanas-agenda { display: none !important; }
 #agenda .pd-res.info { font-weight: 400; color: var(--tinta-suave); }
 #agenda .pd-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: .9rem; width: 100%; }
 #agenda .pd-lista li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+#agenda .pd-deshacer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; width: 100%; box-sizing: border-box; font-size: 1rem; } #agenda .pd-deshacer button { min-height: 44px; }
+#agenda .pd-nota { display: block; margin-top: 4px; font-size: .9rem; font-weight: 400; color: #64646A; }
 /* abono nuevo: título y recuadro como las demás casillas del pedido (30-dic-2026, pedido de Jennifer) */
 #agenda .pd-nuevo { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; width: 100%; margin-top: 6px; }
 #agenda .pd-campo { display: grid; gap: 4px; min-width: 0; font-size: 1rem; font-weight: 700; line-height: 1.35; color: #45454A; }
