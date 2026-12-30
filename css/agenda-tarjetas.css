@@ -351,3 +351,16 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 }
 @media screen and (max-width: 640px) { #agenda .ff-abrir { width: 100%; } }
 @media screen and (min-width: 821px) { #agenda #ff-notas-btn { width: fit-content; } }
+
+/* Presupuesto y metas más corta (30-dic-2026): lo escrito a la vista y cada formulario con su botón */
+@media screen {
+  #agenda #fin-pres:not(.todas) .sin-valor { display: none; } #agenda #fin-pres { margin-bottom: 12px; } #agenda #fin-pres label { font-size: 1rem; }
+  #agenda #fin-presupuesto .fin-vacio { margin: 0 0 12px; padding: 0; text-align: left; } #agenda #fin-presupuesto .fin-vacio[hidden], #agenda .mv-cuanto[hidden], #agenda .fin-aho-mes:empty, #agenda .fin-planes-info:empty { display: none; }
+  #agenda #fin-presupuesto .sub-hoja { margin-top: 22px; } #agenda #metas-ventas .sub-hoja { margin-top: 6px; } #agenda #fin-presupuesto .fin-panel { margin: 0; } #agenda .fin-planes-info { margin: 10px 0 12px; }
+  #agenda #fin-presupuesto .ff-msg { margin: 8px 0 0; font-size: .95rem; } #agenda #fin-presupuesto .ff-msg:empty { display: none; }
+  #agenda .mv-linea { display: block; } #agenda .mv-linea label { display: block; margin: 0 0 6px; font-size: 1rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: #45454A; }
+  #agenda .mv-linea input { width: 100%; min-height: 50px; padding: 11px 14px; border: 1.5px solid #B98CA2; border-radius: 12px; background-color: #fff; font-size: 1.0625rem; } #agenda .mv-linea input:focus { outline: 3px solid #C81B6D; outline-offset: 1px; }
+  #agenda #metas-ventas .fin-vacio { margin-top: 10px; } #agenda #fin-presupuesto .fin-metas { margin-bottom: 12px; } #agenda #fin-presupuesto .fin-planes { margin-bottom: 12px; } #agenda .mv-abrir { display: flex; margin-top: 12px; } #agenda .mv-cuanto { margin-top: 12px; }
+}
+@media screen and (max-width: 640px) { #agenda #metas-ventas .mv-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media screen and (min-width: 821px) { #agenda .mv-abrir { width: fit-content; } }

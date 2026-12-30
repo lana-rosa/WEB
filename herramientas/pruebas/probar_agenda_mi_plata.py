@@ -32,9 +32,9 @@ with sync_playwright() as p:
         T.v(n + 'una tarjeta y una deuda personales quedan en _finP y no en el negocio', len(fp.get('tarjetas', [])) == 1 and len(fp.get('deudas', [])) == 1 and not (d['_fin'].get('tarjetas') or []) and not (d['_fin'].get('deudas') or []), (len(fp.get('tarjetas', [])), len(fp.get('deudas', []))))
         # presupuesto y metas
         pg.evaluate(IR, 'fin-presupuesto'); pg.wait_for_timeout(600)
-        T.v(n + 'Presupuesto y metas abre en «Personal» (se recuerda) con categorías personales y sin la meta de ventas', pg.is_visible('#fin-pres label[data-amb=p]') and not pg.is_visible('#fin-pres label[data-amb=n]') and not pg.is_visible('#metas-ventas'))
-        pg.fill('#fm-n', 'Viaje'); pg.fill('#fm-meta', '3000000'); pg.click('#fm-agregar'); pg.wait_for_timeout(400)
-        pg.fill('#fin-pres label[data-amb=p] >> nth=0 >> input', '500000'); pg.wait_for_timeout(300)
+        T.v(n + 'Presupuesto y metas abre en «Personal» (se recuerda) con categorías personales y sin la meta de ventas', 'presupuesto' in pg.inner_text('#fin-pres-abrir') and pg.evaluate("!document.querySelector('#fin-pres label[data-amb=p]').hidden") and not pg.is_visible('#fin-pres label[data-amb=n]') and not pg.is_visible('#metas-ventas'))
+        pg.click('#fm-abrir'); pg.fill('#fm-n', 'Viaje'); pg.fill('#fm-meta', '3000000'); pg.click('#fm-agregar'); pg.wait_for_timeout(400)
+        pg.click('#fin-pres-abrir'); pg.fill('#fin-pres label[data-amb=p] >> nth=0 >> input', '500000'); pg.wait_for_timeout(300)
         d = dato(pg); fp = d.get('_finP') or {}
         T.v(n + 'la meta y el presupuesto personales se guardan aparte', len(fp.get('metas', [])) == 1 and fp['metas'][0]['n'] == 'Viaje' and 'Vivienda' in fp.get('pres', {}) and not (d['_fin'].get('metas') or []) and list(d['_fin']['pres'].keys()) == ['Materiales (lanas)'], (fp.get('pres'), d['_fin'].get('pres')))
         pg.click('#fin-presupuesto .amb-sw button[data-amb=n]'); pg.wait_for_timeout(500)

@@ -167,4 +167,8 @@ FILAS = [
  ('Como ya abonó, el pedido pasó a «Pedido confirmado». Puedes cambiarlo en «¿Cómo va?».', 'Since a deposit was paid, the order is now “Order confirmed”. You can change it in “How is it going?”.', 'Como já houve um pagamento, o pedido passou para «Pedido confirmado». Você pode mudar em «Como está?».'),
  # Fijos y deudas más corta (30-dic-2026)
  ('¿Cómo se anotan estos pagos?', 'How are these payments recorded?', 'Como estes pagamentos são anotados?'), ('Nunca escribas el número de tu tarjeta.', 'Never write your card number.', 'Nunca escreva o número do seu cartão.'),
+ # Presupuesto y metas más corta (30-dic-2026)
+ ('Aún no tienes presupuesto. Elige cuánto quieres gastar al mes en cada cosa.', "You don't have a budget yet. Choose how much you want to spend each month on each thing.", 'Você ainda não tem orçamento. Escolha quanto quer gastar por mês em cada coisa.'),
+ ('Poner presupuesto', 'Set budget', 'Definir orçamento'), ('Cambiar presupuesto', 'Change budget', 'Mudar orçamento'),
+ ('Aún no tienes metas de ahorro.', "You don't have savings goals yet.", 'Você ainda não tem metas de poupança.'), ('Aún no tienes planes para este año.', "You don't have plans for this year yet.", 'Você ainda não tem planos para este ano.'),
 ]

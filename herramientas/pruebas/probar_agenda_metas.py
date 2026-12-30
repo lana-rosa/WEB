@@ -11,7 +11,8 @@ DATOS = {'ag-duena': 'Sara', '_fin': FIN,
          'ag-vt1-fecha': f(hoy), 'ag-vt1-producto': 'Osito', 'ag-vt1-precio': '$ 100.000', 'ag-vt1-costo': '$ 40.000',
          'ag-vt2-fecha': f(hoy), 'ag-vt2-producto': 'Manta', 'ag-vt2-precio': '$ 200.000', 'ag-vt2-costo': '$ 100.000'}
 T = Prueba()
-txt = lambda pg: pg.inner_text('#metas-ventas')
+ABRE = "(()=>{const b=document.querySelector('.mv-abrir');if(b&&b.getAttribute('aria-expanded')!=='true')b.click()})()"
+txt = lambda pg: (pg.evaluate(ABRE), pg.inner_text('#metas-ventas'))[1]
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     pg = abrir(contexto(b, 1280, 900, datos=DATOS, config_abierta=False), 'fin-presupuesto', 2200, config=False)
@@ -35,7 +36,7 @@ with sync_playwright() as p:
     T.v('la meta quedó guardada en los datos', pg.evaluate("JSON.parse(localStorage.getItem('rosinaAgenda'))._metaVentas.metas['%d-%02d']" % (hoy.year, hoy.month)) == 1000000)
     pg.reload(); pg.wait_for_timeout(2200)
     T.v('al recargar, la meta sigue', pg.input_value('#mv-meta') == '1.000.000', pg.input_value('#mv-meta'))
-    pg.click('.mv-usar'); pg.wait_for_timeout(300)
+    pg.evaluate(ABRE); pg.click('.mv-usar'); pg.wait_for_timeout(300)
     T.v('«Usar … como mi meta» pone el equilibrio con cuotas (1.000.000)', pg.evaluate("JSON.parse(localStorage.getItem('rosinaAgenda'))._metaVentas.metas['%d-%02d']" % (hoy.year, hoy.month)) == 1000000)
     pg.fill('#mv-margen', '40'); pg.press('#mv-margen', 'Enter'); pg.wait_for_timeout(400)
     t = txt(pg)
