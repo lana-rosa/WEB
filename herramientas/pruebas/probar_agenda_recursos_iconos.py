@@ -5,6 +5,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     for ancho, alto, n in ((1280, 900, '1280 px: '), (390, 844, '390 px: ')):
         pg = abrir(contexto(b, ancho, alto, datos={'ag-duena': 'Sara'}, config_abierta=False), 'recursos-rosina', 2800, config=False)
+        pg.click('#rr-t-glosario'); pg.evaluate("document.querySelectorAll('#rr-glosario .rr-pliegue').forEach(d => d.open = true)"); pg.wait_for_timeout(300)   # desde el 30-dic-2026 el glosario se abre desde su tarjeta y va en grupos cerrados
         T.v(n + 'hay términos de glosario en la hoja', pg.locator('#recursos-rosina .rr-termino').count() > 20, pg.locator('#recursos-rosina .rr-termino').count())
         T.v(n + 'ningún texto de la hoja muestra código de un dibujo («<svg», «&lt;»)', not pg.evaluate("/<svg|&lt;|stroke-linecap/.test(document.getElementById('recursos-rosina').innerText)"))
         a = pg.locator('#recursos-rosina .rr-termino:has(b:text-is("Aguja lanera")) .rr-sim')

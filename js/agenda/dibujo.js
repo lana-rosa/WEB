@@ -22,13 +22,17 @@
     var clave = op.clave, fondo = op.fondo || 'blanco', foto = op.foto !== false, relacion = op.relacion || 0.72;   // alto = ancho × relación
     cont.classList.add('dib-contenedor'); cont.textContent = '';
     var barra = document.createElement('div'); barra.className = 'dib-barra no-imprimir'; barra.setAttribute('role', 'toolbar'); barra.setAttribute('aria-label', 'Herramientas del dibujo');
-    barra.innerHTML = '<button type="button" data-h="pluma" aria-pressed="true" title="Dibujar">✏️</button><button type="button" data-h="borrar" aria-pressed="false" title="Borrar un trazo">🧽</button>' +
-      COLORES.slice(0, 5).map(function (c, i) { return '<button type="button" class="dib-color" data-c="' + i + '" aria-label="Color ' + NOMBRES[i] + '" style="--c:' + c + '" aria-pressed="' + (i === 0) + '"></button>'; }).join('') +
-      '<button type="button" class="dib-color dib-color-libre" aria-expanded="false" title="Más colores" aria-label="Más colores"></button>' +
-      ANCHOS.map(function (a, i) { return '<button type="button" class="dib-ancho" data-a="' + i + '" aria-label="Línea ' + ['fina', 'media', 'gruesa'][i] + '" aria-pressed="' + (i === 1) + '"><i style="height:' + Math.max(2, a) + 'px"></i></button>'; }).join('') +
-      '<button type="button" data-acc="deshacer" title="Deshacer">↩️</button><button type="button" data-acc="limpiar" title="Borrar todo el dibujo">🗑️</button>' +
-      (foto ? '<label class="dib-subir" title="Subir una foto del diseño">📷 Subir foto<input type="file" accept="image/*" hidden></label>' : '') +
-      '<button type="button" data-acc="bajar" title="Bajar el dibujo como imagen">⬇️</button><button type="button" class="dib-pantalla" data-acc="pantalla" aria-expanded="false" title="Dibujar en pantalla completa">⤢ <span>Pantalla completa</span></button><label class="dib-dedo"><input type="checkbox" checked> Dedo</label><span class="dib-aviso" role="status" aria-live="polite"></span>';
+    /* 30-dic-2026 (pedido de Jennifer): cada botón lleva su nombre. A la vista: Dibujar, Borrador, Deshacer y los colores; lo demás, en «Más opciones» */
+    barra.innerHTML = '<div class="dib-fila dib-usar"><button type="button" data-h="pluma" aria-pressed="true">✏️ <span>Dibujar</span></button><button type="button" data-h="borrar" aria-pressed="false">🧽 <span>Borrador</span></button><button type="button" data-acc="deshacer">↩️ <span>Deshacer</span></button></div>' +
+      '<div class="dib-fila dib-colores">' + COLORES.slice(0, 5).map(function (c, i) { return '<button type="button" class="dib-color" data-c="' + i + '" aria-label="Color ' + NOMBRES[i] + '" style="--c:' + c + '" aria-pressed="' + (i === 0) + '"></button>'; }).join('') +
+      '<button type="button" class="dib-color dib-color-libre" aria-expanded="false" title="Más colores" aria-label="Más colores"></button></div>' +
+      '<div class="dib-fila dib-otras">' + (foto ? '<label class="dib-subir" title="Subir una foto del diseño">📷 Subir foto<input type="file" accept="image/*" hidden></label>' : '') +
+      '<button type="button" class="dib-mas" aria-expanded="false">Más opciones</button><button type="button" class="dib-pantalla" data-acc="pantalla" aria-expanded="false" title="Dibujar en pantalla completa">⤢ <span>Pantalla completa</span></button></div>' +
+      '<div class="dib-extra" hidden><p class="dib-tit">Grosor de la línea</p><div class="dib-fila">' +
+      ANCHOS.map(function (a, i) { return '<button type="button" class="dib-ancho" data-a="' + i + '" aria-pressed="' + (i === 1) + '"><i style="height:' + Math.max(2, a) + 'px"></i><span>' + ['Fina', 'Media', 'Gruesa'][i] + '</span></button>'; }).join('') + '</div>' +
+      '<label class="dib-dedo"><input type="checkbox" checked> <span>Dibujar con el dedo</span></label>' +
+      '<div class="dib-fila"><button type="button" data-acc="bajar">⬇️ <span>Descargar dibujo</span></button><button type="button" class="dib-todo" data-acc="limpiar">🗑️ <span>Borrar todo</span></button></div></div>' +
+      '<span class="dib-aviso" role="status" aria-live="polite"></span>';
     var caja = document.createElement('div'); caja.className = 'dib-caja dib-fondo-' + fondo;
     var imgFondo = document.createElement('img'); imgFondo.className = 'dib-foto'; imgFondo.alt = ''; imgFondo.hidden = true;
     var canvas = document.createElement('canvas'); canvas.className = 'dib-canvas'; canvas.setAttribute('aria-label', op.etiqueta || 'Lienzo para dibujar');
@@ -113,7 +117,9 @@
       '<div class="dr-lado"><label class="dr-etq">Claridad<input type="range" class="dr-claridad" min="25" max="100" value="100" aria-label="Claridad"></label>' +
       '<div class="dr-muestra"><span class="dr-color"></span><b class="dr-hex" data-no-traducir>#E74E96</b></div>' +
       '<button type="button" class="boton-primario boton-chico dr-agregar">Agregar a mis colores</button></div>';
-    barra.appendChild(rueda);
+    barra.insertBefore(rueda, barra.querySelector('.dib-otras'));
+    var masB = barra.querySelector('.dib-mas'), extra = barra.querySelector('.dib-extra');
+    masB.addEventListener('click', function () { extra.hidden = !extra.hidden; masB.setAttribute('aria-expanded', String(!extra.hidden)); fijarCaja(); });
     var disco = rueda.querySelector('.dr-disco'), mrc = rueda.querySelector('.dr-punto'), claridad = rueda.querySelector('.dr-claridad'), hexEl = rueda.querySelector('.dr-hex'), vista = rueda.querySelector('.dr-color');
     var tono = 330, intens = 0.7, MIOS = 'lrDibColores', mios = [];
     try { mios = JSON.parse(localStorage.getItem(MIOS) || '[]').filter(function (c) { return /^#[0-9a-f]{6}$/i.test(c); }).slice(0, 8); } catch (e) { mios = []; }
@@ -140,7 +146,7 @@
     disco.addEventListener('keydown', function (e) { var d = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 0.06], ArrowDown: [0, -0.06] }[e.key]; if (!d) return; tono = (tono + d[0] + 360) % 360; intens = Math.max(0, Math.min(1, intens + d[1])); elegirLibre(pintarRueda()); e.preventDefault(); });
     claridad.addEventListener('input', function () { elegirLibre(pintarRueda()); });
     rueda.querySelector('.dr-agregar').addEventListener('click', function () { var hex = colorRueda(); if (mios.indexOf(hex) < 0) { mios.unshift(hex); mios = mios.slice(0, 8); try { localStorage.setItem(MIOS, JSON.stringify(mios)); } catch (e) {} } elegirLibre(hex); pintarMios(); barra.querySelectorAll('.dib-mio').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.hex === hex)); }); rueda.hidden = true; libre.setAttribute('aria-expanded', 'false'); decir('Color agregado a tus colores.'); });
-    libre.addEventListener('click', function () { rueda.hidden = !rueda.hidden; libre.setAttribute('aria-expanded', String(!rueda.hidden)); if (!rueda.hidden) pintarRueda(); });
+    libre.addEventListener('click', function () { rueda.hidden = !rueda.hidden; libre.setAttribute('aria-expanded', String(!rueda.hidden)); if (!rueda.hidden) pintarRueda(); fijarCaja(); });
     barra.addEventListener('click', function (e) { var m = e.target.closest('.dib-mio'); if (m) { elegirLibre(m.dataset.hex); m.setAttribute('aria-pressed', 'true'); } });
     pintarMios();
     barra.querySelector('.dib-dedo input').addEventListener('change', function (e) { est.dedo = e.target.checked; decir(est.dedo ? 'El dedo dibuja.' : 'El dedo mueve la página; dibuja con el lápiz digital o el mouse.'); });
@@ -243,11 +249,12 @@
     var pagina = 1, pad = null, info = document.getElementById('puntos-cuenta'), ant = document.getElementById('puntos-ant'), sig = document.getElementById('puntos-sig'), nueva = document.getElementById('puntos-nueva');
     function total() { var d = N.datos(); return Math.max(1, d._puntosN || 1); }
     function pintar() {
+      document.getElementById('puntos-nav').hidden = total() < 2;   // con una sola página no hay a dónde pasar
       info.textContent = 'Página ' + pagina + ' de ' + total(); ant.disabled = pagina <= 1; sig.disabled = pagina >= total();
       if (!pad) pad = montar(cont, { clave: 'puntos:' + pagina, fondo: 'puntos', foto: false, relacion: 1.2, archivo: 'hoja-de-dibujo', etiqueta: 'Hoja de dibujo con puntos' }); else pad.cambiarClave('puntos:' + pagina);
     }
     ant.addEventListener('click', function () { pagina = Math.max(1, pagina - 1); pintar(); }); sig.addEventListener('click', function () { pagina = Math.min(total(), pagina + 1); pintar(); });
-    nueva.addEventListener('click', function () { var d = N.datos(); d._puntosN = total() + 1; N.guardar(); pagina = d._puntosN; pintar(); });
+    nueva.addEventListener('click', function () { var d = N.datos(); d._puntosN = total() + 1; N.guardar(); pagina = d._puntosN; pintar(); document.getElementById('hoja-puntos').querySelector('.dib-barra').scrollIntoView({ block: 'center' }); });
     pintar();
   }
   /* Los dibujos están en IndexedDB: no se pintan ni se dibuja antes de que terminen de cargarse (si no, se guardaría un lienzo vacío encima) */
