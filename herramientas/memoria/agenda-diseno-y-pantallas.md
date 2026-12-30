@@ -185,3 +185,7 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 ## «Fijos y deudas» más corta (30-dic-2026, PUBLICADA con el sí de Jennifer)
 - `#fin-fijos` en `agenda-rosina.html`: las tres listas quedan a la vista y cada formulario (`#ff-panel`, `#fd-panel`, `#ft-panel`) se abre con «Agregar pago fijo / deuda / tarjeta» o con el lápiz, y se cierra al guardar o cancelar (`panelFF`). Los consejos están en «¿Cómo se anotan estos pagos?» (`#ff-notas`; al imprimir salen). El resumen no sale si no hay pagos ni deudas; el de tarjetas, solo con dos o más.
 - Celular: vacía 3,9 → 1,2 pantallas; con datos 4,5 → 2,2. Los datos guardados no cambian. Estilos al final de `css/agenda-tarjetas.css`. Prueba: `probar_agenda_fijos_corta.py`.
+
+## «Presupuesto y metas» más corta (30-dic-2026, PUBLICADA con el sí de Jennifer)
+- `#fin-presupuesto`: primero la meta de ventas (`#metas-ventas`; antes quedaba después de «Siguiente hoja»), con «¿Cuánto necesito vender al mes?» detrás de su botón (`.mv-abrir`). Del presupuesto se ven solo las categorías con valor (`verPres`, clase `.sin-valor`); metas y planes a la vista y su formulario con «Agregar meta / plan» (`panelFF`).
+- Celular: vacía 3,0 → 1,5 pantallas; con datos 4,6 → 2,4. Datos guardados iguales. Al imprimir salen todas las categorías. En diciembre la suma de planes ya no dice «los 1 mes». Prueba: `probar_agenda_presupuesto_corta.py`.

@@ -57,13 +57,11 @@
   function diasDelMes(y, m) { return new Date(y, m, 0).getDate(); }
 
   /* ---- pintar ---- */
-  var cont = null;
+  var cont = null, verCuanto = false;   // «¿Cuánto necesito vender al mes?» se abre con su botón
   function asegurar() {
     if (cont && hoja.contains(cont)) return cont;
     cont = el('div', 'mv-contenedor no-imprimir'); cont.id = 'metas-ventas';
-    var ref = hoja.querySelector('#fin-pres'); var h4 = ref ? ref.previousElementSibling : null;
-    var destino = hoja.querySelector('.fin-metas'); var tituloAhorro = destino ? destino.previousElementSibling && destino.previousElementSibling.previousElementSibling : null;
-    if (tituloAhorro && tituloAhorro.tagName === 'H4') tituloAhorro.parentNode.insertBefore(cont, tituloAhorro); else hoja.appendChild(cont);
+    var sw = hoja.querySelector('.amb-sw'); if (sw) sw.after(cont); else hoja.appendChild(cont);   // lo primero de la hoja (30-dic-2026; antes quedaba al final, después de «Siguiente hoja»)
     return cont;
   }
   function pintar(forzar) {
@@ -93,7 +91,10 @@
       }
     }
     /* 2. ¿Cuánto necesito vender al mes? */
-    c.appendChild(el('h4', 'sub-hoja', '¿Cuánto necesito vender al mes?'));
+    var bn = el('button', 'vs-mas mv-abrir', '¿Cuánto necesito vender al mes?'); bn.type = 'button'; bn.setAttribute('aria-expanded', String(verCuanto)); bn.setAttribute('aria-controls', 'mv-cuanto'); c.appendChild(bn);
+    var caja = el('div', 'mv-cuanto'); caja.id = 'mv-cuanto'; caja.hidden = !verCuanto; c.appendChild(caja);
+    bn.addEventListener('click', function () { verCuanto = !verCuanto; caja.hidden = !verCuanto; bn.setAttribute('aria-expanded', String(verCuanto)); });
+    c = caja;
     var fj = fijosMes(), mr = margenDe(hoy), propio = num(mm.margen);
     var lm = el('div', 'linea mv-linea'); var lbm = el('label', '', 'Margen de ganancia (%), si quieres usar otro'); lbm.setAttribute('for', 'mv-margen');
     var im = el('input'); im.id = 'mv-margen'; im.setAttribute('inputmode', 'numeric'); im.setAttribute('placeholder', mr ? String(mr.pct) : 'Ej. 40'); im.value = propio ? String(propio) : '';

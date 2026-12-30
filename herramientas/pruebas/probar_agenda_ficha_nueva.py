@@ -47,6 +47,6 @@ with sync_playwright() as p:
         T.v('%d lo que la persona estaba escribiendo sigue abierto al volver' % ancho, pg.is_visible('#ag-cl2-nombre') and pg.input_value('#ag-cl2-nombre') == 'Eva')
         pg.evaluate("lrIrAHoja('fin-presupuesto')"); pg.wait_for_timeout(400)
         T.v('%d «Agregar meta» y «Agregar plan» llevan el estilo de la marca' % ancho, pg.evaluate("['fm','fp'].every(i => { const f = x => { const s = getComputedStyle(document.getElementById(x)); return [s.color, s.borderRadius, s.fontFamily, s.borderColor].join() }; return f(i + '-agregar') === f('ff-guardar') })"))
-        pg.fill('#fm-n', 'Máquina'); pg.fill('#fm-meta', '900000'); pg.click('#fm-agregar'); pg.wait_for_timeout(300); T.v('%d «Agregar meta» sigue agregando' % ancho, 'Máquina' in pg.inner_text('#fin-metas')); c.close()
+        pg.click('#fm-abrir'); pg.fill('#fm-n', 'Máquina'); pg.fill('#fm-meta', '900000'); pg.click('#fm-agregar'); pg.wait_for_timeout(300); T.v('%d «Agregar meta» sigue agregando' % ancho, 'Máquina' in pg.inner_text('#fin-metas')); c.close()
     b.close()
 T.fin()
