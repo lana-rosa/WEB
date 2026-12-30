@@ -44,10 +44,10 @@
   // Cuadritos (un punto = un cuadrito) en espacio local.
   // El relleno redondea la pieza: se suaviza el contorno (puntas, aumentos y cierres)
   // sin cambiar su ancho ni su largo.
-  function redondear(an, cerrada, fiel) { /* fiel: pieza escrita a mano; una punta larga se queda en punta */
+  function redondear(an, cerrada, fiel, veces) { /* fiel: pieza escrita a mano; una punta larga se queda en punta */
     var maxR = 0, largo = an[an.length - 1].y; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
     var p = an.map(function (a) { return { r: a.r, y: a.y }; });
-    for (var it = 0; it < 6; it++) {
+    for (var it = 0; it < (veces || 6); it++) {
       var nuevo = p.map(function (a) { return { r: a.r, y: a.y }; });
       for (var i = 1; i < p.length - 1; i++) {
         nuevo[i].r = 0.5 * p[i].r + 0.25 * (p[i - 1].r + p[i + 1].r);
@@ -71,6 +71,7 @@
       }
       return lista;
     }
+    if (fiel === 'dibujo') return p; // las puntas quedan como se dibujaron
     p = cupula(p);
     if (cerrada) { // el cierre, igual, mirando desde el otro lado
       var fin = p[p.length - 1].y, al = cupula(p.slice().reverse().map(function (a) { return { r: a.r, y: fin - a.y }; }));
@@ -249,7 +250,7 @@
       });
     }
     var fiel = res.pieza && !res.pieza.forma;
-    if (res.resumen.ovalo) ; else if (!plana && fiel && conRelieve === 'relleno' && res.vueltas.length > 2) an = inflado(res); else if (!plana) an = redondear(an, res.resumen.cerrada, fiel); /* la suela en óvalo queda plana */ else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
+    if (res.resumen.ovalo) ; else if (!plana && fiel && conRelieve === 'relleno' && res.vueltas.length > 2) an = inflado(res); else if (!plana) an = res.pieza && res.pieza.forma === 'dibujo' ? redondear(an, res.resumen.cerrada, 'dibujo', 2) : redondear(an, res.resumen.cerrada, fiel); /* la dibujada con el dedo conserva su silueta */ /* la suela en óvalo queda plana */ else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
       var Lr = an[an.length - 1].y, Rr = 0; an.forEach(function (a) { if (a.r > Rr) Rr = a.r; });
       an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });
       aplast = 0.55;

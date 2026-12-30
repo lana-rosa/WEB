@@ -15,8 +15,12 @@
     media:    { nombre: 'Media esfera',          cerrada: false, ancho2: false },
     gota:     { nombre: 'Gota',                  cerrada: true,  ancho2: false },
     capsula:  { nombre: 'Salchicha (puntas redondas)', cerrada: true, ancho2: false },
-    lata:     { nombre: 'Tarro (tapas planas)',  cerrada: true,  ancho2: false }
+    lata:     { nombre: 'Tarro (tapas planas)',  cerrada: true,  ancho2: false },
+    dibujo:   { nombre: 'Dibujada con el dedo',  cerrada: true,  ancho2: false }
   };
+
+  // Pieza plana (oreja, ala): se teje como tubo y se aplana, así que se mide a lo largo
+  function esPlana(p) { return p.forma === 'oreja' || (p.forma === 'dibujo' && !!p.plana); }
 
   // Perfil de la forma: radio (cm) a la altura z (cm), z de 0 (anillo) a alto.
   function perfil(p) {
@@ -62,6 +66,14 @@
       case 'lata':
         var fo = H * 0.03;
         return function (z) { return R * Math.min(1, z / fo, (H - z) / fo); };
+      case 'dibujo': // silueta.js: p.trazo = medio ancho de 0 a 100, de abajo hacia arriba; p.arriba = se empieza a tejer por arriba
+        var tz = p.trazo && p.trazo.length > 1 ? p.trazo : [100, 100], nt = tz.length - 1, fd = H * 0.02;
+        return function (z) {
+          var u = Math.max(0, Math.min(1, z / H)); if (p.arriba) u = 1 - u;
+          var i = Math.min(nt - 1, Math.floor(u * nt)), r = R * (tz[i] + (tz[i + 1] - tz[i]) * (u * nt - i)) / 100;
+          if (p.plana) return r * 2 / Math.PI; // aplanada: 2πr = 2 anchos
+          return r * Math.min(1, z / fd, p.cerrada ? (H - z) / fd : 1); // base y tapa planas si el dibujo no termina en punta
+        };
     }
     throw new Error('Forma desconocida: ' + p.forma);
   }
@@ -72,7 +84,7 @@
     var f = perfil(p), H = p.alto, N = 2000, arco = [0], rs = [f(0)];
     for (var i = 1; i <= N; i++) {
       var z0 = H * (i - 1) / N, z1 = H * i / N, r0 = f(z0), r1 = f(z1);
-      var dr = p.forma === 'oreja' ? 0 : r1 - r0; // la oreja es plana: se mide a lo largo
+      var dr = esPlana(p) ? 0 : r1 - r0; // la oreja es plana: se mide a lo largo
       arco.push(arco[i - 1] + Math.sqrt((z1 - z0) * (z1 - z0) + dr * dr)); rs.push(r1);
     }
     var S = arco[N];
@@ -86,17 +98,20 @@
       var s = cerrada ? (v - 0.5) * S / total : Math.min(S, (v - 0.5) * altoVuelta);
       objetivos.push(2 * Math.PI * radioEn(Math.min(S, s)) / anchoPunto);
     }
-    var maxObj = Math.max.apply(null, objetivos), paso = maxObj < 30 ? 3 : 6;
+    var maxObj = Math.max.apply(null, objetivos), paso = maxObj < (p.forma === 'dibujo' ? 48 : 30) ? 3 : 6;
     var n = [6];
     for (var j = 1; j < objetivos.length; j++) {
       var prev = n[j - 1], T = objetivos[j];
       if (cerrada && j === objetivos.length - 1) T = 6;
       var d = Math.round((T - prev) / paso) * paso;
       d = Math.min(d, prev); d = Math.max(d, -Math.floor(prev / 2));
+      if (p.forma === 'dibujo') d = Math.max(d, -Math.floor(prev / 2 / paso) * paso); // disminuciones siempre parejas
+      if (p.forma === 'dibujo' && p.plana) d = Math.max(-6, Math.min(6, d)); // aplanada: más de 6 por vuelta la frunce
       var nuevo = Math.max(6, prev + d);
       if (Math.abs(nuevo - prev) < paso) nuevo = prev;
       n.push(nuevo);
     }
+    if (p.forma === 'dibujo') for (var b = 2; b < n.length - 1; b++) if (n[b - 1] === n[b + 1]) n[b] = n[b - 1]; // sin subir y bajar por una sola vuelta
     // una pieza cerrada termina en 6: si quedó más grande, agrega vueltas de disminución
     if (cerrada) while (n[n.length - 1] > 6) n.push(Math.max(6, n[n.length - 1] - Math.min(6, Math.floor(n[n.length - 1] / 2))));
     return { n: n, anchoPunto: anchoPunto, altoVuelta: altoVuelta };
@@ -247,7 +262,7 @@
       vueltas.push({ v: v, n: n[v - 1], ops: ops, col: col, cierre: col.slice() });
     }
     // regla de cierre: el punto se cierra en el color del punto que va encima
-    return terminar(vueltas, p, c.anchoPunto, c.altoVuelta, p.forma === 'oreja');
+    return terminar(vueltas, p, c.anchoPunto, c.altoVuelta, esPlana(p));
   }
 
   var INI = { BLANCO: 'B', NEGRO: 'N' };
