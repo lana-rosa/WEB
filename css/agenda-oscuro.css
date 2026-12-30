@@ -1146,6 +1146,7 @@ html[data-modo="oscuro"] .hoja-sencilla:not(#x) .ficha-cab { background: #211D27
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .ficha-flecha { border-top: 2.5px solid #ED97C0; border-right: 2.5px solid #ED97C0; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .ficha-chip:not(.alarma):not(.aviso) { background: none !important; border: 0; color: #D4CFD6 !important; }
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico::before { color: #DEDBE0; }
+html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico)::before { color: #DEDBE0; }
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico textarea,
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico select { background: #211D27; border: 1.5px solid #B98CA2; }
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico textarea:focus,
@@ -1752,5 +1753,7 @@ html[data-modo="oscuro"]:root { --marfil: #331421; }
 /* chulito del cuadrito «Comprado» (Lista de compras) */
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::after { border-right-color: #fff; border-bottom-color: #fff; }
 html[data-modo="oscuro"] #agenda :is(.pg-hoy, .hb-check)[aria-checked="true"]::after { border-right-color: #fff; border-bottom-color: #fff; }
+/* flecha de la lista de hojas: la oscura no se veía (30-dic-2026) */
+html[data-modo="oscuro"] .selector-hoja select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%23F28FC0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
 }

@@ -155,6 +155,10 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   #agenda .lista-sencilla:not(#x) tr.abierta > td { padding-left: 16px; padding-right: 16px; } #agenda .lista-sencilla:not(#x) tr.abierta > td.ficha-cab-td { padding: 0; }
   #agenda .lista-sencilla:not(#x) td.pd-basico { grid-column: auto; padding-top: 14px; }
   #agenda .lista-sencilla:not(#x) td.pd-basico::before { content: attr(data-label) !important; margin-bottom: 6px; font-size: 1rem; letter-spacing: 0; text-transform: none; color: #45454A; }
+  /* los títulos de «Más datos», tan legibles como los de arriba; y «Añadir a Google Calendar» cabe en su botón (30-dic-2026, pedido de Jennifer) */
+  #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico)::before { margin-bottom: 4px; font-size: 1rem; line-height: 1.35; letter-spacing: 0; text-transform: none; color: #45454A; }
+  #agenda .lista-sencilla:not(#x) tr.abierta > td.celda-cal { width: auto; text-align: left; } #agenda .lista-sencilla:not(#x) td.celda-cal .boton-cal { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; font-size: .95rem; }
+  @media (min-width: 821px) { #agenda .lista-sencilla:not(#x) td.celda-cal .boton-cal { width: max-content; } }
   #agenda .lista-sencilla:not(#x) td.pd-basico textarea, #agenda .lista-sencilla:not(#x) td.pd-basico select { min-height: 50px; padding: 11px 14px; border: 1.5px solid #B98CA2; border-radius: 12px; background: #fff; font-size: 1.0625rem; font-weight: 500; }
   #agenda .lista-sencilla:not(#x) td.pd-basico textarea:focus, #agenda .lista-sencilla:not(#x) td.pd-basico select:focus { outline: 3px solid #C81B6D; outline-offset: 1px; }
   #agenda #tabla-pedidos .ped-cat { margin-bottom: 8px; } #agenda #tabla-pedidos .ped-cat:disabled { display: none; }
