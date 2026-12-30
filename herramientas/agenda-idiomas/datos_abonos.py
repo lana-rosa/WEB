@@ -17,4 +17,5 @@ FILAS = [
  ('Pagado completo · {a}', 'Paid in full · {a}', 'Pago por completo · {a}'),
  ('Anticipo anotado: {a}', 'Deposit recorded: {a}', 'Sinal registrado: {a}'),
  ('Ese abono es mayor que lo que falta por cobrar ({a}). Escribe un valor menor o igual.', 'That payment is greater than what is left to collect ({a}). Enter a smaller or equal amount.', 'Esse pagamento é maior que o que falta receber ({a}). Escreva um valor menor ou igual.'),
+ ('Quitaste el abono de {a}.', 'You removed the {a} payment.', 'Você removeu o pagamento de {a}.'),
 ]

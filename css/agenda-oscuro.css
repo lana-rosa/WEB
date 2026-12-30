@@ -776,6 +776,7 @@ html[data-modo="oscuro"] #agenda .pn-horas-s { color: #CAC5CD; }
 html[data-modo="oscuro"] #agenda .pd-res { color: var(--rosa-texto); }
 html[data-modo="oscuro"] #agenda .pd-res.ok { color: #C2E6D3; }
 html[data-modo="oscuro"] #agenda .pd-res.info { color: #CAC5CD; }
+html[data-modo="oscuro"] #agenda .pd-nota { color: #CAC5CD; }
 html[data-modo="oscuro"] #agenda .pd-campo { color: #DEDBE0; }
 html[data-modo="oscuro"] #agenda .pd-nuevo .pd-campo > input { background: #211D27 !important; border: 1.5px solid #B98CA2 !important; color: #DEDBE0; }
 html[data-modo="oscuro"] #agenda .pd-nuevo .pd-campo > input::placeholder { color: #CAC5CD; }
@@ -1154,6 +1155,7 @@ html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico textarea,
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico select { background: #211D27; border: 1.5px solid #B98CA2; }
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico) > :is(textarea, select) { background: #211D27; border: 1.5px solid #B98CA2; }
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico) > :is(textarea, select):focus { outline: 3px solid #ED97C0; }
+html[data-modo="oscuro"] #agenda #tabla-pedidos:not(#x) td[data-col="abono"][data-label]:not(.pd-basico) > textarea[readonly],
 html[data-modo="oscuro"] #agenda #tabla-pedidos:not(#x) td[data-col="saldo"][data-label]:not(.pd-basico) > textarea { background: #29232B; border-color: transparent; }
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico textarea:focus,
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico select:focus { outline: 3px solid #ED97C0; }

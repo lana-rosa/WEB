@@ -180,7 +180,8 @@ body.casa .solo-taller,body:not(.casa) .solo-casa{display:none!important}
 @media(max-width:560px){.tarjetas{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.tarj b{font-size:15px}.tarj small{font-size:13px}}
 .vacia{border:2px dashed var(--linea);border-radius:18px;padding:32px 20px;text-align:center;color:var(--sub);grid-column:1/-1}
 #aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:20;background:#2b2228;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;box-shadow:var(--sombra);width:max-content;max-width:calc(100vw - 32px)}
-#aviso button{flex:none;background:#fff;color:#2b2228}
+#aviso button{background:#fff;color:#2b2228;flex:none}
+#dlg-escala{border:0;border-radius:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);padding:14px 18px 20px;overflow-y:auto}#dlg-escala::backdrop{background:#0006}#dlg-escala ul{margin:8px 0;padding-left:20px}#es-crear,#es-forma{width:100%;min-height:48px;margin-top:14px}#es-crear:disabled{opacity:.5}
 @media(max-width:600px){#ir-casa span{display:none}#ir-casa{padding:0}}
 /* taller */
 main.grid{gap:0;padding:0;max-width:none}
@@ -337,6 +338,17 @@ main.grid{gap:0;padding:0;max-width:none}
   <div id="pt-todos"><div class="chips" id="pt-grupos" role="group" aria-label="Clases de puntos"></div><div id="pt-lista"></div></div>
   <div id="pt-uno" hidden></div>
 </dialog>
+<dialog id="dlg-escala" aria-labelledby="es-tit"><div class="menu-tit"><h2 id="es-tit">Cambiar de tamaño</h2><button type="button" class="sec min" id="es-cerrar">Cerrar</button></div>
+  <p id="es-hoy" style="margin:0 0 12px"></p>
+  <div id="es-pide">
+    <div class="chips" id="es-tams" role="group" aria-label="Tamaños"></div>
+    <label for="es-cm" style="margin-top:12px">Otro tamaño (cm)<input id="es-cm" type="number" inputmode="decimal" min="1" max="200" step="0.5" autocomplete="off"></label>
+    <div id="es-sale" role="status"></div>
+    <button type="button" id="es-crear" disabled>Crear el patrón en este tamaño</button>
+    <p class="nota">Se guarda como un diseño nuevo. El de ahora queda igual. Las medidas son aproximadas: falta tejerlo.</p>
+  </div>
+  <button type="button" id="es-forma" hidden>Ir a la casilla de alto</button>
+</dialog>
 <dialog id="dlg-resumen" aria-label="Resumen del muñeco"><div class="menu-tit"><h2>Resumen</h2><button type="button" class="sec min" id="rs-cerrar">Cerrar</button></div><div id="rs-todo"></div></dialog>
 <dialog id="dlg-minutos" aria-label="Minutos de cada pieza"><div class="menu-tit"><h2>Minutos de cada pieza</h2><button type="button" class="sec min" id="mi-cerrar">Cerrar</button></div><div id="mi-todo"></div></dialog>
 <div id="aviso" role="status" hidden><span></span><button type="button" class="min">Deshacer</button></div>
@@ -469,6 +481,7 @@ main.grid{gap:0;padding:0;max-width:none}
           </div>
           <div id="tam-tabla"></div>
         </details>
+        <button type="button" class="sec min" id="es-abre" style="margin-top:12px">Hacerlo más grande o más pequeño</button>
         <details id="det-notas"><summary>Medidas y notas de la pieza</summary>
           <div class="datos" id="datos"></div>
           <p class="nota" id="nota-pieza"></p>
@@ -681,6 +694,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="bases.js"></script>
 <script src="visor3d.js"></script>
 <script src="tamano.js"></script>
+<script src="escala.js"></script>
 <script src="hilo3d.js"></script>
 <script src="vista3d.js"></script>
 <script src="mover.js"></script>
@@ -1298,7 +1312,7 @@ function abrirDiseno(k) {
 }
 const conFichaDe = (datos, k) => { try { return JSON.stringify(Object.assign(JSON.parse(datos), {fichaDe: k})); } catch (e) { return datos; } }; // la copia arranca con la ficha del original
 let tAviso = null;
-function aviso(t, volver) { const a = $('aviso'); a.firstChild.textContent = t; a.hidden = false; a.lastChild.onclick = () => { a.hidden = true; volver(); }; clearTimeout(tAviso); tAviso = setTimeout(() => { a.hidden = true; }, 8000); }
+function aviso(t, volver, boton) { const a = $('aviso'); a.firstChild.textContent = t; a.lastChild.textContent = boton || 'Deshacer'; a.hidden = false; a.lastChild.onclick = () => { a.hidden = true; volver(); }; clearTimeout(tAviso); tAviso = setTimeout(() => { a.hidden = true; }, 8000); }
 function cambiaFicha(k, x) { BIB[k] = Object.assign({}, BIB[k], x, {actualizado: Date.now()}); if (k === E.disenoId && 'titulo' in x) E.titulo = x.titulo; sucios.add(k); guardaBib(); subir(); }
 $('casa').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
@@ -1435,7 +1449,7 @@ function ver3d() {
     sel.innerHTML = its.map(it => `<option value="${esc(it.key)}">${esc(it.nombre)}</option>`).join('');
     if (its.some(it => it.key === antes)) sel.value = antes;
   }
-  $('aj-dedo').hidden = !sePuedeMover() || !juego; mover.refresca();
+  $('es-abre').hidden = !puedeEscala(); $('aj-dedo').hidden = !sePuedeMover() || !juego; mover.refresca();
 }
 // ---------- tocar un punto: en qué vuelta está y qué dice el patrón ----------
 const NOMBRE_OP = {pb: 'punto bajo', pd: 'punto deslizado', mpa: 'medio punto alto', pa: 'punto alto', pad: 'punto alto doble', aum: 'aumento', dism: 'disminución', dism3: 'disminución de 3', pina: 'piña', puff: 'puff', popcorn: 'popcorn', pat: 'punto alto triple', cruz: 'cruzado', hueco: 'calado', cang: 'punto cangrejo', picot: 'punto bajo con picot'};
@@ -1906,6 +1920,58 @@ $('det-tam').addEventListener('click', e => {
     MUE[id] = x; tamMat = id; tamAbre = false; delete $('tam-forma').dataset.de; guardarMuestras(); verTamano();
   }
 });
+// ---------- agrandar o achicar el patrón (escala.js): se cuentan otra vez las vueltas y queda como un diseño nuevo ----------
+const ES = window.LREscala; let esSale = null, esT = null, esAlto = 0; // esSale = {E, r, alto, s}: lo calculado para el tamaño escogido
+function esPropio() { return !!enPlantilla() || !!E.base && !aMano(); } // ya trae su casilla de alto y se calcula solo
+function puedeEscala() { return !enDino() && items().some(it => it.res); }
+function esMide() { const m = medirCon(E.muestra), g = m.muneco || m.pieza; return g && {alto: g.alto, que: m.muneco ? 'alto' : 'largo'}; }
+function esPiezas() { // cada pieza con sus vueltas de verdad (también lo pintado). La que va por forma y medidas sigue así, si es de un solo color
+  const l = itemsBase().map(conEscrita).map(conPintura);
+  return E.piezas.map(p => { const it = l.find(x => x.key === p.id), w = escrita(p.id), pinta = Object.keys((E.pintura || {})[p.id] || {}).length; if (!it || !it.res || !w && !pinta && !(p.franjas || []).length && !(p.manchas || []).length) return {p, w: null, res: it && it.res};
+    const s = it.res.resumen, v = w ? it.res.vueltas.slice(0, w.filas.length) : it.res.vueltas; return {p, res: it.res, w: Object.assign({cerrada: !!s.cerrada, plana: !!s.plana, nueva: true}, w, {filas: v.map(f => ({ops: f.ops, col: f.col.map(c => it.mapa[c] || hiloDe('blanco', E.linea)), cad: f.fila ? undefined : f.cad, resto: f.resto, heb: f.heb}))})}; });
+}
+function esHace(s) { // el diseño completo, s veces más grande
+  const r = ES.diseno(esPiezas(), E, s), n = JSON.parse(JSON.stringify(Object.assign({}, E, {escritas: {}, pintura: {}}))); ['historial', 'base', 'traduccion', 'subida', 'fichaDe', 'tejido', 'alto', 'pedido'].forEach(k => delete n[k]);
+  n.piezas = r.piezas.map(x => x.p); r.piezas.forEach(x => { if (x.w) { n.escritas[x.p.id] = Object.assign({}, x.w, {filas: x.w.filas.map(f => guardaFila(f, igualId))}); delete n.escritas[x.p.id].intacta; } });
+  n.ajustes = r.ajustes; n.armado = r.armado; n.progreso = {}; n.activa = 0; return {E: n, r, s};
+}
+function esCon(n, f) { const q = E; E = n; try { return f(); } finally { E = q; } }
+function esCalcula(cm) {
+  const hoy = esMide(); let s = cm / hoy.alto, mejor = null;
+  for (let i = 0; i < 3; i++) { if (s < 0.4 || s > 3.2) break; const x = esHace(s); x.alto = esCon(x.E, () => esMide().alto); if (!mejor || Math.abs(x.alto - cm) < Math.abs(mejor.alto - cm)) mejor = x; if (Math.abs(x.alto / cm - 1) < 0.025) break; s *= cm / x.alto; } // el relleno y la costura no crecen exacto: se corrige y se mide otra vez
+  return mejor;
+}
+function esPinta() {
+  const cm = parseFloat($('es-cm').value.replace(',', '.')); esSale = null; $('es-crear').disabled = true; $('es-tams').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.cm === cm)); clearTimeout(esT);
+  const dice = t => { $('es-sale').innerHTML = `<p class="nota">${esc(t)}</p>`; }; if (!(cm > 0)) { dice('Escoge un tamaño o escríbelo.'); return; }
+  if (cm / esAlto < 0.5 || cm / esAlto > 3) { dice(`Este patrón se puede llevar de unos ${cmT(Math.ceil(esAlto) / 2)} a ${cmT(Math.floor(esAlto * 3))} cm. Más allá pierde la forma.`); return; }
+  dice('Haciendo las cuentas…');
+  esT = setTimeout(() => {
+    let x; try { x = esCalcula(cm); } catch (e) { dice('Con este tamaño no se pudo. ' + e.message + ' Prueba con otro.'); return; } if (!x) { dice('Con este tamaño no se pudo. Prueba con otro.'); return; }
+    esSale = x; const a = esPiezas(), nuevos = esCon(x.E, () => items()), mx = r => `${r.resumen.maximo} pb · ${r.vueltas.length} v.`, ojos = E.piezas.map((p, i) => p.cara && p.cara.v && p.cara.mm ? [p.cara.mm, x.E.piezas[i].cara.mm] : null).find(Boolean);
+    const col = x.r.piezas.filter(q => q.avisos.includes('tiene dibujo de colores')).map(q => q.p.nombre), del = x.r.piezas.filter(q => q.avisos.some(t => /delgada/.test(t))).map(q => q.p.nombre), pie = x.r.piezas.filter(q => q.avisos.some(t => /perdió/.test(t))).map(q => q.p.nombre), viejo = x.E.armado.some(t => /tamaño original\.\)$/.test(t)), lj = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' + l[l.length - 1] : l[0], av = [];
+    if (ojos && ojos[0] !== ojos[1]) av.push(`Ojos: de ${String(ojos[0]).replace('.', ',')} mm pasan a ${ojos[1]} mm.`);
+    if (Math.abs(x.alto - cm) > 0.6) av.push(`Lo más cerca que cuadra es ${cmT(x.alto)} cm.`);
+    if (col.length) av.push(`Mira en el 3D los dibujos de colores de: ${lj(col)}. Los puntos de color se corren un poco.`); if (pie.length) av.push(`Se perdió un color de muy pocos puntos en: ${lj(pie)}.`); if (del.length) av.push(`Ya no se puede hacer más delgada: ${lj(del)}.`); if (viejo) av.push('Algunos pasos del armado hablan de puntos del tamaño original: ahí lo dice.');
+    $('es-sale').innerHTML = `<div class="datos"><div class="dato"><b>Unos ${cmT(x.alto)} cm</b><span>quedaría</span></div><div class="dato"><b>${Math.round(x.s * 100)} %</b><span>del tamaño de ahora</span></div></div>` + (av.length ? `<ul class="nota">${av.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '')
+      + `<table class="tam-t"><caption>Lo más ancho y las vueltas de cada pieza</caption><tr><th scope="col">Pieza</th><th scope="col">Ahora</th><th scope="col">Quedaría</th></tr>${E.piezas.map((p, i) => { const de = a[i].res, y = nuevos.find(q => q.key === p.id); return de && y && y.res ? `<tr><th scope="row">${esc(p.nombre || 'Pieza')}</th><td>${mx(de)}</td><td>${mx(y.res)}</td></tr>` : ''; }).join('')}</table>`;
+    $('es-crear').disabled = false;
+  }, 60);
+}
+function abrirEscala() {
+  if (escribiendo) { cerrarEscribir(); todo(); } const d = $('dlg-escala'), propio = esPropio(), h = esMide(); if (!h) return; esAlto = h.alto; esSale = null;
+  $('es-hoy').innerHTML = propio ? 'Este muñeco ya trae su propia casilla de alto: escoge ahí el tamaño y todas las piezas se calculan solas.' : `Hoy mide unos <b>${cmT(h.alto)} cm de ${h.que}</b>. ¿De cuánto lo quieres?`; $('es-pide').hidden = propio; $('es-forma').hidden = !propio;
+  if (!propio) { $('es-tams').innerHTML = [3, 5, 8, 10, 13, 15, 20, 25, 30, 40, 50].filter(c => c / h.alto >= 0.5 && c / h.alto <= 2.6 && Math.abs(c / h.alto - 1) > 0.05).map(c => `<button type="button" class="chip min" data-cm="${c}" aria-pressed="false">${c} cm</button>`).join(''); $('es-cm').value = ''; esPinta(); }
+  if ($('dlg-resumen').open) $('dlg-resumen').close(); d.showModal(); d.scrollTop = 0;
+}
+function crearEscala() {
+  const x = esSale; if (!x) return; const de = E.disenoId, nom = E.titulo || (E.piezas.length === 1 && E.piezas[0].nombre) || 'Sin nombre', ajeno = !!E.traduccion || !!E.adaptado; guardar();
+  E = x.E; E.disenoId = 'd-' + nuevaId(); E.titulo = nom.replace(/ · [\d,]+ cm$/, '') + ` · ${cmT(x.alto)} cm`; E.deTamano = {de, veces: Math.round(x.s * 1000) / 1000}; if (ajeno) E.adaptado = E.adaptado || nom; if (deEstudio(de)) { EST[E.disenoId] = {e: 1, t: Date.now()}; guardarEstudio(); }
+  cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = ''; esSale = null; $('dlg-escala').close(); ponerModo(E.piezas.length > 1 ? 'muneco' : 'pieza'); irTaller(); verVista('patron'); todo(); olvidarPasos(); if (juego) juego.abierto(E.disenoId, false);
+  aviso(`Listo: «${E.titulo}». El original sigue igual.`, () => abrirDiseno(de), 'Ver original');
+}
+$('es-abre').addEventListener('click', abrirEscala); $('es-cerrar').onclick = () => $('dlg-escala').close(); $('es-crear').onclick = crearEscala; $('es-forma').onclick = () => { $('dlg-escala').close(); if (juego) juego.herramientas('forma'); else verVista('forma'); };
+$('es-tams').onclick = e => { const b = e.target.closest('button'); if (b) { $('es-cm').value = b.dataset.cm; esPinta(); } }; $('es-cm').oninput = () => { clearTimeout(esT); esSale = null; $('es-crear').disabled = true; esT = setTimeout(esPinta, 450); };
 // ---------- muestrario de puntos (puntos.js): dibujo, diagrama y cómo se teje ----------
 const PT = window.LRPuntos; let ptGrupo = '', ptVer = null, ptDesde = 0, ptOjo = null;
 const ptColor = () => { const c = escribiendo && porId[$('te-color').value]; return c ? c.hex : '#E74E96'; };
@@ -2310,7 +2376,7 @@ if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed'
 cerrarEscribir(); // si se cerró la página mirando «Escribir», la pieza vuelve a su forma
 if (!E.disenoId && habia) { E.disenoId = 'd-antes'; E.titulo = 'Mis piezas de antes'; if (!BIB['d-antes']) { const v = E.actualizado || 1; anotar(); BIB['d-antes'].actualizado = v; guardaBib(); } }
 document.body.classList.add('casa'); pintar(); casa(); verBases(); olvidarPasos();
-if (window.LRJuego) juego = LRJuego.iniciar({$, esc, M, hastaPunto, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, TX, sinTextura, nomHilo, sePuedeTextura, ponTextura, RL, sePuedeRelleno, ponRelleno, CO, sePuedeCostura, costuras, sePuedeSimbolos: () => items().some(it => it.res), visor, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
+if (window.LRJuego) juego = LRJuego.iniciar({$, esc, M, hastaPunto, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, TX, sinTextura, nomHilo, sePuedeTextura, ponTextura, RL, sePuedeRelleno, ponRelleno, CO, sePuedeCostura, costuras, puedeEscala, abrirEscala, sePuedeSimbolos: () => items().some(it => it.res), visor, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
   mios: () => vivos().filter(([k]) => !deEstudio(k)), nEstudio: () => vivos().filter(([k]) => deEstudio(k)).length, estudio: x => { if (x !== undefined) { verEstudio = x; $('h-buscar').value = ''; abierta = null; casa(); } return verEstudio; }, miniDe, nombreDe, hace, miniPronto: () => { clearTimeout(tMini); tMini = setTimeout(miniatura, 900); }, nFiguras: Object.keys(LB.FIGURAS).length, nPrendas: Object.keys(LB.PRENDAS).length, nPuntos: PT.lista ? PT.lista.length : 102});
 if (juego) juego.casa();
 }
