@@ -22,7 +22,8 @@
   var PARTIDA = { m: { piel: 'piel claro', pelo: 'café', arriba: 'rosa fuerte', abajo: 'azul índigo', zapatos: 'blanco' }, h: { piel: 'piel claro', pelo: 'café', arriba: 'turquesa azulado', abajo: 'azul índigo', zapatos: 'blanco' } };
   var TAMS = LISTA.tam.map(String);
   function figura(clase) { return { clase: clase, tam: '15', barba: false, boca: false, esp: 'perro', dis: {}, pelo: { m: 'melena', h: 'clasico' }, arriba: { m: '0', h: '0' }, abajo: { m: '0', h: '0' }, col: {}, fijo: {}, parte: 'piel', x: 250, y: 250, z: 1, o: 1 }; }
-  var E = { pant: 'quien', seg: 'modelo', pag: null, nombre: '', quien: 'mujer', modo: '', act: 0, figs: [figura('m'), figura('h')] }, foto = null; // foto: copia liviana, solo en memoria
+  function inicial() { return { pant: 'quien', seg: 'modelo', pag: null, nombre: '', quien: 'mujer', modo: '', act: 0, figs: [figura('m'), figura('h')] }; }
+  var E = inicial(), foto = null; // foto: copia liviana, solo en memoria
   function F() { return E.figs[E.act]; }
   function visibles() { return E.quien === 'pareja' ? E.figs : [E.figs[0]]; }
   function per(f) { return f.clase !== 'a'; }
@@ -79,6 +80,8 @@
     '.am-pedido ol{padding-left:22px;margin:12px 0}.am-pedido li{margin:0 0 14px}.am-pedido .am-chips{margin-top:8px}.am-pedido .am-aviso{margin:10px 0 0}.am-msj{white-space:pre-wrap;background:#F6F6F7;border-radius:14px;padding:12px;font:inherit;font-size:.92rem;margin:8px 0;overflow-wrap:anywhere}.am-pedido summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:700}.am-pedido label{display:flex;gap:8px;align-items:center;min-height:44px}.am-pedido input{flex:none;width:22px;height:22px;accent-color:var(--fuerte)}',
     '.am-boton{display:inline-flex;align-items:center;justify-content:center;background:var(--rosa-boton,#C2185B);color:var(--sobre-principal,#fff);border:0;border-radius:16px;box-shadow:0 4px 0 #8C0F40;padding:10px 22px;font:600 1.05rem/1.1 var(--titulo,"DynaPuff",system-ui,sans-serif);cursor:pointer;min-height:48px;text-decoration:none}',
     '.am-publica{border:2px solid var(--rosa-suave,#FBE4EF);border-radius:14px;padding:4px 14px;margin:10px 0}.am-publica summary{cursor:pointer;font-weight:700;min-height:44px;padding:10px 0}.am-publica p,.am-publica ul{font-size:.92rem;margin:8px 0}.am-publica ul{padding-left:20px}',
+    // el puesto de la feria: código QR y «Nuevo cliente»
+    '.am-qr{border:3px solid #F28FC0;border-radius:20px;padding:4px 16px 14px;margin:12px 0}.am-qr:not([open]){padding-bottom:4px}.am-qr>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 22px}.am-qr canvas{flex:none;width:min(340px,100%);height:auto;image-rendering:pixelated}@media(min-width:720px){.am-pedido:has(.am-qr){max-width:1000px}.am-doble{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}.am-doble .am-fotos{flex-direction:column;align-items:center}.am-doble .am-fotos img{width:auto!important;max-height:340px}.am-doble .am-fotos:has(#am-img-ref:not([hidden])) img{max-height:230px}.am-doble .am-qr{margin:0;text-align:center}.am-doble .am-qr summary{display:none}.am-doble .am-qr>div{flex-direction:column;padding-top:14px}.am-doble .am-qr div div{flex:none}}.am-qr div div{flex:1 1 220px}.am-qr p{margin:0 0 8px}.am-qr p:first-child{font:600 1.2rem/1.2 var(--t);color:var(--fuerte)}.am-nuevo{width:100%;margin-top:14px}.am-quien .am-nuevo{width:auto;align-self:center;margin:0}.am-carga .am-sec,.am-sin .am-sec{display:block;margin:10px auto 0;pointer-events:auto}.am-carga{pointer-events:none}.am-sin{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:16px;color:var(--gris);font-size:1rem}.am-sin[hidden]{display:none}',
     // la autorización de la foto
     '.am-permiso details{margin:0 0 18px}.am,.am-permiso{color-scheme:light only}.am-permiso{border:0;border-radius:24px;padding:0;width:min(600px,calc(100vw - 24px));max-height:min(88vh,88dvh);background:#fff;color:#2b2228;overflow:auto;scrollbar-width:thin}.am-permiso .am-falta{flex:1 0 100%;margin:0;font-weight:700;font-size:.92rem}.am-permiso::backdrop{background:#2b222880}.am-permiso>div{padding:20px 20px 0}.am-permiso h3{margin:0 0 8px!important;font-size:1.15rem;line-height:1.25}.am-permiso p{margin:0 0 10px;font-size:.95rem}.am-permiso a{color:var(--rosa-boton,#C2185B)}.am-permiso label{display:flex;gap:12px;align-items:flex-start;background:var(--rosa-suave,#FBE4EF);border-radius:14px;padding:12px;margin:0 0 18px;font-weight:700;cursor:pointer}.am-permiso input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--rosa-boton,#C2185B)}.am-permiso fieldset{border:2px solid var(--rosa-suave,#FBE4EF);border-radius:14px;padding:4px 14px 10px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:8px}.am-permiso legend{font-weight:700;padding:0 6px}.am-permiso fieldset label{margin:0;padding:10px 18px;align-items:center;min-height:44px}.am-permiso .am-fin{position:sticky;bottom:0;background:#fff;display:flex;flex-wrap:wrap;gap:10px;padding:12px 20px 16px;border-top:2px solid var(--rosa-suave,#FBE4EF)}.am-permiso .am-boton{flex:1 1 auto;margin:0}.am-permiso .am-boton:disabled{background:#8a7f85;box-shadow:none;cursor:not-allowed}',
     // pantallas bajitas: la frase de Rosina cede el lugar a las opciones
@@ -96,14 +99,14 @@
   var MARCA = raiz.dataset.marca || '';
   raiz.innerHTML = '<div class="am"><header class="am-top">' + redondo('inicio', 'atras', 'Volver') + (MARCA ? '<img class="am-logo" src="' + MARCA + 'logo.webp" width="560" height="331" alt="Lana Rosa Crochet">' : '') + '<h2 class="am-tit" id="am-tit" tabindex="-1"></h2>' + redondo('am-girar', 'girar', 'Girar el muñeco', ' aria-pressed="false"') + redondo('ayuda', '?', '¿Cómo funciona?') + redondo('am-son', 'mudo', 'Prender los sonidos', ' aria-pressed="false"') + '</header>' +
     '<div class="am-cuerpo"><section class="am-quien am-pant" data-pant="quien"><div id="am-quien"></div><div class="am-quienes" id="am-quienes" role="group" aria-label="¿A quién vas a tejer?"></div>' +
-    '<div class="am-fila"><label class="am-gran am-foto-si" id="am-con-foto"><span id="am-foto-txt">Con mi foto</span><input type="file" accept="image/*" id="am-archivo" aria-label="Con mi foto"></label><button type="button" class="am-gran am-si" id="am-yo">Armarlo yo</button></div>' +
+    '<div class="am-fila"><label class="am-gran am-foto-si" id="am-con-foto"><span id="am-foto-txt">Con mi foto</span><input type="file" accept="image/*" id="am-archivo" aria-label="Con mi foto"></label><button type="button" class="am-gran am-si" id="am-yo">Armarlo yo</button></div>' + (MARCA ? '<button type="button" class="am-sec am-nuevo" data-nuevo="1" hidden>Nuevo cliente</button>' : '') +
     '<p class="am-aviso" id="am-privado">Mientras diseñas, tu foto se queda en tu celular o computador: esta página no la guarda. Solo nos llega si tú nos la envías por WhatsApp.</p></section>' +
     '<section class="am-vestir am-pant" data-pant="vestir" hidden><div class="am-vista"><div class="am-dos"><div class="am-act" id="am-act" hidden></div><div class="am-lado-foto" id="am-lado-foto" hidden><canvas class="am-foto" id="am-foto" width="500" height="500" tabindex="0" role="img" aria-label="Tu foto. Arrástrala para acomodarla."></canvas></div><div class="am-lado-m"><canvas class="am-lienzo" id="am-lienzo" role="img" tabindex="0" aria-label="Tu muñeco"></canvas>' +
     '<div class="am-partes" id="am-partes" hidden></div><div class="am-carga" id="am-carga">Preparando tu muñeco…</div></div></div><div class="am-abajo" id="am-abajo" hidden></div>' +
     '<div class="am-ctrl"><button type="button" class="am-sec" id="am-frente">De frente</button><button type="button" class="am-sec" id="am-lado">De lado</button><button type="button" class="am-sec" id="am-atras">Por detrás</button></div></div>' +
     '<div class="am-bandeja"><div class="am-op"><div id="am-op"></div><div class="am-acomoda" id="am-acomoda" hidden><p id="am-guia"></p><div class="am-ajustes"><label>Acercar la foto <input type="range" id="am-zoom" min="100" max="900" value="100"></label><label><span id="am-oval-t">Tamaño del óvalo</span> <input type="range" id="am-oval" min="45" max="175" value="100"></label></div></div></div>' +
     '<div class="am-pie">' + redondo('am-dado', 'dado', 'Sorpréndeme') .replace('am-red', 'am-red am-cuad') + redondo('am-deshacer', 'undo', 'Deshacer').replace('am-red', 'am-red am-cuad') + '<button type="button" class="am-gran am-si" id="am-listo">Listo ' + dib('sig') + '</button></div></div></section>' +
-    '<section class="am-final am-pant" data-pant="final" hidden><div class="am-papel" id="am-papel" aria-hidden="true"></div><div class="am-tarjeta"><div class="am-marco"><canvas class="am-lienzo" id="am-final-lienzo" role="img" tabindex="0"></canvas></div><h3 id="am-final-t"></h3><p id="am-final-d"></p></div>' +
+    '<section class="am-final am-pant" data-pant="final" hidden><div class="am-papel" id="am-papel" aria-hidden="true"></div><div class="am-tarjeta"><div class="am-marco"><canvas class="am-lienzo" id="am-final-lienzo" role="img" tabindex="0"></canvas><div class="am-sin" id="am-sin" role="status" hidden></div></div><h3 id="am-final-t"></h3><p id="am-final-d"></p></div>' +
     '<div class="am-acc"><div class="am-rosina">' + (MARCA ? '<img src="' + MARCA + 'r-corazon-grande.webp" alt="Rosina" width="72" height="72">' : '') + '<label class="am-nombre"><span id="am-nombre-t"></span><input type="text" id="am-nombre" maxlength="24" autocomplete="off" placeholder="Si quieres, ponle nombre"></label></div>' +
     '<button type="button" class="am-gran am-si" id="am-usar">Pedir por WhatsApp</button><button type="button" class="am-gran" id="am-seguir">Seguir cambiando</button><p class="am-aviso">Es una imagen de referencia: tu muñeco se teje a mano y puede variar un poco. Antes de despacharlo te enviamos una foto para que lo apruebes.</p></div></section>' +
     '<section class="am-pide am-pant" data-pant="pedir" hidden><div class="am-pedido" id="am-pedido" tabindex="-1"></div></section></div></div>';
@@ -173,7 +176,7 @@
     if (E.pant === 'quien') {
       $id('am-quien').innerHTML = habla('saludo', '<b>¡Hola!</b> Escoge a quién quieres tejer y cómo vas a empezar.');
       $id('am-quienes').innerHTML = QUIENES.map(function (q) { return '<button type="button" class="am-quien-c" data-quien="' + q[0] + '" aria-pressed="' + (q[0] === E.quien) + '"><span' + (MARCA ? ' style="background-image:url(' + MARCA + 'q-' + q[0] + '.webp)"' : '') + '></span>' + q[1] + '<i>' + dib('ok') + '</i></button>'; }).join('');
-      $id('am-foto-txt').textContent = foto ? 'Cambiar mi foto' : 'Con mi foto'; return;
+      $id('am-foto-txt').textContent = foto ? 'Cambiar mi foto' : 'Con mi foto'; var nv = raiz.querySelector('.am-quien .am-nuevo'); if (nv) { nv.hidden = !E.modo && !foto; nv.textContent = 'Nuevo cliente'; } return;
     }
     if (E.pant === 'final') { var ds = visibles().map(describe), nom = E.nombre; $id('am-nombre-t').textContent = par ? '¿Cómo se llaman?' : '¿Cómo se llama?'; $id('am-final-t').textContent = nom || ds.map(function (d) { return d.t; }).join(' y '); $id('am-final-d').textContent = (nom ? ds.map(function (d) { return d.t; }).join(' y ') + '. ' : '') + (par ? 'Tejidos a mano' : 'Tejido a mano'); return; }
     if (!ve) return;
@@ -216,6 +219,12 @@
     zonas(f).forEach(function (z) { if (z !== 'piel') f.fijo[claveCol(f, z)] = true; }); if (foto) { f.puntos = (f.puntos || []).filter(function (q) { return q.z === 'piel'; }); pintarFoto(); } E.pag = null;
   }
 
+  function nuevoCliente(b) { // en el puesto: borra todo lo del cliente anterior (diseño, nombre, foto y permisos) sin recargar, para que sirva sin internet. Pide un segundo toque
+    if (b.dataset.nuevo === '1') { b.dataset.nuevo = '2'; b.textContent = '¿Borrar este diseño? Toca otra vez'; setTimeout(function () { b.dataset.nuevo = '1'; b.textContent = 'Nuevo cliente'; }, 4000); return; }
+    quitarFoto(); PERMISO = null; PUBLICA = ''; PASOS = []; E = inicial(); lado = 0; $id('am-nombre').value = ''; $id('am-archivo').value = ''; ped.innerHTML = ''; zoom.value = oval.value = 100;
+    ir('quien'); raiz.dispatchEvent(new CustomEvent('am-portada', { bubbles: true }));
+  }
+
   // ---------- el pedido ----------
   function describe(f) { // título y renglones en palabras
     var g = f.clase; if (g === 'a') { var d = diseno(f); return { t: ANIMALES[f.esp] + ' de ' + f.tam + ' cm', l: [['Diseño', d[1].toLowerCase()], [d[4] > 1 ? 'Color principal' : 'Color', color(f, 'base')]].concat(d[4] > 1 ? [['Segundo color', color(f, 'dos')]] : []) }; }
@@ -227,16 +236,21 @@
     var num = function (z) { return HILOS.map(function (h) { return h[0]; }).indexOf(color(f, z)); }, g = f.clase;
     return g === 'a' ? ['LRV1', f.esp + f.tam, diseno(f)[0], [num('base'), num('dos')].join('.')].join('-') : ['LRV1', g + f.tam, f.pelo[g], f.arriba[g], f.abajo[g], (g === 'h' && f.barba ? 'barba' : f.boca ? '0' : '') + (f.boca ? '' : 'sinboca'), ['piel', 'pelo', 'arriba', 'abajo', 'zapatos'].map(num).join('.')].join('-');
   }
-  function mensaje(conFoto) { // solo letras, asteriscos y guiones: los dibujitos y símbolos se dañan en algunos celulares
+  function mensaje(conFoto, sinImagen) { // sinImagen: el pedido sale por el código QR o la imagen no cargó
+    // solo letras, asteriscos y guiones: los dibujitos y símbolos se dañan en algunos celulares
     var v = visibles(), par = v.length > 1;
     return 'Hola, Lana Rosa. Quiero cotizar ' + (par ? 'esta pareja de amigurumis' : 'este amigurumi') + ':\n\n' + (E.nombre ? (par ? 'Se llaman: ' : 'Se llama: ') + E.nombre + '\n\n' : '') + v.map(function (f, i) { var d = describe(f); return '*' + (par ? (i + 1) + '. ' : '') + d.t + '*\n' + d.l.map(function (x) { return '- ' + x[0] + ': ' + x[1]; }).join('\n'); }).join('\n\n') +
-      '\n\nEnseguida te envío la imagen de cómo quedaría' + (conFoto ? ' y mi foto de referencia' : '') + '.\n\n' + (conFoto && PERMISO ? constancia() + '\n\n' : '') + (PUBLICA ? '*Publicar fotos del amigurumi terminado*\n- ' + (PUBLICA === 'si' ? 'Sí, autorizo' : 'No autorizo') + ' (versión ' + VERSION_PERMISO + ')\n\n' : '') + (par ? 'Referencias' : 'Referencia') + ' del diseño:\n' + v.map(referencia).join('\n');
+      (sinImagen === 'qr' ? '\n\nLo diseñé en el puesto de Lana Rosa.\n\n' : sinImagen ? (conFoto ? '\n\nEnseguida te envío mi foto de referencia.\n\n' : '\n\n') : '\n\nEnseguida te envío la imagen de cómo quedaría' + (conFoto ? ' y mi foto de referencia' : '') + '.\n\n') + (conFoto && PERMISO ? constancia() + '\n\n' : '') + (PUBLICA ? '*Publicar fotos del amigurumi terminado*\n- ' + (PUBLICA === 'si' ? 'Sí, autorizo' : 'No autorizo') + ' (versión ' + VERSION_PERMISO + ')\n\n' : '') + (par ? 'Referencias' : 'Referencia') + ' del diseño:\n' + v.map(referencia).join('\n');
   }
   function constancia() { // la página no guarda nada: la constancia de lo que se autorizó viaja en el mensaje
     var d = PERMISO.cuando, dos = function (n) { return (n < 10 ? '0' : '') + n; };
     return '*Autorización de la foto*\n- Tratamiento de datos personales: aceptada\n- Niño, niña o adolescente en la foto: ' + (PERMISO.menor ? 'sí. Autoriza su padre, madre o representante legal' : 'no') + (CON_IA ? '\n- Uso de inteligencia artificial: ' + (PERMISO.ia ? 'aceptada' : 'no aceptada') : '') + '\n- Fecha: ' + dos(d.getDate()) + '/' + dos(d.getMonth() + 1) + '/' + d.getFullYear() + ', ' + dos(d.getHours()) + ':' + dos(d.getMinutes()) + '\n- Texto: versión ' + VERSION_PERMISO;
   }
-  function enlace(conFoto) { return 'https://wa.me/573205072801?text=' + encodeURIComponent(mensaje(conFoto)); }
+  function enlace(conFoto, sinImagen) { return 'https://wa.me/573205072801?text=' + encodeURIComponent(mensaje(conFoto, sinImagen)); }
+  function pintarQR(c) { // el cliente lo lee con su celular y el pedido sale de su propio WhatsApp. No lleva la foto. Se hace aquí mismo (qr.js), sin internet
+    var q = window.qrcode(0, 'L'); q.addData(enlace(false, 'qr')); q.make(); var n = q.getModuleCount(), k = 8, b = 4; c.width = c.height = (n + b * 2) * k; var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect((j + b) * k, (i + b) * k, k, k);
+  }
   function imagenPedido() { // la imagen de cómo quedaría: de frente y por detrás, o la pareja de frente
     var vs = visibles(), par = vs.length > 1, c = document.createElement('canvas'), x = c.getContext('2d'), alto = 760; c.width = 1200; c.height = 1000; x.fillStyle = '#fff'; x.fillRect(0, 0, 1200, 1000);
     var gr = x.createRadialGradient(600, 470, 80, 600, 470, 700); gr.addColorStop(0, '#fff'); gr.addColorStop(1, '#FBE4EF'); x.fillStyle = gr; x.fillRect(0, 0, 1200, 1000); x.imageSmoothingQuality = 'high';
@@ -251,26 +265,29 @@
   var DESC = null; if (window.claude && window.claude.use) window.claude.use('downloads').then(function (d) { DESC = d; }, function () {});
   function guardar(a, avisa) { // guardar una imagen en el aparato
     if (DESC) { DESC.save({ filename: a.name, data: a }).then(function () { avisa('Imagen guardada. Ahora adjúntala en el chat.'); }, function (e) { avisa(e && e.code === 'declined' ? 'No se guardó la imagen.' : 'No se pudo guardar. Mantén el dedo sobre la imagen y escoge «Guardar».'); }); return; }
+    if (window.claude) { avisa('Aquí no se puede guardar sola. Mantén el dedo sobre la imagen de arriba y escoge «Guardar»; en computador, usa el clic derecho.'); return; } // sin permiso de descargas: no decir que se guardó
     var u = URL.createObjectURL(a), l = document.createElement('a'); l.href = u; l.download = a.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); avisa('Imagen guardada. Ahora adjúntala en el chat.');
   }
   function abrirPedido() {
-    var c = imagenPedido(), par = E.quien === 'pareja'; Promise.all([archivo(c, 'mi-amigurumi.jpg'), foto ? archivo(foto, 'foto-de-referencia.jpg') : null]).then(function (as) {
-      var res = as[0], ref = as[1], con = !!ref, toca = matchMedia('(pointer:coarse)').matches, lista = function () { return con ? [res, ref] : [res]; }, puede = false; try { puede = toca && !!navigator.canShare && navigator.canShare({ files: [res] }); } catch (e) {}
-      var copia = !toca && !!(navigator.clipboard && window.ClipboardItem);
-      ped.innerHTML = (MARCA ? '<div class="am-rosina"><img src="' + MARCA + 'r-corazon-grande.webp" alt="Rosina" width="72" height="72"><p><b>¡Ya casi!</b> Sigue estos dos pasos y nos llega tu pedido.</p></div>' : '') + '<h3>Tu pedido está listo</h3><div class="am-fotos"><img id="am-img-res" alt="Imagen de cómo quedaría tu ' + (par ? 'pareja' : 'muñeco') + '"><img id="am-img-ref" alt="Tu foto de referencia"' + (ref ? '' : ' hidden') + '></div>' +
-        (ref ? '<label><input type="checkbox" id="am-incluye" checked> Enviar también mi foto de referencia</label>' : '') +
+    var c = hay(0) ? imagenPedido() : null, par = E.quien === 'pareja', ancho = innerWidth > 719, qr = !!window.qrcode; Promise.all([c ? archivo(c, 'mi-amigurumi.jpg') : null, foto ? archivo(foto, 'foto-de-referencia.jpg') : null]).then(function (as) {
+      var res = as[0], ref = as[1], con = !!ref, toca = matchMedia('(pointer:coarse)').matches, lista = function () { return [res, con ? ref : null].filter(Boolean); }, puede = false; try { puede = toca && !!navigator.canShare && lista().length && navigator.canShare({ files: lista() }); } catch (e) {}
+      var copia = c && !toca && !!(navigator.clipboard && window.ClipboardItem);
+      ped.innerHTML = (MARCA ? '<div class="am-rosina"><img src="' + MARCA + 'r-corazon-grande.webp" alt="Rosina" width="72" height="72"><p><b>¡Ya casi!</b> ' + (qr && ancho ? 'Pídelo desde tu celular con el código.' : c || ref ? 'Sigue estos dos pasos y nos llega tu pedido.' : 'Envía el mensaje y nos llega tu pedido.') + '</p></div>' : '') + '<h3>Tu pedido está listo</h3><div class="am-doble"><div class="am-fotos">' + (c ? '<img id="am-img-res" alt="Imagen de cómo quedaría tu ' + (par ? 'pareja' : 'muñeco') + '">' : '<p class="am-aviso" id="am-sin-img">La imagen no cargó por el internet, pero puedes pedirlo igual: el mensaje lleva todo tu diseño.</p>') + '<img id="am-img-ref" alt="Tu foto de referencia"' + (ref ? '' : ' hidden') + '></div>' +
+        (qr ? '<details class="am-qr"' + (ancho ? ' open' : '') + '><summary>' + (ancho ? 'Pídelo desde tu celular' : '¿Estás en nuestro puesto? Usa el código') + '</summary><div><canvas id="am-qr" role="img" aria-label="Código QR para pedir por WhatsApp"></canvas><div><p>Apunta aquí la cámara de tu celular</p><p>Se abre WhatsApp con tu diseño ya escrito. Solo toca «Enviar».</p>' + (c ? '<p>Si quieres, tómale una foto a tu muñeco en esta pantalla.</p>' : '') + (ref ? '<p>El código no lleva tu foto. Si quieres, envíala tú en ese chat.</p>' : '') + '</div></div></details>' : '') + '</div>' +
         // texto de Jennifer (29-dic-2026), opcional y sin nada marcado: la respuesta viaja en el mensaje
         '<details class="am-publica"><summary>Autorización opcional para publicar fotografías del producto terminado</summary><p>Autorizo libremente a Lana Rosa Crochet para fotografiar, reproducir y publicar imágenes del amigurumi elaborado a partir de mi solicitud, en su página web, redes sociales, portafolio, catálogo y demás medios de comunicación comercial de la marca.</p><p>Esta autorización se limita a la exhibición del producto terminado. No incluye la publicación de la fotografía original, nombres, datos personales ni información que permita identificar a la persona representada.</p><p>Cuando el amigurumi reproduzca características reconocibles de una persona real distinta del cliente, su publicación requerirá también la autorización de dicha persona o de su representante legal, cuando corresponda.</p><p>Esta autorización es voluntaria, gratuita e independiente de la compra. Su negativa no afecta la fabricación ni la entrega del pedido. Puedo solicitar su revocación para usos futuros.</p>' +
         '<label><input type="radio" name="am-publica" value="si"> Sí, autorizo la publicación del amigurumi terminado.</label><label><input type="radio" name="am-publica" value="no"> No autorizo su publicación.</label></details>' +
+        (qr && ancho ? '<h3>O envíalo desde este aparato</h3>' : '') +
+        (ref ? '<label><input type="checkbox" id="am-incluye" checked> Enviar también mi foto de referencia</label>' : '') +
         '<ol><li><b>Envía el mensaje.</b> Se abre el chat de Lana Rosa con todo escrito.<div class="am-chips"><a class="am-boton" id="am-wa" target="_blank" rel="noopener">Abrir WhatsApp</a></div></li>' +
-        '<li><b>Envía ' + (ref ? 'las imágenes' : 'la imagen') + '</b> en ese mismo chat. WhatsApp no deja adjuntarla' + (ref ? 's' : '') + ' solita' + (ref ? 's' : '') + '.<div class="am-chips">' + (puede ? '<button type="button" class="am-boton" id="am-comparte">Enviar ' + (ref ? 'imágenes' : 'imagen') + '</button>' : '') + (copia ? '<button type="button" class="am-boton" id="am-copia">Copiar imagen</button>' : '') + '<button type="button" class="am-sec" id="am-guarda">Guardar imagen</button></div><p class="am-aviso" id="am-dice" role="status"></p></li></ol>' +
-        '<details><summary>Ver el mensaje</summary><div class="am-msj" id="am-msj"></div></details><p class="am-aviso">WhatsApp de Lana Rosa: 320 507 2801</p>';
-      var $ = function (i) { return document.getElementById(i); }, dice = function (t) { $('am-dice').textContent = t; }, al = function () { $('am-wa').href = enlace(con); $('am-msj').textContent = mensaje(con); if (ref) $('am-img-ref').hidden = !con; };
+        (!c && !ref ? '' : '<li><b>Envía ' + (!c ? 'tu foto' : ref ? 'las imágenes' : 'la imagen') + '</b> en ese mismo chat. WhatsApp no deja adjuntarla' + (ref ? 's' : '') + ' solita' + (ref ? 's' : '') + '.<div class="am-chips">' + (puede ? '<button type="button" class="am-boton" id="am-comparte">Enviar ' + (!c ? 'foto' : ref ? 'imágenes' : 'imagen') + '</button>' : '') + (copia ? '<button type="button" class="am-boton" id="am-copia">Copiar imagen</button>' : '') + (c ? '<button type="button" class="am-sec" id="am-guarda">Guardar imagen</button>' : '') + '</div><p class="am-aviso" id="am-dice" role="status"></p></li>') + '</ol>' +
+        '<details><summary>Ver el mensaje</summary><div class="am-msj" id="am-msj"></div></details><p class="am-aviso">WhatsApp de Lana Rosa: 320 507 2801</p>' + (MARCA ? '<button type="button" class="am-sec am-nuevo" data-nuevo="1">Nuevo cliente</button>' : '');
+      var $ = function (i) { return document.getElementById(i); }, dice = function (t) { $('am-dice').textContent = t; }, al = function () { $('am-wa').href = enlace(con, !c); $('am-msj').textContent = mensaje(con, !c); if (qr) pintarQR($('am-qr')); if (ref) $('am-img-ref').hidden = !con; };
       PUBLICA = ''; ped.querySelector('.am-publica').addEventListener('change', function (e) { PUBLICA = e.target.value; al(); });
-      $('am-img-res').src = c.toDataURL('image/jpeg', 0.9); if (ref) { $('am-img-ref').src = foto.toDataURL('image/jpeg', 0.85); $('am-incluye').addEventListener('change', function () { con = this.checked; al(); }); } al();
+      if (c) $('am-img-res').src = c.toDataURL('image/jpeg', 0.9); if (ref) { $('am-img-ref').src = foto.toDataURL('image/jpeg', 0.85); $('am-incluye').addEventListener('change', function () { con = this.checked; al(); }); } al();
       if (puede) $('am-comparte').addEventListener('click', function () { navigator.share({ files: lista() }).then(function () { dice('Listo. Si escogiste el chat de Lana Rosa, ya nos llegan las imágenes.'); }, function (e) { if (e && e.name === 'AbortError') return; dice('Aquí no se pueden enviar directo. Toca «Guardar imagen» y adjúntala en el chat.'); }); });
       if (copia) $('am-copia').addEventListener('click', function () { try { navigator.clipboard.write([new ClipboardItem({ 'image/png': new Promise(function (ok) { c.toBlob(ok, 'image/png'); }) })]).then(function () { dice('Imagen copiada. En el chat de WhatsApp pégala con Ctrl + V' + (con ? ' y después adjunta tu foto.' : '.')); }, function () { dice('No se pudo copiar. Toca «Guardar imagen» y adjúntala en el chat.'); }); } catch (e) { dice('No se pudo copiar. Toca «Guardar imagen» y adjúntala en el chat.'); } });
-      $('am-guarda').addEventListener('click', function () { guardar(res, dice); });
+      if (c) $('am-guarda').addEventListener('click', function () { guardar(res, dice); });
       llenarFormulario(con); ir('pedir');
     });
   }
@@ -280,7 +297,7 @@
   }
   function llegaClase(f, c) { f.clase = c; f.vimos = ''; f.parte = c === 'a' ? 'dis' : 'piel'; }
   function tocar(ev) {
-    var b = ev.target.closest('button'); if (!b || b.closest('#am-pedido') || b.closest('.am-permiso')) return; var d = b.dataset, f = F(), g = f.clase, relee = false, i = b.id;
+    var b = ev.target.closest('button'); if (b && b.dataset.nuevo) { suena('atras'); nuevoCliente(b); return; } if (b && b.dataset.reintenta) { suena('toca'); mostrar(); return; } if (!b || b.closest('#am-pedido') || b.closest('.am-permiso')) return; var d = b.dataset, f = F(), g = f.clase, relee = false, i = b.id;
     if (i === 'inicio') { suena('atras'); if (E.pant === 'quien') raiz.dispatchEvent(new CustomEvent('am-portada', { bubbles: true })); else ir({ vestir: 'quien', final: 'vestir', pedir: 'final' }[E.pant]); return; }
     if (i === 'ayuda') { raiz.dispatchEvent(new CustomEvent('am-ayuda', { bubbles: true })); return; }
     if (i === 'am-son') { conSonido = !conSonido; b.innerHTML = dib(conSonido ? 'son' : 'mudo'); b.setAttribute('aria-pressed', conSonido); b.setAttribute('aria-label', conSonido ? 'Apagar los sonidos' : 'Prender los sonidos'); b.title = b.getAttribute('aria-label'); suena('pone'); return; }
@@ -323,11 +340,18 @@
   var PAQ = {}, PEDIDOS = {}; window.LRCapa = function (k, hojas) { Object.keys(hojas).forEach(function (h) { PAQ[k + '-' + h] = hojas[h]; }); }; // paquetes de empacar.js: a trae la hoja 0 y b las otras tres
   function paquete(k, l) { var u = BASE + 'p/' + k + '-' + l + '.js' + V; return PEDIDOS[u] || (PEDIDOS[u] = new Promise(function (ok, mal) { var e = document.createElement('script'); e.onload = ok; e.onerror = function () { delete PEDIDOS[u]; mal(); }; e.src = u; document.head.appendChild(e); })); }
   function traer(p, n, h) { return paquete(p.k, h ? 'b' : 'a').then(function () { var c = p.k + '-' + n + h, i = new Image(); return new Promise(function (ok, mal) { i.onload = function () { delete PAQ[c]; ok(i); }; i.onerror = mal; i.src = 'data:image/webp;base64,' + PAQ[c]; }); }); }
-  function giro(p) { // pide primero la hoja 0 (nueve lados) y después las demás, para que se vea rápido
-    var k = p.k; if (giros[k]) return giros[k]; var g = giros[k] = { hojas: [] };
-    function hoja(h) { var pide = [traer(p, 'luz', h)]; for (var s = 0; s < p.z; s++) pide.push(traer(p, 'z' + s, h)); return Promise.all(pide).then(function (x) { g.hojas[h] = x; dibujar(); }); }
-    hoja(0).then(function () { return hoja(2); }).then(function () { return Promise.all([hoja(1), hoja(3)]); })
-      .catch(function () { if (!g.hojas[0]) { delete giros[k]; carga.textContent = 'No pudimos cargar la imagen. Revisa tu conexión y vuelve a tocar lo que escogiste.'; carga.hidden = false; } });
+  var espera = 0;
+  function dicarga(t, falla) { // lo mismo en «vestir» y en el final; t vacío: ya cargó
+    var fs = $id('am-sin'), h = esc(t) + (falla ? '<button type="button" class="am-sec" data-reintenta="1">Intentar de nuevo</button>' : ''); if (carga.dataset.t !== h) { carga.dataset.t = h; carga.innerHTML = '<div>' + h + '</div>'; fs.innerHTML = '<div>' + h + '</div>'; } carga.hidden = fs.hidden = !t; fl.style.visibility = t ? 'hidden' : '';
+  }
+  function faltan() { return [].concat.apply([], visibles().map(capas)).filter(function (p) { var g = giros[p.k]; return !g || [0, 1, 2, 3].some(function (h) { return !g.hojas[h]; }); }); }
+  function reintenta() { clearTimeout(espera); espera = 0; if (E.pant !== 'quien') faltan().forEach(giro); }
+  addEventListener('online', reintenta);
+  function giro(p) { // pide primero la hoja 0 (nueve lados) y después las demás, para que se vea rápido. Si se cae el internet, vuelve a pedir solo lo que falta
+    var k = p.k, g = giros[k] || (giros[k] = { hojas: [] }); if (g.va || g.hojas.filter(Boolean).length === HOJAS) return g; g.va = true;
+    function hoja(h) { if (g.hojas[h]) return Promise.resolve(); var pide = [traer(p, 'luz', h)]; for (var s = 0; s < p.z; s++) pide.push(traer(p, 'z' + s, h)); return Promise.all(pide).then(function (x) { g.hojas[h] = x; dibujar(); }); }
+    hoja(0).then(function () { return hoja(2); }).then(function () { return Promise.all([hoja(1), hoja(3)]); }).then(function () { g.va = false; }, function () {
+      g.va = false; if (!faltan().length) return; if (!hay(0)) dicarga('No pudimos cargar la imagen. Revisa la conexión a internet. Si quieres, puedes seguir y pedirlo así.', true); if (!espera) espera = setTimeout(reintenta, 5000); });
     return g;
   }
   function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
@@ -384,7 +408,7 @@
   function dibujar() {
     if (!hay(0) || E.pant === 'quien') return; var vs = visibles(), m = medidas(vs), fin = E.pant === 'final', c = fin ? fl : lienzo;
     if (c.width !== m.w || c.height !== m.h) { c.width = m.w; c.height = m.h; } escena(c.getContext('2d'), vs, ladoListo(lado), m, !fin && F().parte === 'tam' ? 2 : 1);
-    am.classList.toggle('am-con-par', vs.length > 1); carga.hidden = true; if (vuelta && E.pant === 'vestir' && hay(1) && hay(2) && hay(3)) { vuelta = false; girar(true, N); } // al entrar da una vuelta completa
+    am.classList.toggle('am-con-par', vs.length > 1); dicarga(''); if (vuelta && E.pant === 'vestir' && hay(1) && hay(2) && hay(3)) { vuelta = false; girar(true, N); } // al entrar da una vuelta completa
   }
   function pedir() { if (!aviso) aviso = requestAnimationFrame(function () { aviso = 0; dibujar(); }); }
   function mover(n) { lado = ((lado + n) % N + N) % N; pedir(); }
@@ -392,7 +416,7 @@
     acerca();
     [lienzo, fl].forEach(function (c) { c.setAttribute('aria-label', 'Tu muñeco: ' + visibles().map(function (f) { var d = describe(f); return d.t + '. ' + d.l.map(function (x) { return x.join(': '); }).join('. '); }).join('. Y ') + '. Gíralo con las flechas.'); });
     if (!empezo) return; var listo = [].concat.apply([], visibles().map(capas)).map(giro).every(function (g) { return g.hojas[0]; });
-    if (listo) dibujar(); else { carga.textContent = 'Preparando tu muñeco…'; carga.hidden = false; }
+    if (listo) dibujar(); else if (E.pant !== 'quien') dicarga('Preparando tu muñeco…');
   }
   [lienzo, fl].forEach(function (c) { // se gira con el dedo; en la pareja, un toque escoge a cuál vestir
     var toma = null, movio = false;
