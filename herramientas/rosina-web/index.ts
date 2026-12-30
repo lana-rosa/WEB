@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v142 (30-dic-2026; pedido de Jennifer; página en ESPERA de su sí): «Deshacer» al borrar una tarea del Planeador y al quitar una lana de un proyecto.
+// v142 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): «Deshacer» al borrar una tarea del Planeador y al quitar una lana de un proyecto.
 // v141 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): «Deshacer» al quitar un abono.
 // v140 (30-dic-2026; sí de Jennifer): aclara dónde está la meta de ventas (Mi dinero → Presupuesto, no Mis metas → Del mes). Falta desplegar.
 // v139 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): los abonos se anotan en un solo lugar, «Pagos de este pedido»; «Total abonado» solo muestra la suma.
