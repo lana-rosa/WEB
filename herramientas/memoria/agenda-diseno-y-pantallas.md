@@ -219,3 +219,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Calendario en el cumpleaños de Mis clientas (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `js/agenda/fecha-calendario.js`: `tabla-clientas` → `cumpleanos` (`esCumple`): escoger guarda día/mes, sin año, y dice «Se repite cada año.»; lo escrito antes no cambia; «Cliente desde» sigue libre. De paso, en `agenda-rosina.html`: el tablero cuenta los cumpleaños escritos con año de nacimiento y `leerFecha` entiende «29/02» sin año (próximo bisiesto). Guía v137. Prueba: `probar_agenda_cumple_clienta.py` (38).
+
+## Títulos de «Más datos», botón de Google y flecha en oscuro (30-dic-2026, en ESPERA del sí de Jennifer)
+- `css/agenda-tarjetas.css`, bloque «hojas sencillas»: los títulos de «Más datos» de las 10 hojas con lista pasan de 11,8 px en mayúsculas a 16 px normales; «Añadir a Google Calendar» ya no se sale de su botón. `herramientas/agenda-oscuro/manual.css`: flecha rosada en `.selector-hoja select`. No cambia textos ni datos (la guía de Rosina no cambia). Prueba: `probar_agenda_mas_datos_legible.py`.
