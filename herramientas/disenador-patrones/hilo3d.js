@@ -213,9 +213,10 @@
       var finas = [], gruesas = [], m = new THREE.Matrix4(), eje = new THREE.Vector3(0, 1, 0), px = radio * 2 / (Math.min(canvas.clientWidth, canvas.clientHeight) || 400); // px: lo que mide un pixel, para que en un muñeco grande o en el celular la marca no quede como un pelito
       var fina = Math.max(0.02, Math.min(0.1, px * 0.75)), gruesa = Math.max(0.036, Math.min(0.14, px * 1.3));
       function palo(l, a, b, g) { var D = b.clone().sub(a), L = D.length(); if (L < 1e-4) return; l.push(new THREE.Matrix4().compose(a.clone().add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(eje, D.normalize()), new THREE.Vector3(g, L + g, g))); }
+      var cara = sel.dentro ? -1 : 1; // dentro: la marca va por el lado de adentro (guía punto por punto, al comienzo de la pieza)
       for (var k = d.desde; k <= d.hasta; k++) {
         var q = actuales[k], P = q.p.map(V), N = new THREE.Vector3().crossVectors(P[1].clone().sub(P[0]).add(P[2]).sub(P[3]), P[3].clone().sub(P[0]).add(P[2]).sub(P[1])).normalize(); if (q.n && N.dot(V(q.n)) < 0) N.negate();
-        var este = k === sel.q, t = Math.min(P[0].distanceTo(P[1]) + P[3].distanceTo(P[2]), P[0].distanceTo(P[3]) * 2) / 2 || 0.1; P.forEach(function (x) { x.addScaledVector(N, t * (este ? 0.5 : 0.36)); });
+        var este = k === sel.q, t = Math.min(P[0].distanceTo(P[1]) + P[3].distanceTo(P[2]), P[0].distanceTo(P[3]) * 2) / 2 || 0.1; P.forEach(function (x) { x.addScaledVector(N, cara * t * (este ? 0.5 : 0.36)); });
         if (este) [0, 1, 2, 3].forEach(function (j) { palo(gruesas, P[j], P[(j + 1) % 4], gruesa); }); else { palo(finas, P[0], P[1], fina); palo(finas, P[3], P[2], fina); }
       }
       capa = new THREE.Group(); [finas, gruesas].forEach(function (l) {

@@ -336,6 +336,7 @@ main.grid{gap:0;padding:0;max-width:none}
   <div id="pt-uno" hidden></div>
 </dialog>
 <dialog id="dlg-resumen" aria-label="Resumen del muñeco"><div class="menu-tit"><h2>Resumen</h2><button type="button" class="sec min" id="rs-cerrar">Cerrar</button></div><div id="rs-todo"></div></dialog>
+<dialog id="dlg-minutos" aria-label="Minutos de cada pieza"><div class="menu-tit"><h2>Minutos de cada pieza</h2><button type="button" class="sec min" id="mi-cerrar">Cerrar</button></div><div id="mi-todo"></div></dialog>
 <div id="aviso" role="status" hidden><span></span><button type="button" class="min">Deshacer</button></div>
 
 <main class="wrap grid solo-taller">
@@ -689,6 +690,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="armado.js"></script>
 <script src="pdf-patron.js"></script>
 <script src="ficha.js"></script>
+<script src="guia.js"></script>
 <script src="juego.js"></script>
 <script>
 {
@@ -750,7 +752,7 @@ const guardar = () => { E.actualizado = Date.now(); try { localStorage.setItem(C
 let pasos = [], rehechos = [], base = {de: null, t: ''}, tPaso = null;
 const TOPE_PASOS = 80;
 function fotoE() { // el diseño sin lo que no es un cambio: hora, pieza abierta y piezas que solo se están mirando en «Escribir»
-  const x = Object.assign({}, E); ['actualizado', 'activa', 'activaP', 'disenoId'].forEach(k => delete x[k]);
+  const x = Object.assign({}, E); ['actualizado', 'activa', 'activaP', 'disenoId', 'tejido'].forEach(k => delete x[k]); // «tejido»: el tiempo medido (guia.js)
   ['escritas', 'pintura', 'ajustes', 'texturas'].forEach(k => { x[k] = Object.assign({}, x[k]); });
   Object.entries(x.escritas).forEach(([k, w]) => { if (!w.intacta) return; const w0 = w.intacta; if (w0.era) x.escritas[k] = w0.era; else delete x.escritas[k]; if (w0.pintura) x.pintura[k] = w0.pintura; if (w0.textura) x.texturas[k] = w0.textura; });
   ['escritas', 'pintura', 'ajustes', 'texturas'].forEach(k => { const o = {}; Object.keys(x[k]).sort().forEach(j => { const y = x[k][j]; if (y && Object.keys(y).length) o[j] = y; }); delete x[k]; if (Object.keys(o).length) x[k] = o; });
@@ -779,7 +781,7 @@ function queCambio(a, b) { // {dice, key}: en palabras, lo que es distinto entre
 function darPaso(atras) {
   const de = atras ? pasos : rehechos, a = atras ? rehechos : pasos; if (!de.length) return;
   const t = de.pop(), n = JSON.parse(t), q = queCambio(JSON.parse(base.t), n), abierta = activo() && activo().key; a.push(base.t);
-  E = Object.assign(n, {disenoId: E.disenoId, activa: E.activa || 0, activaP: E.activaP || 0}); E.progreso = E.progreso || {}; base = {de: E, t};
+  E = Object.assign(n, {disenoId: E.disenoId, activa: E.activa || 0, activaP: E.activaP || 0}, E.tejido && {tejido: E.tejido}); E.progreso = E.progreso || {}; base = {de: E, t};
   cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = '';
   const busca = k => k == null ? -1 : items().findIndex(x => x.key === k); let i = busca(q.key); if (i < 0) i = busca(abierta); i = Math.max(0, i); if (enPlantilla()) E.activaP = i; else E.activa = i;
   if (escribiendo && (activo().key !== abierta || !escrita(abierta))) escribiendo = pegando = false; // esa pieza ya no está escrita a mano
@@ -1339,6 +1341,21 @@ function cuadro(n) {
   if (!peli.total) return;
   n = Math.max(1, Math.min(peli.total, n)); peli.n = n; $('pe-barra').value = n; dicePeli(peli.lista, n); visor.mostrar(hastaVuelta(peli.lista, n));
 }
+// Guía punto por punto (guia.js): la pieza llega hasta la vuelta v, con `hechos` puntos de esa vuelta y los que siguen (hasta `llega`) marcados; el tejido gira para que se vean
+let guiaL = null;
+function hastaPunto(v, hechos, llega, n, otra) {
+  if (otra || !guiaL) { quitaPunto(); const lista = listaVer(); if (!lista.length) return; lista[0].geo.q = lista[0].geo.q.concat(RELLENO.map(q => Object.assign({}, q, {p: q.p.map(a => a.map(x => x * 0.3))}))); guiaL = lista;
+    if (!lista[0].filasPlanas) { const e = a => [-a[0], a[1], a[2]]; lista[0].geo = Object.assign({}, lista[0].geo, {q: lista[0].geo.q.map(q => Object.assign({}, q, {p: [1, 0, 3, 2].map(k => e(q.p[k]))}, q.n && {n: e(q.n)}))}); } // con la mano derecha se teje de derecha a izquierda mirando por fuera; el 3D lo dibuja al contrario, y aquí se voltea
+  }
+  const l = guiaL[0], de = l.geo.q.filter(q => q.v === v), hay = de.reduce((m, q) => Math.max(m, q.i + 1), 0), lugar = x => hay === n ? x : Math.round(x * hay / n), sig = Math.min(lugar(hechos), hay - 1), fin = Math.max(sig + 1, lugar(llega)); // si el dibujo no trae los mismos puntos, en proporción
+  peli = {lista: guiaL, total: l.vueltas, n: v};
+  let dentro = false; const q0 = de.find(q => q.i === sig); if (q0) { const c = [0, 1, 2].map(k => q0.p.reduce((s, p) => s + p[k], 0) / q0.p.length), m = q0.n && Math.hypot(q0.n[0], q0.n[2]) > 0.3 ? q0.n : c, y = l.filasPlanas ? 0 : Math.atan2(m[0], m[2]);
+    const rad = q => Math.hypot(q.p[2][0], q.p[2][2]), R = Math.max(...de.map(rad)), Rm = Math.max(...l.geo.q.map(rad)), Y = Math.max(...de.map(q => q.p[2][1])) - Math.min(...l.geo.q.filter(q => q.v === 1).map(q => q.p[0][1])); // lo plano (comienzo y cierre) se mira desde arriba; las paredes, casi de frente
+    const abre = v < 3 ? 1.25 : 1.35 - 2.6 * Y / (R || 1), cierra = Y > R ? 0.22 + 1.1 * (1 - R / (Rm || 1)) : 0; dentro = !l.filasPlanas && abre > 0.45 && abre > cierra;
+    visor.vista(-y, l.filasPlanas ? 0.1 : Math.max(0.22, Math.min(1.25, Math.max(abre, cierra)))); }
+  visor.mostrar([Object.assign({}, l, {geo: Object.assign({}, l.geo, {extras: [], q: l.geo.q.filter(q => q.v <= v).map(q => q.v < v || q.i < fin ? q : Object.assign({}, q, {p: [q.p[0], q.p[0], q.p[0], q.p[0]]}))})})]); // la cámara se acerca a lo que va tejido: la V1 no queda como un punto lejano
+  const q = visor.caras().findIndex(c => c && !c.tipo && c.key === l.key && c.v === v && c.i === sig); visor.marcar(q < 0 ? null : {key: l.key, v, i: sig, q, dentro}); // dentro: al comienzo se ve por el lado de adentro
+}
 function verPeli() {
   if (peliT) { pararPeli(); return; }
   if (visor.pincel) $('pincel').click();
@@ -1366,7 +1383,7 @@ function guardaMovidas(antes, piezas) { // al tejer otra vez el muñeco en «Ves
   E.ajustes = aj; b.altoM = b.alto;
 }
 function ver3d() {
-  pararPeli(); peli = null; quitaPunto();
+  pararPeli(); peli = null; if (guiaL) { guiaL = null; visor.marcar(null); visor.vista(-0.45, 0.12); } quitaPunto();
   const lista = listaVer(), total = lista.reduce((s, l) => s + l.vueltas, 0);
   $('pelicula').hidden = total < 2; $('pe-barra').max = Math.max(1, total); $('pe-barra').value = total; dicePeli(lista, total);
   if (!lista.length) lista.push({key: 'nada', papel: 'cuerpo', geo: {q: RELLENO, extras: [], alto: 1.4, radio: 1.8, anillos: [{r: 0, y: 0}, {r: 1.8, y: 1.4}]}});
@@ -2251,7 +2268,7 @@ if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed'
 cerrarEscribir(); // si se cerró la página mirando «Escribir», la pieza vuelve a su forma
 if (!E.disenoId && habia) { E.disenoId = 'd-antes'; E.titulo = 'Mis piezas de antes'; if (!BIB['d-antes']) { const v = E.actualizado || 1; anotar(); BIB['d-antes'].actualizado = v; guardaBib(); } }
 document.body.classList.add('casa'); pintar(); casa(); verBases(); olvidarPasos();
-if (window.LRJuego) juego = LRJuego.iniciar({$, esc, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, TX, sinTextura, nomHilo, sePuedeTextura, ponTextura, visor, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
+if (window.LRJuego) juego = LRJuego.iniciar({$, esc, M, hastaPunto, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, TX, sinTextura, nomHilo, sePuedeTextura, ponTextura, visor, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
   mios: () => vivos().filter(([k]) => !deEstudio(k)), nEstudio: () => vivos().filter(([k]) => deEstudio(k)).length, estudio: x => { if (x !== undefined) { verEstudio = x; $('h-buscar').value = ''; abierta = null; casa(); } return verEstudio; }, miniDe, nombreDe, hace, miniPronto: () => { clearTimeout(tMini); tMini = setTimeout(miniatura, 900); }, nFiguras: Object.keys(LB.FIGURAS).length, nPrendas: Object.keys(LB.PRENDAS).length, nPuntos: PT.lista ? PT.lista.length : 102});
 if (juego) juego.casa();
 }
