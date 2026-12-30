@@ -208,13 +208,18 @@
     var jO = rp && !dO && /^(largas|cortas)$/.test(tipoO) ? Math.round(4 * Hm / 60) : 0; // conejo: juntas, casi arriba
     armado.push((jO ? 'Orejas arriba de la cabeza, juntas y derechas (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - jO) + ' y ' + (Hm / 2 - jO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + jO) + ' y ' + (Hm / 2 + jO + 1) + ')' : dO ? 'Orejas caídas a los lados de la cabeza (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - dO) + ' y ' + (Hm / 2 - dO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + dO) + ' y ' + (Hm / 2 + dO + 1) + ')' : 'Orejas a los lados de la cabeza') + ', entre V' + o1 + ' y V' + o2 + (o.cara ? ', sobre el color de la cara.' : '.'));
     armado.push('Cabeza al cuerpo: el mentón sobre el pecho y la nuca sobre la espalda (columna del marcador).');
-    armado.push('Patas delanteras arriba, a los lados del pecho, entre V' + Math.round(V * 0.81) + ' y V' + Math.round(V * 0.92) + ' del cuerpo, con unos ' + par(10 * sW) + ' pb de separación; bajan derechas hasta el piso con la patita hacia adelante.');
+    // la pata se cose a la altura que alcanza: de 0,9 de su largo (un poco inclinada) a su largo completo (30-dic-2026: antes salía de la altura del cuerpo y en el aire en casi todos los tamaños)
+    var subeC = subida(cue, m), largoP = subida(pat, m).pop(), llega = function (cm) { for (var i = 0; i < V - 1; i++) if (subeC[i] >= cm) return i + 1; return V - 1; }, pb2 = llega(largoP), pa2 = Math.min(llega(largoP * 0.9), pb2 - 1);
+    armado.push('Patas delanteras a los lados del pecho, entre V' + pa2 + ' y V' + pb2 + ' del cuerpo, con unos ' + par(10 * sW) + ' pb de separación; bajan derechas hasta el piso con la patita hacia adelante.');
     var dT = Math.round(13 * Bm / 60);
     armado.push('Patas traseras a los lados del cuerpo, abajo, con el pie en diagonal hacia adelante y hacia afuera y las disminuciones hacia arriba. Cose el borde abierto, como un círculo, entre V' + Math.max(2, Math.round(V * 0.18)) + ' y V' + Math.round(V * 0.37) + ' del cuerpo: en una vuelta de ' + Bm + ' puntos, una centrada entre los puntos ' + (Bm / 2 - dT) + ' y ' + (Bm / 2 - dT + 1) + ' y la otra entre los puntos ' + (Bm / 2 + dT) + ' y ' + (Bm / 2 + dT + 1) + '. Préndelas con alfileres y prueba que se siente derecho antes de coser.');
     armado.push('Cola en el centro de la espalda (columna del marcador), entre V' + Math.round(V * 0.21) + ' y V' + Math.round(V * 0.26) + '.');
     return { piezas: piezas, armado: armado, ojoMm: ojoMm };
   }
 
+
+  // a qué altura (cm) queda cada vuelta de una pieza parada en la mesa: lo que no se va en ensanchar o recoger, sube
+  function subida(ns, m) { var w = 4 / m.pb4, h = 4 / m.v4, y = 0, r = 0; return ns.map(function (n) { var R = n * w / (2 * Math.PI), d = Math.abs(R - r); r = R; y += Math.sqrt(Math.max(h * h * 0.015, h * h - d * d)); return y; }); }
 
   /* «Persona de pie de Lana Rosa». Proporciones de los muñecos de la página
      (img/inicio/tejer-persona.webp y tejer-pareja.webp): cabeza ~36 % del alto, torso ~27 %,
