@@ -24,7 +24,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
     av.textContent = '';
     (Array.isArray(t) ? t : [t || '']).forEach(function (x, i) { if (!x) return; var d = document.createElement('span'); d.className = 'ds-linea'; d.textContent = x; d.style.display = 'block'; if (i) d.style.marginTop = '4px'; av.appendChild(d); });
   }
-  function abrirConfig() { if (window.lrAgendaConfig) window.lrAgendaConfig.abrir(); }
+  function abrirConfig() { if (window.lrAgendaConfig) window.lrAgendaConfig.abrir(false, caja); }
   function fechaHora(iso) { var f = new Date(iso).toLocaleString((window.lrI18n && window.lrI18n.lang === 'en') ? 'en-US' : (window.lrI18n && window.lrI18n.lang === 'pt') ? 'pt-BR' : 'es-CO', { dateStyle: 'medium', timeStyle: 'short' }); return f + (/\.$/.test(f) ? '' : '.'); }
   function leerLocal() { try { return JSON.parse(lsGet(CLAVE)) || {}; } catch (e) { return {}; } }
   function leerBase() { try { var b = lsGet(K_BASE); return b ? JSON.parse(b) : null; } catch (e) { return null; } }
@@ -370,8 +370,8 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 
   var q = new URLSearchParams(location.search).get('drive');
   var mensajes = { cancelado: 'No se conectó: cancelaste el permiso de Google.', sin_permiso: 'Google no entregó el permiso de Drive. Inténtalo otra vez y deja marcado el acceso a Drive.', error: 'Algo salió mal al conectar con Google. Inténtalo otra vez.', no_configurado: 'La sincronización con Drive todavía no está activa.' };
-  if (q === 'conectado') { estado = await llamar('estado'); pintar(); abrirConfig(); caja.scrollIntoView({ block: 'center' }); history.replaceState(null, '', location.pathname + location.hash); await ciclo({ manual: true, forzarAplicar: true }); }
-  else if (mensajes[q]) { aviso(mensajes[q]); abrirConfig(); caja.scrollIntoView({ block: 'center' }); history.replaceState(null, '', location.pathname + location.hash); }
+  if (q === 'conectado') { estado = await llamar('estado'); pintar(); abrirConfig(); history.replaceState(null, '', location.pathname + location.hash); await ciclo({ manual: true, forzarAplicar: true }); }
+  else if (mensajes[q]) { aviso(mensajes[q]); abrirConfig(); history.replaceState(null, '', location.pathname + location.hash); }
   else if (estado.conectado) setTimeout(function () { ciclo({}); }, 1200);
   async function contarVersiones() {   // cuántas «versiones anteriores» hay en el Drive de la persona (lo lee el resumen de Conexiones e integraciones, etapa 3); null si no se puede ver
     if (!estado || !estado.conectado || !sb) return null;

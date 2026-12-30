@@ -437,3 +437,17 @@ html body .buscar-agenda:focus-within { border-color: var(--rosa-boton); box-sha
 #agenda .bj-vieja { margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #fff; border: 1.5px solid var(--rosa-suave); }
 #agenda .bj-vieja summary { cursor: pointer; font-weight: 800; min-height: 40px; display: flex; align-items: center; }
 #agenda .bj-vieja-t { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Configuración en partes que se abren al tocarlas (30-dic-2026, pedido de Jennifer; js/agenda/config.js) */
+.agenda-config .cfg-parte { padding: 0; gap: 0; border-color: #F28FC0; scroll-margin-top: 78px; } .agenda-config .cfg-parte .cfg-titulo { padding: 0; border: 0; font-size: 1.05rem; }
+.cfg-abrir { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 16px; border: 0; border-radius: 16px; background: none; color: #3B3B40; text-align: left; font: inherit; cursor: pointer; }
+.cfg-abrir:focus-visible { outline: 3px solid #C81B6D; outline-offset: -3px; } .cfg-ic { flex: none; font-size: 1.6rem; line-height: 1; } .agenda-config .cfg-ic .ic-l { width: 34px; height: 34px; margin: 0; }
+.cfg-tx { flex: 1; min-width: 0; } .cfg-nom { display: block; } .cfg-que { display: block; margin-top: 2px; font: 400 .92rem/1.35 'Hanken Grotesk', sans-serif; color: #5B5B63; }
+.cfg-abrir::after { content: ''; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border-right: 2.5px solid #C81B6D; border-bottom: 2.5px solid #C81B6D; transform: rotate(45deg); } .cfg-parte.ver .cfg-abrir::after { margin-top: 4px; transform: rotate(-135deg); }
+.cfg-cuerpo { display: grid; gap: 12px; padding: 2px 16px 18px; } .agenda-config:not(.cfg-todo) .cfg-parte:not(.ver) .cfg-cuerpo { display: none; } .agenda-config:not(.cfg-todo) .calendario-sync:not(.cx-ver) { display: none; }
+.agenda-config .calendario-sync { scroll-margin-top: 78px; }
+.cfg-cuerpo .copia-agenda { display: grid; gap: 8px; justify-content: stretch; } .cfg-cuerpo > .boton-primario, .cfg-cuerpo > .boton-secundario, .cfg-cuerpo .copia-agenda .boton-primario, .cfg-cuerpo .copia-agenda .boton-secundario { width: 100%; max-width: 420px; min-height: 50px; margin: 0; justify-self: start; justify-content: center; }
+.cfg-nota { margin: -2px 0 8px; font-size: .92rem; line-height: 1.4; color: #5B5B63; } .copia-agenda [hidden], .copia-agenda [hidden] + .cfg-nota, .copia-agenda .nube-estado:empty { display: none; } .cfg-cuerpo .nube-estado { text-align: left; }
+.cfg-sub { margin: 8px 0 0; font-family: 'Hanken Grotesk', sans-serif; font-weight: 700; font-size: 1rem; color: #3B3B40; }
+.cfg-cuerpo .cfg-peligro { color: #B3261E; border-color: #B3261E; } .copia-agenda #nube-borrar { justify-self: start; min-height: 44px; margin-top: 14px; font-size: .95rem; } .cfg-cuerpo .aviso-borrar { margin: 0; max-width: none; text-align: left; font-size: .95rem; } .cfg-cuerpo .intro { margin: 0; font-size: .95rem; text-align: left; }
+.agenda-config .cs-ic { width: 24px; height: 24px; vertical-align: -6px; margin-right: 4px; } .copia-agenda .boton-primario .ic-img { filter: brightness(0) invert(1); }

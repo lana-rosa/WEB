@@ -11,8 +11,21 @@
   var btn = document.getElementById('agenda-config-btn'), panel = document.getElementById('agenda-config');
   if (!btn || !panel) return;
   function poner(abierto, junto) { panel.hidden = !abierto; btn.setAttribute('aria-expanded', abierto ? 'true' : 'false'); document.body.classList.toggle('config-sola', !!abierto && !junto); if (abierto && !junto) window.scrollTo(0, 0); }   // por defecto es una hoja aparte (se esconde la agenda); `junto` la deja a la vista, solo para las pruebas
-  btn.addEventListener('click', function () { poner(panel.hidden); });   // la barra de arriba es fija: al tocar el engranaje con la página más abajo, el panel se lleva a la vista
-  window.lrAgendaConfig = { abrir: function (junto) { poner(true, junto === true); }, cerrar: function () { poner(false); } };
+  btn.addEventListener('click', function () { panel.classList.remove('cfg-todo'); verParte(''); poner(panel.hidden); });   // la barra de arriba es fija: al tocar el engranaje con la página más abajo, el panel se lleva a la vista
+  /* Partes (30-dic-2026, pedido de Jennifer): Configuración es una lista corta y cada parte se abre al tocarla, una a la vez. `abrir(false, destino)` abre la parte donde está `destino`
+     (un elemento o el nombre de la parte: copias, google, colores, imprimir, ayuda, borrar) y la lleva a la vista. Con `junto` (pruebas) salen todas abiertas. */
+  var partes = panel.querySelectorAll('.cfg-parte');
+  function verParte(cual) { partes.forEach(function (p) { var si = p.dataset.parte === cual; p.classList.toggle('ver', si); p.querySelector('.cfg-abrir').setAttribute('aria-expanded', si ? 'true' : 'false'); }); }
+  function irA(destino) {
+    var d = typeof destino === 'string' ? panel.querySelector('[data-parte="' + destino + '"]') : destino, p = d && d.closest('.cfg-parte'); if (!p) return;
+    verParte(p.dataset.parte); if (d.classList.contains('calendario-sync')) { panel.querySelectorAll('.calendario-sync').forEach(function (c) { c.classList.toggle('cx-ver', c === d); }); }
+    d.scrollIntoView({ block: 'start' });
+  }
+  panel.addEventListener('click', function (e) {
+    var b = e.target.closest('.cfg-abrir'); if (!b) return; var p = b.closest('.cfg-parte'); verParte(p.classList.contains('ver') ? '' : p.dataset.parte);
+    var y = b.getBoundingClientRect().top; if (y < 70 || y > window.innerHeight - 140) p.scrollIntoView({ block: 'start' });
+  });
+  window.lrAgendaConfig = { abrir: function (junto, destino) { var ya = !panel.hidden && !destino; panel.classList.toggle('cfg-todo', junto === true); if (!ya) verParte(''); poner(true, junto === true); if (destino) irA(destino); }, cerrar: function () { poner(false); } };
   /* Cerrar: botón de arriba, botón de abajo y Esc */
   var pie = document.createElement('p'); pie.className = 'agenda-config-pie'; pie.innerHTML = '<button type="button" class="boton-secundario" data-cerrar-config>← Volver a mi agenda</button>'; panel.appendChild(pie);
   panel.addEventListener('click', function (e) { if (e.target.closest('[data-cerrar-config]')) { poner(false); window.scrollTo(0, 0); btn.focus({ preventScroll: true }); } });

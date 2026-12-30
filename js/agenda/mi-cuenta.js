@@ -61,7 +61,7 @@
     idi.appendChild(sel); menu.appendChild(idi);
     var lap = item('Lápiz: escribir a mano sobre la hoja', '✏️', function () { clic('#tinta-modo'); }); lap.id = 'mc-lapiz'; lap.hidden = true; menu.appendChild(lap);   /* solo tabletas (pointer: coarse y 768 px o más) */
     menu.appendChild(item('Mi membresía', '💎', function () { clic('[data-abrir-membresia]'); }, 'mc-chip-mem'));
-    menu.appendChild(item('Copias y Google', '☁️', function () { if (window.lrAgendaConfig) window.lrAgendaConfig.abrir(); setTimeout(function () { var c = document.querySelector('#agenda-config .copia-agenda'); if (c) c.scrollIntoView({ block: 'start' }); }, 80); }));
+    menu.appendChild(item('Copias y Google', '☁️', function () { if (window.lrAgendaConfig) window.lrAgendaConfig.abrir(false, 'copias'); }));
     var ins = item('Instalar la agenda', '📲', function () { clic('#ia-instalar'); }); ins.id = 'mc-instalar'; ins.hidden = true; menu.appendChild(ins);
     menu.appendChild(item('Ayuda con Rosina', '❓', function () { clic('.rc-boton'); }));
     var sal = el('a', 'mc-item mc-salir'); sal.href = '/cuenta.html'; sal.setAttribute('role', 'menuitem'); sal.appendChild(el('span', 'mc-ic', '↩')); sal.appendChild(el('span', 'mc-t', 'Mis compras y cerrar sesión')); menu.appendChild(sal);
