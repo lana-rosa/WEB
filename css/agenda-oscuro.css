@@ -1240,6 +1240,9 @@ html[data-modo="oscuro"] #agenda .fc-nota { color: #CFCBD1; }
 html[data-modo="oscuro"] #agenda .fc-mal { color: #ECA8A4; }
 }
 html[data-modo="oscuro"] #agenda .fin-cotiz { color: #CFCBD1; }
+@media screen {
+html[data-modo="oscuro"] #agenda .ff-ojo { color: #DEDBE0; }
+}
 /* ---- de <style> de agenda-rosina.html ---- */
 html[data-modo="oscuro"] { --rosa-suave: #3A1B2A; --lila-suave: #151735; --lila-claro: #17193A; --blanco-hueso: #16131A; --tinta: #DEDBE0; --tinta-suave: #CAC5CD; --blanco: #211D27; }
 html[data-modo="oscuro"] body { background: var(--blanco-hueso); color: #DEDBE0; }

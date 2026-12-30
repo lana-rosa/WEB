@@ -340,3 +340,14 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
 #agenda #rs-mes .rs-parte .bj-ic { display: flex; } #agenda #rs-mes .rs-parte .bj-ic img { width: 34px; height: 34px; }
 @media (max-width: 370px) { #agenda #fin-resumen .rs-tabs button { white-space: normal; line-height: 1.15; font-size: .9rem; } }
 #agenda .fin-cotiz { margin: 8px 0 0; font-size: .92rem; color: #5B5B63; }
+
+/* Gastos fijos, tarjetas y deudas más corta (30-dic-2026): la lista a la vista y el formulario al tocar «Agregar…» */
+#agenda .ff-resumen[hidden], #agenda .ff-abrir[hidden] { display: none; }
+@media screen {
+  #agenda #fin-fijos .fin-vacio { margin: 0; padding: 0; text-align: left; } #agenda #fin-fijos .ff-lista, #agenda #fin-fijos .ff-deudas { margin: 0 0 12px; } #agenda #fin-fijos .sub-hoja { margin-top: 22px; }
+  #agenda .ff-abrir { min-height: 48px; } #agenda #fin-fijos .ff-msg { margin: 8px 0 0; font-size: .95rem; } #agenda #fin-fijos .ff-msg:empty { display: none; } #agenda #fin-fijos .fin-panel { margin: 0; }
+  #agenda #fin-fijos .ff-acc .quitar { min-width: 44px; min-height: 44px; } #agenda #fin-fijos .ff-info small, #agenda #fin-fijos .ff-deuda small { font-size: .9rem; }
+  #agenda .ff-ojo { grid-column: 1 / -1; margin: 0; font-weight: 700; color: #45454A; } #agenda #ff-notas-btn { display: flex; margin-top: 24px; } #agenda .ff-notas:not(.ver) { display: none; }
+}
+@media screen and (max-width: 640px) { #agenda .ff-abrir { width: 100%; } }
+@media screen and (min-width: 821px) { #agenda #ff-notas-btn { width: fit-content; } }

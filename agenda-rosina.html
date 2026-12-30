@@ -67,7 +67,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
 <link rel="stylesheet" href="/css/agenda-menu.css?v=3">
 <link rel="stylesheet" href="/css/agenda-micuenta.css?v=7">
-<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=43">
+<link rel="stylesheet" href="/css/agenda-tarjetas.css?v=44">
 <style>
 :root {
   --rosa-principal: #E74E96; --rosa-medio: #F28FC0; --rosa-suave: #FBE4EF;
@@ -910,7 +910,7 @@ main > :first-child { padding-top: 40px !important; }
 }
 </style>
 <script>try{var m=localStorage.getItem("lrAgendaModo");if(m==="oscuro"||(m!=="claro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-modo","oscuro")}catch(e){}</script>
-<link rel="stylesheet" href="/css/agenda-oscuro.css?v=61">
+<link rel="stylesheet" href="/css/agenda-oscuro.css?v=62">
 <!-- ICONOS:INICIO (generado) -->
 <link rel="icon" type="image/png" href="/img/favicon-agenda-256.png?v=8">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon-agenda.png?v=8">
@@ -1678,42 +1678,55 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="amb-sw no-imprimir" role="group" aria-label="De quién son"><button type="button" data-amb="n" aria-pressed="true">Mi negocio</button><button type="button" data-amb="p" aria-pressed="false">Personal</button></div>
         <div class="ff-resumen" id="ff-resumen"></div>
         <h4 class="sub-hoja" id="ff-h4a">Pagos del negocio que se repiten cada mes</h4>
-        <form class="fin-form no-imprimir" id="ff-form" autocomplete="off">
+        <ul class="ff-lista" id="ff-lista"></ul>
+        <button type="button" class="boton-secundario ff-abrir no-imprimir" id="ff-abrir" aria-expanded="false" aria-controls="ff-panel">Agregar pago fijo</button>
+        <div class="fin-panel no-imprimir" id="ff-panel" hidden>
+        <form class="fin-form" id="ff-form" autocomplete="off">
           <div class="linea"><label for="ff-n" id="ff-l-n">¿Qué paga tu negocio?</label><input id="ff-n" maxlength="60" placeholder="Arriendo del local, internet, programas…"></div>
           <div class="linea"><label for="ff-v">Valor ($)</label><input id="ff-v" inputmode="numeric" placeholder="0"></div>
           <div class="linea"><label for="ff-dia">Día del mes</label><input id="ff-dia" type="number" min="1" max="31" placeholder="1 a 31"></div>
           <div class="linea"><label for="ff-tipo">Tipo</label><select id="ff-tipo"><option value="g">Gasto fijo</option><option value="s">Suscripción</option><option value="a">Ahorro mensual</option></select></div>
           <div class="linea"><label for="ff-c">Categoría</label><select id="ff-c"></select></div>
           <div class="linea"><label for="ff-m">Medio de pago</label><select id="ff-m"></select></div>
-          <div class="linea fin-form-btn"><button type="button" class="enlace-copia" id="ff-cancelar" hidden>Cancelar</button><button type="submit" class="boton-secundario" id="ff-guardar">Agregar pago fijo</button></div>
+          <div class="fin-form-btn"><button type="submit" class="boton-primario pd-listo" id="ff-guardar">Listo</button><button type="button" class="enlace-copia" id="ff-cancelar">Cancelar</button></div>
         </form>
+        </div>
         <small class="ff-msg no-imprimir" id="ff-msg" role="status"></small>
-        <ul class="ff-lista" id="ff-lista"></ul>
         <h4 class="sub-hoja" id="ff-h4b">Deudas y créditos del negocio</h4>
-        <form class="fin-form no-imprimir" id="fd-form" autocomplete="off">
+        <div class="ff-deudas" id="fd-lista"></div>
+        <button type="button" class="boton-secundario ff-abrir no-imprimir" id="fd-abrir" aria-expanded="false" aria-controls="fd-panel">Agregar deuda</button>
+        <div class="fin-panel no-imprimir" id="fd-panel" hidden>
+        <form class="fin-form" id="fd-form" autocomplete="off">
           <div class="linea"><label for="fd-n" id="fd-l-n">¿Qué debe tu negocio?</label><input id="fd-n" maxlength="60" placeholder="Préstamo, proveedor, equipo…"></div>
           <div class="linea"><label for="fd-cuota">Valor de la cuota ($)</label><input id="fd-cuota" inputmode="numeric" placeholder="0"></div>
           <div class="linea"><label for="fd-cuotas">Cuotas en total</label><input id="fd-cuotas" type="number" min="1" max="360" placeholder="12"></div>
           <div class="linea"><label for="fd-pagadas">Cuotas ya pagadas</label><input id="fd-pagadas" type="number" min="0" max="360" placeholder="0"></div>
           <div class="linea"><label for="fd-dia">Día de pago</label><input id="fd-dia" type="number" min="1" max="31" placeholder="1 a 31"></div>
-          <div class="linea fin-form-btn"><button type="button" class="enlace-copia" id="fd-cancelar" hidden>Cancelar</button><button type="submit" class="boton-secundario" id="fd-guardar">Agregar deuda</button></div>
+          <div class="fin-form-btn"><button type="submit" class="boton-primario pd-listo" id="fd-guardar">Listo</button><button type="button" class="enlace-copia" id="fd-cancelar">Cancelar</button></div>
         </form>
+        </div>
         <small class="ff-msg no-imprimir" id="fd-msg" role="status"></small>
-        <div class="ff-deudas" id="fd-lista"></div>
         <h4 class="sub-hoja" id="ff-h4c">Tarjetas del negocio</h4>
         <div class="ff-resumen" id="ft-resumen"></div>
-        <form class="fin-form no-imprimir" id="ft-form" autocomplete="off">
+        <div class="ff-deudas" id="ft-lista"></div>
+        <button type="button" class="boton-secundario ff-abrir no-imprimir" id="ft-abrir" aria-expanded="false" aria-controls="ft-panel">Agregar tarjeta</button>
+        <div class="fin-panel no-imprimir" id="ft-panel" hidden>
+        <form class="fin-form" id="ft-form" autocomplete="off">
           <div class="linea"><label for="ft-n">Nombre de la tarjeta</label><input id="ft-n" maxlength="40" placeholder="Visa del banco, Éxito…"></div>
           <div class="linea"><label for="ft-cupo">Cupo ($)</label><input id="ft-cupo" inputmode="numeric" placeholder="0"></div>
           <div class="linea"><label for="ft-saldo">Lo que debes hoy ($)</label><input id="ft-saldo" inputmode="numeric" placeholder="0"></div>
           <div class="linea"><label for="ft-corte">Día de corte</label><input id="ft-corte" type="number" min="1" max="31" placeholder="1 a 31"></div>
           <div class="linea"><label for="ft-pago">Día límite de pago</label><input id="ft-pago" type="number" min="1" max="31" placeholder="1 a 31"></div>
-          <div class="linea fin-form-btn"><button type="button" class="enlace-copia" id="ft-cancelar" hidden>Cancelar</button><button type="submit" class="boton-secundario" id="ft-guardar">Agregar tarjeta</button></div>
+          <p class="ff-ojo">Nunca escribas el número de tu tarjeta.</p>
+          <div class="fin-form-btn"><button type="submit" class="boton-primario pd-listo" id="ft-guardar">Listo</button><button type="button" class="enlace-copia" id="ft-cancelar">Cancelar</button></div>
         </form>
+        </div>
         <small class="ff-msg no-imprimir" id="ft-msg" role="status"></small>
-        <div class="ff-deudas" id="ft-lista"></div>
+        <button type="button" class="vs-mas no-imprimir" id="ff-notas-btn" aria-expanded="false" aria-controls="ff-notas">¿Cómo se anotan estos pagos?</button>
+        <div class="ff-notas" id="ff-notas">
         <p class="tip-agenda" id="ft-tip">💡 <strong>Rosina dice:</strong> para que la tarjeta cuente tus compras, elige «Tarjeta: …» como medio de pago cuando anotes un gasto. Lo que pagas a la tarjeta se registra aquí y no se cuenta como otro gasto, porque la compra ya se contó cuando la hiciste. Nunca escribas el número de tu tarjeta.</p>
         <p class="tip-agenda">💡 <strong>Rosina dice:</strong> un pago fijo se anota solo en <em>Ventas y gastos</em> cada mes, desde el día que elijas. Si borras uno de esos movimientos, ese mes no se vuelve a anotar. Las cuotas de una deuda las anotas tú con el botón «Pagué la cuota», así no se anota algo que no pagaste.</p>
+        </div>
       </article>
       <article class="hoja-retirada" id="fin-tcredito" hidden aria-hidden="true"></article>
       <article class="hoja-retirada" id="fin-analisis" hidden aria-hidden="true"></article>
@@ -3702,6 +3715,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         tarjetaFF('Ahorro programado', plata(ta), ta ? (base ? Math.round(ta / base * 100) + ' % de tus ingresos' : 'cada mes') : 'Nada programado', 'aho') +
         tarjetaFF('Peso de los fijos', base ? Math.round(tf / base * 100) + ' %' : '—', base ? 'de tu ingreso promedio (3 meses)' : 'Anota ingresos para verlo', 'sal') +
         tarjetaFF('Te falta pagar', plata(saldo), cuotasMes ? 'Cuotas al mes: ' + plata(cuotasMes) : 'Sin deudas', 'ing');
+      el('ff-resumen').hidden = !f.fijos.length && !f.deudas.length;   // sin nada anotado, cuatro ceros no ayudan
       var ul = el('ff-lista'); ul.innerHTML = '';
       if (!f.fijos.length) ul.innerHTML = '<li class="fin-vacio">Aún no tienes pagos fijos. Agrega el arriendo, los servicios o una suscripción y se anotarán solos.</li>';
       f.fijos.forEach(function(x) {
@@ -3731,9 +3745,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         ac.appendChild(botonFF('✏️', 'editar', d.id, 'Editar')); ac.appendChild(botonFF('🗑️', 'borrar', d.id, 'Borrar')); card.appendChild(ac); dl.appendChild(card);
       });
     }
+    /* 30-dic-2026 (Jennifer: hoja más corta): cada formulario se abre con su botón «Agregar…» o al editar, y se cierra al guardar o cancelar */
+    function panelFF(k, abre) {
+      var pn = el(k + '-panel'), b = el(k + '-abrir'), tenia = pn.contains(document.activeElement); pn.hidden = !abre; b.hidden = abre; b.setAttribute('aria-expanded', String(abre));
+      if (abre) el(k + '-n').focus({ preventScroll: true }); else if (tenia) b.focus({ preventScroll: true });
+    }
+    ['ff', 'fd', 'ft'].forEach(function(k) { el(k + '-abrir').addEventListener('click', function() { el(k + '-msg').textContent = ''; panelFF(k, true); el(k + '-panel').scrollIntoView({ block: 'nearest' }); }); });
+    el('ff-notas-btn').addEventListener('click', function() { var si = el('ff-notas').classList.toggle('ver'); this.setAttribute('aria-expanded', String(si)); });
     function opcionesFijo(sel) { var t = el('ff-tipo').value; el('ff-c').innerHTML = (t === 'a' ? CAT_A : (ambito === 'p' ? CAT_PG : CAT_G)).map(function(c) { return '<option>' + c + '</option>'; }).join(''); if (sel) el('ff-c').value = sel; }
-    function cancelarFijo() { editFijo = null; el('ff-n').value = ''; el('ff-v').value = ''; el('ff-dia').value = ''; el('ff-tipo').value = 'g'; opcionesFijo(); el('ff-guardar').textContent = 'Agregar pago fijo'; el('ff-cancelar').hidden = true; }
-    function cancelarDeuda() { editDeuda = null; ['fd-n', 'fd-cuota', 'fd-cuotas', 'fd-pagadas', 'fd-dia'].forEach(function(i) { el(i).value = ''; }); el('fd-guardar').textContent = 'Agregar deuda'; el('fd-cancelar').hidden = true; }
+    function cancelarFijo() { editFijo = null; el('ff-n').value = ''; el('ff-v').value = ''; el('ff-dia').value = ''; el('ff-tipo').value = 'g'; opcionesFijo(); el('ff-guardar').textContent = 'Listo'; panelFF('ff', false); }
+    function cancelarDeuda() { editDeuda = null; ['fd-n', 'fd-cuota', 'fd-cuotas', 'fd-pagadas', 'fd-dia'].forEach(function(i) { el(i).value = ''; }); el('fd-guardar').textContent = 'Listo'; panelFF('fd', false); }
     el('ff-tipo').addEventListener('change', function() { opcionesFijo(); });
     opcionesFijo();
     el('ff-form').addEventListener('submit', function(e) {
@@ -3751,7 +3772,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var b = e.target.closest('[data-acc]'); if (!b) return; var f = fin(), x = f.fijos.filter(function(q) { return q.id === b.dataset.id; })[0]; if (!x) return;
       if (b.dataset.acc === 'pausar') { x.activo = !x.activo; if (x.activo) x.desde = clave(hoy.getFullYear(), hoy.getMonth() + 1); guardarFin(); pintar(); }
       else if (b.dataset.acc === 'borrar') { if (!confirm('¿Borrar este pago fijo? Lo que ya se anotó en Ventas y gastos se queda.')) return; f.fijos = f.fijos.filter(function(q) { return q !== x; }); guardarFin(); if (editFijo === x.id) cancelarFijo(); pintar(); }
-      else if (b.dataset.acc === 'editar') { editFijo = x.id; el('ff-n').value = x.n; el('ff-v').value = plata(num(x.v)).replace('$ ', ''); el('ff-dia').value = x.dia; el('ff-tipo').value = x.t === 'a' ? 'a' : (x.s ? 's' : 'g'); opcionesFijo(x.c); el('ff-m').value = x.m || ''; el('ff-guardar').textContent = 'Guardar cambios'; el('ff-cancelar').hidden = false; el('ff-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      else if (b.dataset.acc === 'editar') { editFijo = x.id; el('ff-n').value = x.n; el('ff-v').value = plata(num(x.v)).replace('$ ', ''); el('ff-dia').value = x.dia; el('ff-tipo').value = x.t === 'a' ? 'a' : (x.s ? 's' : 'g'); opcionesFijo(x.c); el('ff-m').value = x.m || ''; el('ff-guardar').textContent = 'Guardar cambios'; el('ff-msg').textContent = ''; panelFF('ff', true); el('ff-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     });
     el('fd-form').addEventListener('submit', function(e) {
       e.preventDefault(); var n = el('fd-n').value.trim(), cuota = num(el('fd-cuota').value), cuotas = Math.round(num(el('fd-cuotas').value)), pag = Math.round(num(el('fd-pagadas').value)), dia = Math.round(num(el('fd-dia').value)), msg = el('fd-msg');
@@ -3770,7 +3791,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         d.pagadas = num(d.pagadas) + 1; f.movs.push({ id: uid(), f: ahora.getFullYear() + '-' + dosd(ahora.getMonth() + 1) + '-' + dosd(ahora.getDate()), t: 'g', c: 'Deudas', d: d.n + ' (cuota ' + d.pagadas + ' de ' + d.cuotas + ')', v: num(d.cuota), m: '', deuda: d.id, neg: ambito !== 'p' });
         guardarFin(); el('fd-msg').textContent = '¡Cuota anotada en Ventas y gastos!'; pintar();
       } else if (b.dataset.acc === 'borrar') { if (!confirm('¿Borrar esta deuda? Los pagos que ya anotaste se quedan.')) return; f.deudas = f.deudas.filter(function(q) { return q !== d; }); guardarFin(); if (editDeuda === d.id) cancelarDeuda(); pintar(); }
-      else if (b.dataset.acc === 'editar') { editDeuda = d.id; el('fd-n').value = d.n; el('fd-cuota').value = plata(num(d.cuota)).replace('$ ', ''); el('fd-cuotas').value = d.cuotas; el('fd-pagadas').value = d.pagadas; el('fd-dia').value = d.dia || ''; el('fd-guardar').textContent = 'Guardar cambios'; el('fd-cancelar').hidden = false; el('fd-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      else if (b.dataset.acc === 'editar') { editDeuda = d.id; el('fd-n').value = d.n; el('fd-cuota').value = plata(num(d.cuota)).replace('$ ', ''); el('fd-cuotas').value = d.cuotas; el('fd-pagadas').value = d.pagadas; el('fd-dia').value = d.dia || ''; el('fd-guardar').textContent = 'Guardar cambios'; el('fd-msg').textContent = ''; panelFF('fd', true); el('fd-form').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     });
     ['fin-fijos-panel', 'fin-deudas-panel'].forEach(function(id) { el(id).addEventListener('click', function(e) { var b = e.target.closest('[data-ir-hoja]'); if (b) mostrarHoja(b.dataset.irHoja, true); }); });
 
@@ -3798,6 +3819,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var f = fin(), cupoT = f.tarjetas.reduce(function(a, t) { return a + num(t.cupo); }, 0), saldoTot = f.tarjetas.reduce(function(a, t) { return a + saldoT(t); }, 0);
       el('ft-resumen').innerHTML = tarjetaFF('Cupo total', plata(cupoT), f.tarjetas.length + (f.tarjetas.length === 1 ? ' tarjeta' : ' tarjetas'), 'sal') + tarjetaFF('Debes en tarjetas', plata(saldoTot), cupoT ? Math.round(saldoTot / cupoT * 100) + ' % del cupo' : 'Sin tarjetas', 'gas') +
         tarjetaFF('Cupo disponible', plata(Math.max(0, cupoT - saldoTot)), 'lo que aún puedes usar', 'ing');
+      el('ft-resumen').hidden = f.tarjetas.length < 2;   // con una sola, la ficha ya dice lo mismo
       var cont = el('ft-lista'); cont.innerHTML = '';
       if (!f.tarjetas.length) cont.innerHTML = '<p class="fin-vacio">Aún no tienes tarjetas. Agrega una para llevar su cupo, su corte y su pago.</p>';
       f.tarjetas.forEach(function(t) {
@@ -3821,7 +3843,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         ac.appendChild(botonFF('✏️', 'editar', t.id, 'Editar')); ac.appendChild(botonFF('🗑️', 'borrar', t.id, 'Borrar')); card.appendChild(ac); cont.appendChild(card);
       });
     }
-    function cancelarTarjeta() { editTarjeta = null; ['ft-n', 'ft-cupo', 'ft-saldo', 'ft-corte', 'ft-pago'].forEach(function(i) { el(i).value = ''; }); el('ft-guardar').textContent = 'Agregar tarjeta'; el('ft-cancelar').hidden = true; }
+    function cancelarTarjeta() { editTarjeta = null; ['ft-n', 'ft-cupo', 'ft-saldo', 'ft-corte', 'ft-pago'].forEach(function(i) { el(i).value = ''; }); el('ft-guardar').textContent = 'Listo'; panelFF('ft', false); }
     el('ft-form').addEventListener('submit', function(e) {
       e.preventDefault(); var n = el('ft-n').value.trim(), cupo = num(el('ft-cupo').value), saldo = num(el('ft-saldo').value), corte = Math.round(num(el('ft-corte').value)), pago = Math.round(num(el('ft-pago').value)), msg = el('ft-msg');
       if (!n || !cupo) { msg.textContent = 'Escribe el nombre de la tarjeta y su cupo.'; return; }
@@ -3846,7 +3868,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         if (!confirm('¿Borrar esta tarjeta? Los gastos que ya anotaste se quedan.')) return; f.tarjetas = f.tarjetas.filter(function(q) { return q !== t; }); f.pagosT = f.pagosT.filter(function(q) { return q.t !== t.id; }); guardarFin(); if (editTarjeta === t.id) cancelarTarjeta(); pintar();
       } else if (b.dataset.acc === 'editar') {
         editTarjeta = t.id; el('ft-n').value = t.n; el('ft-cupo').value = plata(num(t.cupo)).replace('$ ', ''); el('ft-saldo').value = num(t.saldo0) ? plata(num(t.saldo0)).replace('$ ', '') : ''; el('ft-corte').value = t.corte || ''; el('ft-pago').value = t.pago || '';
-        el('ft-guardar').textContent = 'Guardar cambios'; el('ft-cancelar').hidden = false; el('ft-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el('ft-guardar').textContent = 'Guardar cambios'; el('ft-msg').textContent = ''; panelFF('ft', true); el('ft-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     });
 
@@ -4586,7 +4608,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=101" defer></script>
+<script src="/js/agenda/idioma.js?v=102" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=19" defer></script>
 <script src="/js/agenda/tour.js?v=9" defer></script>
