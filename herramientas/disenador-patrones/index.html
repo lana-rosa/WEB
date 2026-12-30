@@ -281,7 +281,8 @@ main.grid{gap:0;padding:0;max-width:none}
   <button type="button" class="op" id="nueva-escrita">Escribir vuelta por vuelta</button>
   <button type="button" class="op" id="nueva-pegada">Pegar un patrón</button>
   <button type="button" class="op" id="nueva-filas">Escribir en filas (plana)</button>
-  <button type="button" class="op" id="nueva">Con forma y medidas</button></div>
+  <button type="button" class="op" id="nueva">Con forma y medidas</button>
+  <button type="button" class="op" id="nueva-dibujo">Dibujarla con el dedo</button></div>
   <div class="grupo g-muneco"><h3>Muñecos completos</h3>
   <button type="button" class="op" id="a-plantilla">Animal sentado</button>
   <button type="button" class="op" id="a-persona">Persona de pie (la de antes)</button>
@@ -308,6 +309,7 @@ main.grid{gap:0;padding:0;max-width:none}
     <div class="ba-pide"><label for="ba-hilo">Hilo<select id="ba-hilo"></select></label>
       <fieldset><legend id="ba-que">Tamaño</legend><div class="chips" id="ba-tam"></div></fieldset>
       <fieldset id="ba-sola-f" hidden><legend>¿Cómo la quieres?</legend><div class="chips"><button type="button" class="chip" data-sola="" aria-pressed="true">Puesta en el muñeco</button><button type="button" class="chip" data-sola="1" aria-pressed="false">Solo la prenda</button></div></fieldset></div>
+    <button type="button" id="ba-dibujar" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20c4-1 3-6 7-7s4 3 7 1M14 4l4 4-7 7-4 .5.5-4z"/></svg>Dibujar mi propia figura con el dedo</button>
     <p class="nota" id="ba-nota"></p>
     <div class="tarjetas" id="ba-tarjetas"></div>
   </section>
@@ -570,6 +572,7 @@ main.grid{gap:0;padding:0;max-width:none}
       <div class="campos">
         <label class="full" for="nombre">Nombre<input id="nombre" type="text" maxlength="40"></label>
         <label class="full" for="forma" id="lab-forma">Forma<select id="forma"></select></label>
+        <button type="button" class="sec full" id="dibujar">Cambiar la forma con el dedo</button>
         <label for="ancho" id="lab-ancho">Ancho (cm)<input id="ancho" type="number" inputmode="decimal" min="1" max="60" step="0.5"></label>
         <label for="alto" id="lab-alto">Alto (cm)<input id="alto" type="number" inputmode="decimal" min="1" max="80" step="0.5"></label>
         <label class="full" for="ancho2" id="lab-ancho2" hidden><span id="txt-ancho2">Ancho de arriba (cm)</span><input id="ancho2" type="number" inputmode="decimal" min="0.5" max="60" step="0.5"></label>
@@ -700,6 +703,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="relleno.js"></script>
 <script src="costura.js"></script>
 <script src="simbolos.js"></script>
+<script src="silueta.js"></script>
 <script src="plantilla.js"></script>
 <script src="canva-texto.js"></script>
 <script src="traductor.js"></script>
@@ -783,7 +787,7 @@ function apuntar() {
 }
 function botonesPaso() { $('paso-atras').disabled = !pasos.length; $('paso-adelante').disabled = !rehechos.length; document.querySelectorAll('#jg [data-j=deshacer]').forEach(b => { b.disabled = !pasos.length; }); }
 const igualJ = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const NOMBRE_CAMBIO = {color: 'el color', ancho: 'las medidas', alto: 'las medidas', ancho2: 'las medidas', nombre: 'el nombre', forma: 'la forma', cantidad: 'la cantidad', papel: 'el lugar', franjas: 'las franjas', manchas: 'las manchas', cara: 'la cara', bordado: 'el bordado', bordadoColor: 'el bordado', cerrada: 'el cierre', mechones: 'el cabello'};
+const NOMBRE_CAMBIO = {color: 'el color', ancho: 'las medidas', alto: 'las medidas', ancho2: 'las medidas', nombre: 'el nombre', forma: 'la forma', cantidad: 'la cantidad', papel: 'el lugar', franjas: 'las franjas', manchas: 'las manchas', cara: 'la cara', bordado: 'el bordado', bordadoColor: 'el bordado', cerrada: 'el cierre', trazo: 'el dibujo', arriba: 'por dónde se empieza', plana: 'la forma', mechones: 'el cabello'};
 function queCambio(a, b) { // {dice, key}: en palabras, lo que es distinto entre dos momentos, y en qué pieza
   const pa = a.piezas || [], pb = b.piezas || [], de = (l, k) => l.find(p => p.id === k), nom = k => { const p = de(pb, k) || de(pa, k) || items().find(x => x.key === k); return p && p.nombre ? ' de ' + p.nombre : ''; };
   if (a.modo !== b.modo) return {dice: 'el tipo de muñeco'};
@@ -974,9 +978,9 @@ function formulario() {
   $('cantidad').value = p.cantidad || 1; $('papel').value = p.papel || 'otra'; $('sw-color').style.background = hex(p.color); $('linea').value = E.linea;
   $('tit-pieza').textContent = p.nombre || 'Pieza';
   const f = M.FORMAS[p.forma], esc1 = !!escrita(p.id);
-  ['lab-forma', 'lab-ancho', 'lab-alto', 'lab-cerrada', 'det-franjas', 'det-manchas'].forEach(k => $(k).hidden = esc1); $('es-escrita').hidden = !esc1; $('color').closest('label').hidden = esc1;
+  ['lab-forma', 'dibujar', 'lab-ancho', 'lab-alto', 'lab-cerrada', 'det-franjas', 'det-manchas'].forEach(k => $(k).hidden = esc1); if (p.forma === 'dibujo' && p.plana) $('lab-cerrada').hidden = true; $('dibujar').textContent = p.forma === 'dibujo' ? 'Cambiar el dibujo' : 'Cambiar la forma con el dedo'; $('es-escrita').hidden = !esc1; $('color').closest('label').hidden = esc1;
   $('lab-ancho2').hidden = esc1 || !f.ancho2; if (f.ancho2) $('txt-ancho2').textContent = f.ancho2;
-  $('lab-alto').firstChild.textContent = p.forma === 'cilindro' || p.forma === 'cono' || p.forma === 'oreja' ? 'Largo (cm)' : 'Alto (cm)';
+  $('lab-alto').firstChild.textContent = p.forma === 'cilindro' || p.forma === 'cono' || p.forma === 'oreja' || p.forma === 'dibujo' && p.plana ? 'Largo (cm)' : 'Alto (cm)';
   $('mechones').value = p.mechones || ''; $('lab-mechones').hidden = p.papel !== 'peluca';
   $('bordado').value = p.bordado || ''; $('bordado-color').value = p.bordadoColor || '#6b4226'; $('lab-bordado-color').hidden = !p.bordado;
   const ca = p.cara || {}; $('ca-ojos').value = ca.v || ''; $('ca-mm').value = ca.mm || 10; $('ca-sep').value = ca.sep || 8; $('ca-tipo').value = ca.tipo || ''; $('ca-color').value = ca.color || ''; $('ca-gafas').value = ca.gafas || ''; $('lab-ca-color').hidden = !/tejidos|ovalo/.test(ca.tipo || ''); $('ca-nariz').checked = !!ca.nariz; $('ca-boca').checked = !!ca.boca; $('ca-cachetes').checked = !!ca.cachetes; $('det-cara').hidden = !/^cabeza/.test(p.papel) && !ca.bor;
@@ -1342,12 +1346,28 @@ if (visor.hayHilo) { $('modo3d').hidden = false; $('modo3d').textContent = visor
 if ($('liso')) $('liso').hidden = visor.modo() === 'hilo';
 const conEtiquetas = p => Object.assign({}, p, {color: etiqueta(p.color), franjas: p.franjas.map(f => Object.assign({}, f, {color: etiqueta(f.color)})), manchas: p.manchas.map(m => Object.assign({}, m, {color: etiqueta(m.color)}))});
 const hexDeEtq = p => { const m = {}; [p.color, ...p.franjas.map(f => f.color), ...p.manchas.map(x => x.color)].forEach(id => m[etiqueta(id)] = hex(id)); return c => m[c] || '#cccccc'; };
+// ---------- dibujar una pieza con el dedo (silueta.js): la pieza guarda su silueta (forma «dibujo») y el motor saca las vueltas ----------
+const SL = window.LRSilueta;
+let derecha = false, siM = null; // derecha: el 3D muestra el comienzo abajo, como lo necesita la guía; siM: muestra de un diseño que aún no existe
+const silueta = SL.crear({M, muestra: () => siM ? siM.m : E.muestra, color: () => hex(siM ? siM.color : pieza() && !siNueva ? pieza().color : hiloDe('blanco', E.linea))});
+let siNueva = false;
+const nuevaPieza = (n, x) => Object.assign({id: nuevaId(), nombre: 'Pieza ' + n, forma: 'dibujo', cantidad: 1, papel: 'otra', franjas: [], manchas: []}, x);
+function dibujarNueva(aparte) { // aparte: en un diseño nuevo, con el hilo escogido en «Figuras y ropa»
+  if (aparte) { const linea = lineaDe(ba.mat); siM = {m: TAM.de(ba.mat, MUE), linea, color: hiloBase(linea)('rosa')}; }
+  siNueva = true;
+  silueta.abrir({nueva: true, alCerrar: () => { setTimeout(() => { siM = null; siNueva = false; }); }, alListo: x => {
+    if (aparte) { const s = siM; nuevoDesdeBase(s.m, s.linea, {piezas: [nuevaPieza(1, Object.assign({color: s.color}, x))], titulo: 'Pieza dibujada'}); ponerModo('pieza'); irTaller(); verVista('forma'); todo(); olvidarPasos(); if (juego) juego.nuevo(); return; }
+    cerrarEscribir(); E.modo = 'libre'; E.piezas.push(nuevaPieza(E.piezas.length + 1, Object.assign({color: hiloDe('blanco', E.linea)}, x))); E.activa = E.piezas.length - 1; ponerModo('pieza'); verVista('patron'); todo();
+  }});
+}
+function dibujarEsta() { const p = pieza(), k = p.id; silueta.abrir({pieza: p, alCerrar: formulario, alListo: x => { const q = E.piezas.find(y => y.id === k); if (!q) return; Object.assign(q, x); delete q.ancho2; todo(); }}); }
 function listaVer(sola) { // sola: solo esa pieza, sin tocar lo que se está viendo
   const modo = sola ? 'pieza' : modoVer();
   return conRelleno((sola ? [sola] : modo === 'pieza' ? [activo()] : items()).filter(it => it.res)
     .map(it => ({nombre: it.nombre, letra: it.res.resumen.filas ? 'F' : 'V', vueltas: it.res.vueltas.length, key: it.key, cantidad: it.cantidad, escrita: !!it.escrita, w: it.res.anchoPunto, h: it.res.altoVuelta, altos: it.res.vueltas.map(v => v.alto || 1), marcas: it.res.vueltas.map(M.marcas), ovalo: it.res.resumen.ovalo || 0, ...(p => ({cose: p.cose, inicio: p.inicio, mechones: p.mechones || '', cara: p.cara, bordado: p.bordado || '', bordadoColor: p.bordadoColor, puas: p.bordado === 'puas', filasPlanas: !!it.res.resumen.filas}))(!enPlantilla() && E.piezas.find(x => x.id === it.key) || {}), postura: modo !== 'pieza' && !enPlantilla() && E.postura === 'lado' && !mover.prendido() ? 'lado' : '', papel: modo === 'pieza' ? (!enPlantilla() && it.papel === 'cabeza' && it.detalles && it.detalles.length ? 'cabeza' : 'cuerpo') : it.papel, ajuste: modo === 'pieza' ? null : (E.ajustes || {})[it.key], geo: it.res.resumen.esquinas ? window.LREscrito.geoEsquinas(it.res, hexMapa(it.mapa), modo !== 'pieza') : it.res.resumen.filas ? window.LREscrito.geoFilas(it.res, hexMapa(it.mapa)) : window.LRVisor3D.cuadritos(it.res, hexMapa(it.mapa), it.detalles, it.escrita ? (/^(hojas|orejas|petalos|corona|boton|caparazon|media-bola)/.test(it.papel || '') || it.suelta ? 'suelta' : 'relleno') : false)}))
     .map(l => l.escrita && l.papel === 'cabeza' && l.cara && l.cara.carita && l.geo.anillos ? Object.assign(l, {geo: LRCuerpo3D.abomba(l.geo, l.cara.carita, l.cara.mm)}) : l) // cachetes rellenos del cuerpo base para vestir
-    .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l));
+    .map(l => modo === 'muneco' && l.papel === 'muslos' && escrita(l.key) && !escrita(l.key).cerrada ? Object.assign(l, {geo: alReves(l.geo)}) : l)
+    .map(l => !derecha && !enPlantilla() && !l.filasPlanas && SL.hayQueVoltear(E.piezas.find(p => p.id === l.key), l.papel) ? Object.assign(l, {geo: SL.voltear(l.geo)}) : l)); // lo dibujado se ve parado como se dibujó
 }
 // Pata trasera que empieza por la punta del pie y queda abierta: la punta va adelante y el empeine arriba
 function alReves(g) { const L = g.alto; return Object.assign({}, g, {extras: [], q: g.q.map(q => Object.assign({}, q, {p: q.p.map(a => [a[0], L - a[1], -a[2]]), n: q.n && [q.n[0], -q.n[1], -q.n[2]]}))}); }
@@ -1376,7 +1396,7 @@ function cuadro(n) {
 // Guía punto por punto (guia.js): la pieza llega hasta la vuelta v, con `hechos` puntos de esa vuelta y los que siguen (hasta `llega`) marcados; el tejido gira para que se vean
 let guiaL = null;
 function hastaPunto(v, hechos, llega, n, otra) {
-  if (otra || !guiaL) { quitaPunto(); const lista = listaVer(); if (!lista.length) return; delete lista[0].relleno; lista[0].geo.q = lista[0].geo.q.concat(RELLENO.map(q => Object.assign({}, q, {p: q.p.map(a => a.map(x => x * 0.3))}))); guiaL = lista;
+  if (otra || !guiaL) { quitaPunto(); derecha = true; let lista; try { lista = listaVer(); } finally { derecha = false; } if (!lista.length) return; delete lista[0].relleno; lista[0].geo.q = lista[0].geo.q.concat(RELLENO.map(q => Object.assign({}, q, {p: q.p.map(a => a.map(x => x * 0.3))}))); guiaL = lista;
     if (!lista[0].filasPlanas) { const e = a => [-a[0], a[1], a[2]]; lista[0].geo = Object.assign({}, lista[0].geo, {q: lista[0].geo.q.map(q => Object.assign({}, q, {p: [1, 0, 3, 2].map(k => e(q.p[k]))}, q.n && {n: e(q.n)}))}); } // con la mano derecha se teje de derecha a izquierda mirando por fuera; el 3D lo dibuja al contrario, y aquí se voltea
   }
   const l = guiaL[0], de = l.geo.q.filter(q => q.v === v), hay = de.reduce((m, q) => Math.max(m, q.i + 1), 0), lugar = x => hay === n ? x : Math.round(x * hay / n), sig = Math.min(lugar(hechos), hay - 1), fin = Math.max(sig + 1, lugar(llega)); // si el dibujo no trae los mismos puntos, en proporción
@@ -1779,7 +1799,7 @@ const lineaDe = mat => deLinea(mat).length ? mat : LINEA0; // el material sin co
 const hiloBase = l => n => l === LINEA0 ? hiloDe(n, l) : (masParecido((porId[hiloDe(n, LINEA0)] || {}).hex || '#cccccc', l)[0] || {}).id;
 const opHilo = sel => { const con = materiales().filter(x => TAM.de(x, MUE)), falta = materiales().filter(x => !TAM.de(x, MUE)); return con.map(x => `<option value="${esc(x)}"${x === sel ? ' selected' : ''}>${esc(nombreMat(x))}</option>`).join('') + (falta.length ? `<optgroup label="Falta tejer la muestra">${falta.map(x => `<option disabled>${esc(nombreMat(x))}</option>`).join('')}</optgroup>` : ''); };
 function verBases() {
-  if (!TAM.de(ba.mat, MUE)) ba.mat = LINEA0; const m = TAM.de(ba.mat, MUE), fig = ba.que === 'figuras', ropa = ba.que === 'ropa', tams = fig ? LB.TAM_FIG : LB.tamanos(m), tam = tams.length ? cerca(tams, fig ? ba.cm : ba.alto) : 0;
+  if (!TAM.de(ba.mat, MUE)) ba.mat = LINEA0; $('ba-dibujar').hidden = ba.que !== 'figuras'; const m = TAM.de(ba.mat, MUE), fig = ba.que === 'figuras', ropa = ba.que === 'ropa', tams = fig ? LB.TAM_FIG : LB.tamanos(m), tam = tams.length ? cerca(tams, fig ? ba.cm : ba.alto) : 0;
   document.querySelectorAll('[data-ba]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ba === ba.que)); $('ba-hilo').innerHTML = opHilo(ba.mat); $('ba-que').textContent = ropa ? 'Tamaño del muñeco' : 'Tamaño';
   $('ba-tam').innerHTML = tams.map(x => `<button type="button" class="chip" data-batam="${x}" aria-pressed="${x === tam}">${x} cm</button>`).join(''); $('ba-sola-f').hidden = !ropa; document.querySelectorAll('[data-sola]').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.sola === ba.sola));
   const l = fig ? Object.entries(LB.FIGURAS).map(([k, f]) => ['f-' + k, f.t, `${tam} cm ${f.mide}${f.plana ? ', plana' : ''}`]) : ropa ? Object.entries(LB.PRENDAS).filter(([, p]) => !ba.sola || p.suelta).map(([k, p]) => ['r-' + k, p.t, `Para muñeco de ${tam} cm`]) : Object.entries(CUERPOS).map(([k, c]) => ['c-' + k, c[0], `${tam} cm de alto`]);
@@ -2221,6 +2241,8 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'nueva-dibujo') { const aparte = $('menu').dataset.solo === 'nuevo'; $('menu').close(); dibujarNueva(aparte); return; }
+  if (t.id === 'dibujar') { dibujarEsta(); return; } if (t.id === 'ba-dibujar') { dibujarNueva(true); return; }
   if (t.closest('#menu') && t.id !== 'cerrar-menu' && $('menu').dataset.solo === 'nuevo') { // diseño aparte: lo anterior ya quedó guardado
     const ej = ejemplo(); E = Object.assign(vacio(), t.id === 'n-ejemplo' ? {piezas: ej.piezas, titulo: 'Ejemplo'} : t.id.startsWith('a-') ? {piezas: ej.piezas, sinPiezas: true} : {});
     cacheP = {k: null, v: null}; chipVisto = null; $('chips').innerHTML = ''; escribiendo = pegando = false; visor.vista(-0.45, 0.12); ponerModo('pieza'); irTaller();
@@ -2338,10 +2360,11 @@ document.addEventListener('change', e => {
   if (t.dataset.l) { const it = p[t.dataset.l][+t.dataset.i]; it[t.dataset.k] = t.type === 'number' ? (parseFloat(t.value) || 1) : t.value; listas(); render(); hilos(); guardar(); return; }
   const num = ['ancho', 'alto', 'ancho2'];
   if (num.includes(t.id)) { const v = parseFloat(t.value); if (v > 0) p[t.id] = v; }
+  else if (t.id === 'forma' && t.value === 'dibujo') { dibujarEsta(); return; } // si cierra sin guardar, la casilla vuelve a como estaba
   else if (t.id === 'forma') { p.forma = t.value; p.cerrada = M.FORMAS[t.value].cerrada; if (M.FORMAS[t.value].ancho2 && !p.ancho2) p.ancho2 = Math.round(p.ancho * 5) / 10; }
   else if (t.id === 'cerrada') p.cerrada = t.checked;
   else if (t.id === 'color') p.color = t.value;
-  else if (t.id === 'papel') p.papel = t.value;
+  else if (t.id === 'papel') { p.papel = t.value; if (t.value === 'cabeza' && p.forma === 'dibujo' && !p.arriba && !escrita(p.id)) { p.arriba = true; todo(); aviso('La cabeza se empieza por arriba, para que la cara quede bien.', () => darPaso(true)); return; } }
   else if (t.id === 'cantidad') p.cantidad = Math.max(1, parseInt(t.value) || 1);
   else if (t.id === 'nombre') p.nombre = t.value.trim() || 'Pieza';
   else return;
