@@ -222,3 +222,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Títulos de «Más datos», botón de Google y flecha en oscuro (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `css/agenda-tarjetas.css`, bloque «hojas sencillas»: los títulos de «Más datos» de las 10 hojas con lista pasan de 11,8 px en mayúsculas a 16 px normales; «Añadir a Google Calendar» ya no se sale de su botón. `herramientas/agenda-oscuro/manual.css`: flecha rosada en `.selector-hoja select`. No cambia textos ni datos (la guía de Rosina no cambia). Prueba: `probar_agenda_mas_datos_legible.py`.
+
+## Casillas de «Más datos» con recuadro (30-dic-2026, en ESPERA del sí de Jennifer)
+- `css/agenda-tarjetas.css`, bloque «hojas sencillas»: las casillas y listas de «Más datos» llevan el mismo recuadro (50 px de alto) que las de arriba en todas las hojas con lista; «Saldo pendiente» (se calcula solo) queda con fondo suave y sin recuadro. No cambia textos ni datos. Prueba: `probar_agenda_mas_datos_legible.py`.
