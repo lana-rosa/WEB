@@ -204,6 +204,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - `js/agenda/fecha-calendario.js`: se sumaron `tabla-fechas` y `ag-fr-fecha`. En «Cumpleaños» y «Aniversario» (`CADA_ANIO`) el calendario escribe sin año, porque una fecha con año queda como ya pasada y no se repite; lo escrito a mano no se toca. Los días que cambian cada año (Día de la madre, etc.) van con año. Guía v133. Prueba: `probar_agenda_fecha_ferias.py` (38).
 - Visto de paso, sin tocar: en modo oscuro la flecha de la lista de hojas casi no se ve; el cumpleaños de Mis clientas («Más datos») aún no tiene calendario; una feria de varios días («3 al 5 de diciembre») se toma por el último día.
 
-## La primera sección se llama «Inicio» (30-dic-2026, en ESPERA del sí de Jennifer)
+## La primera sección se llama «Inicio» (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - Menú (celular y computador), lista de hojas, pestaña junto a «Mi tablero», título de la hoja y bienvenida. El identificador `panel-agenda` no cambia. «Mi tablero» se llama igual. Guía v134. Prueba: `probar_agenda_nombre_inicio.py` (23).
 - Visto de paso, sin tocar: en computador el botón redondo de Ayuda tapa parte del botón «Más ···».

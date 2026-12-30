@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v134 (30-dic-2026; pedido de Jennifer; en ESPERA de su sí): la primera sección se llama «Inicio» en toda la agenda (antes «Panel» y «Mi panel»).
+// v134 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): la primera sección se llama «Inicio» en toda la agenda (antes «Panel» y «Mi panel»).
 // v133 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): calendario en Fechas especiales y Ferias.
 // v132 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Contactos con el mismo diseño de las demás listas.
 // v131 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): la sección «Fechas y bienestar» se llama solo «Fechas» en toda la agenda.
