@@ -13,7 +13,7 @@ def abrir_en(b, idioma, ancho=1280):
 with sync_playwright() as p:
     b = p.chromium.launch(executable_path=CHROMIUM)
     es = abrir_en(b, None)
-    T.v('por defecto la agenda está en español', es.evaluate("document.documentElement.lang") == 'es-CO' and 'Mi panel' in es.inner_text('#pestanas-agenda'))
+    T.v('por defecto la agenda está en español', es.evaluate("document.documentElement.lang") == 'es-CO' and 'Inicio' in es.inner_text('#pestanas-agenda'))
     es.click('#mc-boton')   # el selector de idioma está dentro del menú de «Mi cuenta» (3-nov-2026)
     T.v('hay selector de idioma con ES, EN y PT', es.locator('#agenda-idioma option').count() == 3 and es.evaluate("document.getElementById('agenda-idioma').value") == 'es')
     T.v('el selector se ve y mide al menos 40 px', es.is_visible('#mc-idioma') and es.evaluate("document.getElementById('mc-idioma').getBoundingClientRect().height") >= 36)
@@ -22,7 +22,7 @@ with sync_playwright() as p:
     # cambiar a inglés con el selector (guarda y recarga)
     es.select_option('#mc-idioma', 'en'); es.wait_for_timeout(2500)
     T.v('al elegir EN se guarda y la página queda en inglés', es.evaluate("localStorage.getItem('lrAgendaIdioma')") == 'en' and es.evaluate("document.documentElement.lang") == 'en')
-    for idioma, menu, saludo, config, pie in (('en', 'My dashboard', 'Good', 'Planner settings', 'Policies'), ('pt', 'Meu painel', 'Bom dia|Boa', 'Configurações da agenda', 'Políticas')):
+    for idioma, menu, saludo, config, pie in (('en', 'Home', 'Good', 'Planner settings', 'Policies'), ('pt', 'Início', 'Bom dia|Boa', 'Configurações da agenda', 'Políticas')):
         pg = abrir_en(b, idioma)
         T.v('[%s] html lang correcto' % idioma, pg.evaluate("document.documentElement.lang") == ('en' if idioma == 'en' else 'pt-BR'))
         T.v('[%s] el menú de secciones está traducido' % idioma, menu in pg.inner_text('#pestanas-agenda'), pg.inner_text('#pestanas-agenda'))

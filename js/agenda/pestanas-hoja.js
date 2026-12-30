@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var GRUPOS = [
-    [['panel-agenda', '🏠 Mi panel'], ['tablero-agenda', '📈 Mi tablero']],
+    [['panel-agenda', '🏠 Inicio'], ['tablero-agenda', '📈 Mi tablero']],
     [['proyectos-fila', 'Por tejer'], ['ficha-proyecto', 'Ficha'], ['semana-tejiendo', 'Mi semana']],
     [['coleccion-patrones', 'Guardados'], ['disena-patron', 'Diseñar'], ['prendas-medida', 'A medida']],
     [['mis-ideas', 'Escribir'], ['hoja-puntos', 'Dibujar']],
