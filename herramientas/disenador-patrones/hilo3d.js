@@ -70,7 +70,7 @@
 
     function limpiar() { while (grupo.children.length) { var m = grupo.children.pop(); if (m.geometry && m.geometry !== esfera && m.geometry !== pata) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); if (m.dispose) m.dispose(); } }
     function construir(caras) {
-      quitarMarca(); limpiar(); actuales = caras; lugar = []; ojosV = []; caras.forEach(function (c, i) { if (!c.tipo && c.p.length === 4) lugar.push(i); }); // lugar: de cuadrito dibujado a su sitio en la lista
+      quitarMarca(); quitarHilvan(); hil = null; foco = null; limpiar(); actuales = caras; lugar = []; ojosV = []; caras.forEach(function (c, i) { if (!c.tipo && c.p.length === 4) lugar.push(i); }); // lugar: de cuadrito dibujado a su sitio en la lista
       var quads = caras.filter(function (c) { return !c.tipo && c.p.length === 4; });
       // 1) fondo entre puntos: la superficie, más oscura
       var pos = [], col = [], cc = new THREE.Color();
@@ -223,18 +223,37 @@
         if (!l.length) return; var x = new THREE.InstancedMesh(barra, new THREE.MeshBasicMaterial({ color: new THREE.Color(raiz.LRVisor3D.colorMarca(actuales[sel.q].c)).convertSRGBToLinear() }), l.length); l.forEach(function (y, i) { x.setMatrixAt(i, y); }); x.frustumCulled = false; capa.add(x);
       }); grupo.add(capa);
     }
+    // Costuras (costura.js): puntadas sobre el tejido, hebras de una pieza a la otra y alfileres con número
+    var hil = null, capaH = null, foco = null;
+    function quitarHilvan() { if (!capaH) return; capaH.parent.remove(capaH); capaH.children.forEach(function (x) { if (x.material.map) x.material.map.dispose(); x.material.dispose(); if (x.dispose) x.dispose(); }); capaH = null; }
+    function numero(t, col) {
+      var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = c.height = 96; x.beginPath(); x.arc(48, 48, 46, 0, 7); x.fillStyle = '#fff'; x.fill(); x.beginPath(); x.arc(48, 48, 39, 0, 7); x.fillStyle = col; x.fill();
+      x.fillStyle = '#fff'; x.font = '700 56px "Hanken Grotesk",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 48, 52); var T = new THREE.CanvasTexture(c); T.encoding = THREE.sRGBEncoding; return T;
+    }
+    function ponerHilvan() {
+      quitarHilvan(); if (!hil) return; capaH = new THREE.Group(); var eje = new THREE.Vector3(0, 1, 0), px = (foco ? foco.r : radio) * 2 / zoom / (Math.min(canvas.clientWidth, canvas.clientHeight) || 400);
+      [[hil.puntadas, 2.6, 5], [hil.hebras, 1.3, 2.6]].forEach(function (g) { [[g[1], hil.color, 0], [g[2], '#ffffff', 1]].forEach(function (e) { // cada puntada lleva un borde blanco para que se vea sobre cualquier color
+        if (!g[0].length) return; var w = e[0] * px / 2, k = new THREE.InstancedMesh(barra, new THREE.MeshBasicMaterial({ color: new THREE.Color(e[1]).convertSRGBToLinear(), side: e[2] ? THREE.BackSide : THREE.FrontSide }), g[0].length);
+        g[0].forEach(function (x, i) { var a = V(x[0]), b = V(x[1]), D = b.clone().sub(a), L = D.length() || 1e-3; k.setMatrixAt(i, new THREE.Matrix4().compose(a.add(b).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(eje, D.normalize()), new THREE.Vector3(w, L + w, w))); }); k.frustumCulled = false; capaH.add(k);
+      }); });
+      hil.pines.forEach(function (x) { var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: numero(x.t, hil.color), transparent: true })); s.position.copy(V(x.p)); s.userData.p = V(x.p); s.scale.setScalar(px * 22); capaH.add(s); });
+      grupo.add(capaH);
+    }
     function puntoEn(e) {
       if (!fondoV) return null; var rc = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(); escena.updateMatrixWorld(true); cam.updateMatrixWorld(true);
       ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, 1 - (e.clientY - rc.top) / rc.height * 2), cam);
       var x = ray.intersectObjects(ojosV.concat(fondoV))[0]; if (!x || x.object !== fondoV) return null; // un ojo tapa lo que hay detrás
       var i = lugar[Math.floor(x.faceIndex / 2)], c = actuales[i]; return c.key == null ? null : raiz.LRVisor3D.hallado(actuales, { key: c.key, v: c.v, i: c.i, q: i });
     }
+    var pausa = false;
     function dibujar() {
+      if (pausa) return;
       var W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
       if (canvas.width !== Math.round(W * r.getPixelRatio())) r.setSize(W, H, false);
-      cam.aspect = W / H; var mv = Math.tan(cam.fov * Math.PI / 360), mh = mv * cam.aspect, d = radio / Math.sin(Math.atan(Math.min(mv, mh))) / zoom; // cabe a lo alto y a lo ancho (celular angosto)
-      cam.position.set(centro.x + d * Math.sin(yaw) * Math.cos(pitch), centro.y + d * Math.sin(pitch), centro.z + d * Math.cos(yaw) * Math.cos(pitch));
-      cam.lookAt(centro); cam.updateProjectionMatrix(); r.render(escena, cam);
+      cam.aspect = W / H; var mv = Math.tan(cam.fov * Math.PI / 360), mh = mv * cam.aspect, ce = foco ? V(foco.c).add(grupo.position) : centro, d = (foco ? foco.r : radio) / Math.sin(Math.atan(Math.min(mv, mh))) / zoom; // cabe a lo alto y a lo ancho (celular angosto)
+      cam.position.set(ce.x + d * Math.sin(yaw) * Math.cos(pitch), ce.y + d * Math.sin(pitch), ce.z + d * Math.cos(yaw) * Math.cos(pitch));
+      cam.lookAt(ce); cam.updateProjectionMatrix(); if (capaH) capaH.children.forEach(function (s) { if (s.userData.p) s.position.copy(s.userData.p).addScaledVector(cam.position.clone().sub(grupo.position).sub(s.userData.p).normalize(), 0.7); }); // el número se adelanta hacia la cámara: el tejido no lo corta
+      r.render(escena, cam);
     }
     function bucle(t) { if (!girando) return; if (ult) yaw += (t - ult) * 0.0004; ult = t; dibujar(); requestAnimationFrame(bucle); }
     canvas.addEventListener('pointerdown', function (e) { arrastre = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); });
@@ -269,7 +288,8 @@
         dibujar(); cam.updateMatrixWorld(true); grupo.updateMatrixWorld(true); var W = canvas.clientWidth, H = canvas.clientHeight, v = new THREE.Vector3(), o = new THREE.Vector3();
         return function (p) { v.set(p[0], p[1], p[2]).applyMatrix4(grupo.matrixWorld); var d = -o.copy(v).applyMatrix4(cam.matrixWorldInverse).z; v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, -d]; };
       },
-      alTocar: null, marcar: function (h) { sel = h; ponerMarca(); dibujar(); },
+      deUna: function (f) { pausa = true; try { f(); } finally { pausa = false; dibujar(); } }, // varios cambios y un solo dibujo
+      alTocar: null, marcar: function (h) { sel = h; ponerMarca(); dibujar(); }, enfocar: function (h) { foco = h || null; ponerHilvan(); dibujar(); }, hilvan: function (h) { hil = h || null; ponerHilvan(); dibujar(); },
       mostrar: function (piezas) { construir(LV.armar(piezas)); },
       mostrarCaras: function (caras) { construir(caras); }, // caras ya armadas (diseños que no son plantilla)
       mostrarVarios: function (grupos) { construir(LV.juntar ? LV.juntar(grupos.map(LV.armar)) : LV.armar(grupos[0])); },

@@ -946,7 +946,7 @@
     var ctx = canvas.getContext('2d'), caras = [], centro = [0, 0, 0], radio = 1, piso = 0, ancho = 1;
     var yaw = -0.3, pitch = 0.2, zoom = 1, girando = false, ult = 0, arrastre = null, enfocado = false, antesDe = null;
     function preparar(lista) {
-      caras = lista; var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+      caras = lista; hil = null; foco = 0; centro0 = null; var mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
       caras.forEach(function (c) { c.p.forEach(function (p) { for (var k = 0; k < 3; k++) { if (p[k] < mn[k]) mn[k] = p[k]; if (p[k] > mx[k]) mx[k] = p[k]; } }); c.rgb = rgb(c.c); });
       antesDe = null; if (api.quieto && enfocado) { dibujar(); return; } enfocado = true; // quieto: la cámara no se corre mientras se mueven piezas
       centro = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
@@ -954,14 +954,16 @@
       radio = Math.max(1, Math.hypot(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) / 2);
       dibujar();
     }
+    var pausa = false;
     function dibujar() {
+      if (pausa) return;
       var dpr = Math.min(2, window.devicePixelRatio || 1), W = canvas.clientWidth, H = canvas.clientHeight;
       if (!W || !H) return;
       if (canvas.width !== Math.round(W * dpr)) { canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); }
       var t0 = performance.now();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
       var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-      var esc = zoom * Math.min(W, H) * 0.46 / radio, dist = radio * 4;
+      var esc = zoom * Math.min(W, H) * 0.46 / (foco || radio), dist = radio * 4;
       // sombra suave en el piso, debajo del muñeco
       (function () {
         var y = piso - centro[1], y2 = y * cp, z2 = y * sp, f = dist / (dist - z2), sx = W / 2, sy2 = H / 2 - y2 * esc * f;
@@ -1012,6 +1014,8 @@
         var luz = (hemi + 0.58 * dif + borde) * (0.96 + 0.08 * ruido);
         vis.push({ pr: pr, z: (pr[0][2] + pr[1][2] + pr[2][2] + pr[3][2]) / 4, c: c.rgb, l: luz, key: c.key, v: c.v, i: c.i, m: c.m, q: i });
       }
+      if (hil) { var PT = api.pantalla(), junto = function (a, b, g, col, dz) { a = PT(a); b = PT(b); vis.push({ tipo: 'hilvan', pr: [a, b], z: (a[2] + b[2]) / 2 + dz, w: g, col: col }); }; // costuras
+        hil.puntadas.forEach(function (x) { junto(x[0], x[1], 3.4, hil.color, 0.16); }); hil.hebras.forEach(function (x) { junto(x[0], x[1], 1.6, hil.color, 0.3); }); hil.pines.forEach(function (x) { var a = PT(x.p); vis.push({ tipo: 'alfiler', pr: [a], z: a[2] + 0.8, t: x.t, col: hil.color }); }); }
       vis.sort(function (a, b) { return a.z - b.z; });
       dibujados = vis;
       ctx.lineJoin = 'round'; ctx.lineWidth = 0.7;
@@ -1019,6 +1023,8 @@
       for (var j = 0; j < vis.length; j++) {
         var v = vis[j];
         if (v.tipo === 'bola') { bola(v); continue; }
+        if (v.tipo === 'hilvan') { ctx.lineCap = 'round'; [['#fff', v.w + 2.4], [v.col, v.w]].forEach(function (e) { ctx.strokeStyle = e[0]; ctx.lineWidth = e[1]; ctx.beginPath(); ctx.moveTo(v.pr[0][0], v.pr[0][1]); ctx.lineTo(v.pr[1][0], v.pr[1][1]); ctx.stroke(); }); ctx.lineWidth = 0.7; continue; }
+        if (v.tipo === 'alfiler') { ctx.beginPath(); ctx.arc(v.pr[0][0], v.pr[0][1], 11, 0, TAU); ctx.fillStyle = '#fff'; ctx.fill(); ctx.beginPath(); ctx.arc(v.pr[0][0], v.pr[0][1], 9.4, 0, TAU); ctx.fillStyle = v.col; ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 13px "Hanken Grotesk",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(v.t, v.pr[0][0], v.pr[0][1] + 0.5); continue; }
         if (v.tipo === 'rubor') { rubor(v); continue; }
         if (v.tipo === 'curva') { ctx.strokeStyle = v.sombra ? 'rgba(35,18,8,.5)' : tono(v.c, 1, 1); ctx.lineWidth = v.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); v.pr.forEach(function (q, k) { if (k) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }); ctx.stroke(); ctx.lineWidth = 0.7; continue; }
         if (v.tipo === 'linea') { ctx.strokeStyle = tono(v.c, 1, 1); ctx.lineWidth = v.w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(v.pr[0][0], v.pr[0][1]); ctx.lineTo(v.pr[1][0], v.pr[1][1]); ctx.stroke(); ctx.lineWidth = 0.7; continue; }
@@ -1117,7 +1123,7 @@
       if (tam > 6) for (var k = 1; k < n; k++) { ctx.beginPath(); ctx.ellipse(0, 0, Math.abs(rx * (2 * k / n - 1)) || 0.1, ry * 0.92, 0, k * 2 < n ? Math.PI / 2 : -Math.PI / 2, k * 2 < n ? Math.PI * 1.5 : Math.PI / 2); ctx.strokeStyle = tonoHilo(v.c, v.l, 0.78, 10); ctx.stroke(); }
       ctx.restore(); ctx.lineWidth = 0.7;
     }
-    var rapido = false, tLento = null, dibujados = [], sel = null;
+    var rapido = false, tLento = null, dibujados = [], sel = null, hil = null, foco = 0, centro0 = null;
     // ¿Qué punto quedó bajo el dedo? (el de más adelante que contenga el punto tocado)
     function dentro(px, py, pr) {
       var s = 0;
@@ -1161,7 +1167,7 @@
       tejido: true, costo: 0, pincel: null, alSoltar: null, alTocar: null, quieto: false,
       caras: function () { return antesDe || caras; },
       pantalla: function () { // de un punto del muñeco a su lugar en el lienzo: [x, y, qué tan cerca está]
-        var W = canvas.clientWidth, H = canvas.clientHeight, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), esc = zoom * Math.min(W, H) * 0.46 / radio, dist = radio * 4;
+        var W = canvas.clientWidth, H = canvas.clientHeight, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), esc = zoom * Math.min(W, H) * 0.46 / (foco || radio), dist = radio * 4;
         return function (p) { var x = p[0] - centro[0], y = p[1] - centro[1], z = p[2] - centro[2], x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, f = dist / (dist - z2); return [W / 2 + x1 * esc * f, H / 2 - y2 * esc * f, z2]; };
       },
       // Mientras se arrastra: mueve[pieza][copia] = { R, t }; elegida: la pieza que se aclara. No vuelve a armar el muñeco.
@@ -1174,6 +1180,9 @@
         }); moviendo(); dibujar();
       },
       marcar: function (h) { var d = h && deVuelta(caras, h); sel = d ? { q: h.q, desde: d.desde, hasta: d.hasta, color: colorMarca(caras[h.q].c) } : null; dibujar(); },
+      deUna: function (f) { pausa = true; try { f(); } finally { pausa = false; dibujar(); } }, // varios cambios y un solo dibujo
+      enfocar: function (h) { centro0 = centro0 || centro; centro = h ? h.c : centro0; foco = h ? h.r : 0; dibujar(); }, // acerca la cámara a un sitio: { c, r }; null vuelve a todo el muñeco
+      hilvan: function (h) { hil = h || null; dibujar(); }, // costuras (costura.js): { color, puntadas: [[a, b]], hebras: [[a, b]], pines: [{ p, t }] }; null las quita
       mostrar: function (piezas) { preparar(armar(piezas)); },
       // Parejas: varios muñecos en una sola escena, uno al lado del otro y un poquito girados hacia el centro.
       mostrarVarios: function (grupos) { preparar(juntar(grupos.map(armar))); },

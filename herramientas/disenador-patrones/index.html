@@ -684,6 +684,7 @@ main.grid{gap:0;padding:0;max-width:none}
 <script src="resumen.js"></script>
 <script src="texturas.js"></script>
 <script src="relleno.js"></script>
+<script src="costura.js"></script>
 <script src="plantilla.js"></script>
 <script src="canva-texto.js"></script>
 <script src="traductor.js"></script>
@@ -895,6 +896,14 @@ const sePuedeRelleno = () => !enDino() && itemsBase().map(conEscrita).some(RL.si
 function ponRelleno(k, n) { // k: una pieza, o '*' para todas
   const R = Object.assign({}, E.relleno); (k === '*' ? itemsBase().map(conEscrita).filter(RL.sirve).map(i => i.key) : [k]).forEach(x => { if (n === 100) delete R[x]; else R[x] = n; }); if (Object.keys(R).length) E.relleno = R; else delete E.relleno; todo(); }
 const conRelleno = l => { const R = !enDino() && E.relleno; if (R) l.forEach(x => { const it = R[x.key] == null ? null : items().find(i => i.key === x.key); if (it && RL.sirve(it) && RL.de(R, x.key) !== 100) x.relleno = RL.de(R, x.key); }); return l; };
+// ---------- dónde se cose cada pieza (costura.js): se mira el muñeco ya dibujado; no guarda nada ----------
+const CO = window.LRCostura;
+const seCose = it => it.res && CO.va(Object.assign({suelta: it.suelta, papel: it.papel}, {cose: (!enPlantilla() && E.piezas.find(x => x.id === it.key) || {}).cose}), {});
+const sePuedeCostura = () => !enDino() && items().filter(it => it.res).length > 1 && items().filter(seCose).length > 1;
+function costuras(caras) {
+  const its = items(), l = listaVer().map(x => { const r = its.find(i => i.key === x.key).res; return Object.assign(x, {cerrada: r.resumen.cerrada, n1: r.vueltas[0].n, ns: r.vueltas.map(v => v.n)}); }), movidas = {};
+  Object.entries(E.ajustes || {}).forEach(([k, a]) => { if (a && a.m) movidas[k] = true; }); return CO.calcula(caras || visor.caras(), l, {armado: armadoDe(), movidas});
+}
 // Si cambia el color de una parte («Solo lo rosa»), la textura sigue al color nuevo
 let colAntes = {de: null, c: {}};
 function cuidaTexturas() {
@@ -2276,7 +2285,7 @@ if (enPlantilla()) { modo = 'muneco'; $('ver-pieza').setAttribute('aria-pressed'
 cerrarEscribir(); // si se cerró la página mirando «Escribir», la pieza vuelve a su forma
 if (!E.disenoId && habia) { E.disenoId = 'd-antes'; E.titulo = 'Mis piezas de antes'; if (!BIB['d-antes']) { const v = E.actualizado || 1; anotar(); BIB['d-antes'].actualizado = v; guardaBib(); } }
 document.body.classList.add('casa'); pintar(); casa(); verBases(); olvidarPasos();
-if (window.LRJuego) juego = LRJuego.iniciar({$, esc, M, hastaPunto, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, TX, sinTextura, nomHilo, sePuedeTextura, ponTextura, RL, sePuedeRelleno, ponRelleno, visor, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
+if (window.LRJuego) juego = LRJuego.iniciar({$, esc, M, hastaPunto, hayHilo: visor.hayHilo, get E() { return E; }, items: () => items(), enPlantilla, listaVer, ver3d, cuadro, verPeli, pararPeli, enPeli: () => !!peliT, modo: modoVer, ponerModo, renglon, GIRA, hexId: id => (porId[id] || {}).hex || '#cccccc', guardar, pintar, verVista, irCasa, abrirDiseno, abrirMenu, verBases, ba, aMano, cerrarEscribir, escribiendo: () => escribiendo, mover, sePuedeMover, dejarDeMover, TX, sinTextura, nomHilo, sePuedeTextura, ponTextura, RL, sePuedeRelleno, ponRelleno, CO, sePuedeCostura, costuras, visor, resumen, mideHilo, ponerBebe: si => { if (si) E.bebe = true; else delete E.bebe; todo(); },
   mios: () => vivos().filter(([k]) => !deEstudio(k)), nEstudio: () => vivos().filter(([k]) => deEstudio(k)).length, estudio: x => { if (x !== undefined) { verEstudio = x; $('h-buscar').value = ''; abierta = null; casa(); } return verEstudio; }, miniDe, nombreDe, hace, miniPronto: () => { clearTimeout(tMini); tMini = setTimeout(miniatura, 900); }, nFiguras: Object.keys(LB.FIGURAS).length, nPrendas: Object.keys(LB.PRENDAS).length, nPuntos: PT.lista ? PT.lista.length : 102});
 if (juego) juego.casa();
 }
