@@ -149,7 +149,7 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 **Bienvenida con otro orden (30-dic-2026, pedido de Jennifer; PUBLICADA con su sí).** `js/agenda/tour.js`: cinco pasos (bienvenida · `.pn-hacer` · menú · Buscar y Ayuda · foto de la cuenta); ya no abre Configuración ni tiene un paso aparte para instalar la app. La línea 💎 de días gratis y precio quedó igual, palabra por palabra.
 `colocar()` pone la tarjeta debajo, encima o al lado sin tapar lo señalado (antes en el celular tapaba la barra de abajo y en 1280×800 el botón «Siguiente» quedaba fuera de la pantalla). También se cambió «Abre el índice, elige una pestaña…» por «Elige una sección…» en Configuración: el Índice ya no existe. Prueba: `probar_agenda_tour.py` (cinco tamaños de pantalla).
 
-## Configuración y copias más sencillas (30-dic-2026, SIN PUBLICAR, espera el sí de Jennifer)
+## Configuración y copias más sencillas (30-dic-2026, PUBLICADA con el sí de Jennifer)
 - `#agenda-config`: el nombre y seis `.cfg-parte` (`data-parte`: copias, google, colores, imprimir, ayuda, borrar) que se abren una a la vez. No se quitó ninguna opción ni cambió ningún id, texto de permisos o lógica de copias.
 - `lrAgendaConfig.abrir(junto, destino)`: `destino` es el nombre de la parte o un elemento (la vuelta de Google, «Ver y administrar» y «Copias y Google» lo usan); `abrir(true)` (pruebas) las deja todas abiertas (`.cfg-todo`). De Google solo se ve la tarjeta elegida (`.cx-ver`).
 - Estilos al final de `css/agenda-colores.css`; textos en `datos_pedido_sencillo.py`; guía v122. Prueba: `probar_agenda_config_sencilla.py`.
