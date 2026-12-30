@@ -176,4 +176,5 @@ FILAS = [
     ('Agregar contacto', 'Add contact', 'Adicionar contato'),
     ('Correo, redes sociales y notas', 'Email, social media and notes', 'E-mail, redes sociais e notas'),
     ('Contacto guardado.', 'Contact saved.', 'Contato salvo.'),
+    ('Se repite cada año.', 'It repeats every year.', 'Repete todo ano.'),
 ]

@@ -1982,6 +1982,7 @@ window.lrI18n.add("en", {
 "¿Cuál es su teléfono?": "What is their phone number?",
 "Correo, redes sociales y notas": "Email, social media and notes",
 "Contacto guardado.": "Contact saved.",
+"Se repite cada año.": "It repeats every year.",
 "Avisos de hoy": "Today's alerts",
 "Entrega atrasada: {n} · saldo {v}": "Late delivery: {n} · balance {v}",
 "Entrega de hoy: {n} · saldo {v}": "Delivery today: {n} · balance {v}",

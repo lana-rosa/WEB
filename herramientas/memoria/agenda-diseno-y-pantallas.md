@@ -199,3 +199,7 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Contactos con el diseño nuevo (30-dic-2026, PUBLICADA con el sí de Jennifer)
 - Un renglón en `HOJAS` de `js/agenda/hojas-sencillas.js`: nombre, quién es y teléfono; correo, redes y notas en «Más datos». No cambia ningún dato. Guía v132 en `rosina-web/index.ts` (la despliega el chat 3). Prueba: `probar_agenda_contactos_sencillo.py` (45). `probar_agenda_negocio.py` ahora abre «Más datos» antes del correo.
+
+## Calendario en Fechas especiales y Ferias (30-dic-2026, en ESPERA del sí de Jennifer)
+- `js/agenda/fecha-calendario.js`: se sumaron `tabla-fechas` y `ag-fr-fecha`. En «Cumpleaños» y «Aniversario» (`CADA_ANIO`) el calendario escribe sin año, porque una fecha con año queda como ya pasada y no se repite; lo escrito a mano no se toca. Los días que cambian cada año (Día de la madre, etc.) van con año. Guía v133. Prueba: `probar_agenda_fecha_ferias.py` (38).
+- Visto de paso, sin tocar: en modo oscuro la flecha de la lista de hojas casi no se ve; el cumpleaños de Mis clientas («Más datos») aún no tiene calendario; una feria de varios días («3 al 5 de diciembre») se toma por el último día.
