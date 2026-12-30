@@ -12,7 +12,7 @@ with sync_playwright() as p:
     for ancho, alto, kw in ((1280, 900, {}), (390, 844, {'has_touch': True, 'is_mobile': True})):
         n = '%d px: ' % ancho
         ctx = contexto(b, ancho, alto, datos=D, config_abierta=False, **kw); pg = abrir(ctx, '', 2200, config=False)
-        T.v(n + '«Mi dinero» (Mi emprendimiento) tiene las pestañas Presupuesto y Fijos y deudas (29-dic-2026)', pg.evaluate("[...document.querySelectorAll('#fin-movimientos .sub-pestana')].map(e=>e.dataset.hoja).join()") == 'fin-movimientos,fin-resumen,fin-presupuesto,fin-fijos')
+        T.v(n + '«Mi dinero» (Negocio) tiene las pestañas Presupuesto y Fijos y deudas (29-dic-2026)', pg.evaluate("[...document.querySelectorAll('#fin-movimientos .sub-pestana')].map(e=>e.dataset.hoja).join()") == 'fin-movimientos,fin-resumen,fin-presupuesto,fin-fijos')
         pg.evaluate("window.lrIrAHoja('fin-tcredito')"); pg.wait_for_timeout(600)
         T.v(n + 'el enlace a «Tarjetas del negocio» abre Gastos fijos, tarjetas y deudas', pg.evaluate("document.getElementById('fin-fijos').classList.contains('abierta')") and pg.is_visible('#ft-form'))
         T.v(n + 'empieza en «Mi negocio» y muestra el pago fijo del negocio', pg.get_attribute('.amb-sw button[data-amb=n] >> nth=1', 'aria-pressed') == 'true' and 'Internet del taller' in pg.inner_text('#ff-lista') and pg.input_value('#ff-n') == '')

@@ -29,7 +29,7 @@ with sync_playwright() as p:
     T.v('al tocar la cabecera la ficha se cierra y queda en la lista', vis(pg, 'tabla-pedidos') == [[1, False]])
     pg.click('#control-pedidos .pd-agregar'); pg.wait_for_timeout(400)
     T.v('«Agregar pedido» abre una ficha nueva y deja la anterior cerrada', vis(pg, 'tabla-pedidos') == [[1, False], [2, True]], vis(pg, 'tabla-pedidos'))
-    pg.click('#control-pedidos .pd-agregar'); pg.wait_for_timeout(300)
+    pg.evaluate("document.querySelector('#control-pedidos .pd-agregar').click()"); pg.wait_for_timeout(300)
     T.v('si ya hay una ficha nueva sin llenar no crea otra', vis(pg, 'tabla-pedidos') == [[1, False], [2, True]])
     pg.fill('#ag-p2-cliente', 'Luz'); pg.fill('#ag-p2-pedido', 'Llavero'); pg.select_option('#ag-p2-estado', 'Entregado'); pg.fill('#ag-p2-entrega', hoy(-5)); pg.wait_for_timeout(300)
     T.v('un pedido entregado no muestra alarma aunque la fecha ya pasó', 'Atrasado' not in pg.inner_text('#tabla-pedidos tr[data-fila="2"] .ficha-meta'))

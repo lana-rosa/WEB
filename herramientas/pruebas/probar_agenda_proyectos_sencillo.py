@@ -20,7 +20,7 @@ with sync_playwright() as p:
         T.v(t + 'las dos pestañas caben en un renglón', pg.evaluate("new Set([...document.querySelectorAll('#proyectos-fila .sub-pestana')].map(e => e.getBoundingClientRect().top)).size") == 1)
         pg.click(H + '.pd-agregar'); pg.wait_for_timeout(500)
         T.v(t + 'un proyecto nuevo pide solo cuatro casillas', pg.evaluate(CASILLAS, 6) == ['proyecto', 'para', 'fecha', 'estado'], pg.evaluate(CASILLAS, 6))
-        pg.click(H + '.pd-agregar'); pg.wait_for_timeout(300); T.v(t + 'tocar «Agregar» dos veces no deja fichas repetidas', pg.evaluate(LISTA).count('Proyecto nuevo') == 1, pg.evaluate(LISTA))
+        pg.evaluate("document.querySelector('#proyectos-fila .pd-agregar').click()"); pg.wait_for_timeout(300); T.v(t + 'tocar «Agregar» dos veces no deja fichas repetidas', pg.evaluate(LISTA).count('Proyecto nuevo') == 1, pg.evaluate(LISTA))
         pg.fill('#ag-f6-proyecto', 'Cojín'); pg.fill('#ag-f6-fecha', f(8)); pg.wait_for_timeout(700)
         T.v(t + 'mientras escribe no salen tiempo ni lana', not pg.locator(fila(6) + 'td.pl-tiempo').is_visible() and not pg.locator(fila(6) + 'td.pl-lana').is_visible())
         pg.click(fila(6) + '.pd-listo'); pg.wait_for_timeout(400); T.v(t + '«Listo» guarda, avisa y acomoda por fecha', pg.evaluate(LISTA) == ['Osito', 'Cojín', 'Chal', 'Manta'] and pg.inner_text(H + '.pd-aviso') == 'Proyecto guardado.' and datos(pg)['ag-f6-proyecto'] == 'Cojín', pg.evaluate(LISTA))

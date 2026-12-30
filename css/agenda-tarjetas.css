@@ -329,3 +329,6 @@ html body .rc-sug button { color: var(--rosa-texto, #C81B6D); }
   #agenda .fc-nota { display: block; margin: 6px 0 0; font: 400 .92rem/1.35 'Hanken Grotesk', sans-serif; color: #5B5B63; } #agenda .fc-nota:not(.fc-mal)::first-letter { text-transform: uppercase; } #agenda .fc-nota[hidden] { display: none; } #agenda .fc-mal { color: #B3261E; font-weight: 600; }
 }
 @media print { .fc-ancla, .fc-nota { display: none !important; } .fc-campo::placeholder { color: transparent !important; } }
+
+/* Ficha nueva abierta (30-dic-2026): ni «Agregar» ni «Aún no hay…» encima del formulario */
+@media screen { #agenda .hoja-sencilla.con-nueva :is(.pd-agregar, .vacio-ejemplo) { display: none; } }

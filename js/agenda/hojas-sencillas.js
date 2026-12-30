@@ -8,6 +8,7 @@
    Patrones (29-dic-2026): el cuadrito marca «Ya lo tejí»; «Patrones que diseñé» va debajo de la lista y solo sale si hay alguno (patrones-propios.js).
    Lo que aprendí (29-dic-2026): el cuadrito marca «Ya lo domino»; lo más nuevo primero; los cursos de Academy van plegados debajo de la lista.
    Fechas especiales (29-dic-2026): en orden de fecha; el cuadrito es «Regalo listo»; las listas y las que ya pasaron (`pasadas`) quedan plegadas. Diario: lo más nuevo primero y la fecha se pone sola.
+   Ficha nueva (30-dic-2026): mientras está abierta se esconden «Agregar» y el ejemplo de lista vacía (`con-nueva`); `inicio` es el estado con que empieza: se ve desde el principio, pero solo se guarda al escribir otra casilla.
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -17,12 +18,12 @@
   /* basicos: [casilla, pregunta]; fecha: casilla que da el orden (si no hay, orden alfabético por la primera básica); solos: casillas que se llenan solas y no cuentan como «escrito» */
   var HOJAS = [
     { hoja: 'control-pedidos', tabla: 'tabla-pedidos', basicos: [['cliente', '¿Quién lo pidió?'], ['pedido', '¿Qué es?'], ['entrega', '¿Cuándo lo entregas?'], ['totalcompra', '¿Cuánto vale?'], ['estado', '¿Cómo va?']],
-      fecha: 'entrega', titulo: 'Por entregar', cerrados: 'Entregados y cancelados', agregar: 'Agregar pedido', mas: 'Teléfono, abonos, envío, notas, presupuesto y proyecto', listo: 'Pedido guardado.', falta: 'Escribe quién lo pidió o qué es.' },
+      fecha: 'entrega', inicio: 'Cotizado', titulo: 'Por entregar', cerrados: 'Entregados y cancelados', agregar: 'Agregar pedido', mas: 'Teléfono, abonos, envío, notas, presupuesto y proyecto', listo: 'Pedido guardado.', falta: 'Escribe quién lo pidió o qué es.' },
     { hoja: 'mis-clientas', tabla: 'tabla-clientas', basicos: [['nombre', '¿Cómo se llama?'], ['whatsapp', '¿Cuál es su WhatsApp?']], solos: ['desde'],
       agregar: 'Agregar clienta', mas: 'Cumpleaños, notas, historial de compras, medidas y gustos', listo: 'Clienta guardada.', falta: 'Escribe cómo se llama.' },
     /* marca: «Terminado» también marca «Ya lo cumplí» (con su fecha), que es lo que cuenta el Planeador; al volver a otro estado se desmarca */
     { hoja: 'proyectos-fila', tabla: 'tabla-fila', basicos: [['proyecto', '¿Qué vas a tejer?'], ['para', '¿Para quién?'], ['fecha', '¿Para cuándo?'], ['estado', '¿Cómo va?']], marca: ['Terminado', 'cumplido'],
-      fecha: 'fecha', titulo: 'Por tejer', cerrados: 'Terminados', agregar: 'Agregar proyecto', mas: 'Avances, tiempo tejido, lana y fecha en que lo terminaste', listo: 'Proyecto guardado.', falta: 'Escribe qué vas a tejer.' },
+      fecha: 'fecha', inicio: 'Por empezar', titulo: 'Por tejer', cerrados: 'Terminados', agregar: 'Agregar proyecto', mas: 'Avances, tiempo tejido, lana y fecha en que lo terminaste', listo: 'Proyecto guardado.', falta: 'Escribe qué vas a tejer.' },
     /* num: casillas con teclado de números; abajo: lo que va debajo de la lista, en ese orden */
     { hoja: 'inventario-lanas', tabla: 'tabla-lanas', basicos: [['marca', '¿Qué lana es?'], ['color', '¿De qué color?'], ['ovillos', '¿Cuántos ovillos tienes?']], num: ['ovillos'], abajo: ['#inv-resumen', '.tienda-plegable'],
       agregar: 'Agregar lana o hilo', mas: 'Grosor, costo, aviso de pocos ovillos y lo que compraste o usaste', listo: 'Lana guardada.', falta: 'Escribe qué lana es o de qué color.' },
@@ -59,9 +60,16 @@
   function boton(cls, t) { var b = el('button', cls, t); b.type = 'button'; return b; }
   function val(r, c) { var e = document.getElementById(P.prefijo + r + '-' + c); return !e ? '' : e.type === 'checkbox' ? (e.checked ? '1' : '') : String(e.value || '').trim(); }
   function filas() { return Array.prototype.slice.call(cuerpo.querySelectorAll('tr.ficha')); }
-  function vacia(r) { return P.cols.every(function (c) { var id = typeof c === 'string' ? c : c.id; return (C.solos || []).indexOf(id) >= 0 || !val(r, id); }); }
+  function vacia(r) { return P.cols.every(function (c) { var id = typeof c === 'string' ? c : c.id; return (C.solos || []).indexOf(id) >= 0 || (id === 'estado' && puesto[r] && val(r, id) === C.inicio) || !val(r, id); }); }
+  var puesto = {}, nuevas = {};   // puesto: filas a las que la agenda les puso sola el estado inicial; nuevas: fichas que se abrieron en blanco y siguen abiertas
   /* Una ficha que solo tiene lo que se llena solo (la fecha de hoy) cuenta como vacía: se limpia para que no quede un renglón fantasma */
-  function limpiarSolos(r) { var cambio = false; (C.solos || []).forEach(function (c) { var e = document.getElementById(P.prefijo + r + '-' + c); if (e && e.value) { e.value = ''; N.datos()[e.id] = ''; cambio = true; } }); if (cambio) N.guardar(); }
+  function limpiarSolos(r) { var cambio = false; (puesto[r] ? ['estado'] : []).concat(C.solos || []).forEach(function (c) { var e = document.getElementById(P.prefijo + r + '-' + c); if (e && e.value) { e.value = ''; N.datos()[e.id] = ''; cambio = true; } }); delete puesto[r]; if (cambio) N.guardar(); }
+  /* En una ficha en blanco la opción vacía se lee como el primer estado; el valor sigue vacío hasta que se escribe algo */
+  function verInicio(r) {
+    var s = C.inicio && document.getElementById(P.prefijo + r + '-estado'), o = s && s.options[0]; if (!o || o.value) return; if (!o.hasAttribute('value')) o.setAttribute('value', '');
+    var real = Array.prototype.filter.call(s.options, function (x) { return x.value === C.inicio; })[0], si = !s.value && vacia(r), t = si && real ? real.textContent : '';
+    if (o.textContent !== t) o.textContent = t; if (real) real.hidden = si;
+  }
 
   /* --- La ficha: cinco casillas, «Más datos» y «Listo» --- */
   function preparar(tr) {
@@ -113,9 +121,12 @@
   function hoyNum() { var h = new Date(); return h.getFullYear() * 10000 + (h.getMonth() + 1) * 100 + h.getDate(); }
   function num1(r) { return parseFloat(val(r, BASICOS[0][0]).replace(',', '.')) || 999; }
   function ordenar() {
-    var trs = filas(), abierta = false, pend = [], cerr = [], nPend = 0;
+    var trs = filas(), abierta = false, hayNueva = false, pend = [], cerr = [], nPend = 0;
     trs.forEach(function (tr) {
       preparar(tr);
+      var ab = !tr.hidden && tr.classList.contains('abierta'), nr = +tr.dataset.fila;
+      if (!ab) { delete nuevas[nr]; if (puesto[nr]) { if (vacia(nr)) limpiarSolos(nr); else delete puesto[nr]; } } else if (vacia(nr)) nuevas[nr] = true;
+      if (nuevas[nr]) hayNueva = true; verInicio(nr);
       if (tr.hidden) { tr.style.order = ''; mas(tr, false); return; }
       if (tr.classList.contains('abierta')) abierta = true; else mas(tr, false);
       var r = +tr.dataset.fila, x = { tr: tr, r: r, d: dia(r) };
@@ -123,6 +134,7 @@
       if (vacia(r)) { if (!tr.style.order) tr.style.order = 1; tr.classList.remove('pd-cerrado'); return; }
       if (CERRADOS.indexOf(val(r, 'estado')) >= 0 || (C.marca && val(r, C.marca[1])) || (hecho(r) && !recien[r]) || (C.pasadas && x.d && x.d < hoyNum())) cerr.push(x); else { pend.push(x); nPend++; }
     });
+    hoja.classList.toggle('con-nueva', hayNueva);
     pend.concat(cerr).forEach(function (x) { x.tr.classList.toggle('pd-cerrado', cerr.indexOf(x) >= 0); });
     /* Con una ficha abierta nada cambia de sitio: se acomoda al cerrarla */
     if (!abierta || trs.some(function (t) { return !t.hidden && !t.style.order; })) {
@@ -149,6 +161,15 @@
     var visible = tr.offsetParent !== null; (visible ? tr.querySelector('.ficha-cab') : agregar).focus({ preventScroll: true });
     (visible ? tr : arriba).scrollIntoView({ block: 'center' });
   });
+  if (C.inicio) {
+    var blanca = 0, filaIni = function (e) { var t = e.target.closest('tr.ficha'); return t ? +t.dataset.fila : 0; };
+    cuerpo.addEventListener('focusin', function (e) { var r = filaIni(e); blanca = r && vacia(r) ? r : 0; });
+    cuerpo.addEventListener('input', function (e) {
+      var r = filaIni(e), s = r && document.getElementById(P.prefijo + r + '-estado'); if (!s || r !== blanca) return;
+      blanca = 0; if (s === e.target || s.value) { verInicio(r); return; }
+      s.value = C.inicio; puesto[r] = true; verInicio(r); ['input', 'change'].forEach(function (n) { s.dispatchEvent(new Event(n, { bubbles: true })); });
+    });
+  }
   if (C.reciente) {   // la ficha que ya está abierta al entrar no trae fecha: se le pone la de hoy al empezar a escribir (a una idea vieja sin fecha no se le inventa)
     var nueva = 0, filaDe = function (e) { var t = e.target.closest('tr.ficha'); return t ? +t.dataset.fila : 0; };
     cuerpo.addEventListener('focusin', function (e) { var r = filaDe(e); nueva = r && vacia(r) ? r : 0; });

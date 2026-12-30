@@ -272,7 +272,7 @@
   pintar();
 
   /* ---------- Vista de sección: las hojas de una sección como tarjetas ---------- */
-  var POSES = [[/proyect/i, 'gancho'], [/material/i, 'ovillo'], [/emprend/i, 'cartel'], [/finanz/i, 'calculadora'], [/fecha|bienestar/i, 'flor']];   // la pose de Rosina de cada sección
+  var POSES = [[/proyect/i, 'gancho'], [/material/i, 'ovillo'], [/negocio/i, 'cartel'], [/finanz/i, 'calculadora'], [/fecha|bienestar/i, 'flor']];   // la pose de Rosina de cada sección
   var ABIERTAS = {};   // 29-dic-2026: con las hojas unidas en pestañas, cada sección muestra todas sus entradas (5 o menos); solo las gráficas van detrás de un botón
   var DESC = { 'calendario-anual': 'Entregas, ferias, cumpleaños y fechas especiales', 'diario-tejido': 'Tu diario, tus pausas y hábitos, y tu brújula', 'proyectos-fila': 'Lo que estás tejiendo, su ficha y tu semana', 'coleccion-patrones': 'Guarda, diseña y calcula prendas a medida', 'mis-ideas': 'Escríbelas o dibújalas', 'vision-anio': 'Del año, del mes y lo que ya terminaste', 'recursos-rosina': 'Glosario, calculadoras y lo que aprendiste', 'fin-movimientos': 'Ventas, gastos, resumen, presupuesto y deudas', 'catalogo-precios': 'Cuánto cobras por cada producto y tus ferias' };   // hojas cuyo subtítulo lleva un campo y no sirve como descripción
   var vista = null;

@@ -37,7 +37,7 @@ with sync_playwright() as p:
     T.v('«Anotar una venta o gasto» abre Ventas y gastos', pg.evaluate("document.getElementById('fin-movimientos').classList.contains('abierta')"))
     # sección
     pg.evaluate("document.querySelectorAll('.pestana')[3].click()"); pg.wait_for_timeout(400)
-    T.v('al tocar «Mi emprendimiento» se ve la vista de sección', pg.evaluate("!document.getElementById('vista-seccion').hidden"))
+    T.v('al tocar «Negocio» se ve la vista de sección', pg.evaluate("!document.getElementById('vista-seccion').hidden"))
     T.v('la vista muestra sus 4 entradas (29-dic-2026)', pg.locator('.vs-hoja:visible').count() == 4 and pg.locator('.vs-hoja').count() == 4, pg.locator('.vs-hoja').count())
     T.v('ninguna hoja queda abierta detrás', pg.evaluate("document.querySelectorAll('#agenda .hoja-agenda.abierta').length") == 0)
     T.v('el título de la vista recibe el foco', pg.evaluate("document.activeElement.id") == 'vs-titulo', pg.evaluate("document.activeElement.id"))
@@ -71,7 +71,7 @@ with sync_playwright() as p:
     pe = abrir(contexto(b, 1280, 900, config_abierta=False), '', 2000, config=False)
     T.v('agenda vacía: el panel ofrece los 4 botones de «¿Qué quieres hacer?»', pe.locator('.pn-boton:visible').count() == 4)
     pe.evaluate("window.lrIrAHoja('control-pedidos')"); pe.wait_for_timeout(400)
-    T.v('hoja vacía: se ve el ejemplo de Control de pedidos', pe.is_visible('#control-pedidos .vacio-ejemplo'))
+    T.v('hoja vacía: va directo al formulario, sin el ejemplo encima (30-dic-2026)', not pe.is_visible('#control-pedidos .vacio-ejemplo') and pe.is_visible('#ag-p1-cliente'))
     pe.evaluate("document.querySelector('#control-pedidos tr[data-fila=\"1\"] input, #control-pedidos tr[data-fila=\"1\"] textarea').value = 'María'; document.querySelector('#control-pedidos tr[data-fila=\"1\"] input, #control-pedidos tr[data-fila=\"1\"] textarea').dispatchEvent(new Event('input', {bubbles: true}))"); pe.wait_for_timeout(700)
     T.v('al escribir, el ejemplo desaparece', not pe.is_visible('#control-pedidos .vacio-ejemplo'))
     T.v('con datos el panel no muestra «Empieza aquí»', pg.locator('#panel-contenido .ea-paso').count() == 0)
