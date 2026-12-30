@@ -14,11 +14,11 @@ with sync_playwright() as p:
         ctx = contexto(b, ancho, alto, datos=D, config_abierta=False, **kw); pg = abrir(ctx, '', 2200, config=False)
         T.v(n + '«Mi dinero» (Negocio) tiene las pestañas Presupuesto y Fijos y deudas (29-dic-2026)', pg.evaluate("[...document.querySelectorAll('#fin-movimientos .sub-pestana')].map(e=>e.dataset.hoja).join()") == 'fin-movimientos,fin-resumen,fin-presupuesto,fin-fijos')
         pg.evaluate("window.lrIrAHoja('fin-tcredito')"); pg.wait_for_timeout(600)
-        T.v(n + 'el enlace a «Tarjetas del negocio» abre Gastos fijos, tarjetas y deudas', pg.evaluate("document.getElementById('fin-fijos').classList.contains('abierta')") and pg.is_visible('#ft-form'))
+        T.v(n + 'el enlace a «Tarjetas del negocio» abre Gastos fijos, tarjetas y deudas', pg.evaluate("document.getElementById('fin-fijos').classList.contains('abierta')") and pg.is_visible('#ft-abrir'))
         T.v(n + 'empieza en «Mi negocio» y muestra el pago fijo del negocio', pg.get_attribute('.amb-sw button[data-amb=n] >> nth=1', 'aria-pressed') == 'true' and 'Internet del taller' in pg.inner_text('#ff-lista') and pg.input_value('#ff-n') == '')
         pg.click('#fin-fijos .amb-sw button[data-amb=p]'); pg.wait_for_timeout(400)
         T.v(n + 'con «Personal» no se ve lo del negocio y los textos cambian', 'Internet del taller' not in pg.inner_text('#ff-lista') and pg.text_content('#ff-l-n') == '¿Qué pagas?' and pg.text_content('#ff-h4c') == 'Tarjetas')
-        pg.fill('#ff-n', 'Arriendo de la casa'); pg.fill('#ff-v', '900000'); pg.fill('#ff-dia', '1')
+        pg.click('#ff-abrir'); pg.fill('#ff-n', 'Arriendo de la casa'); pg.fill('#ff-v', '900000'); pg.fill('#ff-dia', '1')
         cats = pg.evaluate("[...document.querySelectorAll('#ff-c option')].map(o => o.value)"); T.v(n + 'las categorías del pago fijo son personales', 'Vivienda' in cats and 'Empaques' not in cats, cats)
         pg.select_option('#ff-c', 'Vivienda'); pg.click('#ff-guardar'); pg.wait_for_timeout(500)
         d = dato(pg); fp = (d.get('_finP') or {}).get('fijos', []); fn = (d.get('_fin') or {}).get('fijos', [])
@@ -26,8 +26,8 @@ with sync_playwright() as p:
         mv = [x for x in d['_fin']['movs'] if x.get('d', '').startswith('Arriendo de la casa')]
         T.v(n + 'y se anota solo como gasto PERSONAL (neg falso)', len(mv) == 1 and mv[0].get('neg') is False and mv[0]['v'] == 900000, mv)
         t = pg.evaluate("(()=>{const t=window.lrDinero.totalesMes(%d,%d);return [t.entradas,t.gastos]})()" % (hoy.year, hoy.month)); T.v(n + 'los números del negocio no cambian (entró 100.000, salió 70.000 del internet)', t == [100000, 70000], t)
-        pg.fill('#ft-n', 'Visa personal'); pg.fill('#ft-cupo', '2000000'); pg.fill('#ft-saldo', '300000'); pg.click('#ft-guardar'); pg.wait_for_timeout(400)
-        pg.fill('#fd-n', 'Crédito del carro'); pg.fill('#fd-cuota', '400000'); pg.fill('#fd-cuotas', '24'); pg.click('#fd-guardar'); pg.wait_for_timeout(400)
+        pg.click('#ft-abrir'); pg.fill('#ft-n', 'Visa personal'); pg.fill('#ft-cupo', '2000000'); pg.fill('#ft-saldo', '300000'); pg.click('#ft-guardar'); pg.wait_for_timeout(400)
+        pg.click('#fd-abrir'); pg.fill('#fd-n', 'Crédito del carro'); pg.fill('#fd-cuota', '400000'); pg.fill('#fd-cuotas', '24'); pg.click('#fd-guardar'); pg.wait_for_timeout(400)
         d = dato(pg); fp = d.get('_finP') or {}
         T.v(n + 'una tarjeta y una deuda personales quedan en _finP y no en el negocio', len(fp.get('tarjetas', [])) == 1 and len(fp.get('deudas', [])) == 1 and not (d['_fin'].get('tarjetas') or []) and not (d['_fin'].get('deudas') or []), (len(fp.get('tarjetas', [])), len(fp.get('deudas', []))))
         # presupuesto y metas

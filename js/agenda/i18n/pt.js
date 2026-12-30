@@ -1971,6 +1971,8 @@ window.lrI18n.add("pt", {
 "Vale {v}": "Valor {v}",
 "Los pedidos en «Cotizado» no suman aquí. Cambia su estado cuando la clienta confirme.": "Os pedidos em «Orçado» não somam aqui. Mude o status quando a cliente confirmar.",
 "Como ya abonó, el pedido pasó a «Pedido confirmado». Puedes cambiarlo en «¿Cómo va?».": "Como já houve um pagamento, o pedido passou para «Pedido confirmado». Você pode mudar em «Como está?».",
+"¿Cómo se anotan estos pagos?": "Como estes pagamentos são anotados?",
+"Nunca escribas el número de tu tarjeta.": "Nunca escreva o número do seu cartão.",
 "Avisos de hoy": "Avisos de hoje",
 "Entrega atrasada: {n} · saldo {v}": "Entrega atrasada: {n} · saldo {v}",
 "Entrega de hoy: {n} · saldo {v}": "Entrega de hoje: {n} · saldo {v}",

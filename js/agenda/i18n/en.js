@@ -1971,6 +1971,8 @@ window.lrI18n.add("en", {
 "Vale {v}": "Price {v}",
 "Los pedidos en «Cotizado» no suman aquí. Cambia su estado cuando la clienta confirme.": "Orders marked “Quoted” don’t add up here. Change their status when the client confirms.",
 "Como ya abonó, el pedido pasó a «Pedido confirmado». Puedes cambiarlo en «¿Cómo va?».": "Since a deposit was paid, the order is now “Order confirmed”. You can change it in “How is it going?”.",
+"¿Cómo se anotan estos pagos?": "How are these payments recorded?",
+"Nunca escribas el número de tu tarjeta.": "Never write your card number.",
 "Avisos de hoy": "Today's alerts",
 "Entrega atrasada: {n} · saldo {v}": "Late delivery: {n} · balance {v}",
 "Entrega de hoy: {n} · saldo {v}": "Delivery today: {n} · balance {v}",
