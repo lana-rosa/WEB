@@ -67,13 +67,13 @@
       b.addEventListener('click', function () { if (corre) { parar(reg(nom)); N.guardar(); } else empezar(nom); });
       td.appendChild(b);
       if (avisos[clave]) { var av = el('p', 'iv-aviso info', avisos[clave]); av.setAttribute('role', 'status'); td.appendChild(av); }
-      var f = el('div', 'pl-fila ct-ajuste');
-      var c = el('input', 'pl-n ct-min'); c.type = 'number'; c.min = '1'; c.max = '1440'; c.step = '1'; c.value = '15'; c.inputMode = 'numeric'; c.setAttribute('aria-label', 'Minutos');
+      var f = el('div', 'pl-fila ct-ajuste'), ti = el('label', 'ct-olvido', '¿Se te olvidó el cronómetro? Anota los minutos'), par = el('span', 'ct-par'); ti.htmlFor = 'ct-min-' + k;
+      var c = el('input', 'pl-n ct-min'); c.type = 'number'; c.min = '1'; c.max = '1440'; c.step = '1'; c.value = '15'; c.inputMode = 'numeric'; c.id = 'ct-min-' + k;
       var mas = el('button', 'boton-secundario boton-chico', '＋ Sumar'), menos = el('button', 'boton-secundario boton-chico', '－ Restar'); mas.type = menos.type = 'button';
       function leer() { var n = Math.round(parseFloat(String(c.value).replace(',', '.'))); return n > 0 && n <= 1440 ? n : 0; }
       mas.addEventListener('click', function () { var n = leer(); if (n) ajustar(nom, n); });
       menos.addEventListener('click', function () { var n = leer(); if (n) ajustar(nom, -n); });
-      f.appendChild(c); f.appendChild(el('span', 'ct-min-t', 'min')); f.appendChild(mas); f.appendChild(menos); td.appendChild(f);
+      par.appendChild(mas); par.appendChild(menos); f.appendChild(ti); f.appendChild(c); f.appendChild(par); td.appendChild(f);
       var cc = ciclos(), fc = el('div', 'pl-fila ct-ciclos'), lab = el('label', 'ct-ciclos-l'), ck = el('input'); ck.type = 'checkbox'; ck.className = 'ct-ck'; ck.checked = !!cc.on; lab.appendChild(ck); lab.appendChild(el('span', '', 'Tejer en ciclos'));
       ck.addEventListener('change', function () { cc.on = ck.checked; N.guardar(); });
       fc.appendChild(lab);
