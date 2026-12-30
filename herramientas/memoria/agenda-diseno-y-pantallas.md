@@ -226,5 +226,5 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 ## Casillas de «Más datos» con recuadro (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `css/agenda-tarjetas.css`, bloque «hojas sencillas»: las casillas y listas de «Más datos» llevan el mismo recuadro (50 px de alto) que las de arriba en todas las hojas con lista; «Saldo pendiente» (se calcula solo) queda con fondo suave y sin recuadro. No cambia textos ni datos. Prueba: `probar_agenda_mas_datos_legible.py`.
 
-## Cantidad 1 cuando falta en un pedido (30-dic-2026, en ESPERA del sí de Jennifer)
+## Cantidad 1 cuando falta en un pedido (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `js/agenda/pedidos.js`, `cantidadUno()`: al salir de «Valor por unidad», «Costo de envío» o «Abono», si hay valor por unidad, no hay cantidad y el pedido no tiene ningún valor escrito, pone 1, avisa debajo de «Cantidad» y se calculan total y saldo (antes quedaban vacíos y el pedido no salía en lo que te deben). No toca nada al abrir ni los pedidos con total. Guía v138. Prueba: `probar_agenda_pedido_cantidad.py` (38).
