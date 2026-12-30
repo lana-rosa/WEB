@@ -180,4 +180,4 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Un abono confirma el pedido (30-dic-2026, decisión de Jennifer; PUBLICADO con su sí)
 - `confirmar(k)` en `js/agenda/abonos.js`: al registrar un abono (botón) o escribirlo en la casilla, «Cotizado» pasa a «Pedido confirmado» y sale un aviso verde en «Pagos de este pedido». No cambia estados al abrir la agenda, ni al quitar abonos, ni en otros estados; si la persona vuelve a «Cotizado», se respeta.
-- El traductor (`partir` en `idioma.js`) quita el símbolo inicial antes de buscar: en `datos_*.py` la fila va SIN «✓ ». Prueba: `probar_agenda_abono_confirma.py`. Guía de Rosina v127.
+- El traductor (`partir` en `idioma.js`) quita el símbolo inicial antes de buscar: en `datos_*.py` la fila va SIN «✓ ». Prueba: `probar_agenda_abono_confirma.py`. Guía de Rosina v128.

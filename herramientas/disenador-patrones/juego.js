@@ -5,7 +5,7 @@
   'use strict';
   function iniciar(D) {
     var $ = D.$, esc = D.esc, P = 'taller', antes = 'camino', parte = null, alSalir = 'camino', ver = 'modelo', pag = 0, minis = {}, visorM = null, tMini = null, abierto = null, conSonido = false, SON = null;
-    var T = { atras: 'M15 5l-7 7 7 7', sig: 'M9 5l7 7-7 7', bebe: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9 11v.5M15 11v.5M9 15c2 1.7 4 1.7 6 0M12 4c-1.5 1-1 3 .5 3', mano: 'M12 3v18M3 12h18M12 3L9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', undo: 'M9 5L4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3', menu: 'M4 7h16M4 12h16M4 17h16', lista: 'M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11', play: 'M8 5l11 7-11 7z', para: 'M8 5v14M16 5v14', ok: 'M5 13l5 5L20 7' };
+    var T = { atras: 'M15 5l-7 7 7 7', sig: 'M9 5l7 7-7 7', bebe: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM9 11v.5M15 11v.5M9 15c2 1.7 4 1.7 6 0M12 4c-1.5 1-1 3 .5 3', mano: 'M12 3v18M3 12h18M12 3L9 6M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3', undo: 'M9 5L4 10l5 5M4 10h10a5.5 5.5 0 0 1 0 11h-3', menu: 'M4 7h16M4 12h16M4 17h16', lista: 'M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11', play: 'M8 5l11 7-11 7z', para: 'M8 5v14M16 5v14', ok: 'M5 13l5 5L20 7', reloj: 'M12 6a7.5 7.5 0 1 0 0 15 7.5 7.500 0 0 0 0-15zM12 9.500v4l2.500 1.500M9.500 3h5' };
     function i(n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="' + T[n] + '"/></svg>'; }
     function red(a, n, t, x) { return '<button type="button" class="jg-red" data-j="' + a + '" aria-label="' + t + '" title="' + t + '"' + (x || '') + '>' + i(n) + '</button>'; }
     function cab(izq, t, der) { return '<header class="jg-top">' + izq + '<h1' + (t.length > 26 ? ' class="largo"' : '') + '>' + esc(t) + '</h1>' + der + '</header>'; }
@@ -14,7 +14,7 @@
     var papel = document.createElement('div'); papel.id = 'jg-papel'; papel.setAttribute('aria-hidden', 'true'); document.body.append(papel);
     var marco = $('lienzo').parentNode, lugarMarco = marco.parentNode, sigueMarco = marco.nextSibling;
     var gr = document.createElement('div'); gr.className = 'grupo g-juego';
-    gr.innerHTML = '<button type="button" class="op en-diseno" data-j="casa">Mi taller</button><button type="button" class="op en-diseno" data-j="camino">Las piezas, paso a paso</button><button type="button" class="op en-diseno" data-j="patron">El patrón completo</button><button type="button" class="op en-diseno" data-j="forma">Forma y color</button><button type="button" class="op en-diseno" data-j="texturas">Texturas por zona</button><button type="button" class="op en-diseno" data-j="hilos">Hilos</button><button type="button" class="op en-diseno" data-j="ficha">Ficha y PDF</button>' +
+    gr.innerHTML = '<button type="button" class="op en-diseno" data-j="casa">Mi taller</button><button type="button" class="op en-diseno" data-j="camino">Las piezas, paso a paso</button><button type="button" class="op en-diseno" data-j="patron">El patrón completo</button><button type="button" class="op en-diseno" data-j="forma">Forma y color</button><button type="button" class="op en-diseno" data-j="texturas">Texturas por zona</button><button type="button" class="op en-diseno" data-j="minutos">Minutos de cada pieza</button><button type="button" class="op en-diseno" data-j="hilos">Hilos</button><button type="button" class="op en-diseno" data-j="ficha">Ficha y PDF</button>' +
       '<button type="button" class="op en-taller" data-j="cero">Empezar de cero</button><button type="button" class="op en-taller" data-j="pedido">Abrir un pedido de «Tu amigurumi en 3D»</button><button type="button" class="op" data-j="sonido" aria-pressed="false">Prender los sonidos</button>';
     $('menu').querySelector('.menu-tit').after(gr);
     $('ir-casa').querySelector('span').textContent = 'Volver'; $('ir-casa').setAttribute('aria-label', 'Volver a las piezas');
@@ -74,12 +74,12 @@
     // ---------- pantallas ----------
     function pon(p) {
       if (p === 'camino' && ancha()) p = 'vuelta';
-      if (P === 'mover' && p !== 'mover') D.dejarDeMover(); D.pararPeli(); P = p; var enCasa = p === 'taller' || p === 'bases' || p === 'disenos'; document.body.dataset.jp = p; document.body.classList.toggle('juego', p !== 'todo'); document.body.classList.toggle('fuera-casa', !enCasa);
+      if (P === 'mover' && p !== 'mover') D.dejarDeMover(); if (P === 'guia' && p !== 'guia') GU.sale(); D.pararPeli(); P = p; var enCasa = p === 'taller' || p === 'bases' || p === 'disenos'; document.body.dataset.jp = p; document.body.classList.toggle('juego', p !== 'todo'); document.body.classList.toggle('fuera-casa', !enCasa);
       aSuLugar(); jg.className = enCasa ? '' : 'fijo'; if (p === 'todo') { jg.innerHTML = ''; return; } pinta(true); if (enCasa) scrollTo(0, 0);
     }
     function pinta(nueva) {
       if (P === 'taller') taller(); else if (P === 'bases' || P === 'disenos') { if (nueva) jg.innerHTML = cab(red('taller', 'atras', 'Volver a mi taller'), P === 'bases' ? (D.ba.que === 'cuerpos' ? 'Diseñar un muñeco' : 'Figuras y ropa') : D.estudio() ? 'Para aprender' : 'Mis diseños', '<span class="vac"></span>'); }
-      else if (P === 'camino') camino(); else if (P === 'vuelta') vuelta(nueva); else if (P === 'vestir') vestir(nueva); else if (P === 'mover') moverla(nueva); else if (P === 'textura') textura(nueva);
+      else if (P === 'camino') camino(); else if (P === 'vuelta') vuelta(nueva); else if (P === 'vestir') vestir(nueva); else if (P === 'mover') moverla(nueva); else if (P === 'textura') textura(nueva); else if (P === 'guia') GU.pinta(nueva);
     }
     function taller() {
       var mios = D.mios(), n = D.nEstudio(), v = mios[0], h = '';
@@ -127,7 +127,7 @@
       var v = r.vueltas[p.van], n = r.vueltas[p.van + 1], uno = v.tramos.length === 1, t = uno ? v.tramos[0].texto : '', cs = colores(v), ant = p.van ? colores(r.vueltas[p.van - 1]) : null, d = uno ? enPalabras(t, v, fi) : '', luego = '';
       if (n) { var cn = colores(n), nuevo = cn.filter(function (c) { return c && cs.indexOf(c) < 0; }); luego = 'Después: ' + g + ' ' + n.v + ', ' + (nuevo.length ? 'cambia a ' + nuevo.map(minus).join(' y ') : n.tramos.length === 1 && n.tramos[0].texto.length < 34 ? n.tramos[0].texto : n.n + ' puntos'); } else luego = 'Es la última ' + g + '.';
       var av = ''; if (r.resumen.cerrada && r.resumen.rellenar === v.v) av = 'Rellena antes de esta ' + g + '.'; else if (ant && uno && ant.length === 1 && cs[0] && cs[0] !== ant[0]) av = 'Cambio de color: haz el último lazo del punto anterior con ' + minus(cs[0]) + '.'; else if (fi && v.v === 1) av = D.GIRA;
-      return '<div class="jg-ahora"><h2>Ahora: ' + g + ' ' + v.v + '</h2>' + (uno ? '<p class="g' + (t.length > 52 ? ' p' : t.length > 15 ? ' m' : '') + '">' + esc(t) + '</p>' : '<p class="g p">' + D.renglon(v, fi, hx) + '</p>') + (d ? '<p>' + d + '</p>' : '') + (uno && !/pb$/.test(t) || !uno ? '<p>Quedan ' + v.n + ' puntos.</p>' : '') + (uno && cs[0] ? '<p class="c"><i style="background:' + hx(cs[0]) + '"></i>' + esc(cs[0].charAt(0) + minus(cs[0]).slice(1)) + '</p>' : '') + (av ? '<p class="jg-aviso">' + esc(av) + '</p>' : '') + '</div><p class="jg-luego">' + esc(luego) + '</p>';
+      return '<div class="jg-ahora"><h2>Ahora: ' + g + ' ' + v.v + '</h2>' + (uno ? '<p class="g' + (t.length > 52 ? ' p' : t.length > 15 ? ' m' : '') + '">' + esc(t) + '</p>' : '<p class="g p">' + D.renglon(v, fi, hx) + '</p>') + (d ? '<p>' + d + '</p>' : '') + (uno && !/pb$/.test(t) || !uno ? '<p>Quedan ' + v.n + ' puntos.</p>' : '') + (uno && cs[0] ? '<p class="c"><i style="background:' + hx(cs[0]) + '"></i>' + esc(cs[0].charAt(0) + minus(cs[0]).slice(1)) + '</p>' : '') + (av ? '<p class="jg-aviso">' + esc(av) + '</p>' : '') + '</div><p class="jg-luego">' + esc(luego) + '</p><p class="jg-aguia"><button type="button" class="jg-min" data-j="guia">' + i('reloj') + 'Punto por punto, con tiempo</button></p>';
     }
     function vuelta(nueva) {
       var l = piezas(), p = l[actual()]; if (!p || !p.tot) { if (!ancha()) { P = 'camino'; document.body.dataset.jp = P; camino(); return; } p = l.find(function (x) { return x.tot; }); if (!p) { herramientas('patron'); return; } escoge(p.n); }
@@ -145,6 +145,9 @@
       var p = piezas()[actual()], k = p.it.key, E = D.E, v = p.van + d; if (v < 0 || v > p.tot) return; E.progreso = E.progreso || {}; E.historial = E.historial || []; E.historial.push([k, E.progreso[k] || 0]); E.progreso[k] = v; D.guardar();
       if (d > 0 && v === p.tot) { suena('gana'); papelitos(); } else suena(d > 0 ? 'pone' : 'atras'); vuelta();
     }
+
+    // ---------- punto por punto, con medidor de tiempo (guia.js) ----------
+    var GU = raiz.LRGuia.crear(D, { jg: jg, i: i, red: red, cab: cab, nom: nom, TAP: TAP, suena: suena, pon: pon, aSuLugar: aSuLugar, alEscenario: alEscenario, tapiz: tapiz, pisar: pisar, pieza: function () { return piezas()[actual()]; }, sigue: function () { var n = actual(); return sigue(piezas().filter(function (x) { return x.n !== n; })); }, gana: function () { suena('gana'); papelitos(); } });
 
     // ---------- vestir: cada parte usa la casilla que ya existe en «Forma y color» ----------
     var IMG = { arriba: function (v) { return 'mini/b-r-' + v; }, abajo: function (v) { return 'mini/b-r-' + v; }, abrigo: function (v) { return 'mini/b-r-' + v; }, cuello: function (v) { return 'mini/b-r-' + v; }, gorro: function () { return 'mini/b-r-gorro'; }, pelo: function (v) { return 'juego/p' + D.E.base.gen + '-' + v; }, piel: function (v) { return 'mini/b-c-' + v; } };
@@ -193,6 +196,7 @@
         + '<label for="rs-diez" class="rs-mide"><span>Para que sea más exacto: teje 10 puntos bajos, destéjelos y mide la hebra (cm)</span><span><input id="rs-diez" type="number" inputmode="decimal" min="5" max="100" step="0.5" value="' + (r.medido ? Math.round(r.cm * 100) / 10 : '') + '"><button type="button" class="sec" data-j="mide">Guardar</button></span></label>';
     }
     $('rs-cerrar').onclick = function () { $('dlg-resumen').close(); };
+    $('mi-cerrar').onclick = function () { $('dlg-minutos').close(); };
 
     // ---------- mover piezas con el dedo (mover.js) ----------
     function botonMover() { return (D.sePuedeMover() ? '<button type="button" class="jg-min" data-j="mover">Mover piezas</button>' : '') + (D.sePuedeTextura() ? '<button type="button" class="jg-min" data-j="texturas">Texturas</button>' : ''); }
@@ -255,15 +259,17 @@
       resumen: function () { detalle(); $('dlg-resumen').showModal(); }, bebe: function () { suena('pone'); D.ponerBebe(!D.resumen().bebe); alDia(); }, mide: function () { D.mideHilo(parseFloat(String($('rs-diez').value).replace(',', '.'))); suena('pone'); detalle(); },
       muneco: function () { D.ponerModo('muneco'); herramientas('patron'); },
       pieza: function (t) { escoge(+t.dataset.n); D.pintar(); pon('vuelta'); }, hecha: function () { marca(1); }, menos: function () { marca(-1); },
-      otra: function () { var p = piezas()[actual()]; marca(-p.tot); },
+      otra: function () { var p = piezas()[actual()]; GU.otra(p); marca(-p.tot); },
+      guia: function () { pon('guia'); }, guiasale: function () { pon('vuelta'); }, guiapieza: function (t) { GU.sale(); escoge(+t.dataset.n); D.pintar(); pinta(true); },
       peli: function () { D.verPeli(); $id('peli'); },
       parte: function (t) { parte = t.dataset.k; pag = null; if (!$((partes().find(function (x) { return x.k === parte; }) || {}).c)) ver = 'modelo'; vestir(); }, ver: function (t) { ver = t.dataset.k; pag = null; vestir(); }, pag: function (t) { pag += +t.dataset.d; vestir(); },
       pone: function (t) { suena('pone'); pone(t.dataset.id, t.dataset.v); }, extra: function (t) { var e = $(t.dataset.id); e.checked = !e.checked; e.dispatchEvent(new Event('change', { bubbles: true })); }, deshacer: function () { suena('atras'); $('paso-atras').click(); },
       sonido: function () { conSonido = !conSonido; var b = gr.querySelector('[data-j=sonido]'); b.textContent = conSonido ? 'Apagar los sonidos' : 'Prender los sonidos'; b.setAttribute('aria-pressed', conSonido); suena('pone'); }
     };
+    Object.assign(HACE, GU.hace);
     function $id() { var b = jg.querySelector('[data-j=peli]'); if (!b) return; var va = D.enPeli(); b.innerHTML = i(va ? 'para' : 'play'); b.setAttribute('aria-label', va ? 'Parar' : 'Ver cómo se teje'); if (va) { jg.querySelector('.jg-chapa').hidden = true; setTimeout(function mira() { if (P !== 'vuelta') return; if (D.enPeli()) { setTimeout(mira, 300); } else { $id(); setTimeout(function () { if (P === 'vuelta' && !D.enPeli()) muestra(piezas()[actual()]); }, 900); } }, 300); } else muestra(piezas()[actual()]); }
     // los botones del juego no llegan al diseñador de abajo (algunos usan los mismos datos)
-    document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-j]'); if (!t || t.disabled || !t.closest('#jg,#menu,#dlg-resumen')) return; e.stopPropagation(); if ($('menu').open && t.dataset.j !== 'sonido') $('menu').close(); if (!/^(pone|hecha|menos|otra|deshacer|sonido|mueve|original|bebe|mide|txpunto)$/.test(t.dataset.j)) suena('toca'); HACE[t.dataset.j](t); }, true);
+    document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-j]'); if (!t || t.disabled || !t.closest('#jg,#menu,#dlg-resumen,#dlg-minutos')) return; e.stopPropagation(); if ($('menu').open && t.dataset.j !== 'sonido') $('menu').close(); if (!/^(pone|hecha|menos|otra|deshacer|sonido|mueve|original|bebe|mide|txpunto|guia\w+)$/.test(t.dataset.j)) suena('toca'); HACE[t.dataset.j](t); }, true);
     $('jg-cero').onclick = function () { $('h-nuevo').click(); };
     $('ir-casa').addEventListener('click', function (e) { e.stopPropagation(); if (D.escribiendo()) { D.cerrarEscribir(); D.pintar(); } pon(D.E.piezas.length || D.enPlantilla() ? antes : 'camino'); });
     $('casa').addEventListener('click', function (e) { if (P === 'bases' && e.target.closest('[data-ba]')) pinta(true); });
@@ -276,7 +282,7 @@
       abierto: function (k, ficha) { var mismo = k === abierto && !/^(taller|bases|disenos)$/.test(antesDe); abierto = k; if (ficha) return; pon(mismo ? antesDe : 'camino'); },
       antesDeAbrir: function () { antesDe = P; },
       nuevo: function () { abierto = D.E.disenoId; parte = null; txK = null; txZ = 'toda'; ver = 'modelo'; pag = null; pon(seViste() ? 'vestir' : 'camino'); if (P === 'vestir') D.miniPronto(); },
-      cambio: function () { if (P === 'camino' || P === 'vuelta' || P === 'vestir' || P === 'mover' || P === 'textura') pinta(false); }, toco: function (h) { if (P !== 'textura') return false; var it = h && D.sinTextura().find(function (x) { return x.key === h.key; }); if (it && D.TX.sirve(it)) { txK = it.key; txZ = 'toda'; suena('toca'); textura(); senala(txK); } return true; }, mover: function () { HACE.mover(); }, resumen: alDia
+      cambio: function () { if (P === 'camino' || P === 'vuelta' || P === 'vestir' || P === 'mover' || P === 'textura' || P === 'guia') pinta(false); }, toco: function (h) { if (P !== 'textura') return false; var it = h && D.sinTextura().find(function (x) { return x.key === h.key; }); if (it && D.TX.sirve(it)) { txK = it.key; txZ = 'toda'; suena('toca'); textura(); senala(txK); } return true; }, mover: function () { HACE.mover(); }, resumen: alDia
     };
   }
   var antesDe = 'taller';
