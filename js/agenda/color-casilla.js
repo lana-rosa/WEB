@@ -43,7 +43,7 @@
   function lugar(el) {
     var n = chips().map(function (c) { return c.textContent; }).join('|') + innerWidth;
     if (!sitio || sitio.el !== el || sitio.n !== n) {
-      soltar(); var r = el.getBoundingClientRect(), flecha = el.tagName === 'SELECT' || /^(date|time|month|number)$/.test(el.type) ? 28 : 0, w = ancho(el), dentro = false, compacto = false;
+      soltar(); var r = el.getBoundingClientRect(), flecha = el.tagName === 'SELECT' || /^(date|time|month|number)$/.test(el.type) ? 28 : el.classList.contains('fc-campo') ? 48 : 0, w = ancho(el), dentro = false, compacto = false;
       function encima(a) { return libre(el, r.right - a, r.top - 34, r.right, r.top - 4); }
       if (!encima(w)) {
         if (r.width >= w + flecha + 120) dentro = true;
