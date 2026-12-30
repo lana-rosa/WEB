@@ -208,5 +208,5 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - Menú (celular y computador), lista de hojas, pestaña junto a «Mi tablero», título de la hoja y bienvenida. El identificador `panel-agenda` no cambia. «Mi tablero» se llama igual. Guía v134. Prueba: `probar_agenda_nombre_inicio.py` (23).
 - Visto de paso, sin tocar: en computador el botón redondo de Ayuda tapa parte del botón «Más ···».
 
-## Botón «Más ⋯» a la izquierda en computador (30-dic-2026, en ESPERA del sí de Jennifer)
+## Botón «Más ⋯» a la izquierda en computador (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `css/agenda-fichas.css` (`.mas-acciones`, desde 821 px): a la derecha lo tapaba el botón redondo de Ayuda. Celular y tableta quedan igual. Prueba: `probar_agenda_boton_mas.py` (81). Idea sin decidir: llamarlo «Imprimir», porque solo trae las dos formas de imprimir la hoja.
