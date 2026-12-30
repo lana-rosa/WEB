@@ -2005,6 +2005,7 @@ window.lrI18n.add("en", {
 "Stickers y fondos para tu celular": "Stickers and wallpapers for your phone",
 "Día/mes": "Day/month",
 "No entiendo esta fecha. Toca el calendario o escríbela así: 15/1.": "I don’t understand this date. Tap the calendar or write it like this: 15/1.",
+"Puse 1 porque no había cantidad. Cámbiala si son más.": "I set it to 1 because there was no quantity. Change it if there are more.",
 "Avisos de hoy": "Today's alerts",
 "Entrega atrasada: {n} · saldo {v}": "Late delivery: {n} · balance {v}",
 "Entrega de hoy: {n} · saldo {v}": "Delivery today: {n} · balance {v}",

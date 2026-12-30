@@ -199,4 +199,5 @@ FILAS = [
     ('Stickers y fondos para tu celular', 'Stickers and wallpapers for your phone', 'Stickers e fundos para o seu celular'),
     ('Día/mes', 'Day/month', 'Dia/mês'),
     ('No entiendo esta fecha. Toca el calendario o escríbela así: 15/1.', 'I don’t understand this date. Tap the calendar or write it like this: 15/1.', 'Não entendi esta data. Toque no calendário ou escreva assim: 15/1.'),
+    ('Puse 1 porque no había cantidad. Cámbiala si son más.', 'I set it to 1 because there was no quantity. Change it if there are more.', 'Coloquei 1 porque não havia quantidade. Mude se forem mais.'),
 ]

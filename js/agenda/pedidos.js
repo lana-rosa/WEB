@@ -48,6 +48,23 @@
     if (/-(cantidad|valorunidad|totalcompra|costoenvio|abono)$/.test(e.target.id) && calcular(r, /-totalcompra$/.test(e.target.id) ? 'totalcompra' : /-(cantidad|valorunidad)$/.test(e.target.id) ? 'productos' : '')) { N.guardar(); if (window.lrFichas) window.lrFichas.refrescar(); }
     resumen();
   });
+  /* Sin cantidad no había total ni saldo: si hay valor por unidad y el pedido aún no tiene ningún valor escrito, la cantidad queda en 1, a la vista y se puede cambiar (30-dic-2026, pedido de Jennifer).
+     Es al salir de la casilla; un pedido que ya tiene total no se toca. */
+  function avisoCantidad(r, si) {
+    var c = campo(r, 'cantidad'), v = c.parentNode.querySelector('.aviso-cantidad'); if (v) v.remove(); if (!si) return;
+    var p = document.createElement('span'); p.className = 'aviso-cal aviso-cantidad no-imprimir'; p.setAttribute('role', 'status'); p.textContent = 'Puse 1 porque no había cantidad. Cámbiala si son más.'; c.parentNode.appendChild(p);
+  }
+  function cantidadUno(r) {
+    var c = campo(r, 'cantidad'); if (!c || c.value.trim() || !(num(campo(r, 'valorunidad').value) > 0)) return;
+    if (num(campo(r, 'totalcompra').value) !== null || num(campo(r, 'precio').value) !== null) return;
+    c.value = '1'; N.datos()[c.id] = '1'; c.dispatchEvent(new Event('input', { bubbles: true })); avisoCantidad(r, true);
+  }
+  document.getElementById('control-pedidos').addEventListener('change', function (e) {
+    var tr = e.target.closest && e.target.closest('tr.ficha'); if (!tr) return;
+    if (/-(valorunidad|costoenvio|abono)$/.test(e.target.id)) cantidadUno(+tr.dataset.fila);
+    else if (/-cantidad$/.test(e.target.id)) avisoCantidad(+tr.dataset.fila, false);
+  });
+
   /* Clienta automática: lo que se escribe en un pedido deja a la clienta en la hoja de clientas */
   var CL = 'tabla-clientas', COLS_CL = ['nombre', 'whatsapp', 'cumpleanos', 'desde', 'compras', 'notas'];
   function limpiar(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim(); }
