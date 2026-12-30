@@ -168,3 +168,8 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 ## Arreglos del segundo recorrido (30-dic-2026, PUBLICADOS con el sí de Jennifer)
 - `hojas-sencillas.js`: una ficha en blanco que otra hoja llena sola (la clienta de un pedido) se cierra si la persona no había entrado a escribir en ella (`tocada`) y la hoja no está a la vista; así «Agregar» queda visible.
 - Presupuesto: «Agregar meta» y «Agregar plan» usan `boton-secundario` (tenían la clase del contenedor y salían grises). Prueba de ambos: `probar_agenda_ficha_nueva.py` (56). La guía de Rosina no cambia.
+
+## Resumen del negocio más corto (30-dic-2026, SIN PUBLICAR, espera el sí de Jennifer)
+- `#fin-resumen` pasó de 5,2 a 2,2 pantallas de celular. A la vista: Entró, Salió, Te quedó (o Perdiste), ahorrado, «Quién te debe», «Por pagar este mes» y «Rosina lee tus números». Tres partes `.rs-parte` se abren al tocarlas, una a la vez: Gráficas, Cuentas del mes, Presupuesto/pagos fijos/deudas. El informe quedó al final (`#rs-informe`). No se quitó nada; al imprimir salen todas.
+- Las gráficas se redibujan al abrirse porque miden el ancho de su caja. `graficas.js` llena `#gr-fila`, que ahora está escrita en el HTML.
+- Prueba: `probar_agenda_resumen.py`. Guía de Rosina v125: la despliega el chat 3 después de publicar.

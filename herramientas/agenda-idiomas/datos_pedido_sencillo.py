@@ -155,4 +155,10 @@ FILAS = [
  ('Imprimir', 'Print', 'Imprimir'), ('Volver a mi agenda', 'Back to my planner', 'Voltar à minha agenda'),
  # Calendario en las fechas de pedidos y proyectos (30-dic-2026)
  ('Día/mes/año', 'Day/month/year', 'Dia/mês/ano'), ('Elegir la fecha en el calendario', 'Choose the date on the calendar', 'Escolher a data no calendário'), ('No entiendo esta fecha. Toca el calendario o escríbela así: 15/1/2027.', 'I don’t understand this date. Tap the calendar or write it day first, like this: 15/1/2027.', 'Não entendo esta data. Toque no calendário ou escreva assim: 15/1/2027.'),
+ # Resumen del negocio más corto (30-dic-2026)
+ ('Aquí solo se mira. Lo que anotas en «Ventas y gastos» se suma solo.', 'This page is just for looking. What you write in “Sales and expenses” adds up by itself.', 'Aqui é só para olhar. O que você anota em «Vendas e despesas» se soma sozinho.'),
+ ('Quién te debe', 'Who owes you', 'Quem deve a você'), ('Nadie te debe por ahora.', 'Nobody owes you right now.', 'Ninguém deve a você por enquanto.'),
+ ('Gráficas', 'Charts', 'Gráficos'), ('Tus ventas y gastos, en qué se va el dinero y tu meta', 'Your sales and expenses, where the money goes and your goal', 'Suas vendas e despesas, para onde vai o dinheiro e sua meta'),
+ ('Cuentas del mes', 'Month’s accounts', 'Contas do mês'), ('Cada ingreso y cada gasto, con su total', 'Each income and expense, with its total', 'Cada receita e cada despesa, com seu total'),
+ ('Presupuesto, pagos fijos y deudas', 'Budget, fixed payments and debts', 'Orçamento, pagamentos fixos e dívidas'), ('Cómo vas con lo que planeaste y lo que debes', 'How you are doing with your plan and what you owe', 'Como você vai com o que planejou e o que deve'),
 ]

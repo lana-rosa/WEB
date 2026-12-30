@@ -194,11 +194,11 @@
 
   /* botón en «Resumen del negocio» */
   (function () {
-    var ref = hoja.querySelector('.fin-mes'); if (!ref || hoja.querySelector('#inf-boton')) return;
+    var ref = hoja.querySelector('#rs-informe'); if (!ref || hoja.querySelector('#inf-boton')) return;
     var c = el('div', 'inf-acceso no-imprimir');
     c.appendChild(el('span', 'inf-acceso-t', 'Para imprimir o guardar en PDF: el resumen del mes con tus ventas, gastos y metas.'));
     var b = el('button', 'boton-secundario boton-chico', 'Ver el informe del mes'); b.type = 'button'; b.id = 'inf-boton'; b.addEventListener('click', abrir);
-    c.appendChild(b); ref.insertAdjacentElement('afterend', c);
+    c.appendChild(b); ref.appendChild(c);
   })();
   window.lrInforme = { datos: datos, abrir: abrir, cerrar: cerrar, paraExcel: paraExcel, resumenTexto: resumenTexto };
 })();
