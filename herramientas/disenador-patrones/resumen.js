@@ -24,12 +24,17 @@
 
   var COMO = 'Bórdalos con hilo negro, en puntadas acostadas y bien juntas, y esconde las puntas por dentro.';
   function texto(t) {
-    var o = String(t), s = o.replace(/\s*Ponlos antes de cerrar el relleno\./i, '').replace(/\s*Si es para un niño menor de 3 años, bórdalos\./i, '');
+    var o = String(t), s = o.replace(/con ojo de seguridad café(.*)$/i, 'con la pupila bordada en hilo café$1 Cose cada círculo por todo el borde.').replace(/\s*Ponlos antes de cerrar el relleno\./i, '').replace(/\s*Si es para un niño menor de 3 años, bórdalos\./i, '');
     s = s.replace(/\bNariz \(de seguridad o bordada\)/i, 'Nariz bordada').replace(/\bnariz de seguridad\b/gi, function (x) { return (x[0] === 'N' ? 'N' : 'n') + 'ariz bordada'; })
       .replace(/\b(ojos?) de seguridad\b/gi, function (_, x) { return x + (/s$/i.test(x) ? ' bordados' : ' bordado'); });
     s = s.replace(/(^|[.:;]\s*|\b(?:pon|coloca|colocar|poner) (?:los )?)(ojos)(?= (?:de \d|entre la V|en la V))/gi, '$1$2 bordados');
     if (s !== o && /ojos bordados/i.test(s)) s = s.replace(/\s*$/, '').replace(/([^.])$/, '$1.') + ' ' + COMO;
     return s;
+  }
+  // Notas de las piezas del dinosaurio: pupila bordada, y fieltro en vez de cartón, plástico o alambre
+  function nota(t) {
+    return String(t || '').replace(/Pon un ojo de seguridad café en el centro y engánchalo a la cabeza antes de rellenar\./, 'Borda la pupila en el centro con hilo café, en puntadas acostadas y bien juntas, con dos puntaditas blancas de brillo. Después cose el círculo a la cabeza por todo el borde y esconde las puntas por dentro.')
+      .replace(/Pon los ojos antes de rellenar/, 'Cose los ojos, ya bordados, antes de rellenar').replace(/de cartón o plástico/g, 'de fieltro grueso').replace(/\(alambre forrado[^)]*\)/, '(sin alambre)');
   }
   // Lo que sigue siendo suelto o largo en ese diseño
   function avisos(items, lista) {
@@ -37,14 +42,15 @@
     if (hay(function (x) { return x.botones; }) || /\bbot[oó]n(es)?\b/i.test(t)) a.push('Botones: bórdalos o téjelos planos.');
     if (hay(function (x) { return x.mechones; }) || /mech[oó]n|flecos/i.test(t)) a.push('Cabello en mechones: escoge uno tejido y corto, sin hebras sueltas.');
     if (hay(function (x) { return /bufanda|lazo|corbat|collar|cinta|moñ/.test(nom(x)); })) a.push('Bufanda, lazo o corbatín: mejor sin ellos, o cosidos por todo el borde.');
+    if (hay(function (x) { return /^dino-/.test(x.papel || ''); })) a.push('Cresta y hojitas: son piezas pequeñas; cóselas por todo el borde con doble hebra.', 'Va sin cartón, plástico ni alambre por dentro: prueba que se pare antes de coser las piernas.');
     if (hay(function (x) { return x.gafas; })) a.push('Gafas: bórdalas, sin alambre.');
     return a;
   }
   function armado(lista, mas) {
     return (lista || []).map(texto).concat('Para bebé: nada de piezas duras ni pequeñas que se puedan soltar. Cose cada pieza por todo el borde con doble hebra y hálala con fuerza antes de entregarlo.', mas || []);
   }
-  function materiales(t) { return String(t || '').replace(/(ojos?|nariz) de seguridad(?: (?:negros?|cafés?))?(?: de \d+(?:[.,]\d+)? ?mm)?/gi, function (_, x) { return /nariz/i.test(x) ? 'Hilo negro para bordar la nariz' : 'Hilo negro para bordar los ojos'; }); }
+  function materiales(t, color) { color = color || 'negro'; return String(t || '').replace(/(ojos?|nariz) de seguridad(?: (?:negros?|cafés?))?(?: de \d+(?:[.,]\d+)? ?mm)?/gi, function (_, x) { return /nariz/i.test(x) ? 'Hilo ' + color + ' para bordar la nariz' : 'Hilo ' + color + ' para bordar los ojos'; }); }
   function aprox(m) { return m < 20 ? Math.max(1, Math.ceil(m)) : Math.ceil(m / 5) * 5; }
-  var api = { bordar: bordar, texto: texto, armado: armado, avisos: avisos, materiales: materiales, aprox: aprox, CM_POR_ANCHO: CM_POR_ANCHO };
+  var api = { bordar: bordar, texto: texto, nota: nota, armado: armado, avisos: avisos, materiales: materiales, aprox: aprox, CM_POR_ANCHO: CM_POR_ANCHO };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRResumen = api;
 })(typeof window !== 'undefined' ? window : this);
