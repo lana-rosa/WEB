@@ -31,8 +31,8 @@
     // especie: perro (por defecto), gato, oso o conejo. Cambia el ancho del hocico, las orejas y la cola.
     var esp = o.especie || 'perro', anchoHocico = { perro: 36, gato: 30, oso: 34, conejo: 30 }[esp] || 36;
     var Mh = r6(anchoHocico * sW), Hm = Math.max(r6(72 * sW), Mh + 12);
-    // 'plano' (29-dic-2026, Jennifer: «con hocico se ve raro»): carita redonda sin hocico, con nariz, boca y bigotes bordados. En el gato, además, cabeza más grande, cuello más corto, orejas más altas y cola curva. Los demás hocicos quedan como estaban.
-    var plano = o.hocico === 'plano', gp = plano && esp === 'gato'; if (gp) Hm = Math.max(36, r6(80 * sW)); if (plano) Mh = r6(Hm * 0.36);
+    // 'plano' (29-dic-2026, Jennifer: «con hocico se ve raro»): carita redonda sin hocico, con nariz, boca y bigotes bordados. En el gato, además, cabeza más grande, cuello más corto, orejas más altas y cola curva; en el conejo, lo mismo de la cabeza y el cuello, y orejas más juntas, redondeadas y derechas. Los demás hocicos quedan como estaban.
+    var plano = o.hocico === 'plano', gp = plano && esp === 'gato', rp = plano && esp === 'conejo', pul = gp || rp; if (pul) Hm = Math.max(36, r6(80 * sW)); if (plano) Mh = r6(Hm * 0.36);
     var largo = { muycorto: 1, corto: 3, medio: 6, largo: 9 }[o.hocico] || 6, Lm = Math.max(1, Math.round(largo * sH));
     var cab = hasta(6, Mh, 6).concat(veces(Mh, plano ? 0 : Lm));
     var mFin = cab.length, F = (Hm - Mh) / 6;
@@ -83,7 +83,7 @@
       var u = fFin / 10, en = function (x, y) { return [Math.hypot(x, y) * u, 0.5 + Math.atan2(x, y) / (2 * Math.PI)]; }, d = [], tO = sep / 2 / nOjo, k, q;
       var hilo = function (l, w, color, sale) { d.push({ tipo: 'boca', w: w * sB, color: color, sale: sale || 0.05, puntos: l.map(function (z) { return en(z[0], z[1]); }) }); };
       [-1, 1].forEach(function (z) { d.push({ tipo: 'ojo', v: vOjo, t: 0.5 + z * tO, mm: ojoMm, hundido: true }); });
-      for (k = 0; k <= 8; k++) { q = 1.15 * (1 - k / 8 * 0.85); hilo([[-q, 1.5 - k * 0.17], [0, 1.52 - k * 0.17], [q, 1.5 - k * 0.17]], 0.2, '#d9778f', 0.08); } // nariz en triángulo
+      for (k = 0; k <= 8; k++) { q = 1.15 * (1 - k / 8 * 0.85); hilo([[-q, 1.5 - k * 0.17], [0, 1.52 - k * 0.17], [q, 1.5 - k * 0.17]], 0.2, 'nariz', 0.08); } // nariz en triángulo
       hilo([[0, 0.15], [0, -0.3], [0, -0.75]], 0.12, 'contraste');
       [-1, 1].forEach(function (z) {
         hilo([[0, -0.75], [z * 0.45, -1.2], [z * 1.05, -1.25], [z * 1.5, -0.8]], 0.12, 'contraste');
@@ -97,13 +97,13 @@
     else piezas.push({ parte: 'cabeza', nombre: 'Cabeza con hocico', papel: 'cabeza-hocico', cantidad: 1, res: resCab, detalles: detCab,
       nota: 'Empieza por la punta del hocico (V1 a V' + mFin + ', ' + base.toLowerCase() + '). El inicio de cada vuelta (tu marcador) queda en el centro de abajo, bajo el mentón; la frente queda en la mitad de la vuelta. Rellena antes de cerrar.' });
     armado.push('Ojos de ' + ojoMm + ' mm entre V' + vOjo + ' y V' + (vOjo + 1) + ' de la cabeza, con ' + sep + ' pb de separación: el centro de la frente está entre el punto ' + (nOjo / 2) + ' y el ' + (nOjo / 2 + 1) + ' de la V' + vOjo + '; un ojo entre los puntos ' + (nOjo / 2 - sep / 2) + ' y ' + (nOjo / 2 - sep / 2 + 1) + ', el otro entre los puntos ' + (nOjo / 2 + sep / 2) + ' y ' + (nOjo / 2 + sep / 2 + 1) + '.');
-    if (plano) armado.push('Nariz bordada en triángulo rosado, justo encima del anillo mágico (V1 y V2), con la punta hacia abajo. Debajo, una puntada recta y la boquita en «w».' + (esp === 'gato' ? ' Borda dos bigotes a cada lado, a la altura de la nariz, desde V' + Math.round(fFin * 0.36) + ' hasta V' + Math.round(fFin * 0.64) + '.' : ''));
+    if (plano) armado.push('Nariz bordada en triángulo rosado (más oscuro si el tejido ya es rosado), justo encima del anillo mágico (V1 y V2), con la punta hacia abajo. Debajo, una puntada recta y la boquita en «w».' + (esp === 'gato' ? ' Borda dos bigotes a cada lado, a la altura de la nariz, desde V' + Math.round(fFin * 0.36) + ' hasta V' + Math.round(fFin * 0.64) + '.' : ''));
     else armado.push('Nariz (de seguridad o bordada) en la parte de arriba de la punta del hocico, entre V' + Math.max(2, Math.round(Mh / 12)) + ' y V' + (Mh / 6) + ', centrada con la frente. Boquita bordada debajo.');
 
     // ---------- CUERPO: el inicio de la vuelta queda en el centro de la espalda ----------
     var Bm = r6(60 * sW), Nk = Math.min(Bm - 6, r6(36 * sW)), cue = hasta(6, Bm, 6), dFin = cue.length;
     cue = cue.concat(veces(Bm, Math.max(2, Math.round(10 * sH))));
-    var T = Math.max(4, Math.round((gp ? 11 : 18) * sH)), D = (Bm - Nk) / 6, n = Bm, decs = {};
+    var T = Math.max(4, Math.round((pul ? 11 : 18) * sH)), D = (Bm - Nk) / 6, n = Bm, decs = {};
     var pasoD = Math.max(2, Math.floor(T / (D + 0.5))); for (var j = 0; j < D; j++) decs[1 + j * pasoD] = true; // como la versión 3: V22, V26, V30 y V34 a 20 cm
     for (var k = 0; k < T; k++) { if (decs[k]) n -= 6; cue.push(n); }
     var inicioLomo = dFin + 3, cadaPinta = Math.max(2, Math.round(3 * sH)), filasPinta = {};
@@ -129,7 +129,7 @@
     var pat = hasta(6, P, 6).concat(veces(P, Math.max(1, Math.round(3 * sH)))), vd = {};
     pat.push(P - d1); vd[pat.length] = { centro: 0.5, ancho: 2 * d1 / P }; // disminuciones juntas al frente: «8 pb, 4 dism, 8 pb»
     if (d2 > 0) { pat.push(L); vd[pat.length] = { centro: 0.5, ancho: 2 * d2 / (P - d1) }; }
-    var largoPata = Math.max(pat.length + 4, Math.round((gp ? 20 : 24) * sH));
+    var largoPata = Math.max(pat.length + 4, Math.round((pul ? 20 : 24) * sH));
     while (pat.length < largoPata) pat.push(L);
     var filasPata = {}, iniP = Math.round(largoPata * 0.46), pasoP = Math.max(2, Math.round(largoPata / 6));
     if (o.pintas) [[1], [-3], [1], [-1]].forEach(function (d, x) { var f = iniP + x * pasoP; if (f <= largoPata) filasPata[f] = d; }); // como la versión 3: V11, V15, V19 y V23
@@ -167,8 +167,8 @@
       var Ec = r3(18 * sW); ore = [6]; for (var xc = 9; xc <= Ec; xc += 3) ore.push(xc);
       ore = ore.concat(veces(Ec, Math.max(3, Math.round(7 * sH)))).concat([r3(Ec * 0.84)]);
     } else if (tipoO === 'lacias') { // conejo de orejas caídas: anchas abajo, largas y angostas arriba
-      var Ea = Math.max(12, r6(30 * sW)), Ed = Math.min(Ea - 6, Math.max(12, r6(18 * sW)));
-      ore = hasta(6, Ea, 6).concat(veces(Ea, Math.max(3, Math.round(9 * sH))));
+      var Ea = Math.max(rp ? 18 : 12, r6((rp ? 26 : 30) * sW)), Ed = Math.min(Ea - 6, Math.max(12, r6(18 * sW)));
+      ore = hasta(6, Ea, 6).concat(veces(Ea, Math.max(3, Math.round((rp ? 15 : 9) * sH))));
       for (var na = Ea - 6; na >= Ed; na -= 6) ore = ore.concat(veces(na, Math.max(1, Math.round(4 * sH))));
     } else if (tipoO === 'largas') { // conejo: largas y angostas
       var El = r3(18 * sW); ore = [6]; for (var xl = 9; xl <= El; xl += 3) ore.push(xl);
@@ -182,7 +182,7 @@
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
     piezas.push({ parte: 'oreja', nombre: NOMBRE_O[tipoO] || 'Orejas', papel: PAPEL_O[tipoO] || 'orejas-caidas', cantidad: 2, res: resOre,
-      detalles: gp && tipoO === 'gato' ? [{ tipo: 'juntas' }] : tipoO === 'redondas' ? [{ tipo: 'redonda' }] : PAPEL_O[tipoO] === 'orejas-caidas' ? [{ tipo: 'ovalada' }] : undefined,
+      detalles: gp && tipoO === 'gato' ? [{ tipo: 'juntas' }] : rp && /^(largas|cortas)$/.test(tipoO) ? [{ tipo: 'ovalada' }, { tipo: 'altas' }] : tipoO === 'redondas' ? [{ tipo: 'redonda' }] : PAPEL_O[tipoO] === 'orejas-caidas' ? [{ tipo: 'ovalada' }].concat(rp ? [{ tipo: 'arriba' }] : []) : undefined,
       nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. ' + (PAPEL_O[tipoO] === 'orejas-caidas' ? 'Dobla ese borde por la mitad y asegúralo con una puntada: así cae con forma. ' : '') + 'Deja hebra larga para coser.' });
 
     // ---------- COLA ----------
@@ -204,8 +204,9 @@
     }
 
     var o1 = fFin + Math.round(3 * sH), o2 = fFin + Math.round(7 * sH);
-    if (PAPEL_O[tipoO] === 'orejas-caidas') { o1 = fFin + Math.round(2 * sH); o2 = fFin + Math.round(6 * sH); var dO = Math.round(10 * Hm / 72); }
-    armado.push((dO ? 'Orejas caídas a los lados de la cabeza (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - dO) + ' y ' + (Hm / 2 - dO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + dO) + ' y ' + (Hm / 2 + dO + 1) + ')' : 'Orejas a los lados de la cabeza') + ', entre V' + o1 + ' y V' + o2 + (o.cara ? ', sobre el color de la cara.' : '.'));
+    if (PAPEL_O[tipoO] === 'orejas-caidas') { o1 = fFin + Math.round(2 * sH); o2 = fFin + Math.round(6 * sH); var dO = Math.round((rp ? 5 : 10) * Hm / 72); }
+    var jO = rp && !dO && /^(largas|cortas)$/.test(tipoO) ? Math.round(4 * Hm / 60) : 0; // conejo: juntas, casi arriba
+    armado.push((jO ? 'Orejas arriba de la cabeza, juntas y derechas (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - jO) + ' y ' + (Hm / 2 - jO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + jO) + ' y ' + (Hm / 2 + jO + 1) + ')' : dO ? 'Orejas caídas a los lados de la cabeza (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - dO) + ' y ' + (Hm / 2 - dO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + dO) + ' y ' + (Hm / 2 + dO + 1) + ')' : 'Orejas a los lados de la cabeza') + ', entre V' + o1 + ' y V' + o2 + (o.cara ? ', sobre el color de la cara.' : '.'));
     armado.push('Cabeza al cuerpo: el mentón sobre el pecho y la nuca sobre la espalda (columna del marcador).');
     armado.push('Patas delanteras arriba, a los lados del pecho, entre V' + Math.round(V * 0.81) + ' y V' + Math.round(V * 0.92) + ' del cuerpo, con unos ' + par(10 * sW) + ' pb de separación; bajan derechas hasta el piso con la patita hacia adelante.');
     var dT = Math.round(13 * Bm / 60);
@@ -331,7 +332,7 @@
     perro: { hocico: 'medio', orejas: 'caidas', cola: 'normal' },
     gato: { hocico: 'plano', orejas: 'gato', cola: 'larga' },
     oso: { hocico: 'corto', orejas: 'redondas', cola: 'bolita' },
-    conejo: { hocico: 'muycorto', orejas: 'largas', cola: 'bolita' }
+    conejo: { hocico: 'plano', orejas: 'largas', cola: 'bolita' }
   };
 
   // Diseños de cada mascota para «Tu amigurumi en 3D»: [nombre, opciones, hilo principal, segundo hilo]. Van en el código del pedido.

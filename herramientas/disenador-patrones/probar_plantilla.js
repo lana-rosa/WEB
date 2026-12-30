@@ -13,7 +13,7 @@ for (const especie of ['gato', 'conejo']) for (const alto of [10, 13, 15, 20, 30
   ok(c.nombre === 'Cabeza' && v[0].n === 6 && v.at(-1).n === 6 && v.every((x, i) => !i || (x.n <= 2 * v[i - 1].n && 2 * x.n >= v[i - 1].n)), 'cabeza sin hocico, ' + especie + ' ' + alto);
   ok(c.detalles.filter(d => d.tipo === 'ojo').length === 2 && !c.detalles.some(d => d.tipo === 'nariz') && /Nariz bordada/.test(r.armado.join()), 'cara sin hocico, ' + especie + ' ' + alto);
 }
-ok(P.ESPECIES.gato.hocico === 'plano', 'el gato empieza sin hocico');
+ok(P.ESPECIES.gato.hocico === 'plano' && P.ESPECIES.conejo.hocico === 'plano', 'el gato y el conejo empiezan sin hocico');
 // a 20 cm con 25 × 25 debe dar la versión 3 que tejió Jennifer
 const v3 = P.perritoSentado({alto: 20, hocico: 'medio', orejas: 'caidas', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true}, {pb4: 10, v4: 10});
 const cab = v3.piezas[0].res.vueltas.map(v => v.n);
