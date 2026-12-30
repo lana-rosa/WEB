@@ -65,7 +65,20 @@
     del.type = 'button'; del.className = 'pl-borrar no-imprimir'; del.dataset.i = i; del.setAttribute('aria-label', 'Borrar la tarea ' + x.x); del.textContent = '✕';
     li.appendChild(lab); li.appendChild(sel); li.appendChild(del); return li;
   }
+  /* «Deshacer» al borrar una tarea (30-dic-2026, pedido de Jennifer): solo en memoria; se ofrece mientras se siga en ese día y no se agregue otra tarea */
+  var quitadas = [];
+  function pintarDeshacer() {
+    var p = el('pl-deshacer'), u = quitadas[quitadas.length - 1];
+    if (u && (u.k !== iso(sel) || u.datos !== N.datos())) { quitadas = []; u = null; }
+    if (!u) { if (p) p.remove(); return; }
+    if (!p) { p = document.createElement('p'); p.id = 'pl-deshacer'; p.className = 'iv-aviso alerta pd-deshacer no-imprimir'; p.setAttribute('role', 'status'); p.setAttribute('data-no-traducir', ''); el('pl-matriz').after(p); }
+    p.textContent = ''; var s = document.createElement('span'), b = document.createElement('button'); s.textContent = T('Borraste la tarea') + ': ' + u.x.x;
+    b.type = 'button'; b.className = 'boton-secundario boton-chico'; b.textContent = T('Deshacer');
+    b.addEventListener('click', function () { quitadas.pop(); var l = registro(true).t; l.splice(Math.min(u.i, l.length), 0, u.x); guardar(); pintarTareas(); pintarSemana(); });
+    p.appendChild(s); p.appendChild(b);
+  }
   function pintarTareas() {
+    pintarDeshacer();
     var ul = el('pl-tareas'), mz = el('pl-matriz'), r = registro(false), ver = vistaMatriz(), tareas = r.t || [];
     ul.textContent = ''; mz.textContent = ''; ul.hidden = ver; mz.hidden = !ver;
     el('pl-ver-lista').setAttribute('aria-pressed', ver ? 'false' : 'true'); el('pl-ver-matriz').setAttribute('aria-pressed', ver ? 'true' : 'false');
@@ -128,7 +141,7 @@
   function guardar() { N.guardar(); if (window.lrAgenda && window.lrAgenda.alCambiar) window.lrAgenda.alCambiar(); }
   el('pl-form').addEventListener('submit', function (e) {
     e.preventDefault(); var i = el('pl-tarea'), t = i.value.trim(); if (!t) return;
-    registro(true).t.push({ x: t, ok: false }); i.value = ''; guardar(); pintarTareas(); pintarSemana(); i.focus();
+    quitadas = []; registro(true).t.push({ x: t, ok: false }); i.value = ''; guardar(); pintarTareas(); pintarSemana(); i.focus();
   });
   var zonaT = el('pl-tareas').parentNode;
   zonaT.addEventListener('change', function (e) {
@@ -136,7 +149,7 @@
     var cb = e.target.closest('input[type=checkbox]'); if (!cb) return; registro(true).t[+cb.dataset.i].ok = cb.checked; guardar(); pintarTareas(); pintarSemana();
   });
   zonaT.addEventListener('click', function (e) {
-    var b = e.target.closest('.pl-borrar'); if (b) { registro(true).t.splice(+b.dataset.i, 1); limpiarVacio(); guardar(); pintarTareas(); pintarSemana(); return; }
+    var b = e.target.closest('.pl-borrar'); if (b) { var i = +b.dataset.i, x = registro(true).t.splice(i, 1)[0]; if (x) quitadas.push({ k: iso(sel), i: i, x: x, datos: N.datos() }); limpiarVacio(); guardar(); pintarTareas(); pintarSemana(); return; }
     var v = e.target.closest('.pl-ver'); if (v) { try { localStorage.setItem('lrPlMatriz', v.id === 'pl-ver-matriz' ? '1' : '0'); } catch (x) {} pintarTareas(); }
   });
   el('pl-notas').addEventListener('input', function (e) { registro(true).n = e.target.value; limpiarVacio(); guardar(); });

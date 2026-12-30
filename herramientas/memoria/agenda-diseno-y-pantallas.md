@@ -237,3 +237,7 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## «Deshacer» al quitar un abono (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `js/agenda/abonos.js` (`quitar`, `ultimoQuitado`, `deshacer`): tras la ✕ sale «Quitaste el abono de $X.» con «Deshacer», que devuelve valor, fecha y lugar en la lista. Solo en memoria; deja de ofrecerse si se anota otro pago, cambia la agenda, se vacía la ficha o se recarga. Guía v141. Prueba: `probar_agenda_abono_deshacer.py`.
+
+## «Deshacer» en tareas y lana de proyecto (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- Las dos ✕ borraban al toque. Ahora sale el mismo aviso amarillo (`.pd-deshacer`): `planeador.js` (`quitadas`, `pintarDeshacer`; las tareas son del **Planeador del día**, no de Mi semana) y `proyecto-lana.js` (`quitadas`, `ultimaQuitada`). Solo en memoria. Guía v142. Prueba: `probar_agenda_deshacer_tareas_lana.py`.
+- Ojo con los idiomas: `T()` busca los textos sin los dos puntos del final; escribir `T("Texto") + ": "`, no `T("Texto:")`.

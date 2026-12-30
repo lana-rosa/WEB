@@ -202,4 +202,6 @@ FILAS = [
     ('Puse 1 porque no había cantidad. Cámbiala si son más.', 'I set it to 1 because there was no quantity. Change it if there are more.', 'Coloquei 1 porque não havia quantidade. Mude se forem mais.'),
     ('Total abonado', 'Total paid so far', 'Total já pago'),
     ('Se suma solo con los pagos que anotes en «Pagos de este pedido».', 'It adds up by itself from the payments you record in “Payments for this order”.', 'Soma sozinho com os pagamentos que você anotar em “Pagamentos deste pedido”.'),
+    ('Borraste la tarea', 'You deleted the task', 'Você apagou a tarefa'),
+    ('Quitaste la lana', 'You removed the yarn', 'Você removeu o fio'),
 ]

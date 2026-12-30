@@ -2009,6 +2009,8 @@ window.lrI18n.add("en", {
 "Puse 1 porque no había cantidad. Cámbiala si son más.": "I set it to 1 because there was no quantity. Change it if there are more.",
 "Total abonado": "Total paid so far",
 "Se suma solo con los pagos que anotes en «Pagos de este pedido».": "It adds up by itself from the payments you record in “Payments for this order”.",
+"Borraste la tarea": "You deleted the task",
+"Quitaste la lana": "You removed the yarn",
 "Avisos de hoy": "Today's alerts",
 "Entrega atrasada: {n} · saldo {v}": "Late delivery: {n} · balance {v}",
 "Entrega de hoy: {n} · saldo {v}": "Delivery today: {n} · balance {v}",
