@@ -70,7 +70,7 @@
 
     function limpiar() { while (grupo.children.length) { var m = grupo.children.pop(); if (m.geometry && m.geometry !== esfera && m.geometry !== pata) m.geometry.dispose(); if (m.material && m.material.dispose) m.material.dispose(); if (m.dispose) m.dispose(); } }
     function construir(caras) {
-      quitarMarca(); quitarHilvan(); hil = null; foco = null; limpiar(); actuales = caras; lugar = []; ojosV = []; caras.forEach(function (c, i) { if (!c.tipo && c.p.length === 4) lugar.push(i); }); // lugar: de cuadrito dibujado a su sitio en la lista
+      quitarMarca(); quitarHilvan(); quitarSimbolos(); hil = null; foco = null; limpiar(); actuales = caras; lugar = []; ojosV = []; caras.forEach(function (c, i) { if (!c.tipo && c.p.length === 4) lugar.push(i); }); // lugar: de cuadrito dibujado a su sitio en la lista
       var quads = caras.filter(function (c) { return !c.tipo && c.p.length === 4; });
       // 1) fondo entre puntos: la superficie, más oscura
       var pos = [], col = [], cc = new THREE.Color();
@@ -239,6 +239,22 @@
       hil.pines.forEach(function (x) { var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: numero(x.t, hil.color), transparent: true })); s.position.copy(V(x.p)); s.userData.p = V(x.p); s.scale.setScalar(px * 22); capaH.add(s); });
       grupo.add(capaH);
     }
+    // Símbolos de los puntos (simbolos.js): siempre derechos hacia quien mira; los del otro lado del tejido no se dibujan
+    var capaS = null, hojaS = null, celdas = {}, nS = 0;
+    function quitarSimbolos() { if (!capaS) return; capaS.parent.remove(capaS); capaS.geometry.dispose(); capaS.material.dispose(); capaS = null; }
+    function celda(s) { // cada símbolo se pinta una sola vez en una hoja de 8 × 8
+      if (celdas[s] != null) return celdas[s]; if (!hojaS) { var c = document.createElement('canvas'); c.width = c.height = 1024; hojaS = new THREE.CanvasTexture(c); hojaS.flipY = false; hojaS.anisotropy = 4; } if (nS > 63) return -1;
+      var x = hojaS.image.getContext('2d'), k = nS++; x.save(); x.translate(k % 8 * 128 + 14, Math.floor(k / 8) * 128 + 14); raiz.LRSimbolos.traza(x, s, '#ffffff', '#000000'); x.restore(); hojaS.needsUpdate = true; return (celdas[s] = k); // negro: el borde; blanco: donde va la tinta
+    }
+    function ponerSimbolos(l) {
+      quitarSimbolos(); if (!l || !l.length) return; var g = new THREE.BufferGeometry(), a = { position: [], mira: [], dato: [], tinta: [], suave: [] }, co = new THREE.Color();
+      l.forEach(function (x) { var k = celda(x.s); if (k < 0) return; a.position.push(x.p[0], x.p[1], x.p[2]); a.mira.push.apply(a.mira, x.n || [0, 0, 0]); a.dato.push(x.t, x.min, k); co.set(x.c); a.tinta.push(co.r, co.g, co.b); a.suave.push(x.suave ? 0.5 : 1); });
+      Object.keys(a).forEach(function (k) { g.setAttribute(k, new THREE.Float32BufferAttribute(a[k], k === 'suave' ? 1 : 3)); });
+      capaS = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { hoja: { value: hojaS }, esc: { value: 1 }, px: { value: 1 } },
+        vertexShader: 'attribute vec3 mira;attribute vec3 dato;attribute vec3 tinta;attribute float suave;uniform float esc;uniform float px;varying vec3 vT;varying vec2 vC;varying float vA;void main(){vec4 m=modelViewMatrix*vec4(position,1.);float f=dot(mira,mira)<.1?1.:dot(normalize(normalMatrix*mira),normalize(-m.xyz));float t=dato.x*1.28*esc/-m.z;t=min(max(t,min(dato.y*1.28*px,t*2.2)),46.*px);vec4 a=projectionMatrix*m,b=projectionMatrix*(m+vec4(0.,0.,.45,0.));a.z=b.z/b.w*a.w;gl_Position=f<.2?vec4(2.,2.,2.,1.):a;gl_PointSize=t;vA=suave*smoothstep(.2,.42,f);vT=tinta;vC=vec2(mod(dato.z,8.),floor(dato.z/8.+.001));}',
+        fragmentShader: 'uniform sampler2D hoja;varying vec3 vT;varying vec2 vC;varying float vA;void main(){vec4 c=texture2D(hoja,(floor(vC+.5)+gl_PointCoord)/8.);if(c.a<.04)discard;gl_FragColor=vec4(mix(vec3(1.),vT,c.r),c.a*vA);}' }));
+      capaS.frustumCulled = false; capaS.renderOrder = 5; grupo.add(capaS);
+    }
     function puntoEn(e) {
       if (!fondoV) return null; var rc = canvas.getBoundingClientRect(), ray = new THREE.Raycaster(); escena.updateMatrixWorld(true); cam.updateMatrixWorld(true);
       ray.setFromCamera(new THREE.Vector2((e.clientX - rc.left) / rc.width * 2 - 1, 1 - (e.clientY - rc.top) / rc.height * 2), cam);
@@ -249,10 +265,11 @@
     function dibujar() {
       if (pausa) return;
       var W = canvas.clientWidth, H = canvas.clientHeight; if (!W || !H) return;
-      if (canvas.width !== Math.round(W * r.getPixelRatio())) r.setSize(W, H, false);
+      if (canvas.width !== Math.floor(W * r.getPixelRatio()) || canvas.height !== Math.floor(H * r.getPixelRatio())) r.setSize(W, H, false); // también si solo cambia el alto: si no, el muñeco se ve estirado
       cam.aspect = W / H; var mv = Math.tan(cam.fov * Math.PI / 360), mh = mv * cam.aspect, ce = foco ? V(foco.c).add(grupo.position) : centro, d = (foco ? foco.r : radio) / Math.sin(Math.atan(Math.min(mv, mh))) / zoom; // cabe a lo alto y a lo ancho (celular angosto)
       cam.position.set(ce.x + d * Math.sin(yaw) * Math.cos(pitch), ce.y + d * Math.sin(pitch), ce.z + d * Math.cos(yaw) * Math.cos(pitch));
       cam.lookAt(ce); cam.updateProjectionMatrix(); if (capaH) capaH.children.forEach(function (s) { if (s.userData.p) s.position.copy(s.userData.p).addScaledVector(cam.position.clone().sub(grupo.position).sub(s.userData.p).normalize(), 0.7); }); // el número se adelanta hacia la cámara: el tejido no lo corta
+      if (capaS) { capaS.material.uniforms.px.value = r.getPixelRatio(); capaS.material.uniforms.esc.value = H * r.getPixelRatio() / 2 / mv; }
       r.render(escena, cam);
     }
     function bucle(t) { if (!girando) return; if (ult) yaw += (t - ult) * 0.0004; ult = t; dibujar(); requestAnimationFrame(bucle); }
@@ -289,7 +306,7 @@
         return function (p) { v.set(p[0], p[1], p[2]).applyMatrix4(grupo.matrixWorld); var d = -o.copy(v).applyMatrix4(cam.matrixWorldInverse).z; v.project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H, -d]; };
       },
       deUna: function (f) { pausa = true; try { f(); } finally { pausa = false; dibujar(); } }, // varios cambios y un solo dibujo
-      alTocar: null, marcar: function (h) { sel = h; ponerMarca(); dibujar(); }, enfocar: function (h) { foco = h || null; ponerHilvan(); dibujar(); }, hilvan: function (h) { hil = h || null; ponerHilvan(); dibujar(); },
+      alTocar: null, marcar: function (h) { sel = h; ponerMarca(); dibujar(); }, enfocar: function (h) { foco = h || null; ponerHilvan(); dibujar(); }, hilvan: function (h) { hil = h || null; ponerHilvan(); dibujar(); }, simbolos: function (l) { ponerSimbolos(l); dibujar(); },
       mostrar: function (piezas) { construir(LV.armar(piezas)); },
       mostrarCaras: function (caras) { construir(caras); }, // caras ya armadas (diseños que no son plantilla)
       mostrarVarios: function (grupos) { construir(LV.juntar ? LV.juntar(grupos.map(LV.armar)) : LV.armar(grupos[0])); },
