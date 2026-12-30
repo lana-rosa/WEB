@@ -14,7 +14,7 @@
     var papel = document.createElement('div'); papel.id = 'jg-papel'; papel.setAttribute('aria-hidden', 'true'); document.body.append(papel);
     var marco = $('lienzo').parentNode, lugarMarco = marco.parentNode, sigueMarco = marco.nextSibling;
     var gr = document.createElement('div'); gr.className = 'grupo g-juego';
-    gr.innerHTML = '<button type="button" class="op en-diseno" data-j="casa">Mi taller</button><button type="button" class="op en-diseno" data-j="camino">Las piezas, paso a paso</button><button type="button" class="op en-diseno" data-j="patron">El patrón completo</button><button type="button" class="op en-diseno" data-j="forma">Forma y color</button><button type="button" class="op en-diseno" data-j="texturas">Texturas por zona</button><button type="button" class="op en-diseno" data-j="relleno">Relleno de cada pieza</button><button type="button" class="op en-diseno" data-j="minutos">Minutos de cada pieza</button><button type="button" class="op en-diseno" data-j="hilos">Hilos</button><button type="button" class="op en-diseno" data-j="ficha">Ficha y PDF</button>' +
+    gr.innerHTML = '<button type="button" class="op en-diseno" data-j="casa">Mi taller</button><button type="button" class="op en-diseno" data-j="camino">Las piezas, paso a paso</button><button type="button" class="op en-diseno" data-j="patron">El patrón completo</button><button type="button" class="op en-diseno" data-j="forma">Forma y color</button><button type="button" class="op en-diseno" data-j="texturas">Texturas por zona</button><button type="button" class="op en-diseno" data-j="relleno">Relleno de cada pieza</button><button type="button" class="op en-diseno" data-j="costuras">Dónde se cose cada pieza</button><button type="button" class="op en-diseno" data-j="minutos">Minutos de cada pieza</button><button type="button" class="op en-diseno" data-j="hilos">Hilos</button><button type="button" class="op en-diseno" data-j="ficha">Ficha y PDF</button>' +
       '<button type="button" class="op en-taller" data-j="cero">Empezar de cero</button><button type="button" class="op en-taller" data-j="pedido">Abrir un pedido de «Tu amigurumi en 3D»</button><button type="button" class="op" data-j="sonido" aria-pressed="false">Prender los sonidos</button>';
     $('menu').querySelector('.menu-tit').after(gr);
     $('ir-casa').querySelector('span').textContent = 'Volver'; $('ir-casa').setAttribute('aria-label', 'Volver a las piezas');
@@ -74,12 +74,12 @@
     // ---------- pantallas ----------
     function pon(p) {
       if (p === 'camino' && ancha()) p = 'vuelta';
-      if (P === 'mover' && p !== 'mover') D.dejarDeMover(); if (P === 'guia' && p !== 'guia') GU.sale(); D.pararPeli(); P = p; var enCasa = p === 'taller' || p === 'bases' || p === 'disenos'; document.body.dataset.jp = p; document.body.classList.toggle('juego', p !== 'todo'); document.body.classList.toggle('fuera-casa', !enCasa);
+      if (P === 'mover' && p !== 'mover') D.dejarDeMover(); if (P === 'costura' && p !== 'costura') dejaCostura(); if (P === 'guia' && p !== 'guia') GU.sale(); D.pararPeli(); P = p; var enCasa = p === 'taller' || p === 'bases' || p === 'disenos'; document.body.dataset.jp = p; document.body.classList.toggle('juego', p !== 'todo'); document.body.classList.toggle('fuera-casa', !enCasa);
       aSuLugar(); jg.className = enCasa ? '' : 'fijo'; if (p === 'todo') { jg.innerHTML = ''; return; } pinta(true); if (enCasa) scrollTo(0, 0);
     }
     function pinta(nueva) {
       if (P === 'taller') taller(); else if (P === 'bases' || P === 'disenos') { if (nueva) jg.innerHTML = cab(red('taller', 'atras', 'Volver a mi taller'), P === 'bases' ? (D.ba.que === 'cuerpos' ? 'Diseñar un muñeco' : 'Figuras y ropa') : D.estudio() ? 'Para aprender' : 'Mis diseños', '<span class="vac"></span>'); }
-      else if (P === 'camino') camino(); else if (P === 'vuelta') vuelta(nueva); else if (P === 'vestir') vestir(nueva); else if (P === 'mover') moverla(nueva); else if (P === 'textura') textura(nueva); else if (P === 'relleno') relleno(nueva); else if (P === 'guia') GU.pinta(nueva);
+      else if (P === 'camino') camino(); else if (P === 'vuelta') vuelta(nueva); else if (P === 'vestir') vestir(nueva); else if (P === 'mover') moverla(nueva); else if (P === 'textura') textura(nueva); else if (P === 'relleno') relleno(nueva); else if (P === 'costura') costura(nueva); else if (P === 'guia') GU.pinta(nueva);
     }
     function taller() {
       var mios = D.mios(), n = D.nEstudio(), v = mios[0], h = '';
@@ -123,7 +123,7 @@
     function minus(c) { return String(c || '').toLowerCase(); }
     function tarjeta(p) {
       var it = p.it, r = it.res, fi = r.resumen.filas, G = fi ? 'Fila' : 'Vuelta', g = p.l, hx = function (c) { return D.hexId(it.mapa[c]); };
-      if (p.van >= p.tot) return '<div class="jg-ahora"><h2>¡' + (p.it.cantidad > 1 ? 'Quedó la primera!' : 'Pieza terminada!') + '</h2><p>' + (it.cantidad > 1 ? 'De esta pieza se tejen ' + it.cantidad + ' iguales. Para tejer la otra, toca «Tejerla otra vez».' : 'Tejiste las ' + p.tot + ' ' + g + 's.') + '</p><p>' + (r.resumen.cerrada ? 'Rellena, cierra y esconde la hebra.' : 'Deja una hebra larga para coser.') + '</p>' + (it.cantidad > 1 ? '<p><button type="button" class="jg-min" data-j="otra">Tejerla otra vez</button></p>' : '') + '</div><p class="jg-luego"></p>';
+      if (p.van >= p.tot) return '<div class="jg-ahora"><h2>¡' + (p.it.cantidad > 1 ? 'Quedó la primera!' : 'Pieza terminada!') + '</h2><p>' + (it.cantidad > 1 ? 'De esta pieza se tejen ' + it.cantidad + ' iguales. Para tejer la otra, toca «Tejerla otra vez».' : 'Tejiste las ' + p.tot + ' ' + g + 's.') + '</p><p>' + (r.resumen.cerrada ? 'Rellena, cierra y esconde la hebra.' : 'Deja una hebra larga para coser.') + '</p>' + (it.cantidad > 1 ? '<p><button type="button" class="jg-min" data-j="otra">Tejerla otra vez</button></p>' : '') + (!r.resumen.filas && D.sePuedeCostura() ? '<p><button type="button" class="jg-min" data-j="costuras">Ver dónde se cose</button></p>' : '') + '</div><p class="jg-luego"></p>';
       var v = r.vueltas[p.van], n = r.vueltas[p.van + 1], uno = v.tramos.length === 1, t = uno ? v.tramos[0].texto : '', cs = colores(v), ant = p.van ? colores(r.vueltas[p.van - 1]) : null, d = uno ? enPalabras(t, v, fi) : '', luego = '';
       if (n) { var cn = colores(n), nuevo = cn.filter(function (c) { return c && cs.indexOf(c) < 0; }); luego = 'Después: ' + g + ' ' + n.v + ', ' + (nuevo.length ? 'cambia a ' + nuevo.map(minus).join(' y ') : n.tramos.length === 1 && n.tramos[0].texto.length < 34 ? n.tramos[0].texto : n.n + ' puntos'); } else luego = 'Es la última ' + g + '.';
       var av = ''; if (r.resumen.cerrada && r.resumen.rellenar === v.v) av = 'Rellena antes de esta ' + g + '.'; else if (ant && uno && ant.length === 1 && cs[0] && cs[0] !== ant[0]) av = 'Cambio de color: haz el último lazo del punto anterior con ' + minus(cs[0]) + '.'; else if (fi && v.v === 1) av = D.GIRA;
@@ -199,7 +199,7 @@
     $('mi-cerrar').onclick = function () { $('dlg-minutos').close(); };
 
     // ---------- mover piezas con el dedo (mover.js) ----------
-    function botonMover() { return (D.sePuedeMover() ? '<button type="button" class="jg-min" data-j="mover">Mover piezas</button>' : '') + (D.sePuedeTextura() ? '<button type="button" class="jg-min" data-j="texturas">Texturas</button>' : '') + (D.sePuedeRelleno() ? '<button type="button" class="jg-min" data-j="relleno">Relleno</button>' : ''); }
+    function botonMover() { return (D.sePuedeMover() ? '<button type="button" class="jg-min" data-j="mover">Mover piezas</button>' : '') + (D.sePuedeTextura() ? '<button type="button" class="jg-min" data-j="texturas">Texturas</button>' : '') + (D.sePuedeRelleno() ? '<button type="button" class="jg-min" data-j="relleno">Relleno</button>' : '') + (D.sePuedeCostura() ? '<button type="button" class="jg-min" data-j="costuras">Costuras</button>' : ''); }
     function moverla(nueva) {
       if (nueva || !jg.querySelector('.jg-mover')) {
         aSuLugar(); jg.innerHTML = cab(red('listo', 'atras', 'Volver'), 'Mover piezas', '<span class="vac"></span>') + tira() + '<div class="jg-dos jg-mover"><div class="jg-escena">' + TAP + '</div><div class="jg-bandeja"></div></div>'; alEscenario();
@@ -264,6 +264,34 @@
       var e = jg.querySelector('.jg-rueda'), b = e.querySelector('[aria-pressed=true]'); e.scrollLeft = y; if (b && (b.offsetLeft < y || b.offsetLeft + b.offsetWidth > y + e.clientWidth)) e.scrollLeft = b.offsetLeft - 14; fotosRelleno(); pisar();
     }
 
+    // ---------- dónde se cose cada pieza (costura.js): la pieza se separa y quedan las puntadas y los números en las dos ----------
+    var coK = null, coL = 1, coJunta = false, coR = null, coCaras = null, coP = null;
+    function dejaCostura() { D.visor.deUna(function () { D.visor.hilvan(null); D.visor.previa({}, null); D.visor.enfocar(null); D.visor.vista(-0.45, 0.12); }); coR = coCaras = coP = null; }
+    function costura(nueva) {
+      if (!D.sePuedeCostura()) { pon('camino'); return; }
+      if (nueva || !jg.querySelector('.jg-costura')) { aSuLugar(); jg.innerHTML = cab(red('sale', 'atras', 'Volver'), 'Dónde se cose', '<span class="vac"></span>') + tira() + '<div class="jg-dos jg-costura"><div class="jg-escena">' + TAP + '<div class="jg-abajo"><button type="button" class="jg-min" data-j="cojunta"></button><button type="button" class="jg-min" data-j="cootra">Ver la otra</button></div></div><div class="jg-bandeja"></div></div>'; alEscenario(); D.ponerModo('muneco'); D.ver3d(); }
+      if (coCaras !== D.visor.caras()) { coCaras = D.visor.caras(); coP = {}; var its = D.items(); its.forEach(function (x) { coP[x.key] = { nombre: x.nombre, papel: x.papel || '', cantidad: x.cantidad, ns: x.res ? x.res.vueltas.map(function (v) { return v.n; }) : null }; }); coR = D.costuras(); }
+      var CO = D.CO, o = coR.find(function (x) { return x.k === coK; }) || coR[0], b = jg.querySelector('.jg-bandeja'), y = (jg.querySelector('.jg-rueda') || {}).scrollLeft || 0;
+      if (!o) { b.innerHTML = '<p class="jg-dice">En este diseño ninguna pieza va cosida a otra en el 3D.</p><div class="jg-pie"><button type="button" class="jg-gran si" data-j="sale">Listo</button></div>'; jg.querySelector('.jg-costura .jg-abajo').hidden = true; return; }
+      coK = o.k; var ix = Math.max(0, o.copias.findIndex(function (c) { return c.l === coL; })), c = o.copias[ix], filas = CO.filas(o, c, coP), A = coP[c.a], n = coR.indexOf(o), sig = coR[n + 1];
+      var h = '<div class="jg-rueda" role="group" aria-label="Qué pieza">' + coR.map(function (x) { return '<button type="button" class="jg-min" data-j="copieza" data-k="' + esc(x.k) + '" aria-pressed="' + (x === o) + '">' + esc(CO.limpio(coP[x.k].nombre)) + '</button>'; }).join('') + '</div>';
+      h += '<div class="co-que"><p class="co-frase">' + esc(CO.frase(o, c, coP)) + '</p>';
+      if (o.contra) h += '<p class="jg-aviso">La moviste: aquí va donde la pusiste. El armado escrito dice otras vueltas.</p>';
+      else if (o.lejos) h += '<p class="jg-aviso">Los números siguen al patrón. En el dibujo se ve ' + (o.dibujo[1] > o.dibujo[0] ? 'entre la V' + o.dibujo[0] + ' y la V' + o.dibujo[1] : 'en la V' + o.dibujo[0]) + ': préndela con alfileres y prueba.</p>';
+      if (!o.unida) h += '<ol class="co-pines">' + filas.map(function (f) { return '<li><b class="co-n">' + f.t + '</b><span>' + (f.donde ? '<small>' + f.donde.charAt(0).toUpperCase() + f.donde.slice(1) + '</small>' : '') + '<strong>' + f.a + '</strong>' + (f.b ? '<small>borde: ' + f.b + '</small>' : '') + '</span></li>'; }).join('') + '</ol><p class="jg-dice nota">Las vueltas y los puntos de los números son ' + esc(CO.del(A)) + '. Cuenta desde el marcador. Es aproximado.</p>';
+      b.innerHTML = h + '</div><div class="jg-pie">' + (sig ? '<button type="button" class="jg-gran" data-j="sale">Listo</button><button type="button" class="jg-gran si" data-j="copieza" data-k="' + esc(sig.k) + '">Sigue: ' + esc(CO.limpio(coP[sig.k].nombre).toLowerCase()) + '</button>' : '<button type="button" class="jg-gran si" data-j="sale">Listo</button>') + '</div>';
+      var e = b.querySelector('.jg-rueda'), q = e.querySelector('[aria-pressed=true]'); e.scrollLeft = y; if (q && (q.offsetLeft < y || q.offsetLeft + q.offsetWidth > y + e.clientWidth)) e.scrollLeft = q.offsetLeft - 14;
+      D.visor.deUna(function () { dibujaCostura(o, ix); }); var bj = jg.querySelector('[data-j=cojunta]'), bo = jg.querySelector('[data-j=cootra]'); bj.textContent = coJunta ? 'Separarla' : 'Juntarla'; bj.hidden = cintura(o); bo.hidden = o.copias.length < 2; pisar();
+    }
+    function cintura(o) { return o.copias[0].toda && !o.copias[0].junto; } // la falda rodea el cuerpo: no se separa
+    function dibujaCostura(o, ix) {
+      var CO = D.CO, v = D.visor, c = o.copias[ix], a = null, m = {}, mn = 1e9, mx = -1e9, G = raiz.LRVisor3D.rigido.nada.R; coCaras.forEach(function (x) { if (!x.tipo) x.p.forEach(function (p) { mn = Math.min(mn, p[1]); mx = Math.max(mx, p[1]); }); });
+      if (!coJunta && !cintura(o)) { a = [null, null]; o.copias.forEach(function (x) { a[x.l] = CO.sale(o, x, CO.separa(o, x, coCaras, mx - mn)); }); var T = [0, 1].map(function (l) { return { R: G, t: a[l] || a[1 - l] }; }); [o.k].concat(CO.hijas(coCaras, D.listaVer(), coR, o.k)).forEach(function (k) { m[k] = T; }); }
+      v.previa(m, null); v.enfocar(CO.foco(o, c, a, mx - mn)); var f = coCaras.find(function (x) { return !x.tipo && x.de === c.a; }); v.hilvan(CO.dibujo(o, a, raiz.LRVisor3D.colorMarca(f ? f.c : '#ffffff'), ix));
+      var N = c.N, H = Math.hypot(N[0], N[2]), d = c.toda || H < 0.25 ? 0.45 : Math.atan2(N[0], N[2]), g = d, w = c.toda || H < 0.25 ? 0 : 0.95; if (w) g = Math.abs(d - w) < Math.abs(d + w) || Math.abs(d) > 2.4 && d > 0 ? d - w : d + w; // un poco de lado, para que la pieza no tape su sitio
+      v.vista(-g, c.junto && !o.unida ? -0.08 : c.a === o.en ? (N[1] > 0.6 ? 0.5 : N[1] < -0.5 ? -0.1 : 0.2) : 0.02);
+    }
+
     // ---------- herramientas completas ----------
     function herramientas(v) { if (P !== 'todo') antes = P === 'vestir' ? 'vestir' : P === 'vuelta' ? 'vuelta' : 'camino'; document.body.classList.remove('casa'); pon('todo'); $('titulo').value = D.E.titulo || ''; if (v) D.verVista(v); D.pintar(); }
     function abrir(k) { antes = 'camino'; D.abrirDiseno(k); }
@@ -281,6 +309,8 @@
       txpieza: function (t) { txK = t.dataset.k; txZ = 'toda'; textura(); senala(txK); }, txzona: function (t) { txZ = t.dataset.k; textura(); }, txpunto: function (t) { clearTimeout(tSel); suena('pone'); D.ponTextura(txK, txZ, t.dataset.k); },
       relleno: function () { if (P !== 'relleno') alSalir = P; if (D.escribiendo()) { D.cerrarEscribir(); D.pintar(); } if (P === 'vuelta' || P === 'todo') { var a = D.items()[actual()]; if (a) rlK = a.key; } pon('relleno'); }, delado: function () { deLado = !deLado; gira(); },
       rlpieza: function (t) { rlK = t.dataset.k; relleno(); if (rlK !== '*') senala(rlK); }, rlnivel: function (t) { clearTimeout(tSel); suena('pone'); D.ponRelleno(rlK, +t.dataset.n); },
+      costuras: function () { if (P !== 'costura') alSalir = P; if (D.escribiendo()) { D.cerrarEscribir(); D.pintar(); } if (P === 'vuelta' || P === 'todo') { var a = D.items()[actual()]; if (a) coK = a.key; } coJunta = false; pon('costura'); },
+      copieza: function (t) { coK = t.dataset.k; coJunta = false; costura(); }, cojunta: function () { coJunta = !coJunta; costura(); }, cootra: function () { coL = 1 - coL; costura(); },
       mueve: function (t) { suena('pone'); D.mover.paso(t.dataset.q, +t.dataset.d); }, original: function () { suena('atras'); D.mover.original(); },
       resumen: function () { detalle(); $('dlg-resumen').showModal(); }, bebe: function () { suena('pone'); D.ponerBebe(!D.resumen().bebe); alDia(); }, mide: function () { D.mideHilo(parseFloat(String($('rs-diez').value).replace(',', '.'))); suena('pone'); detalle(); },
       muneco: function () { D.ponerModo('muneco'); herramientas('patron'); },
@@ -307,8 +337,8 @@
       taller3d: function () { if (P !== 'todo') { antes = 'camino'; pon('todo'); } },
       abierto: function (k, ficha) { var mismo = k === abierto && !/^(taller|bases|disenos)$/.test(antesDe); abierto = k; if (ficha) return; pon(mismo ? antesDe : 'camino'); },
       antesDeAbrir: function () { antesDe = P; },
-      nuevo: function () { abierto = D.E.disenoId; parte = null; txK = null; rlK = null; txZ = 'toda'; ver = 'modelo'; pag = null; pon(seViste() ? 'vestir' : 'camino'); if (P === 'vestir') D.miniPronto(); },
-      cambio: function () { if (P === 'camino' || P === 'vuelta' || P === 'vestir' || P === 'mover' || P === 'textura' || P === 'relleno' || P === 'guia') pinta(false); }, toco: function (h) { if (P === 'relleno') { var x = h && rellenables().find(function (y) { return y.key === h.key; }); if (x) { rlK = x.key; suena('toca'); relleno(); senala(rlK); } return true; } if (P !== 'textura') return false; var it = h && D.sinTextura().find(function (x) { return x.key === h.key; }); if (it && D.TX.sirve(it)) { txK = it.key; txZ = 'toda'; suena('toca'); textura(); senala(txK); } return true; }, mover: function () { HACE.mover(); }, resumen: alDia
+      nuevo: function () { abierto = D.E.disenoId; parte = null; txK = null; rlK = null; coK = null; txZ = 'toda'; ver = 'modelo'; pag = null; pon(seViste() ? 'vestir' : 'camino'); if (P === 'vestir') D.miniPronto(); },
+      cambio: function () { if (P === 'camino' || P === 'vuelta' || P === 'vestir' || P === 'mover' || P === 'textura' || P === 'relleno' || P === 'costura' || P === 'guia') pinta(false); }, toco: function (h) { if (P === 'costura') { var z = h && coR && coR.find(function (y) { return y.k === h.key; }); if (z && z.k !== coK) { coK = z.k; coJunta = false; suena('toca'); costura(); } return true; } if (P === 'relleno') { var x = h && rellenables().find(function (y) { return y.key === h.key; }); if (x) { rlK = x.key; suena('toca'); relleno(); senala(rlK); } return true; } if (P !== 'textura') return false; var it = h && D.sinTextura().find(function (x) { return x.key === h.key; }); if (it && D.TX.sirve(it)) { txK = it.key; txZ = 'toda'; suena('toca'); textura(); senala(txK); } return true; }, mover: function () { HACE.mover(); }, resumen: alDia
     };
   }
   var antesDe = 'taller';
