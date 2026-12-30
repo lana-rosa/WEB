@@ -245,5 +245,5 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 ## Recuadro en las casillas que tenían una rayita (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - Al final de `css/agenda-colores.css`: minutos tejidos (`.ct-min`), ovillos de un proyecto (`.pl-n`, `.pl-sel`), «Compré o usé ovillos» (`.iv-mov-n`, `.iv-mov-para`) y medidas y gustos de la clienta (`.cl-p-in`). Solo diseño, sin guía nueva. Se dejaron con renglón a propósito la Portada, las notas de Mis agujas y «Diseñar» (papel de cuaderno). Prueba: `probar_agenda_recuadro_numeros.py`.
 
-## Títulos en la lana del proyecto y en las medidas de la clienta (30-dic-2026, en ESPERA del sí de Jennifer)
+## Títulos en la lana del proyecto y en las medidas de la clienta (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `proyecto-lana.js`: «Lana» y «Ovillos» como títulos visibles (`label.pd-campo.pl-campo`). `css/agenda-colores.css` (al final): `.cl-p-campo` en letra normal de 16 px, sin mayúsculas. Solo diseño, sin guía nueva. Prueba: `probar_agenda_titulos_lana_medidas.py`.
