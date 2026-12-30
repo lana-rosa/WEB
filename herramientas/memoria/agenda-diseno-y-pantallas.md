@@ -154,7 +154,7 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - `lrAgendaConfig.abrir(junto, destino)`: `destino` es el nombre de la parte o un elemento (la vuelta de Google, «Ver y administrar» y «Copias y Google» lo usan); `abrir(true)` (pruebas) las deja todas abiertas (`.cfg-todo`). De Google solo se ve la tarjeta elegida (`.cx-ver`).
 - Estilos al final de `css/agenda-colores.css`; textos en `datos_pedido_sencillo.py`; guía v122. Prueba: `probar_agenda_config_sencilla.py`.
 
-## Calendario en las fechas de pedidos y proyectos (30-dic-2026, SIN PUBLICAR, espera el sí de Jennifer)
+## Calendario en las fechas de pedidos y proyectos (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `js/agenda/fecha-calendario.js`: botón con el calendario del propio aparato en `tabla-pedidos` (reserva, entrega, envío), `tabla-fila` (fecha, cumplidoen) y `#ag-inicio`/`#ag-fin`. La casilla sigue siendo de texto: guarda `dd/mm/aaaa` y no toca lo ya escrito. Debajo sale la fecha que entendió `leerFecha`.
 - No usar `showPicker()`: el navegador ya lo abre al tocarlo y se cerraba. `color-casilla.js` le reserva 48 px para que «Color» y «Dictar» no lo tapen.
 - Para sumarlo a otra hoja: su columna en `TABLAS` o su id en `CAMPOS`. Guía v123. Prueba: `probar_agenda_fecha_calendario.py`.
