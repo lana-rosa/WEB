@@ -82,7 +82,8 @@
           else { delete errores[clave]; lista(k).push({ id: 'a' + Date.now().toString(36) + Math.floor(Math.random() * 1000), f: fe.value || hoyTxt(), v: n }); ponerAbono(k, (num(val(k, 'abono')) || 0) + n); confirmar(k); return; }
           msg.textContent = errores[clave]; msg.hidden = false;
         });
-        f.appendChild(c); f.appendChild(fe); f.appendChild(b); td.appendChild(f); if (s) td.appendChild(s);
+        [['Valor del abono', c], ['Fecha del abono', fe]].forEach(function (x) { var l = el('label', 'pd-campo'); l.appendChild(el('span', '', x[0])); l.appendChild(x[1]); f.appendChild(l); });
+        f.appendChild(b); td.appendChild(f); if (s) td.appendChild(s);
       }
       td.appendChild(msg);
     });
