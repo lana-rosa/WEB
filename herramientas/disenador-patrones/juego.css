@@ -115,3 +115,9 @@ body.juego[data-jp=vestir] .jg-bandeja{height:min(calc(58% + 18px),430px)}.jg-op
 /* el menú de siempre, con los caminos del juego arriba */
 #menu .g-juego{display:none}#menu[data-solo=""] .g-juego,#menu[data-solo=taller] .g-juego{display:block}
 #menu[data-solo=taller] .grupo:not(.g-juego),#menu[data-solo=taller] .en-diseno,#menu:not([data-solo=taller]) .en-taller{display:none!important}
+/* texturas por zona */
+.jg-rueda{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 8px;padding:0 14px 2px;scrollbar-width:none;position:relative}.jg-rueda::-webkit-scrollbar{display:none}#jg .jg-rueda .jg-min{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:7px}.jg-rueda i{width:16px;height:16px;border-radius:50%;border:1px solid light-dark(#0003,#fff6)}
+.jg-textura .jg-cartas{--alto:76px}.jg-textura .mt{display:block;width:100%;height:46px;border-radius:12px;overflow:hidden;background:var(--js)}.jg-textura .jg-carta img{display:block;width:100%;height:100%;object-fit:cover}#jg .jg-carta:disabled{opacity:.38;cursor:default}
+.jg-textura .jg-dice.nota{margin:8px auto 10px;min-height:0;font-size:14px}.jg-abajo{gap:6px}@media(max-width:999px){#jg .jg-abajo .jg-min{padding:4px 9px;font-size:14px}}
+@media(max-height:700px) and (max-width:999px){.jg-textura .jg-dice.nota{display:none}.jg-textura .jg-cartas{--alto:62px;margin-bottom:10px}.jg-textura .mt{height:32px}}
+@media(min-width:1000px){.jg-rueda{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}}

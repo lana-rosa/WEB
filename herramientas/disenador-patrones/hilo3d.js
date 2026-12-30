@@ -104,6 +104,7 @@
         var en = function (u, v, n) { return c.clone().addScaledVector(U, u).addScaledVector(W, v).addScaledVector(N, n); };
         if (mk && mk.r && !mk.atras) { // piña, popcorn y puff: una bolita de gajos que sale del tejido
           var R = Math.max(w, h), puff = mk.r === 'puff', cl = mk.r + mk.k, bo = motas[cl] || (motas[cl] = { tipo: mk.r, k: mk.k, l: [] });
+          if (new THREE.Vector3().crossVectors(U, W).dot(N) < 0) U.negate(); // en tejido plano el cuadrito viene en espejo: sin esto se vería el interior de la bolita
           m.makeBasis(U.clone().multiplyScalar(R * (puff ? 0.7 : 0.76)), W.clone().multiplyScalar(h * (puff ? 0.88 : 0.78)), N.clone().multiplyScalar(R * (puff ? 0.62 : 0.8)));
           m.setPosition(en(0, 0, R * 0.24)); bo.l.push([m.clone(), q.c, q]);
           return;
