@@ -228,3 +228,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Cantidad 1 cuando falta en un pedido (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `js/agenda/pedidos.js`, `cantidadUno()`: al salir de «Valor por unidad», «Costo de envío» o «Abono», si hay valor por unidad, no hay cantidad y el pedido no tiene ningún valor escrito, pone 1, avisa debajo de «Cantidad» y se calculan total y saldo (antes quedaban vacíos y el pedido no salía en lo que te deben). No toca nada al abrir ni los pedidos con total. Guía v138. Prueba: `probar_agenda_pedido_cantidad.py` (38).
+
+## Casilla del abono nuevo con título y recuadro (30-dic-2026, en ESPERA del sí de Jennifer)
+- `js/agenda/abonos.js` (`.pd-campo`) y `css/agenda-colores.css` (`.pd-nuevo`): «Valor del abono» y «Fecha del abono» se ven como título (antes solo los oía el lector de pantalla) y las casillas llevan el mismo recuadro de 50 px; en computador van lado a lado. No cambian cuentas ni datos; la guía de Rosina ya los llamaba así. Prueba: `probar_agenda_abono_casilla.py` (30).
