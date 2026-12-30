@@ -208,6 +208,7 @@ window.lrI18n.add("pt", {
 "Tejiendo ahora: {n}": "Crochetando agora: {n}",
 "El que más tiempo lleva: {n} ({t})": "O que tem mais tempo: {n} ({t})",
 "El cronómetro se paró solo a las 12 horas. Si hace falta, ajusta los minutos.": "O cronômetro parou sozinho após 12 horas. Se precisar, ajuste os minutos.",
+"¿Se te olvidó el cronómetro? Anota los minutos": "Esqueceu o cronômetro? Anote os minutos",
 "Lista": "Lista",
 "Por prioridad": "Por prioridade",
 "Cómo ver tus tareas": "Como ver suas tarefas",

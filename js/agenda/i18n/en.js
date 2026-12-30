@@ -208,6 +208,7 @@ window.lrI18n.add("en", {
 "Tejiendo ahora: {n}": "Crocheting now: {n}",
 "El que más tiempo lleva: {n} ({t})": "The one with the most time: {n} ({t})",
 "El cronómetro se paró solo a las 12 horas. Si hace falta, ajusta los minutos.": "The timer stopped by itself after 12 hours. If needed, adjust the minutes.",
+"¿Se te olvidó el cronómetro? Anota los minutos": "Forgot the timer? Write down the minutes",
 "Lista": "List",
 "Por prioridad": "By priority",
 "Cómo ver tus tareas": "How to see your tasks",
