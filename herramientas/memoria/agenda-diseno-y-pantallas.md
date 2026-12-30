@@ -182,6 +182,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - `confirmar(k)` en `js/agenda/abonos.js`: al registrar un abono (botón) o escribirlo en la casilla, «Cotizado» pasa a «Pedido confirmado» y sale un aviso verde en «Pagos de este pedido». No cambia estados al abrir la agenda, ni al quitar abonos, ni en otros estados; si la persona vuelve a «Cotizado», se respeta.
 - El traductor (`partir` en `idioma.js`) quita el símbolo inicial antes de buscar: en `datos_*.py` la fila va SIN «✓ ». Prueba: `probar_agenda_abono_confirma.py`. Guía de Rosina v128.
 
-## «Fijos y deudas» más corta (30-dic-2026, SIN PUBLICAR: espera el sí de Jennifer)
+## «Fijos y deudas» más corta (30-dic-2026, PUBLICADA con el sí de Jennifer)
 - `#fin-fijos` en `agenda-rosina.html`: las tres listas quedan a la vista y cada formulario (`#ff-panel`, `#fd-panel`, `#ft-panel`) se abre con «Agregar pago fijo / deuda / tarjeta» o con el lápiz, y se cierra al guardar o cancelar (`panelFF`). Los consejos están en «¿Cómo se anotan estos pagos?» (`#ff-notas`; al imprimir salen). El resumen no sale si no hay pagos ni deudas; el de tarjetas, solo con dos o más.
 - Celular: vacía 3,9 → 1,2 pantallas; con datos 4,5 → 2,2. Los datos guardados no cambian. Estilos al final de `css/agenda-tarjetas.css`. Prueba: `probar_agenda_fijos_corta.py`.

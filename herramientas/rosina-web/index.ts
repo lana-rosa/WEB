@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v129 (30-dic-2026; pedido de Jennifer; SIN PUBLICAR la página, no desplegar antes): Fijos y deudas más corta (listas a la vista; cada formulario se abre con su botón).
+// v129 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Fijos y deudas más corta (listas a la vista; cada formulario se abre con su botón).
 // v128 (30-dic-2026; sí de Jennifer; página PUBLICADA): al anotar un abono, un pedido «Cotizado» pasa solo a «Pedido confirmado».
 // v127 (30-dic-2026; sí de Jennifer): «Gráficas» del Resumen del negocio es un botón dentro de «Este mes», no una pestaña. PENDIENTE de desplegar.
 // v126 (30-dic-2026; sí de Jennifer; Desplegada el 30-dic-2026): un pedido «Cotizado» no cuenta como dinero que te deben.
