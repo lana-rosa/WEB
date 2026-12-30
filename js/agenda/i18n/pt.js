@@ -15,6 +15,7 @@ window.lrI18n.add("pt", {
 "Pagado completo · {a}": "Pago por completo · {a}",
 "Anticipo anotado: {a}": "Sinal registrado: {a}",
 "Ese abono es mayor que lo que falta por cobrar ({a}). Escribe un valor menor o igual.": "Esse pagamento é maior que o que falta receber ({a}). Escreva um valor menor ou igual.",
+"Quitaste el abono de {a}.": "Você removeu o pagamento de {a}.",
 "Antes de dictar": "Antes de ditar",
 "La función «Hablar para escribir» utiliza el servicio de reconocimiento de voz disponible en su navegador o dispositivo. El audio puede ser procesado por el proveedor de dicho servicio, de acuerdo con sus propias condiciones y políticas de privacidad. Lana Rosa Crochet no recibe ni almacena directamente las grabaciones de audio. Puede utilizar esta función de manera opcional.": "A função “Falar para escrever” usa o serviço de reconhecimento de voz disponível no seu navegador ou dispositivo. O áudio pode ser processado pelo provedor desse serviço, de acordo com suas próprias condições e políticas de privacidade. A Lana Rosa Crochet não recebe nem armazena diretamente as gravações de áudio. Você pode usar esta função de forma opcional.",
 "Ahora no": "Agora não",
