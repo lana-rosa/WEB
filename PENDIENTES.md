@@ -402,7 +402,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] **Hallazgos del recorrido (30-dic-2026), falta el sí de Jennifer para cada uno:** Contactos ya está PUBLICADA; el calendario en Fechas especiales y Ferias ya está PUBLICADO; los nombres en los botones de Dibujar ya están PUBLICADOS (falta probar con el dedo en un celular real); un solo nombre «Inicio» ya está PUBLICADO; botón «Más ⋯» a la izquierda en computador ya está PUBLICADO; Recursos de Rosina más corta ya está PUBLICADA. Detalle en `agenda-diseno-y-pantallas.md`.
 - [ ] **Guía de Rosina v138 (30-dic-2026):** cantidad 1 cuando falta en un pedido; ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v137).
 - [ ] **Guía de Rosina v137 (30-dic-2026):** calendario en el cumpleaños de Mis clientas, ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v136).
-- [ ] **Casilla del abono nuevo (30-dic-2026):** en «Pagos de este pedido» es solo una raya con «$»; ponerle título y recuadro. LISTO en la rama, falta el sí de Jennifer.
+- [ ] **Dos lugares para anotar un abono (30-dic-2026):** en un pedido están «Abono» y, más abajo, «Valor del abono»; dejar uno solo sin perder lo ya anotado. Propuesto a Jennifer, falta su sí para prepararlo.
 - [ ] **Guía de Rosina v136 (30-dic-2026):** Recursos de Rosina con seis tarjetas, ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v135).
 - [ ] **Guía de Rosina v135 (30-dic-2026):** botones de Dibujar con nombre, ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v134).
 - [ ] **Guía de Rosina v134 (30-dic-2026):** la primera sección se llama «Inicio», ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v133).
