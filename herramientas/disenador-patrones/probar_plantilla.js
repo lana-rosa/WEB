@@ -14,6 +14,12 @@ for (const especie of ['gato', 'conejo']) for (const alto of [10, 13, 15, 20, 30
   ok(c.detalles.filter(d => d.tipo === 'ojo').length === 2 && !c.detalles.some(d => d.tipo === 'nariz') && /Nariz bordada/.test(r.armado.join()), 'cara sin hocico, ' + especie + ' ' + alto);
 }
 ok(P.ESPECIES.gato.hocico === 'plano' && P.ESPECIES.conejo.hocico === 'plano', 'el gato y el conejo empiezan sin hocico');
+// las patas delanteras se cosen a la altura que alcanzan: ni en el aire ni fuera del cuerpo
+for (const especie of ['perro', 'gato', 'oso', 'conejo']) for (const alto of [10, 13, 15, 20, 30]) for (const m of [{pb4: 10, v4: 10}, {pb4: 6, v4: 4.5}, {pb4: 12, v4: 12}]) {
+  const r = P.animalSentado({alto, especie, ...P.ESPECIES[especie], base: 'A', dos: 'B'}, m), q = r.armado.map(l => /^Patas delanteras.*entre V(\d+) y V(\d+)/.exec(l)).find(Boolean), ns = k => r.piezas.find(p => p.parte === k).res.vueltas.map(v => v.n);
+  const sube = l => { let y = 0, ra = 0; return l.map(n => { const R = n * 4 / m.pb4 / 2 / Math.PI, h = 4 / m.v4, d = R - ra; ra = R; return y += Math.sqrt(Math.max(0, h * h - d * d)); }); }, C = sube(ns('cuerpo')), L = sube(ns('patad')).pop();
+  ok(+q[1] < +q[2] && +q[2] < C.length && C[q[1] - 1] <= L + 0.05 && (C[q[2] - 1] >= L * 0.97 || +q[2] === C.length - 1), 'altura de las patas delanteras, ' + [especie, alto, m.pb4, q[1], q[2], L.toFixed(1)]);
+}
 // a 20 cm con 25 × 25 debe dar la versión 3 que tejió Jennifer
 const v3 = P.perritoSentado({alto: 20, hocico: 'medio', orejas: 'caidas', base: 'BLANCO', dos: 'NEGRO', cara: true, lomo: true, pintas: true}, {pb4: 10, v4: 10});
 const cab = v3.piezas[0].res.vueltas.map(v => v.n);
