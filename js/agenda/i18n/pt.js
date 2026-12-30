@@ -2009,6 +2009,8 @@ window.lrI18n.add("pt", {
 "Puse 1 porque no había cantidad. Cámbiala si son más.": "Coloquei 1 porque não havia quantidade. Mude se forem mais.",
 "Total abonado": "Total já pago",
 "Se suma solo con los pagos que anotes en «Pagos de este pedido».": "Soma sozinho com os pagamentos que você anotar em “Pagamentos deste pedido”.",
+"Borraste la tarea": "Você apagou a tarefa",
+"Quitaste la lana": "Você removeu o fio",
 "Avisos de hoy": "Avisos de hoje",
 "Entrega atrasada: {n} · saldo {v}": "Entrega atrasada: {n} · saldo {v}",
 "Entrega de hoy: {n} · saldo {v}": "Entrega de hoje: {n} · saldo {v}",
