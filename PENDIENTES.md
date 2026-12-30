@@ -478,7 +478,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] **Ideas para después:** galería «De tu foto a tu amigurumi» con 3 o 4 casos reales con permiso (la pregunta frecuente de Manizales ya está publicada, #941). Logos de terceros solo si Jennifer los manda.
 
 ## 🧶 Diseño de patrones (pasa a un proyecto de Claude el 25-dic-2026; detalle en `herramientas/memoria/diseno-patrones.md`, sección «Estado al 25-dic-2026»)
-- [ ] **Agrandar o achicar un patrón escrito (30-dic):** construido y probado en pantalla (`probar_escala.js`), SIN subir. Falta: el sí de Jennifer para subirlo, que lo pruebe en su celular y tejer una pieza cambiada de tamaño (después del 12-ene).
+- [ ] **Agrandar o achicar un patrón escrito (30-dic):** EN su diseñador con su sí (`1798666922-1388`; archivos en línea comparados y sus 144 documentos iguales antes y después). Falta: que lo pruebe en su celular y tejer una pieza cambiada de tamaño (después del 12-ene).
 - [ ] **Pruebas viejas del diseñador:** `probar_errores.js`, `probar_tamano.js`, `probar_ficha.js` y `probar_pasos.js` buscan botones de la portada anterior; ponerlas al día.
 - [ ] **Símbolos de los puntos sobre el 3D (30-dic):** EN su diseñador con su sí (`1798642511-d1d3`; archivos en línea comparados y sus 144 documentos iguales antes y después). Falta: que los pruebe en su celular.
 - [ ] **Dónde se cose cada pieza y altura de las patas delanteras de los animales (30-dic):** EN su diseñador con su sí (`1798639340-6759`; archivos en línea comparados y sus 144 diseños guardados iguales antes y después). Falta: que lo pruebe en su celular y comparar con un muñeco cosido (después del 12-ene).
