@@ -2,13 +2,13 @@
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
 // v138 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): cantidad 1 cuando un pedido tiene valor por unidad y no tiene cantidad.
-// v137 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): calendario en el cumpleaños de Mis clientas.
-// v136 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Recursos de Rosina con seis tarjetas y grupos cerrados.
-// v135 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): los botones de Dibujar llevan nombre y lo menos usado está en «Más opciones».
-// v134 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): la primera sección se llama «Inicio» en toda la agenda (antes «Panel» y «Mi panel»).
-// v133 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): calendario en Fechas especiales y Ferias.
-// v132 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): Contactos con el mismo diseño de las demás listas.
-// v131 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): la sección «Fechas y bienestar» se llama solo «Fechas» en toda la agenda.
+// v137 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): calendario en el cumpleaños de Mis clientas.
+// v136 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): Recursos de Rosina con seis tarjetas y grupos cerrados.
+// v135 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): los botones de Dibujar llevan nombre y lo menos usado está en «Más opciones».
+// v134 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): la primera sección se llama «Inicio» en toda la agenda (antes «Panel» y «Mi panel»).
+// v133 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): calendario en Fechas especiales y Ferias.
+// v132 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): Contactos con el mismo diseño de las demás listas.
+// v131 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): la sección «Fechas y bienestar» se llama solo «Fechas» en toda la agenda.
 // v130 (30-dic-2026; pedido de Jennifer; página publicada): Presupuesto y metas más corta (meta de ventas primero; formularios y categorías con botón).
 // v129 (30-dic-2026; pedido de Jennifer; página publicada): Fijos y deudas más corta (listas a la vista; cada formulario se abre con su botón).
 // v128 (30-dic-2026; sí de Jennifer; página PUBLICADA): al anotar un abono, un pedido «Cotizado» pasa solo a «Pedido confirmado».

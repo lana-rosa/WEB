@@ -55,3 +55,5 @@ Con Jennifer: palabras sencillas, una pregunta de sí o no, y cada respuesta ter
 
 
 - **Tarjetas de Rosina intermitentes (19-dic-2026, diagnóstico):** el catálogo y los códigos funcionan; Haiku a veces lista productos por nombre sin `[[T..]]`. Propuesta pendiente de Jennifer (🔴): reforzar `RECORDATORIO_TARJETAS` y/o respaldo por nombre en `nucleo.ts`. Ver `PENDIENTES.md` («Agenda · Rosina e idiomas»). Comentario v89 del repositorio: dice «Desplegada (Supabase v92)»; lo desplegado aún dice «PENDIENTE» (solo comentario; se alinea en el próximo despliegue).
+
+- **Guía v137 desplegada (30-dic-2026, Supabase v102):** desde este entorno el programa de Supabase da 401; Jennifer pega `index.ts` desde GitHub. Se puede probar a Rosina sola: Playwright en `lanarosacrochet.com/agenda-rosina.html` (con `proxy: HTTPS_PROXY`) y `fetch` desde la página, como lo hace `js/rosina-chat.js`.
