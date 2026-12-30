@@ -20,7 +20,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
     'Mis materiales': 'Tu inventario de lanas, tus agujas y tu lista de compras.',
     'Negocio': 'Pedidos con cuentas y saldos, clientas, ventas, catálogo de precios, ferias, gastos y resultados del negocio.',
     'Mis números': 'Tu presupuesto y tus metas, tus gastos fijos, tarjetas y deudas, los de tu negocio y los personales, cada uno por separado.',
-    'Fechas y bienestar': 'El calendario del año con todas tus fechas, fechas especiales, diario de tejido y pausas activas.'
+    'Fechas': 'El calendario del año con todas tus fechas, fechas especiales, diario de tejido y pausas activas.'
   };
 
   /* Hojas de pago: las de las pestañas que van después de las gratis (se leen del menú de hojas, en su orden) y las que son pestaña de una de ellas,

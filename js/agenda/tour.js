@@ -9,7 +9,7 @@
   var PASOS = [
     { t: '¡Bienvenida a tu agenda!', x: 'En un minuto te muestro lo más importante: qué hacer primero, dónde está cada cosa y cómo pedir ayuda.' },
     { t: 'Empieza por aquí', x: 'Toca lo que quieres hacer hoy, por ejemplo «Anotar un pedido». La agenda abre la hoja y te hace pocas preguntas.', sel: ['#panel-agenda .pn-hacer'] },
-    { t: 'Todo está en este menú', x: 'Toca una sección para ver sus hojas.\n💎 7 días gratis con todas las hojas. Después, Mi panel (con Mi tablero) y Mis proyectos siguen gratis; las demás secciones desde $5.000 al mes.', sel: ['#pestanas-agenda'] },
+    { t: 'Todo está en este menú', x: 'Toca una sección para ver sus hojas.\n💎 7 días gratis con todas las hojas. Después, Inicio (con Mi tablero) y Mis proyectos siguen gratis; las demás secciones desde $5.000 al mes.', sel: ['#pestanas-agenda'] },
     { t: '¿No encuentras algo?', x: 'Toca «Buscar» y escribe una hoja, una clienta o un pedido.\nTambién puedes tocar «Ayuda» (?) y preguntarle a Rosina.', sel: ['#buscar-lupa'] },
     { t: 'Tu cuenta y tu copia', x: 'Toca tu foto para poner tu nombre, elegir colores, guardar una copia de tu agenda o instalarla como app.\nEsta bienvenida la puedes volver a ver en Configuración. ¡Y a tejer!', sel: ['#mc-boton'], final: true }
   ];

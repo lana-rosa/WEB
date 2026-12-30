@@ -20,7 +20,7 @@ with sync_playwright() as p:
         T.v(n + 'la lista se queda con el foco y actualiza «1 de 5»', pg.evaluate('document.activeElement.id') == 'selector-hoja-lista' and pg.inner_text('#selector-hoja-etq').lower().endswith('1 de 5'))
         pg.click('#proyectos-fila .paso-sig'); pg.wait_for_timeout(400)
         T.v(n + 'con «Siguiente hoja» la lista cambia sola a la hoja nueva', pg.input_value('#selector-hoja-lista') == 'coleccion-patrones' and pg.inner_text('#selector-hoja-etq').lower().endswith('2 de 5'), pg.input_value('#selector-hoja-lista'))
-        pg.click('.pestana:has-text("Panel")'); pg.wait_for_timeout(300); pg.evaluate("window.lrIrAHoja('planeador-dia')"); pg.wait_for_timeout(300)
+        pg.click('.pestana:has-text("Inicio")'); pg.wait_for_timeout(300); pg.evaluate("window.lrIrAHoja('planeador-dia')"); pg.wait_for_timeout(300)
         T.v(n + 'la pestaña Inicio muestra las suyas: Panel, Planeador, Portada y Aprende y compra', pg.evaluate(OPC) == ['panel-agenda', 'planeador-dia', 'portada-agenda', 'aprende-compra'] and pg.inner_text('#selector-hoja-etq').lower() == 'hojas de inicio · 2 de 4', pg.evaluate(OPC))
         pg.select_option('#selector-hoja-lista', 'aprende-compra'); pg.wait_for_timeout(300)
         T.v(n + 'se puede ir a otra hoja de la misma pestaña', pg.evaluate("document.querySelector('.hoja-agenda.abierta').id") == 'aprende-compra')

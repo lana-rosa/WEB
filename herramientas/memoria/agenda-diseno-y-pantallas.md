@@ -189,3 +189,21 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 ## «Presupuesto y metas» más corta (30-dic-2026, PUBLICADA con el sí de Jennifer)
 - `#fin-presupuesto`: primero la meta de ventas (`#metas-ventas`; antes quedaba después de «Siguiente hoja»), con «¿Cuánto necesito vender al mes?» detrás de su botón (`.mv-abrir`). Del presupuesto se ven solo las categorías con valor (`verPres`, clase `.sin-valor`); metas y planes a la vista y su formulario con «Agregar meta / plan» (`panelFF`).
 - Celular: vacía 3,0 → 1,5 pantallas; con datos 4,6 → 2,4. Datos guardados iguales. Al imprimir salen todas las categorías. En diciembre la suma de planes ya no dice «los 1 mes». Prueba: `probar_agenda_presupuesto_corta.py`.
+
+## Un solo nombre: «Fechas» (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- La sección decía «Fechas y bienestar» (menú y título), «Fechas» (barra del celular) y «Hojas de Bienestar» (lista). Ahora es «Fechas» en todas partes; adentro siguen «Calendario» y «Mi bienestar». El nombre es llave en `COLOR_GRUPO`, `dashboards.js` (`T` y `SECCION`) y `membresia.js` (`TEXTOS`).
+- `politicas.html` y la ventana de planes (`membresia.js`, líneas 57 y 101) siguen diciendo «Fechas y bienestar»: textos legales, se cambian junto con «Mi emprendimiento»→«Negocio» cuando la abogada apruebe. Prueba: `probar_agenda_nombre_fechas.py`.
+
+## Recorrido de la agenda como persona nueva (30-dic-2026, sin cambiar nada)
+- 35 hojas vacías a 390 y 1280 px: sin errores ni desbordes; los 4 botones del Inicio y «atrás» llevan a donde dicen. Por arreglar, en orden: (1) `contactos` es la única ficha con el diseño viejo; (2) sin calendario al escribir la fecha en `fechas-especiales` y `ferias-mercados` (`TABLAS`/`CAMPOS` de `fecha-calendario.js`; revisar antes si aceptan fechas sin año o rangos); (3) `hoja-puntos`: 14 botones de dibujo sin nombre; (4) la primera sección se llama «Panel», «Mi panel» e «Inicio»; (5) `recursos-rosina`, 4,6 pantallas.
+
+## Contactos con el diseño nuevo (30-dic-2026, PUBLICADA con el sí de Jennifer)
+- Un renglón en `HOJAS` de `js/agenda/hojas-sencillas.js`: nombre, quién es y teléfono; correo, redes y notas en «Más datos». No cambia ningún dato. Guía v132 en `rosina-web/index.ts` (la despliega el chat 3). Prueba: `probar_agenda_contactos_sencillo.py` (45). `probar_agenda_negocio.py` ahora abre «Más datos» antes del correo.
+
+## Calendario en Fechas especiales y Ferias (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- `js/agenda/fecha-calendario.js`: se sumaron `tabla-fechas` y `ag-fr-fecha`. En «Cumpleaños» y «Aniversario» (`CADA_ANIO`) el calendario escribe sin año, porque una fecha con año queda como ya pasada y no se repite; lo escrito a mano no se toca. Los días que cambian cada año (Día de la madre, etc.) van con año. Guía v133. Prueba: `probar_agenda_fecha_ferias.py` (38).
+- Visto de paso, sin tocar: en modo oscuro la flecha de la lista de hojas casi no se ve; el cumpleaños de Mis clientas («Más datos») aún no tiene calendario; una feria de varios días («3 al 5 de diciembre») se toma por el último día.
+
+## La primera sección se llama «Inicio» (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- Menú (celular y computador), lista de hojas, pestaña junto a «Mi tablero», título de la hoja y bienvenida. El identificador `panel-agenda` no cambia. «Mi tablero» se llama igual. Guía v134. Prueba: `probar_agenda_nombre_inicio.py` (23).
+- Visto de paso, sin tocar: en computador el botón redondo de Ayuda tapa parte del botón «Más ···».

@@ -9,6 +9,7 @@
    Lo que aprendí (29-dic-2026): el cuadrito marca «Ya lo domino»; lo más nuevo primero; los cursos de Academy van plegados debajo de la lista.
    Fechas especiales (29-dic-2026): en orden de fecha; el cuadrito es «Regalo listo»; las listas y las que ya pasaron (`pasadas`) quedan plegadas. Diario: lo más nuevo primero y la fecha se pone sola.
    Ficha nueva (30-dic-2026): mientras está abierta se esconden «Agregar» y el ejemplo de lista vacía (`con-nueva`); `inicio` es el estado con que empieza: se ve desde el principio, pero solo se guarda al escribir otra casilla.
+   Contactos (30-dic-2026): en orden alfabético, igual que Mis clientas.
    Para sumar otra hoja: un renglón en HOJAS y sus textos en herramientas/agenda-idiomas. El CSS va por la clase `hoja-sencilla` (agenda-tarjetas.css).
    No cambia ningún dato ni nombre de casilla: solo mueve y oculta celdas en pantalla. Al imprimir salen todas. */
 (function () {
@@ -21,6 +22,8 @@
       fecha: 'entrega', inicio: 'Cotizado', titulo: 'Por entregar', cerrados: 'Entregados y cancelados', agregar: 'Agregar pedido', mas: 'Teléfono, abonos, envío, notas, presupuesto y proyecto', listo: 'Pedido guardado.', falta: 'Escribe quién lo pidió o qué es.' },
     { hoja: 'mis-clientas', tabla: 'tabla-clientas', basicos: [['nombre', '¿Cómo se llama?'], ['whatsapp', '¿Cuál es su WhatsApp?']], solos: ['desde'],
       agregar: 'Agregar clienta', mas: 'Cumpleaños, notas, historial de compras, medidas y gustos', listo: 'Clienta guardada.', falta: 'Escribe cómo se llama.' },
+    { hoja: 'contactos', tabla: 'tabla-contactos', basicos: [['nombre', '¿Cómo se llama?'], ['tipo', '¿Quién es?'], ['telefono', '¿Cuál es su teléfono?']],
+      agregar: 'Agregar contacto', mas: 'Correo, redes sociales y notas', listo: 'Contacto guardado.', falta: 'Escribe cómo se llama.' },
     /* marca: «Terminado» también marca «Ya lo cumplí» (con su fecha), que es lo que cuenta el Planeador; al volver a otro estado se desmarca */
     { hoja: 'proyectos-fila', tabla: 'tabla-fila', basicos: [['proyecto', '¿Qué vas a tejer?'], ['para', '¿Para quién?'], ['fecha', '¿Para cuándo?'], ['estado', '¿Cómo va?']], marca: ['Terminado', 'cumplido'],
       fecha: 'fecha', inicio: 'Por empezar', titulo: 'Por tejer', cerrados: 'Terminados', agregar: 'Agregar proyecto', mas: 'Avances, tiempo tejido, lana y fecha en que lo terminaste', listo: 'Proyecto guardado.', falta: 'Escribe qué vas a tejer.' },
