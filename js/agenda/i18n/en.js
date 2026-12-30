@@ -1983,6 +1983,8 @@ window.lrI18n.add("en", {
 "Correo, redes sociales y notas": "Email, social media and notes",
 "Contacto guardado.": "Contact saved.",
 "Se repite cada año.": "It repeats every year.",
+"💎 7 días gratis con todas las hojas. Después, Inicio (con Mi tablero) y Mis proyectos siguen gratis; las demás secciones desde $5.000 al mes.": "💎 7 days free with all the pages. After that, Home (with My board) and My projects stay free; the other sections start at $5,000 COP a month.",
+"Inicio": "Home",
 "Avisos de hoy": "Today's alerts",
 "Entrega atrasada: {n} · saldo {v}": "Late delivery: {n} · balance {v}",
 "Entrega de hoy: {n} · saldo {v}": "Delivery today: {n} · balance {v}",
