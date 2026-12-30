@@ -126,15 +126,37 @@ html body main#contenido-principal { padding-bottom: 28px !important; }
 @media (max-width: 820px) { html body main#contenido-principal { padding-bottom: 20px !important; } }
 
 /* Hoja «Recursos de Rosina» (glosario y abreviaturas dentro de la agenda; 1-nov-2026) */
-#recursos-rosina .rr-pestanas { display: flex; gap: 8px; margin: 0 0 14px; flex-wrap: wrap; }
-#recursos-rosina .rr-pestanas button { min-height: 44px; padding: 8px 20px; border-radius: 999px; border: 1.5px solid #F28FC0; background: #fff; color: #C81B6D; font: 700 .95rem 'Hanken Grotesk', sans-serif; cursor: pointer; }
-#recursos-rosina .rr-pestanas button[aria-selected="true"] { background: #E01E79; color: #fff; border-color: #E01E79; }
+#recursos-rosina .rr-pestanas { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin: 0 0 14px; }
+#recursos-rosina .rr-pestanas button { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 10px 16px; border-radius: 18px; border: 1.5px solid #F28FC0; background: #fff; color: #3A2A33; font: 400 .95rem 'Hanken Grotesk', sans-serif; text-align: left; cursor: pointer; }
+#recursos-rosina .rr-pestanas button:hover { background: #FEF2F7; }
+#recursos-rosina .rr-pestanas .rr-ic { width: 44px; height: 44px; flex: none; }
+#recursos-rosina .rr-pestanas strong { display: block; font-size: 1.08rem; color: #A8155A; }
+#recursos-rosina .rr-pestanas small { display: block; margin-top: 2px; font-size: .92rem; line-height: 1.3; color: #55555B; }
+#recursos-rosina .rr-pestanas[hidden], #recursos-rosina #rr-volver[hidden], #recursos-rosina .rr-panel[hidden] { display: none; }
+#recursos-rosina #rr-volver { min-height: 44px; margin: 0 0 14px; }
+#recursos-rosina #rr-titulo { margin: 0 0 8px; font-size: 1.3rem; } #recursos-rosina #rr-titulo[hidden] { display: none; }
+#recursos-rosina .rr-panel { margin-top: 0; padding-top: 0; }
+#recursos-rosina .rr-pliegue { margin: 0 0 10px; border: 1.5px solid #F7C6DE; border-radius: 16px; background: #fff; }
+#recursos-rosina .rr-pliegue > summary { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 16px; list-style: none; cursor: pointer; }
+#recursos-rosina .rr-pliegue > summary::-webkit-details-marker { display: none; }
+#recursos-rosina .rr-pliegue > summary h4 { flex: 1 1 auto; margin: 0; font-size: 1.05rem; }
+#recursos-rosina .rr-pliegue > summary::after, #recursos-rosina .rr-ab-lista summary::after { content: ''; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 4px; border-right: 2.4px solid #A8155A; border-bottom: 2.4px solid #A8155A; transform: rotate(45deg); }
+#recursos-rosina .rr-pliegue[open] > summary::after, #recursos-rosina .rr-ab-lista [open] summary::after { margin-top: 5px; transform: rotate(225deg); }
+#recursos-rosina .rr-n { flex: none; font-size: .92rem; font-weight: 700; color: #55555B; }
+#recursos-rosina .rr-pliegue-cont { padding: 4px 12px 12px; }
+#recursos-rosina .rr-cuenta:empty { display: none; }
+#recursos-rosina .rr-ab-lista { display: none; }
+#recursos-rosina .rr-ab-lista summary { padding: 8px 14px; min-height: 52px; }
+#recursos-rosina .rr-ab { display: grid; grid-template-columns: 8.5em 1fr; gap: 8px; margin: 0; padding: 8px 0; border-bottom: 1px solid #FBE4EF; } #recursos-rosina .rr-ab[hidden] { display: none; }
+#recursos-rosina .rr-ab > span:first-child { color: #55555B; }
+@media screen and (max-width: 640px) { #recursos-rosina .rr-ab-lista { display: block; } #recursos-rosina .rr-tabla { display: none; } #recursos-rosina .rr-ab-lista .rr-cuerpo { padding: 4px 14px 8px; } }
+@media (hover: hover) { #recursos-rosina .rr-pliegue > summary:hover { background: #FEF2F7; border-radius: 16px; } }
 #recursos-rosina .rr-barra { margin-bottom: 10px; }
 #recursos-rosina .rr-buscar { display: grid; gap: 4px; }
 #recursos-rosina .rr-etq { font-size: .78rem; font-weight: 700; color: #C81B6D; text-transform: uppercase; letter-spacing: .04em; }
 #recursos-rosina .rr-buscar input { min-height: 46px; padding: 8px 14px; border: 1.5px solid #F28FC0; border-radius: 14px; font-size: 1rem; background: #fff; }
 #recursos-rosina .rr-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-#recursos-rosina .rr-chip { min-height: 38px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #E6E7FD; background: #E6E7FD; color: #4B4FB8; font: 700 .85rem 'Hanken Grotesk', sans-serif; cursor: pointer; }
+#recursos-rosina .rr-chip { min-height: 44px; padding: 6px 14px; border-radius: 999px; border: 1.5px solid #E6E7FD; background: #E6E7FD; color: #4B4FB8; font: 700 .85rem 'Hanken Grotesk', sans-serif; cursor: pointer; }
 #recursos-rosina .rr-chip[aria-pressed="true"] { background: #4B4FB8; border-color: #4B4FB8; color: #fff; }
 #recursos-rosina .rr-cuenta { font-size: .82rem; color: #64646A; margin: 0 0 6px; }
 #recursos-rosina .rr-grupo { margin-bottom: 14px; }
@@ -153,10 +175,10 @@ html body main#contenido-principal { padding-bottom: 28px !important; }
 #recursos-rosina .rr-otros { color: #64646A; font-style: italic; }
 #recursos-rosina .rr-pasos { margin: 0 0 8px 1.1rem; padding: 0; }
 #recursos-rosina .rr-tip { background: #FEF2F7; border-radius: 12px; padding: 8px 12px; }
-#recursos-rosina .rr-enlace a { color: #C81B6D; font-weight: 700; }
+#recursos-rosina .rr-enlace a { display: inline-flex; align-items: center; min-height: 44px; color: #C81B6D; font-weight: 700; }
 #recursos-rosina .rr-vacio { color: #64646A; font-style: italic; }
 #recursos-rosina .rr-idiomas { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; }
-#recursos-rosina .rr-idioma { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-size: .88rem; }
+#recursos-rosina .rr-idioma { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .95rem; }
 #recursos-rosina .rr-intro { color: #45454A; margin: 0 0 8px; }
 #recursos-rosina .rr-ojo { background: #E6E7FD; border-radius: 14px; padding: 10px 14px; margin: 12px 0 0; font-size: .9rem; color: #45454A; }
 #recursos-rosina .rr-tabla [hidden] { display: none; }
@@ -234,8 +256,8 @@ body.config-sola .pestanas-agenda { display: none !important; }
 
 /* Checklist y descargables dentro de Recursos de Rosina (2-nov-2026) */
 #recursos-rosina .rr-ck-prog { font-weight: 700; color: var(--rosa-texto); margin: 4px 0 10px; }
-#recursos-rosina .rr-ck-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-#recursos-rosina .rr-ck-grupo { border: 1.5px solid #F7C6DE; border-radius: 16px; background: #fff; padding: 10px 14px 12px; }
+#recursos-rosina .rr-ck-grid { display: block; }
+#recursos-rosina .rr-ck-lista a { display: inline-block; padding: 10px 0; }
 #recursos-rosina .rr-ck-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 #recursos-rosina .rr-ck-lista label { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.4; min-height: 44px; padding: 4px 0; cursor: pointer; }
 #recursos-rosina .rr-ck-lista input { flex: none; width: 22px; height: 22px; margin-top: 2px; accent-color: var(--rosa-boton); }

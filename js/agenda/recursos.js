@@ -11,31 +11,38 @@
   function sin(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
-  /* ---------- pestañas ---------- */
-  var pestanas = hoja.querySelectorAll('.rr-pestanas [data-rr]');
+  /* 30-dic-2026 (pedido de Jennifer): grupos cerrados que se abren al tocarlos, con cuántos hay adentro */
+  function pliegue(titulo, n, cont, abierto) {
+    var d = el('details', 'rr-pliegue'), s = el('summary'); s.appendChild(el('h4', 'sub-hoja', esc(titulo))); if (n !== '') s.appendChild(el('small', 'rr-n', esc(n)));
+    d.appendChild(s); var c = el('div', 'rr-pliegue-cont'); cont.forEach(function (x) { c.appendChild(x); }); d.appendChild(c); d.open = !!abierto; return d;
+  }
+
+  /* ---------- menú de recursos (30-dic-2026): seis tarjetas; al tocar una se ve solo ese recurso y «Todos los recursos» devuelve al menú ---------- */
+  var menu = hoja.querySelector('.rr-pestanas'), pestanas = menu.querySelectorAll('[data-rr]'), volver = document.getElementById('rr-volver'), abierto = '';
   function mostrar(cual, ancla) {
     if (cual === 'calculadoras' && typeof cargarCalculadoras === 'function') cargarCalculadoras(ancla || anclaActual);
-    pestanas.forEach(function (b) { var on = b.dataset.rr === cual; b.setAttribute('aria-selected', String(on)); });
-    hoja.querySelectorAll('.rr-panel').forEach(function (p) { p.hidden = p.id !== 'rr-' + cual; });
+    abierto = cual || ''; menu.hidden = !!abierto; volver.hidden = !abierto;
+    var titulo = document.getElementById('rr-titulo'), carta = abierto && document.querySelector('#rr-t-' + abierto + ' strong'); titulo.hidden = !carta; titulo.textContent = carta ? carta.textContent : '';
+    hoja.querySelectorAll('.rr-panel').forEach(function (p) { p.hidden = p.id !== 'rr-' + abierto; });
   }
-  pestanas.forEach(function (b) {   /* cada pestaña lleva su dibujo (3-nov-2026, íconos de Jennifer) */
-    if (!b.querySelector('.rr-ic')) b.insertAdjacentHTML('afterbegin', '<img class="rr-ic" src="/img/agenda/recursos/rr-' + b.dataset.rr + '.webp?v=1" alt="" width="28" height="28" aria-hidden="true" decoding="async">');
-    b.addEventListener('click', function () { mostrar(b.dataset.rr); });
+  function alInicio(foco) { var y = hoja.getBoundingClientRect().top; if (y < 0) window.scrollBy(0, y - 130); foco.focus({ preventScroll: true }); }
+  pestanas.forEach(function (b) {   /* cada recurso lleva su dibujo (3-nov-2026, íconos de Jennifer) */
+    if (!b.querySelector('.rr-ic')) b.insertAdjacentHTML('afterbegin', '<img class="rr-ic" src="/img/agenda/recursos/rr-' + b.dataset.rr + '.webp?v=1" alt="" width="44" height="44" aria-hidden="true" decoding="async">');
+    b.addEventListener('click', function () { mostrar(b.dataset.rr); alInicio(volver); });
   });
+  volver.addEventListener('click', function () { var b = document.getElementById('rr-t-' + abierto); mostrar(''); if (b) alInicio(b); });
+  /* al imprimir se abren los grupos; si está el menú, se imprime el glosario, como siempre */
+  var cerrados = [], prestado = false;
+  window.addEventListener('beforeprint', function () { prestado = !abierto; if (prestado) mostrar('glosario'); cerrados = [].slice.call(hoja.querySelectorAll('.rr-panel:not([hidden]) .rr-pliegue:not([open])')); cerrados.forEach(function (d) { d.open = true; }); });
+  window.addEventListener('afterprint', function () { cerrados.forEach(function (d) { d.open = false; }); cerrados = []; if (prestado) mostrar(''); prestado = false; });
 
   /* ---------- glosario ---------- */
-  var gl = document.getElementById('rr-glosario'), cat = 'todas', texto = '';
+  var gl = document.getElementById('rr-glosario'), texto = '';
   var barra = el('div', 'rr-barra no-imprimir');
   barra.innerHTML = '<label class="rr-buscar"><span class="rr-etq">Buscar un término</span><input type="search" id="rr-buscar" placeholder="Ej.: anillo mágico, pb, aguja…" autocomplete="off"></label>';
-  var chips = el('div', 'rr-chips no-imprimir'); chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Categorías del glosario');
-  [{ id: 'todas', n: 'Todos' }].concat(D.categorias).forEach(function (c) {
-    var b = el('button', 'rr-chip'); b.type = 'button'; b.dataset.cat = c.id; b.textContent = c.n; b.setAttribute('aria-pressed', String(c.id === 'todas'));
-    b.addEventListener('click', function () { cat = c.id; chips.querySelectorAll('.rr-chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); pintar(); });
-    chips.appendChild(b);
-  });
   var cuenta = el('p', 'rr-cuenta no-imprimir'); cuenta.setAttribute('role', 'status'); cuenta.setAttribute('aria-live', 'polite');
   var lista = el('div', 'rr-lista'); lista.setAttribute('data-no-traducir', '');
-  gl.appendChild(barra); gl.appendChild(chips); gl.appendChild(cuenta); gl.appendChild(lista);
+  gl.appendChild(barra); gl.appendChild(cuenta); gl.appendChild(lista);
   barra.querySelector('input').addEventListener('input', function (e) { texto = sin(e.target.value.trim()); pintar(); });
 
   function termino(t) {
@@ -51,16 +58,15 @@
   }
   var nodos = D.glosario.map(termino);
   function pintar() {
-    lista.textContent = ''; var n = 0;
+    lista.textContent = ''; var hay = nodos.filter(function (d) { return !texto || d._busca.indexOf(texto) >= 0; }), n = hay.length;
     D.categorias.forEach(function (c) {
-      if (cat !== 'todas' && cat !== c.id) return;
-      var delGrupo = nodos.filter(function (d) { return d.dataset.cat === c.id && (!texto || d._busca.indexOf(texto) >= 0); });
+      var delGrupo = hay.filter(function (d) { return d.dataset.cat === c.id; });
       if (!delGrupo.length) return;
-      var g = el('section', 'rr-grupo'); g.appendChild(el('h4', 'sub-hoja', esc(c.n)));
-      delGrupo.forEach(function (d) { g.appendChild(d); n++; if (texto) d.open = true; }); lista.appendChild(g);
+      delGrupo.forEach(function (d) { d.open = !!texto && n <= 3; });   // con pocos resultados se ve la explicación de una vez
+      lista.appendChild(pliegue(c.n, delGrupo.length, delGrupo, !!texto));
     });
     if (!n) lista.appendChild(el('p', 'rr-vacio', 'No encontré ese término. Prueba con otra palabra o con la abreviatura (por ejemplo «pb»).'));
-    cuenta.textContent = n + (n === 1 ? ' término' : ' términos');
+    cuenta.textContent = texto ? n + (n === 1 ? ' término' : ' términos') : '';
   }
   pintar();
 
@@ -79,8 +85,17 @@
   tb.innerHTML = cab + '<tbody>' + D.abrev.filas.map(function (f) { return '<tr>' + f.map(function (c, k) { return '<td data-idioma="' + D.abrev.idiomas[k].id + '"><b>' + esc(c[0]) + '</b><small>' + esc(c[1]) + '</small></td>'; }).join('') + '</tr>'; }).join('') + '</tbody>';
   envol.appendChild(tb);
   var ojo = el('p', 'rr-ojo', '<b>¡Ojo con el inglés!</b> Los patrones de EE. UU. y del Reino Unido usan los mismos nombres para puntos distintos: el <em>double crochet</em> americano es nuestro punto alto, y el británico es nuestro punto bajo. Mira siempre de qué país es el patrón.');
-  ojo.setAttribute('data-no-traducir', ''); ab.appendChild(intro); ab.appendChild(filtro); ab.appendChild(envol); ab.appendChild(ojo);
-  function aplicar() { tb.querySelectorAll('[data-idioma]').forEach(function (c) { var id = c.dataset.idioma; c.hidden = id !== 'es' && !activos[id]; }); }
+  /* en el celular la tabla no cabe: cada punto es un renglón que se abre y muestra cómo se dice en cada idioma (30-dic-2026) */
+  var enCel = el('div', 'rr-ab-lista no-imprimir'); enCel.setAttribute('data-no-traducir', '');
+  D.abrev.filas.forEach(function (f) {
+    var d = el('details', 'rr-termino'), es = 0; D.abrev.idiomas.forEach(function (i, k) { if (i.id === 'es') es = k; });
+    d.innerHTML = '<summary><span class="rr-nom"><b>' + esc(f[es][1] || f[es][0]) + '</b></span>' + (f[es][1] ? '<span class="rr-abrev">' + esc(f[es][0]) + '</span>' : '') + '</summary><div class="rr-cuerpo">' +
+      f.map(function (c, k) { return k === es ? '' : '<p class="rr-ab" data-idioma="' + D.abrev.idiomas[k].id + '"><span>' + esc(D.abrev.idiomas[k].n) + '</span><span><b>' + esc(c[0]) + '</b> ' + esc(c[1]) + '</span></p>'; }).join('') + '</div>';
+    enCel.appendChild(d);
+  });
+  var eligeId = pliegue('Elegir idiomas', '', [filtro]); eligeId.classList.add('no-imprimir');
+  ojo.setAttribute('data-no-traducir', ''); ab.appendChild(intro); ab.appendChild(eligeId); ab.appendChild(enCel); ab.appendChild(envol); ab.appendChild(ojo);
+  function aplicar() { ab.querySelectorAll('[data-idioma]').forEach(function (c) { var id = c.dataset.idioma; c.hidden = id !== 'es' && !activos[id]; }); }
   aplicar();
 
 
@@ -95,14 +110,14 @@
     var prog = el('p', 'rr-ck-prog'); prog.setAttribute('role', 'status'); prog.setAttribute('aria-live', 'polite'); ck.appendChild(prog);
     var cuerpo = el('div', 'rr-ck-grid'); cuerpo.setAttribute('data-no-traducir', '');
     D.checklist.grupos.forEach(function (g) {
-      var caja = el('div', 'rr-ck-grupo'); caja.appendChild(el('h4', 'sub-hoja', esc(g.titulo))); var ul = el('ul', 'rr-ck-lista');
+      var ul = el('ul', 'rr-ck-lista');
       g.items.forEach(function (it) {
         var li = el('li'); li.innerHTML = '<label><input type="checkbox" data-ck="' + esc(it.id) + '"><span>' + it.html + '</span></label>';
         var c = li.querySelector('input'); c.checked = !!marcadas[it.id];
         c.addEventListener('change', function () { marcadas[it.id] = c.checked; guardarCk(); pintarCk(); });
         li.querySelectorAll('a').forEach(function (a) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); });
         ul.appendChild(li);
-      }); caja.appendChild(ul); cuerpo.appendChild(caja);
+      }); var caja = pliegue(g.titulo, '0/' + g.items.length, [ul]); caja.classList.add('rr-ck-grupo'); cuerpo.appendChild(caja);
     });
     ck.appendChild(cuerpo);
     if (D.checklist.tip) { var tp = el('p', 'rr-tip'); tp.appendChild(el('b', '', 'Tip de Rosina:')); tp.appendChild(document.createTextNode(' ' + D.checklist.tip.replace(/^Tip de Rosina:\s*/, ''))); tp.setAttribute('data-no-traducir', ''); ck.appendChild(tp); }
@@ -117,7 +132,7 @@
       var todas = ck.querySelectorAll('input[data-ck]'), listas = 0, falta = [];
       todas.forEach(function (c) { if (c.checked) listas++; });
       prog.textContent = listas === todas.length ? '¡Tienes todo! Ya puedes empezar tu primer amigurumi 🎉' : 'Llevas ' + listas + ' de ' + todas.length + ' listos';
-      ck.querySelectorAll('.rr-ck-grupo').forEach(function (g, k) { if (k > 1) return; g.querySelectorAll('input[data-ck]').forEach(function (c) { if (!c.checked) falta.push(c.closest('label').querySelector('strong').textContent.replace(/[.:]$/, '')); }); });
+      ck.querySelectorAll('.rr-ck-grupo').forEach(function (g, k) { g.querySelector('.rr-n').textContent = g.querySelectorAll('input[data-ck]:checked').length + '/' + g.querySelectorAll('input[data-ck]').length; if (k > 1) return; g.querySelectorAll('input[data-ck]').forEach(function (c) { if (!c.checked) falta.push(c.closest('label').querySelector('strong').textContent.replace(/[.:]$/, '')); }); });
       faltan.hidden = !falta.length;
       if (falta.length) { faltan.textContent = 'Pedir lo que me falta (' + falta.length + ')'; faltan.href = 'https://wa.me/573205072801?text=' + encodeURIComponent('Hola! Vengo de mi Agenda para tejedoras. Estoy preparando mi primer amigurumi y me falta:\n' + falta.map(function (n) { return '• ' + n; }).join('\n') + '\n¿Me ayudan con esto?'); }
     }
@@ -128,7 +143,7 @@
   var ds = document.getElementById('rr-descargables');
   if (ds && D.stickers && D.temas) {
     ds.appendChild(el('p', 'rr-intro', 'Stickers, fondos de pantalla e íconos de Rosina para tu celular. Toca uno para descargarlo.'));
-    var sti = el('section', 'rr-grupo'); sti.appendChild(el('h4', 'sub-hoja', 'Stickers de Rosina'));
+    var sti = el('div');
     sti.appendChild(el('p', 'rr-intro', '36 stickers con fondo transparente (512 × 512 px, como los de WhatsApp). Toca uno o baja el paquete completo.'));
     var zips = el('div', 'rr-ck-acc no-imprimir'); zips.innerHTML = '<a class="boton-primario" href="/img/stickers/stickers-rosina-webp.zip" download>⬇ Paquete para WhatsApp (1,1 MB)</a><a class="boton-secundario" href="/img/stickers/stickers-rosina-png.zip" download>⬇ Paquete PNG (7 MB)</a>';
     sti.appendChild(zips);
@@ -139,8 +154,8 @@
       g.items.forEach(function (s) { fila.innerHTML += '<a class="rr-st" href="' + esc(s.href) + '" download="' + esc(s.archivo) + '"><img src="' + esc(s.img) + '" alt="' + esc(s.alt) + '" loading="lazy" width="96" height="96"></a>'; });
       gst.appendChild(fila);
     });
-    sti.appendChild(gst); ds.appendChild(sti);
-    var fon = el('section', 'rr-grupo'); fon.appendChild(el('h4', 'sub-hoja', 'Tu celular con Rosina: fondo e íconos'));
+    sti.appendChild(gst); ds.appendChild(pliegue('Stickers de Rosina', D.stickers.reduce(function (a, g) { return a + g.items.length; }, 0), [sti]));
+    var fon = el('div');
     fon.appendChild(el('p', 'rr-intro', 'Elige el tamaño de tu celular y el tema que más te guste. Cada uno trae el fondo de pantalla y los íconos de las apps con sus mismos colores.'));
     var TAM = [['samsung', 'Samsung Galaxy S'], ['android', 'Otro Android'], ['iphone', 'iPhone'], ['iphone-max', 'iPhone Pro Max / Plus']];
     var tam = 'samsung', est = 'todas';
@@ -154,7 +169,7 @@
       chEst.appendChild(b);
     });
     var gt = el('div', 'rr-temas'); gt.setAttribute('data-no-traducir', '');
-    fon.appendChild(selT); fon.appendChild(chEst); fon.appendChild(gt); ds.appendChild(fon);
+    fon.appendChild(selT); fon.appendChild(chEst); fon.appendChild(gt); ds.appendChild(pliegue('Tu celular con Rosina: fondo e íconos', D.temas.length, [fon]));
     function pintarTemas() {
       gt.textContent = '';
       D.temas.filter(function (t) { return est === 'todas' || t.estacion === est; }).forEach(function (t) {
@@ -181,17 +196,10 @@
   /* ---------- paletas de colores (2-nov-2026) ---------- */
   var pl = document.getElementById('rr-paletas');
   if (pl && D.paletas) {
-    var pcat = 'todas';
     pl.appendChild(el('p', 'rr-intro', 'Combinaciones de colores listas para tu próximo proyecto. Toca un color para copiar su código.'));
-    var pchips = el('div', 'rr-chips no-imprimir'); pchips.setAttribute('role', 'group'); pchips.setAttribute('aria-label', 'Categorías de paletas');
-    [{ id: 'todas', n: 'Todos' }].concat(D.paletas.categorias).forEach(function (c) {
-      var b = el('button', 'rr-chip'); b.type = 'button'; b.textContent = c.n; b.setAttribute('aria-pressed', String(c.id === 'todas'));
-      b.addEventListener('click', function () { pcat = c.id; pchips.querySelectorAll('.rr-chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); pintarPaletas(); });
-      pchips.appendChild(b);
-    });
     var pcopiado = el('p', 'rr-cuenta no-imprimir'); pcopiado.setAttribute('role', 'status'); pcopiado.setAttribute('aria-live', 'polite');
     var plista = el('div', 'rr-paletas-lista'); plista.setAttribute('data-no-traducir', '');
-    pl.appendChild(pchips); pl.appendChild(pcopiado); pl.appendChild(plista);
+    pl.appendChild(pcopiado); pl.appendChild(plista);
     plista.addEventListener('click', function (e) {
       var b = e.target.closest('.rr-color'); if (!b) return; var hex = b.dataset.hex;
       var fin = function (ok) { pcopiado.textContent = ok ? 'Copiado: ' + hex : 'Código: ' + hex; };
@@ -200,15 +208,14 @@
     function pintarPaletas() {
       plista.textContent = '';
       D.paletas.categorias.forEach(function (c) {
-        if (pcat !== 'todas' && pcat !== c.id) return;
         var delas = D.paletas.lista.filter(function (p) { return p.cat === c.id; }); if (!delas.length) return;
-        var g = el('section', 'rr-grupo'); g.appendChild(el('h4', 'sub-hoja', esc(c.n)));
+        var g = [];
         delas.forEach(function (p) {
           var t = el('div', 'rr-paleta');
           t.innerHTML = '<h5>' + esc(p.nombre) + '</h5><div class="rr-colores">' + p.colores.map(function (k) { return '<button type="button" class="rr-color" data-hex="' + esc(k[1]) + '" aria-label="' + esc(k[0] + ' ' + k[1] + ', copiar código') + '"><i style="background:' + esc(k[1]) + '"></i><b>' + esc(k[0]) + '</b><small>' + esc(k[1]) + '</small></button>'; }).join('') + '</div>' +
             (p.uso ? '<p class="rr-uso"><b>Ideal para:</b> ' + esc(p.uso) + '</p>' : '') + (p.tip ? '<p class="rr-tip"><b>Tip de Rosina:</b> ' + esc(p.tip) + '</p>' : '');
-          g.appendChild(t);
-        }); plista.appendChild(g);
+          g.push(t);
+        }); plista.appendChild(pliegue(c.n, delas.length, g));
       });
     }
     pintarPaletas();
