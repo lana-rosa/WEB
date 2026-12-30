@@ -853,6 +853,12 @@ html[data-modo="oscuro"] .cfg-abrir::after { border-right: 2.5px solid #ED97C0; 
 html[data-modo="oscuro"] .cfg-nota { color: #CFCBD1; }
 html[data-modo="oscuro"] .cfg-sub { color: #E4E2E6; }
 html[data-modo="oscuro"] .cfg-cuerpo .cfg-peligro { color: #ECA8A4; border-color: #ECA8A4; }
+@media screen {
+html[data-modo="oscuro"] #agenda :is(.pl-n, .iv-mov-n, .iv-mov-para, .cl-p-in):not(.pd-valor):not(#x),
+html[data-modo="oscuro"] #agenda .pl-sel:not(#x) { background-color: #211D27; border: 1.5px solid #B98CA2; color: #DEDBE0; }
+html[data-modo="oscuro"] #agenda .iv-mov-para:not(#x)::placeholder { color: #CAC5CD; }
+html[data-modo="oscuro"] #agenda :is(.pl-n, .iv-mov-n, .iv-mov-para, .cl-p-in, .pl-sel):not(.pd-valor):not(#x):focus { outline: 3px solid #ED97C0; }
+}
 /* ---- de /css/agenda-frambuesa.css ---- */
 html[data-modo="oscuro"]:root { --marfil: #211D27; --papel: #211D27; --rosa-claro: #331421; }
 html[data-modo="oscuro"] #agenda .hoja-agenda::after { background: linear-gradient(90deg, var(--sec-fg) 0 70%, var(--frambuesa)); }

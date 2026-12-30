@@ -241,3 +241,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 ## «Deshacer» en tareas y lana de proyecto (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - Las dos ✕ borraban al toque. Ahora sale el mismo aviso amarillo (`.pd-deshacer`): `planeador.js` (`quitadas`, `pintarDeshacer`; las tareas son del **Planeador del día**, no de Mi semana) y `proyecto-lana.js` (`quitadas`, `ultimaQuitada`). Solo en memoria. Guía v142. Prueba: `probar_agenda_deshacer_tareas_lana.py`.
 - Ojo con los idiomas: `T()` busca los textos sin los dos puntos del final; escribir `T("Texto") + ": "`, no `T("Texto:")`.
+
+## Recuadro en las casillas que tenían una rayita (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- Al final de `css/agenda-colores.css`: minutos tejidos (`.ct-min`), ovillos de un proyecto (`.pl-n`, `.pl-sel`), «Compré o usé ovillos» (`.iv-mov-n`, `.iv-mov-para`) y medidas y gustos de la clienta (`.cl-p-in`). Solo diseño, sin guía nueva. Se dejaron con renglón a propósito la Portada, las notas de Mis agujas y «Diseñar» (papel de cuaderno). Prueba: `probar_agenda_recuadro_numeros.py`.
