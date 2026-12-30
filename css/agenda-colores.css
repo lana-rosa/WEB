@@ -488,3 +488,6 @@ html body .buscar-agenda:focus-within { border-color: var(--rosa-boton); box-sha
   #agenda :is(.pl-n, .iv-mov-n):not(.pd-valor):not(#x) { width: 88px; padding: 11px 8px 11px 14px; }
   #agenda :is(.pl-n, .iv-mov-n, .iv-mov-para, .cl-p-in, .pl-sel):not(.pd-valor):not(#x):focus { outline: 3px solid #C81B6D; outline-offset: 1px; border-radius: 12px; }
 }
+/* Títulos claros en la lana del proyecto y en las medidas y gustos de la clienta (30-dic-2026, pedido de Jennifer) */
+#agenda .pl-lana .pl-fila { align-items: end; } #agenda .pl-campo { flex: none; } #agenda .pl-campo:first-child { flex: 1 1 110px; } #agenda .pl-campo .pl-sel { width: 100%; min-width: 0; }
+#agenda .cl-p-campo:not(#x) { align-content: end; gap: 4px; font-size: 1rem; line-height: 1.35; letter-spacing: 0; text-transform: none; color: #45454A; } #agenda .cl-p-grid { gap: 12px 14px; }
