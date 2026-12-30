@@ -12,7 +12,7 @@
 
   // Largo del contorno de una forma, del anillo al final (la oreja es plana: solo su largo)
   function contorno(p) {
-    if (p.forma === 'oreja') return p.alto;
+    if (p.forma === 'oreja' || (p.forma === 'dibujo' && p.plana)) return p.alto;
     var f = motor().perfil(p), N = 400, s = 0, a = f(0);
     for (var i = 1; i <= N; i++) { var b = f(p.alto * i / N); s += Math.hypot(p.alto / N, b - a); a = b; }
     return s;

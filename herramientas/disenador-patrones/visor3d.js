@@ -44,10 +44,10 @@
   // Cuadritos (un punto = un cuadrito) en espacio local.
   // El relleno redondea la pieza: se suaviza el contorno (puntas, aumentos y cierres)
   // sin cambiar su ancho ni su largo.
-  function redondear(an, cerrada, fiel) { /* fiel: pieza escrita a mano; una punta larga se queda en punta */
+  function redondear(an, cerrada, fiel, veces) { /* fiel: pieza escrita a mano; una punta larga se queda en punta */
     var maxR = 0, largo = an[an.length - 1].y; an.forEach(function (a) { if (a.r > maxR) maxR = a.r; });
     var p = an.map(function (a) { return { r: a.r, y: a.y }; });
-    for (var it = 0; it < 6; it++) {
+    for (var it = 0; it < (veces || 6); it++) {
       var nuevo = p.map(function (a) { return { r: a.r, y: a.y }; });
       for (var i = 1; i < p.length - 1; i++) {
         nuevo[i].r = 0.5 * p[i].r + 0.25 * (p[i - 1].r + p[i + 1].r);
@@ -71,6 +71,7 @@
       }
       return lista;
     }
+    if (fiel === 'dibujo') return p; // las puntas quedan como se dibujaron
     p = cupula(p);
     if (cerrada) { // el cierre, igual, mirando desde el otro lado
       var fin = p[p.length - 1].y, al = cupula(p.slice().reverse().map(function (a) { return { r: a.r, y: fin - a.y }; }));
@@ -249,7 +250,7 @@
       });
     }
     var fiel = res.pieza && !res.pieza.forma;
-    if (res.resumen.ovalo) ; else if (!plana && fiel && conRelieve === 'relleno' && res.vueltas.length > 2) an = inflado(res); else if (!plana) an = redondear(an, res.resumen.cerrada, fiel); /* la suela en óvalo queda plana */ else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
+    if (res.resumen.ovalo) ; else if (!plana && fiel && conRelieve === 'relleno' && res.vueltas.length > 2) an = inflado(res); else if (!plana) an = res.pieza && res.pieza.forma === 'dibujo' ? redondear(an, res.resumen.cerrada, 'dibujo', 2) : redondear(an, res.resumen.cerrada, fiel); /* la dibujada con el dedo conserva su silueta */ /* la suela en óvalo queda plana */ else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
       var Lr = an[an.length - 1].y, Rr = 0; an.forEach(function (a) { if (a.r > Rr) Rr = a.r; });
       an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });
       aplast = 0.55;
@@ -799,7 +800,14 @@
     [-1, 1].forEach(function (s) {
       // ojos al frente y juntos, como en el dibujo: el círculo blanco tejido queda plano contra la cara y el ojo café, grande, mira al frente
       var e = sobre(Z.vOjo + 0.9, 0.5 + s * 0.065, rO * 0.12);
-      salida.push({ tipo: 'bola', p: [e], r: rO, c: blanco, ancho: 1, prof: 0.45 });
+      salida.push({ tipo: 'bola', p: [e], r: rO, c: blanco, ancho: 1, prof: 0.45, tejido: !!(ojo && tiene(ojo.geo, 'bordado')) });
+      if (ojo && tiene(ojo.geo, 'bordado')) { // para bebé: el mismo círculo tejido, con la pupila en puntadas acostadas y dos puntaditas de brillo
+        var otro = [-e[0], e[1], e[2]], cae = function (o, x, y) { var a = (x - o[0]) / rO, b = (y - o[1]) / rO; return o[2] + 0.45 * rO * Math.sqrt(Math.max(0, 1 - a * a - b * b)); }; // los dos círculos se montan un poco: la puntada va sobre el que quede encima
+        var pun = function (y, x0, x1, w, c, alza) { var l = []; for (var k = 0; k <= 6; k++) { var x = x0 + (x1 - x0) * k / 6; var X = e[0] + rO * x, Y = e[1] + rO * y; l.push([X, Y, Math.max(cae(e, X, Y), cae(otro, X, Y)) + rO * alza]); } salida.push({ tipo: 'curva', p: l, w: rO * w, c: c, n: [0, 0, 1], fijo: true }); };
+        for (var pf = 0; pf < 11; pf++) { var py = (pf + 0.5) / 11 * 2 - 1, pa = 0.6 * Math.sqrt(1 - py * py); pun(-0.05 + 0.6 * py, -s * 0.08 - pa, -s * 0.08 + pa, 0.15, '#4a2a14', 0.02); }
+        [0.2, 0.32].forEach(function (y, q) { pun(y, -s * 0.2 - 0.12 + q * 0.03, -s * 0.2 + 0.12 - q * 0.03, 0.12, '#ffffff', 0.09); });
+        return;
+      }
       salida.push({ tipo: 'bola', p: [add(e, [-s * rO * 0.08, -rO * 0.05, rO * 0.32])], r: rO * 0.62, c: '#4a2a14', ancho: 1, prof: 0.55 });
       salida.push({ tipo: 'bola', p: [add(e, [-s * rO * 0.2, rO * 0.22, rO * 0.62])], r: rO * 0.13, c: '#ffffff', ancho: 1, prof: 0.5 });
     });
