@@ -2003,6 +2003,8 @@ window.lrI18n.add("en", {
 "Rosina hace las cuentas por ti": "Rosina does the math for you",
 "Lo que necesitas para tu primer amigurumi": "What you need for your first amigurumi",
 "Stickers y fondos para tu celular": "Stickers and wallpapers for your phone",
+"Día/mes": "Day/month",
+"No entiendo esta fecha. Toca el calendario o escríbela así: 15/1.": "I don’t understand this date. Tap the calendar or write it like this: 15/1.",
 "Avisos de hoy": "Today's alerts",
 "Entrega atrasada: {n} · saldo {v}": "Late delivery: {n} · balance {v}",
 "Entrega de hoy: {n} · saldo {v}": "Delivery today: {n} · balance {v}",

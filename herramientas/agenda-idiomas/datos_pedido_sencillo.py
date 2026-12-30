@@ -197,4 +197,6 @@ FILAS = [
     ('Rosina hace las cuentas por ti', 'Rosina does the math for you', 'A Rosina faz as contas por você'),
     ('Lo que necesitas para tu primer amigurumi', 'What you need for your first amigurumi', 'O que você precisa para o seu primeiro amigurumi'),
     ('Stickers y fondos para tu celular', 'Stickers and wallpapers for your phone', 'Stickers e fundos para o seu celular'),
+    ('Día/mes', 'Day/month', 'Dia/mês'),
+    ('No entiendo esta fecha. Toca el calendario o escríbela así: 15/1.', 'I don’t understand this date. Tap the calendar or write it like this: 15/1.', 'Não entendi esta data. Toque no calendário ou escreva assim: 15/1.'),
 ]

@@ -216,3 +216,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Recursos de Rosina más corta (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `js/agenda/recursos.js`: la hoja abre con seis tarjetas (`.rr-pestanas [data-rr]`); `mostrar(cual)` deja ver un solo recurso y `mostrar('')` vuelve al menú (`#rr-volver`, `#rr-titulo`). `pliegue()` arma los grupos cerrados. Se quitaron los botones de categoría de Glosario y Paletas (los grupos los reemplazan). En ≤640 px las abreviaturas son renglones (`.rr-ab-lista`); la tabla medía 597 px y corría la página de lado. Al imprimir se abren los grupos y, desde el menú, sale el glosario. Estilos en `css/agenda-colores.css`. Guía v136. Prueba: `probar_agenda_recursos_sencillo.py` (143).
+
+## Calendario en el cumpleaños de Mis clientas (30-dic-2026, en ESPERA del sí de Jennifer)
+- `js/agenda/fecha-calendario.js`: `tabla-clientas` → `cumpleanos` (`esCumple`): escoger guarda día/mes, sin año, y dice «Se repite cada año.»; lo escrito antes no cambia; «Cliente desde» sigue libre. De paso, en `agenda-rosina.html`: el tablero cuenta los cumpleaños escritos con año de nacimiento y `leerFecha` entiende «29/02» sin año (próximo bisiesto). Guía v137. Prueba: `probar_agenda_cumple_clienta.py` (38).
