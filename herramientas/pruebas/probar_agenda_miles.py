@@ -16,12 +16,12 @@ with sync_playwright() as p:
     T.v('meta de ahorro conserva el «$ »', pg.input_value('#fm-meta') == '$ 2.500.000', pg.input_value('#fm-meta'))
     hoja_con('#fin-agregar'); anotar(pg, 'i', mas=True); pg.click('#fin-cm'); pg.keyboard.type('45000', delay=15); pg.click('#fin-v'); pg.keyboard.type('120000', delay=15)
     T.v('«Ventas y gastos»: costo de materiales y valor con puntos', pg.input_value('#fin-cm') == '45.000' and pg.input_value('#fin-v') == '120.000', (pg.input_value('#fin-cm'), pg.input_value('#fin-v')))
-    h = 'control-pedidos'; pg.evaluate('h=>window.lrIrAHoja(h)', h); pg.wait_for_timeout(400)   # el abono va en «Más datos» desde el 26-dic-2026
-    sid = pg.evaluate("document.querySelector('.hoja-agenda.abierta td[data-col=abono] textarea').id")
+    h = 'control-pedidos'; pg.evaluate('h=>window.lrIrAHoja(h)', h); pg.wait_for_timeout(400)   # el valor por unidad va en «Más datos» desde el 26-dic-2026
+    sid = pg.evaluate("document.querySelector('.hoja-agenda.abierta td[data-col=valorunidad] textarea').id")
     pg.evaluate("(()=>{const c=document.querySelector('.hoja-agenda.abierta tr.ficha .ficha-cab');if(c.getAttribute('aria-expanded')!=='true')c.click()})()"); pg.wait_for_timeout(300)
     pg.click('#control-pedidos tr.abierta .pd-mas .vs-mas'); pg.wait_for_timeout(200)
     pg.click('#' + sid); pg.keyboard.type('1234567', delay=15)
-    T.v('columna «Abono» de una ficha con puntos', pg.input_value('#' + sid) == '1.234.567', pg.input_value('#' + sid))
+    T.v('columna «Valor por unidad» de una ficha con puntos', pg.input_value('#' + sid) == '1.234.567', pg.input_value('#' + sid))
     pg.reload(); pg.wait_for_timeout(1500); pg.evaluate("h=>window.lrIrAHoja(h)", h); pg.wait_for_timeout(400)
     T.v('lo guardado vuelve con puntos', pg.evaluate("id=>document.getElementById(id).value", sid) == '1.234.567')
     T.v('sin errores de JavaScript', not pg.errs, pg.errs)

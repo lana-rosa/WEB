@@ -59,6 +59,7 @@
     if (num(campo(r, 'totalcompra').value) !== null || num(campo(r, 'precio').value) !== null) return;
     c.value = '1'; N.datos()[c.id] = '1'; c.dispatchEvent(new Event('input', { bubbles: true })); avisoCantidad(r, true);
   }
+  window.lrCantidadUno = cantidadUno;   // también la usa «Registrar abono» (abonos.js)
   document.getElementById('control-pedidos').addEventListener('change', function (e) {
     var tr = e.target.closest && e.target.closest('tr.ficha'); if (!tr) return;
     if (/-(valorunidad|costoenvio|abono)$/.test(e.target.id)) cantidadUno(+tr.dataset.fila);

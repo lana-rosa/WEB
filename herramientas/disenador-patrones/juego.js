@@ -192,7 +192,7 @@
     function alDia() { var t = jg.querySelector('.jg-tira'); if (t) t.outerHTML = tira(); if ($('dlg-resumen').open) detalle(); }
     function detalle() {
       var r = D.resumen(), d = function (a, b) { return '<div class="dato"><b>' + a + '</b><span>' + b + '</span></div>'; };
-      $('rs-todo').innerHTML = '<div class="datos">' + d(r.alto ? 'Unos ' + r.alto + ' cm' : '…', r.que || 'de alto') + d(miles(r.puntos), 'puntos') + d('Unos ' + miles(r.m) + ' m', 'de hilo') + d(r.piezas, r.piezas === 1 ? 'pieza' : 'piezas') + '</div>'
+      $('rs-todo').innerHTML = '<div class="datos">' + d(r.alto ? 'Unos ' + r.alto + ' cm' : '…', r.que || 'de alto') + d(miles(r.puntos), 'puntos') + d('Unos ' + miles(r.m) + ' m', 'de hilo') + d(r.piezas, r.piezas === 1 ? 'pieza' : 'piezas') + '</div>' + (D.puedeEscala() ? '<button type="button" class="sec" data-j="escala">Hacerlo más grande o más pequeño</button>' : '')
         + '<button type="button" class="' + (r.bebe ? '' : 'sec') + '" data-j="bebe" aria-pressed="' + r.bebe + '">' + (r.bebe ? '✓ Es para un bebé' : 'Es para un bebé') + '</button><p class="nota">' + (r.bebe ? (r.dino ? 'La pupila va bordada sobre el círculo blanco,' : 'Los ojos y la nariz van bordados,') + ' en el 3D y en las instrucciones. Cose cada pieza por todo el borde y hálala con fuerza antes de entregarlo.' : r.dino ? 'Cambia los ojos de seguridad por bordados y quita el cartón y el alambre de las instrucciones.' : 'Cambia los ojos y la nariz de seguridad por bordados.') + '</p>' + (r.avisos.length ? '<p class="nota"><b>Mira también:</b></p><ul class="nota">' + r.avisos.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' : '')
         + '<h3>Hilo de cada color</h3><div class="hilos">' + r.hilos.map(function (x) { var h = x.h, n = h.nombre || ''; return '<div class="hilo"><span class="sw" style="background:' + h.hex + '"></span><span><b>' + esc(n.charAt(0).toUpperCase() + n.slice(1)) + ' · ' + esc(h.codigo) + '</b><small>' + esc(h.linea) + '</small></span><b class="cant">' + miles(Math.max(1, Math.ceil(x.m))) + ' m</b></div>'; }).join('') + '</div>'
         + '<p class="nota">' + (r.medido ? 'Calculado con lo que mediste: ' + String(r.cm).replace('.', ',') + ' cm por punto, con 15 % de más.' : 'Es un cálculo sin medir: puede cambiar bastante según qué tan flojo tejes. Lleva 15 % de más.') + ' No cuenta los mechones de cabello ni lo que se borda.</p>'
@@ -202,7 +202,7 @@
     $('mi-cerrar').onclick = function () { $('dlg-minutos').close(); };
 
     // ---------- mover piezas con el dedo (mover.js) ----------
-    function botonMover() { return (D.sePuedeMover() ? '<button type="button" class="jg-min" data-j="mover">Mover piezas</button>' : '') + (D.sePuedeTextura() ? '<button type="button" class="jg-min" data-j="texturas">Texturas</button>' : '') + (D.sePuedeRelleno() ? '<button type="button" class="jg-min" data-j="relleno">Relleno</button>' : '') + (D.sePuedeCostura() ? '<button type="button" class="jg-min" data-j="costuras">Costuras</button>' : '') + (D.sePuedeSimbolos() ? '<button type="button" class="jg-min" data-j="simbolos">Símbolos</button>' : ''); }
+    function botonMover() { return (D.sePuedeMover() ? '<button type="button" class="jg-min" data-j="mover">Mover piezas</button>' : '') + (D.sePuedeTextura() ? '<button type="button" class="jg-min" data-j="texturas">Texturas</button>' : '') + (D.sePuedeRelleno() ? '<button type="button" class="jg-min" data-j="relleno">Relleno</button>' : '') + (D.sePuedeCostura() ? '<button type="button" class="jg-min" data-j="costuras">Costuras</button>' : '') + (D.sePuedeSimbolos() ? '<button type="button" class="jg-min" data-j="simbolos">Símbolos</button>' : '') + (D.puedeEscala() ? '<button type="button" class="jg-min" data-j="escala">Tamaño</button>' : ''); }
     function moverla(nueva) {
       if (nueva || !jg.querySelector('.jg-mover')) {
         aSuLugar(); jg.innerHTML = cab(red('listo', 'atras', 'Volver'), 'Mover piezas', '<span class="vac"></span>') + tira() + '<div class="jg-dos jg-mover"><div class="jg-escena">' + TAP + '</div><div class="jg-bandeja"></div></div>'; alEscenario();
@@ -326,6 +326,7 @@
       sonido: function () { conSonido = !conSonido; var b = gr.querySelector('[data-j=sonido]'); b.textContent = conSonido ? 'Apagar los sonidos' : 'Prender los sonidos'; b.setAttribute('aria-pressed', conSonido); suena('pone'); }
     };
     HACE.simbolos = function () { if (P !== 'simbolos') alSalir = P; if (D.escribiendo()) { D.cerrarEscribir(); D.pintar(); } var a = (P === 'vuelta' || P === 'todo') && piezas()[actual()]; SI.abre(a && a.tot ? a.it.key : '*', a ? Math.min(a.van + 1, a.tot) : 1); pon('simbolos'); };
+    HACE.escala = function () { suena('toca'); D.abrirEscala(); };
     Object.assign(HACE, GU.hace, SI.hace);
     function $id() { var b = jg.querySelector('[data-j=peli]'); if (!b) return; var va = D.enPeli(); b.innerHTML = i(va ? 'para' : 'play'); b.setAttribute('aria-label', va ? 'Parar' : 'Ver cómo se teje'); if (va) { jg.querySelector('.jg-chapa').hidden = true; setTimeout(function mira() { if (P !== 'vuelta') return; if (D.enPeli()) { setTimeout(mira, 300); } else { $id(); setTimeout(function () { if (P === 'vuelta' && !D.enPeli()) muestra(piezas()[actual()]); }, 900); } }, 300); } else muestra(piezas()[actual()]); }
     // los botones del juego no llegan al diseñador de abajo (algunos usan los mismos datos)
@@ -336,7 +337,7 @@
     var tR = null, eraAncha = ancha(); addEventListener('resize', function () { clearTimeout(tR); tR = setTimeout(function () { if (P === 'todo') return; if (eraAncha !== ancha() && (P === 'camino' || P === 'vuelta')) pon(P); else if (P === 'camino' || P === 'vuelta') trazar(); else if (P === 'vestir') vestir(); eraAncha = ancha(); }, 150); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(trazar);
     return { // avisos del diseñador
-      casa: function () { pon('taller'); },
+      casa: function () { pon('taller'); }, herramientas: herramientas,
       lista: function () { if (P === 'taller') taller(); else if (P === 'disenos') pinta(true); }, // llegaron diseños o cambió la lista
       taller3d: function () { if (P !== 'todo') { antes = 'camino'; pon('todo'); } },
       abierto: function (k, ficha) { var mismo = k === abierto && !/^(taller|bases|disenos)$/.test(antesDe); abierto = k; if (ficha) return; pon(mismo ? antesDe : 'camino'); },

@@ -47,3 +47,8 @@ def frase(pg, texto):
     pg.fill('#fin-texto', texto); pg.press('#fin-texto', 'Enter'); pg.wait_for_timeout(400)
 def filtros(pg):
     if not pg.is_visible('#fin-buscar'): pg.click('#fin-buscador summary')
+
+
+def poner_abono(pg, n, v):
+    """Escribe la casilla «Total abonado» como lo hace la agenda (desde el 30-dic-2026 no se escribe a mano: se anota en «Pagos de este pedido»)."""
+    pg.evaluate("([id, v]) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input', {bubbles: true})); e.dispatchEvent(new Event('change', {bubbles: true})); }", ['ag-p%d-abono' % n, v])

@@ -231,3 +231,13 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Casilla del abono nuevo con título y recuadro (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `js/agenda/abonos.js` (`.pd-campo`) y `css/agenda-colores.css` (`.pd-nuevo`): «Valor del abono» y «Fecha del abono» se ven como título (antes solo los oía el lector de pantalla) y las casillas llevan el mismo recuadro de 50 px; en computador van lado a lado. No cambian cuentas ni datos; la guía de Rosina ya los llamaba así. Prueba: `probar_agenda_abono_casilla.py` (30).
+
+## Un solo lugar para los abonos (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- `js/agenda/abonos.js`, `cerrarCasilla()`: `ag-pN-abono` se ve como «Total abonado», de solo lectura y con nota; se anota únicamente en «Pagos de este pedido». Queda abierta solo si hay algo que arreglar (negativo, menor que la suma de la lista o pedido sin nombre). El «Anticipo anotado» de antes ya tiene ✕, y quitar un pago deja el total cuadrado con la lista. «Registrar abono» usa `lrCantidadUno` (pedidos.js). No se cambia nada guardado; el encabezado de Excel sigue siendo «Abono». Guía v139. Pruebas: `probar_agenda_abono_unico.py` (65); en las demás, `poner_abono()` de `agenda_util.py`.
+
+## «Deshacer» al quitar un abono (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- `js/agenda/abonos.js` (`quitar`, `ultimoQuitado`, `deshacer`): tras la ✕ sale «Quitaste el abono de $X.» con «Deshacer», que devuelve valor, fecha y lugar en la lista. Solo en memoria; deja de ofrecerse si se anota otro pago, cambia la agenda, se vacía la ficha o se recarga. Guía v141. Prueba: `probar_agenda_abono_deshacer.py`.
+
+## «Deshacer» en tareas y lana de proyecto (30-dic-2026, PUBLICADO con el sí de Jennifer)
+- Las dos ✕ borraban al toque. Ahora sale el mismo aviso amarillo (`.pd-deshacer`): `planeador.js` (`quitadas`, `pintarDeshacer`; las tareas son del **Planeador del día**, no de Mi semana) y `proyecto-lana.js` (`quitadas`, `ultimaQuitada`). Solo en memoria. Guía v142. Prueba: `probar_agenda_deshacer_tareas_lana.py`.
+- Ojo con los idiomas: `T()` busca los textos sin los dos puntos del final; escribir `T("Texto") + ": "`, no `T("Texto:")`.

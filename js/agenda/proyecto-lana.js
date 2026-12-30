@@ -19,6 +19,9 @@
   function datos() { var d = N.datos(); if (!d._proyLana || typeof d._proyLana !== 'object' || Array.isArray(d._proyLana)) d._proyLana = {}; return d._proyLana; }
   function lista(nom) { var d = datos(), k = sin(nom); if (!Array.isArray(d[k])) d[k] = []; return d[k]; }
   var errores = {};   // el aviso sobrevive al repintado que sigue a cada guardado
+  /* «Deshacer» al quitar una lana de la lista (30-dic-2026, pedido de Jennifer): solo en memoria; se ofrece hasta que se agregue o se descuente otra lana en ese proyecto */
+  var quitadas = {};
+  function ultimaQuitada(nom) { var l = quitadas[sin(nom)], q = l && l[l.length - 1]; if (q && q.datos !== N.datos()) { delete quitadas[sin(nom)]; q = null; } return q || null; }
   function terminado(k) { return /terminad/i.test(v(k, 'estado')); }
   /* lana apartada: lo pendiente de las listas de los proyectos que siguen en la hoja */
   function apartadas() {
@@ -35,6 +38,7 @@
 
   function pintar() {
     if (!window.lrInvMov) return;
+    var vivos = {}; for (var h = 1; h <= PR.n; h++) vivos[sin(v(h, 'proyecto'))] = 1; Object.keys(quitadas).forEach(function (c) { if (!vivos[c]) delete quitadas[c]; });
     tf.querySelectorAll('tr.ficha').forEach(function (tr) {
       var k = +tr.getAttribute('data-fila'), nom = v(k, 'proyecto'), td = tr.querySelector('td.pl-lana');
       if (!nom) { if (td) td.remove(); return; }
@@ -48,12 +52,19 @@
         var ul = el('ul', 'pl-lista'); ul.setAttribute('data-no-traducir', '');
         items.forEach(function (it) {
           var es = estados.filter(function (x) { return x.id === it.id; })[0] || {}, li = el('li', it.hecho ? 'hecho' : (es.falta > 0 ? 'falta' : '')); li.appendChild(el('span', '', T(num(it.n) + ' × ' + it.lana + (it.hecho ? ' · descontada' : es.falta > 0 ? ' · ⚠ no alcanza' : ' · apartada'))));
-          if (!it.hecho) { var q = el('button', 'enlace-copia', '✕'); q.type = 'button'; q.setAttribute('aria-label', 'Quitar'); q.addEventListener('click', function () { delete errores[sin(nom)]; var l = lista(nom), i = l.findIndex(function (x) { return x.id === it.id; }); if (i >= 0) { l.splice(i, 1); if (!l.length) delete datos()[sin(nom)]; N.guardar(); } }); li.appendChild(q); }
+          if (!it.hecho) { var q = el('button', 'enlace-copia', '✕'); q.type = 'button'; q.setAttribute('aria-label', 'Quitar'); q.addEventListener('click', function () { delete errores[sin(nom)]; var l = lista(nom), i = l.findIndex(function (x) { return x.id === it.id; }); if (i >= 0) { (quitadas[sin(nom)] = quitadas[sin(nom)] || []).push({ i: i, it: l.splice(i, 1)[0], datos: N.datos() }); if (!l.length) delete datos()[sin(nom)]; N.guardar(); } }); li.appendChild(q); }
           ul.appendChild(li);
         });
         td.appendChild(ul);
         var faltan = {}; estados.forEach(function (x) { if (x.falta > 0) faltan[x.lana] = x; });
         Object.keys(faltan).forEach(function (l) { var x = faltan[l], p = el('p', 'iv-aviso mal', T('Te faltan ' + num(x.falta) + ' ovillo(s) de ' + l + ': tienes ' + num(x.stock) + ' y entre tus proyectos tienes apartados ' + num(x.apartados) + '.')); p.setAttribute('role', 'status'); p.setAttribute('data-no-traducir', ''); td.appendChild(p); });
+      }
+      var qt = ultimaQuitada(nom);
+      if (qt) {
+        var av = el('p', 'iv-aviso alerta pd-deshacer'); av.setAttribute('data-no-traducir', ''); av.setAttribute('role', 'status'); av.appendChild(el('span', '', T('Quitaste la lana') + ': ' + num(+qt.it.n || 0) + ' × ' + qt.it.lana));
+        var dz = el('button', 'boton-secundario boton-chico', T('Deshacer')); dz.type = 'button';
+        dz.addEventListener('click', function () { var q = ultimaQuitada(nom); if (q) { quitadas[sin(nom)].pop(); var l = lista(nom); l.splice(Math.min(q.i, l.length), 0, q.it); N.guardar(); } pintar(); });
+        av.appendChild(dz); td.appendChild(av);
       }
       var msg = el('p', 'iv-aviso mal'); msg.setAttribute('role', 'alert'); msg.textContent = errores[sin(nom)] || ''; msg.hidden = !msg.textContent;
       if (!lanas.length) {
@@ -67,7 +78,7 @@
         var b = el('button', 'boton-secundario boton-chico', '➕ Agregar a la lista'); b.type = 'button';
         b.addEventListener('click', function () {
           var n = parseFloat(String(c.value).replace(',', '.')); if (!(n > 0)) { msg.textContent = T('Escribe cuántos ovillos (un número mayor que 0).'); msg.hidden = false; return; }
-          delete errores[sin(nom)];
+          delete errores[sin(nom)]; delete quitadas[sin(nom)];
           lista(nom).push({ id: 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1000), lana: sel.value, n: n, hecho: false }); N.guardar();
         });
         f.appendChild(sel); f.appendChild(c); f.appendChild(b); td.appendChild(f);
@@ -76,7 +87,7 @@
       if (pend.length && terminado(k)) {
         var d = el('button', 'boton-primario boton-chico', 'Descontar del inventario'); d.type = 'button';
         d.addEventListener('click', function () {
-          var l = lista(nom); delete errores[sin(nom)];
+          var l = lista(nom); delete errores[sin(nom)]; delete quitadas[sin(nom)];
           for (var j = 0; j < l.length; j++) {
             if (l[j].hecho) continue;
             var e = window.lrInvMov.descontar(l[j].lana, l[j].n, 'Proyecto: ' + nom);
