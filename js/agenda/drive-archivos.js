@@ -14,7 +14,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
   var MAX_MULTIPARTE = 4 * 1024 * 1024, HOJA_GOOGLE = 'application/vnd.google-apps.spreadsheet';
   var sb = null, estado = null, acceso = null, ocupado = false, carpeta = null;
   function aviso(t) { av.textContent = t || ''; }
-  function abrirConfig() { if (window.lrAgendaConfig) window.lrAgendaConfig.abrir(); }
+  function abrirConfig() { if (window.lrAgendaConfig) window.lrAgendaConfig.abrir(false, caja); }
   function fechaHora(iso) { var f = new Date(iso).toLocaleString((window.lrI18n && window.lrI18n.lang === 'en') ? 'en-US' : (window.lrI18n && window.lrI18n.lang === 'pt') ? 'pt-BR' : 'es-CO', { dateStyle: 'medium', timeStyle: 'short' }); return f + (/\.$/.test(f) ? '' : '.'); }
   async function llamar(accion) {
     var r = await sb.functions.invoke('google-drive-archivos', { body: { accion: accion } });
@@ -124,7 +124,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
   });
   var q = new URLSearchParams(location.search).get('driveArchivos');
   var mensajes = { cancelado: 'No se conectó: cancelaste el permiso de Google.', sin_permiso: 'Google no entregó el permiso de Drive. Inténtalo otra vez y deja marcado el acceso a Drive.', error: 'Algo salió mal al conectar con Google. Inténtalo otra vez.', no_configurado: 'El guardado en tu Drive todavía no está activo.' };
-  if (q === 'conectado') { estado = await llamar('estado'); pintar(); abrirConfig(); caja.scrollIntoView({ block: 'center' }); aviso('Conectado. Ya puedes guardar tu agenda como hoja de Google, el informe del mes o una copia en tu Drive.'); history.replaceState(null, '', location.pathname + location.hash); }
-  else if (mensajes[q]) { aviso(mensajes[q]); abrirConfig(); caja.scrollIntoView({ block: 'center' }); history.replaceState(null, '', location.pathname + location.hash); }
+  if (q === 'conectado') { estado = await llamar('estado'); pintar(); abrirConfig(); aviso('Conectado. Ya puedes guardar tu agenda como hoja de Google, el informe del mes o una copia en tu Drive.'); history.replaceState(null, '', location.pathname + location.hash); }
+  else if (mensajes[q]) { aviso(mensajes[q]); abrirConfig(); history.replaceState(null, '', location.pathname + location.hash); }
   window.lrDriveArchivos = { estado: function () { return estado; } };
 })();

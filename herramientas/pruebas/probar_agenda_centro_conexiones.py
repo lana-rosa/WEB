@@ -36,7 +36,7 @@ with sync_playwright() as p:
 
     # 1. nada configurado
     ctx, pg = pagina(b, Funcion(configurada=False), Funcion(configurada=False))
-    t.v('el apartado se llama «Conexiones e integraciones»', pg.locator('#centro-conexiones h3').inner_text().strip() == 'Conexiones e integraciones')
+    t.v('el apartado se llama «Google Calendar y Drive»', pg.locator('#centro-conexiones .cfg-nom').inner_text().strip() == 'Google Calendar y Drive')
     t.v('hay una fila por servicio (Calendar, Drive, Drive para archivos, copia en la cuenta) y la de copias y exportaciones', pg.locator('#cx-resumen li').count() == 5, pg.locator('#cx-resumen li').count())
     t.v('Calendar y Drive sin configurar: «No disponible» y sin botón', 'No disponible' in fila(pg, 'Google Calendar').inner_text() and 'No disponible' in fila(pg, 'Google Drive').inner_text() and fila(pg, 'Google Calendar').locator('button').count() == 0)
     t.v('no se imprime', 'no-imprimir' in pg.locator('.cx-centro').get_attribute('class'))
@@ -72,7 +72,7 @@ with sync_playwright() as p:
 
     # 6. inglés
     ctx, pg = pagina(b, Funcion(conectada=True), Funcion(), idioma='en')
-    t.v('en inglés se traduce el título, el estado y los permisos', pg.locator('#centro-conexiones h3').inner_text().strip() == 'Connections and integrations' and 'Connected' in fila(pg, 'Google Calendar').inner_text() and 'What it can NOT do' in pg.locator('#calendario-sync .cx-permiso').inner_text() + pg.locator('#calendario-sync .cx-permiso').evaluate("e => { e.open = true; return e.innerText }"), fila(pg, 'Google Calendar').inner_text())
+    t.v('en inglés se traduce el título, el estado y los permisos', pg.locator('#centro-conexiones .cfg-nom').inner_text().strip() == 'Google Calendar and Drive' and 'Connected' in fila(pg, 'Google Calendar').inner_text() and 'What it can NOT do' in pg.locator('#calendario-sync .cx-permiso').inner_text() + pg.locator('#calendario-sync .cx-permiso').evaluate("e => { e.open = true; return e.innerText }"), fila(pg, 'Google Calendar').inner_text())
     t.v('en inglés no queda texto en español en el resumen', 'Conectado' not in fila(pg, 'Google Calendar').inner_text() and 'Ver y administrar' not in pg.locator('#cx-resumen').inner_text(), pg.locator('#cx-resumen').inner_text())
     t.v('en inglés, sin errores de JavaScript', not pg.errs, pg.errs); ctx.close()
 

@@ -99,7 +99,8 @@
         b.addEventListener('click', function () {
           var c = document.getElementById(f.idCaja) || document.getElementById('nube-activar');
           if (c && c.hidden && f.idCaja === 'nube-activar') c = document.getElementById('nube-borrar') || c;
-          if (!c) return; c.scrollIntoView({ block: 'center' });
+          if (!c) return; if (c.closest('.copia-agenda')) { window.lrAgendaConfig.abrir(document.getElementById('agenda-config').classList.contains('cfg-todo'), 'copias'); document.getElementById('cfg-b-copias').focus({ preventScroll: true }); return; }   // el foco no cae en «Borrar»
+          if (window.lrAgendaConfig) window.lrAgendaConfig.abrir(document.getElementById('agenda-config').classList.contains('cfg-todo'), c);   // abre su parte y la lleva a la vista
           var foco = c.querySelector('button:not([hidden])') || (c.tagName === 'BUTTON' ? c : null); if (foco) foco.focus({ preventScroll: true });
         });
         li.appendChild(b);

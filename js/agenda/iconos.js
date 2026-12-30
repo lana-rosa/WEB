@@ -37,7 +37,7 @@
   // Emoji de adorno que se quitan sin ícono (Rosina solo va en las ilustraciones)
   var QUITAR = { '1F411': 1 };
   var RE = /^(\s*)((?:[\u{1F300}-\u{1FAFF}\u2300-\u23FF☀-➿⬀-⯿↩▶▪⚫](?:️|︎)?(?:‍[\u{1F300}-\u{1FAFF}☀-➿](?:️)?)*)+)\s*/u;
-  var CONFIG = '#agenda-config summary, #agenda-config button, #agenda-config a, #agenda-config strong, #agenda-config .dd-espacio, #agenda-config .nube-estado, #agenda-config .cs-titulo span, #agenda-config .agenda-tour-fila button';
+  var CONFIG = '#agenda-config summary, #agenda-config button, #agenda-config a, #agenda-config strong, #agenda-config .dd-espacio, #agenda-config .nube-estado, #agenda-config .cs-titulo span, #agenda-config .agenda-tour-fila button, #agenda-config .cfg-ic';
   var BLANCO = '#agenda-config summary, #agenda-config .agenda-config-cab strong, #agenda-config .dd-espacio, #agenda-config .nube-estado, #agenda-config .cs-titulo span, .ficha-barra button, .agregar-renglon, .boton-primario, .boton-secundario, .boton-chico, .boton-cal, .hojas-pasos button, summary, #agenda-config button, #agenda-config a, .barra-agenda button, .barra-toggle span:first-child, .buscar-agenda > span:first-child, .ficha-seccion span, .atajo-ic, .tab-k .t, .indice-grupo h4, .tab-grupo h4, .conexion-aviso button, .tour-botones button, .tip-agenda, .hr-t, .herr-rosina a, .promo-ic, .pl-t-ic, h4.sub-hoja, .tab-lectura h4, .fin-rosina h4, .fin-rosina li > span:first-child, .tab-lectura li > span:first-child, label.dib-subir, .dib-barra button, a.boton-primario, a.boton-secundario, #menu-hojas-actual, .aviso-alarma, .resumen-pedidos, .ficha-chip.alarma, .ficha-chip.aviso, .wa-link, .ca-texto, #aprende-compra .bj-ic';
   var EXCLUIR = '.ficha-cab, .pestana, .tinta-barra, .vs-hoja, .pn-accion, textarea, input';
 
