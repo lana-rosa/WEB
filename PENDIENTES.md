@@ -405,7 +405,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] **Guía de Rosina v139 (30-dic-2026):** un solo lugar para los abonos, ya publicado. Falta que el chat 3 la despliegue (incluye v138).
 - [ ] **Guía de Rosina v138 (30-dic-2026):** cantidad 1 cuando falta en un pedido; ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v137).
 - [ ] **Guía de Rosina v137 (30-dic-2026):** calendario en el cumpleaños de Mis clientas, ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v136).
-- [ ] **Recuadro en casillas de número (30-dic-2026):** los minutos tejidos y los ovillos de un proyecto (`.pl-n` y el cronómetro) siguen con una rayita; ponerles el recuadro de las demás (también inventario y medidas de la clienta). LISTO en la rama, falta el sí de Jennifer.
+- [ ] **Títulos en lana del proyecto y medidas de la clienta (30-dic-2026):** poner «Lana» y «Ovillos» sobre las casillas de «Lana de este proyecto» y pasar los títulos de `.cl-p-campo` (mayúsculas pequeñas) a letra normal y más grande. Propuesto a Jennifer, falta su sí para prepararlo.
 - [ ] **Guía de Rosina v136 (30-dic-2026):** Recursos de Rosina con seis tarjetas, ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v135).
 - [ ] **Guía de Rosina v135 (30-dic-2026):** botones de Dibujar con nombre, ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v134).
 - [ ] **Guía de Rosina v134 (30-dic-2026):** la primera sección se llama «Inicio», ya publicado. Falta que el chat 3 la despliegue (incluye v131 a v133).
