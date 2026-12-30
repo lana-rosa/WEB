@@ -196,3 +196,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Recorrido de la agenda como persona nueva (30-dic-2026, sin cambiar nada)
 - 35 hojas vacías a 390 y 1280 px: sin errores ni desbordes; los 4 botones del Inicio y «atrás» llevan a donde dicen. Por arreglar, en orden: (1) `contactos` es la única ficha con el diseño viejo; (2) sin calendario al escribir la fecha en `fechas-especiales` y `ferias-mercados` (`TABLAS`/`CAMPOS` de `fecha-calendario.js`; revisar antes si aceptan fechas sin año o rangos); (3) `hoja-puntos`: 14 botones de dibujo sin nombre; (4) la primera sección se llama «Panel», «Mi panel» e «Inicio»; (5) `recursos-rosina`, 4,6 pantallas.
+
+## Contactos con el diseño nuevo (30-dic-2026, en ESPERA del sí de Jennifer)
+- Un renglón en `HOJAS` de `js/agenda/hojas-sencillas.js`: nombre, quién es y teléfono; correo, redes y notas en «Más datos». No cambia ningún dato. Guía v132 en `rosina-web/index.ts` (la despliega el chat 3). Prueba: `probar_agenda_contactos_sencillo.py` (45). `probar_agenda_negocio.py` ahora abre «Más datos» antes del correo.

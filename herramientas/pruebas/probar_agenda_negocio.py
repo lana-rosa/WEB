@@ -78,7 +78,7 @@ with sync_playwright() as p:
     ctx = contexto(b, 390); pg = abrir(ctx, 'contactos')
     tipos = pg.evaluate("[...document.querySelectorAll('#ag-co1-tipo option')].map(o => o.textContent).slice(1)")
     T.v('contactos: nombre, quién es, teléfono, correo y redes', all(pg.locator('#ag-co1-' + c).count() == 1 for c in ['nombre', 'tipo', 'telefono', 'correo', 'redes']) and 'Proveedor' in tipos and 'Maestra o maestro' in tipos and 'Amiga o amigo tejedor' in tipos, tipos)
-    pg.fill('#ag-co1-nombre', 'Doña Marta'); pg.select_option('#ag-co1-tipo', 'Proveedor'); pg.fill('#ag-co1-telefono', '3101234567'); pg.fill('#ag-co1-correo', 'marta@correo.co'); pg.fill('#ag-co1-redes', '@martalanas en Instagram'); pg.wait_for_timeout(300)
+    pg.fill('#ag-co1-nombre', 'Doña Marta'); pg.select_option('#ag-co1-tipo', 'Proveedor'); pg.fill('#ag-co1-telefono', '3101234567'); pg.click('#contactos tr.ficha.abierta .pd-mas button'); pg.wait_for_timeout(200); pg.fill('#ag-co1-correo', 'marta@correo.co'); pg.fill('#ag-co1-redes', '@martalanas en Instagram'); pg.wait_for_timeout(300)
     T.v('queda en la lista con su tipo y teléfono, y con enlace de WhatsApp', 'Proveedor' in meta(pg, 'tabla-contactos', 1) and pg.evaluate("document.querySelector('#ag-co1-telefono').parentNode.querySelector('.wa-link').href") == 'https://wa.me/573101234567')
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
     # proyectos por tejer con avance
