@@ -1149,6 +1149,9 @@ html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico::before { 
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico)::before { color: #DEDBE0; }
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico textarea,
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico select { background: #211D27; border: 1.5px solid #B98CA2; }
+html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico) > :is(textarea, select) { background: #211D27; border: 1.5px solid #B98CA2; }
+html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td[data-label]:not(.pd-basico) > :is(textarea, select):focus { outline: 3px solid #ED97C0; }
+html[data-modo="oscuro"] #agenda #tabla-pedidos:not(#x) td[data-col="saldo"][data-label]:not(.pd-basico) > textarea { background: #29232B; border-color: transparent; }
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico textarea:focus,
 html[data-modo="oscuro"] #agenda .lista-sencilla:not(#x) td.pd-basico select:focus { outline: 3px solid #ED97C0; }
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-mas-que { color: #CAC5CD; }
