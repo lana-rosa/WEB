@@ -479,3 +479,12 @@ html body .buscar-agenda:focus-within { border-color: var(--rosa-boton); box-sha
 .cfg-sub { margin: 8px 0 0; font-family: 'Hanken Grotesk', sans-serif; font-weight: 700; font-size: 1rem; color: #3B3B40; }
 .cfg-cuerpo .cfg-peligro { color: #B3261E; border-color: #B3261E; } .copia-agenda #nube-borrar { justify-self: start; min-height: 44px; margin-top: 14px; font-size: .95rem; } .cfg-cuerpo .aviso-borrar { margin: 0; max-width: none; text-align: left; font-size: .95rem; } .cfg-cuerpo .intro { margin: 0; font-size: .95rem; text-align: left; }
 .agenda-config .cs-ic { width: 24px; height: 24px; vertical-align: -6px; margin-right: 4px; } .copia-agenda .boton-primario .ic-img { filter: brightness(0) invert(1); }
+/* Mismo recuadro de las demás casillas en las que solo tenían una rayita (30-dic-2026, pedido de Jennifer): minutos tejidos, ovillos de un proyecto, movimientos del inventario y medidas y gustos de la clienta */
+@media screen {
+  #agenda :is(.pl-n, .iv-mov-n, .iv-mov-para, .cl-p-in):not(.pd-valor):not(#x), #agenda .pl-sel:not(#x) { box-sizing: border-box; min-height: 50px; border: 1.5px solid #B98CA2; border-radius: 12px; background-color: #fff; color: var(--tinta); font-size: 1.0625rem; font-weight: 500; }
+  #agenda :is(.iv-mov-para, .cl-p-in):not(#x) { width: 100%; padding: 11px 14px; }
+  #agenda .iv-mov-para:not(#x), #agenda .ct-ajuste:not(#x), #agenda .pl-lana .pl-fila:not(#x), #agenda .iv-mov-fila:not(#x) { margin-top: 8px; }
+  #agenda .iv-mov-para:not(#x)::placeholder { color: #64646A; opacity: 1; }
+  #agenda :is(.pl-n, .iv-mov-n):not(.pd-valor):not(#x) { width: 88px; padding: 11px 8px 11px 14px; }
+  #agenda :is(.pl-n, .iv-mov-n, .iv-mov-para, .cl-p-in, .pl-sel):not(.pd-valor):not(#x):focus { outline: 3px solid #C81B6D; outline-offset: 1px; border-radius: 12px; }
+}
