@@ -51,10 +51,23 @@ html[data-modo="oscuro"] body .buscar-agenda:focus-within { border-color: #F28FC
 html[data-modo="oscuro"]:root { --marfil: #331421; }
 /* 13-nov-2026: la franja del selector de hojas en el celular pasó a blanco en claro; en oscuro conserva su tono de siempre */
 @media (max-width: 820px) {
-  html[data-modo="oscuro"] body #agenda .fila-hojas, html[data-modo="oscuro"] body #agenda .fila-hojas:not(:has(.selector-hoja[hidden])), html[data-modo="oscuro"] body #agenda .selector-hoja:not([hidden]) { background: rgba(51, 20, 33, 0.96) !important; }
+  html[data-modo="oscuro"] body #agenda .fila-hojas, html[data-modo="oscuro"] body #agenda .fila-hojas:not(:has(.selector-hoja[hidden])), html[data-modo="oscuro"] body #agenda .selector-hoja:not([hidden]) { background: rgba(22, 19, 26, 0.96) !important; }
 }
 /* chulito del cuadrito «Comprado» (Lista de compras) */
 html[data-modo="oscuro"] .hoja-sencilla:not(#x) .pd-check[aria-checked="true"]::after { border-right-color: #fff; border-bottom-color: #fff; }
 html[data-modo="oscuro"] #agenda :is(.pg-hoy, .hb-check)[aria-checked="true"]::after { border-right-color: #fff; border-bottom-color: #fff; }
 /* flecha de la lista de hojas: la oscura no se veía (30-dic-2026) */
-html[data-modo="oscuro"] .selector-hoja select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%23F28FC0' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+html[data-modo="oscuro"] .selector-hoja select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1.5l6 6 6-6' fill='none' stroke='%23EEE8EB' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* Un color por sección en oscuro (31-dic-2026): letras claras, fondos apagados del mismo tono */
+html[data-modo="oscuro"][data-casa="agenda"]:not([data-tema]) #agenda[data-sec="1"] { --sec-fg: #F7B48F; --sec-borde: #8D5D43; --sec-bg: #442717; --sec-suave: #2A201D; }
+html[data-modo="oscuro"]:not([data-tema]) body .pestana:nth-child(2) { --p-fg: #F7B48F; --p-bg: #442717; }
+html[data-modo="oscuro"][data-casa="agenda"]:not([data-tema]) #agenda[data-sec="2"] { --sec-fg: #7FDCCF; --sec-borde: #2F6F67; --sec-bg: #173B37; --sec-suave: #1B2827; }
+html[data-modo="oscuro"]:not([data-tema]) body .pestana:nth-child(3) { --p-fg: #7FDCCF; --p-bg: #173B37; }
+html[data-modo="oscuro"][data-casa="agenda"]:not([data-tema]) #agenda[data-sec="3"] { --sec-fg: #C3A9F5; --sec-borde: #59467C; --sec-bg: #2E2150; --sec-suave: #241E31; }
+html[data-modo="oscuro"]:not([data-tema]) body .pestana:nth-child(4) { --p-fg: #C3A9F5; --p-bg: #2E2150; }
+html[data-modo="oscuro"][data-casa="agenda"]:not([data-tema]) #agenda[data-sec="4"] { --sec-fg: #F2CE6B; --sec-borde: #7A6226; --sec-bg: #43360F; --sec-suave: #2A2519; }
+html[data-modo="oscuro"]:not([data-tema]) body .pestana:nth-child(5) { --p-fg: #F2CE6B; --p-bg: #43360F; }
+html[data-modo="oscuro"][data-casa="agenda"]:not([data-tema]) #agenda .pn-boton:nth-child(1) { background: #2E2150; border-color: #59467C; }
+html[data-modo="oscuro"][data-casa="agenda"]:not([data-tema]) #agenda .pn-boton:nth-child(2) { background: #2E2150; border-color: #59467C; }
+html[data-modo="oscuro"][data-casa="agenda"]:not([data-tema]) #agenda .pn-boton:nth-child(3) { background: #442717; border-color: #8D5D43; }
+html[data-modo="oscuro"][data-casa="agenda"]:not([data-tema]) #agenda .pn-boton:nth-child(4) { background: #43360F; border-color: #7A6226; }

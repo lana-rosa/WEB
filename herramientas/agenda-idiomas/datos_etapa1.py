@@ -181,7 +181,7 @@ FILAS = [
  ('Rueda de colores. Toca o arrastra para elegir el color; con el teclado usa las flechas.', 'Color wheel. Tap or drag to choose the color; with the keyboard use the arrow keys.', 'Roda de cores. Toque ou arraste para escolher a cor; com o teclado use as setas.'),
  ('Claridad', 'Lightness', 'Luminosidade'), ('Claridad del color', 'Color lightness', 'Luminosidade da cor'),
  ('Toca o arrastra sobre la rueda para elegir cualquier color. Se guarda en este dispositivo.', 'Tap or drag on the wheel to choose any color. It is saved on this device.', 'Toque ou arraste na roda para escolher qualquer cor. Fica guardada neste dispositivo.'),
- ('Volver al rosa de Lana Rosa', 'Back to Lana Rosa pink', 'Voltar ao rosa da Lana Rosa'),
+ ('Volver a los colores de la agenda', 'Back to the planner colors', 'Voltar às cores da agenda'),
  ('Guardar una copia', 'Save a backup', 'Guardar uma cópia'), ('Borrar mi copia en la nube', 'Delete my cloud backup', 'Apagar a minha cópia na nuvem'),
  ('Cargar una copia', 'Load a backup', 'Carregar uma cópia'), ('Fechas al calendario (.ics)', 'Dates to calendar (.ics)', 'Datas para o calendário (.ics)'), ('Exportar a Excel', 'Export to Excel', 'Exportar para Excel'),
  ('No se pudo guardar en tu cuenta; se reintenta con el próximo cambio.', 'It could not be saved to your account; it will be retried with the next change.', 'Não foi possível guardar na sua conta; será tentado de novo na próxima alteração.'),
