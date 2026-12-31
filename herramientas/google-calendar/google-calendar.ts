@@ -8,8 +8,9 @@
 //   POST { accion: 'estado' }                          -> { configurado, conectado, correo, ultima }
 //   POST { accion: 'conectar' }                        -> { url }  (la web manda a la persona a esa dirección de Google)
 //   GET  ?code=...&state=...                           -> Google vuelve aquí; se guarda el permiso cifrado y se redirige a la agenda
-//   POST { accion: 'sincronizar', eventos: [ {clave, titulo, detalle, lugar, fecha:'AAAA-MM-DD', anual} ], confirmarBorrado?: true }
+//   POST { accion: 'sincronizar', eventos: [ {clave, titulo, detalle, lugar, fecha:'AAAA-MM-DD', hasta?:'AAAA-MM-DD', anual} ], confirmarBorrado?: true }
 //                                                      -> crea, actualiza y borra en Google Calendar lo que cambió (por "clave").
+//                                                         `hasta` (31-dic-2026): último día de una feria de varios días; si falta o no cuadra, el evento dura un día.
 //                                                         Seguro: si habría que borrar más de MAX_BORRADO_SIN_PREGUNTAR fechas de una vez (por ejemplo, una agenda vacía en otro dispositivo),
 //                                                         no se borra nada y se responde { retenidos: N }; la persona debe confirmarlo (confirmarBorrado: true).
 //   POST { accion: 'desconectar' }                     -> borra el calendario «Agenda para tejedoras» de Google, revoca el permiso y borra lo guardado
@@ -68,7 +69,7 @@ const sumarDia = (f: string) => { const d = new Date(f + 'T12:00:00Z'); d.setUTC
 function cuerpoEvento(e: any) {
   const ev: any = {
     summary: e.titulo, description: e.detalle || undefined, location: e.lugar || undefined,
-    start: { date: e.fecha }, end: { date: sumarDia(e.fecha) },
+    start: { date: e.fecha }, end: { date: sumarDia(e.hasta || e.fecha) },
     reminders: { useDefault: false, overrides: [{ method: 'popup', minutes: 900 }] },   // 9:00 a. m. del día anterior (evento de todo el día: 24 h − 900 min)
     extendedProperties: { private: { lanarosa_clave: e.clave } },
     source: { title: 'Agenda de Rosina · Lana Rosa', url: AGENDA },
@@ -78,6 +79,12 @@ function cuerpoEvento(e: any) {
 }
 const limpio = (v: unknown, max: number) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
 const FECHA_OK = /^\d{4}-\d{2}-\d{2}$/;
+// Último día válido: posterior al primero y máximo 60 días en total (el mismo tope de la página). Si no, '' y el evento queda de un día.
+function ultimoDia(e: any) {
+  const h = limpio(e?.hasta, 10); if (!FECHA_OK.test(h) || e?.anual) return '';
+  const n = (Date.parse(h + 'T12:00:00Z') - Date.parse(limpio(e?.fecha, 10) + 'T12:00:00Z')) / 86400000;
+  return n >= 1 && n < 60 ? h : '';
+}
 const CAL_API = 'https://www.googleapis.com/calendar/v3/calendars';
 const NOMBRE_CALENDARIO = 'Agenda para tejedoras';
 const enc = encodeURIComponent;
@@ -89,7 +96,7 @@ async function crearCalendario(acceso: string): Promise<string | null> {
   if (!r.ok) return null;
   return (await r.json()).id as string;
 }
-async function huella(e: any) { return hmac(JSON.stringify([e.titulo, e.detalle, e.lugar, e.fecha, !!e.anual])); }
+async function huella(e: any) { return hmac(JSON.stringify([e.titulo, e.detalle, e.lugar, e.fecha, !!e.anual, ...(e.hasta ? [e.hasta] : [])])); }   // `hasta` solo entra si existe: así no se reescriben las fechas de un día ya enviadas
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
@@ -164,7 +171,7 @@ Deno.serve(async (req) => {
     const entrada = todas.slice(0, MAX_EVENTOS);
     const eventos = entrada.map((e: any) => ({
       clave: limpio(e?.clave, 60), titulo: limpio(e?.titulo, 200), detalle: limpio(e?.detalle, 1500), lugar: limpio(e?.lugar, 200),
-      fecha: limpio(e?.fecha, 10), anual: !!e?.anual,
+      fecha: limpio(e?.fecha, 10), anual: !!e?.anual, hasta: ultimoDia(e),
     })).filter((e: any) => e.clave && e.titulo && FECHA_OK.test(e.fecha));
     let acceso: string;
     try { acceso = await tokenDeAcceso(await descifrar(cuenta.refresh_token)); }

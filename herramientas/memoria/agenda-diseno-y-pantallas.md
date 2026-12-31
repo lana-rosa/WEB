@@ -257,4 +257,4 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 ## Ferias de varios días (31-dic-2026, PUBLICADO con el sí de Jennifer)
 - Antes «2 al 12 de enero» se leía solo como el 12. Casilla nueva `ag-fr-hasta` («¿Dura varios días? Escribe el último») y `rangoFechas(desde, hasta)` en la página (`lrAgendaNucleo.rangoFechas`), que también entiende el rango escrito junto; tope de 60 días. `lrAgenda.eventos()` suma `hasta` (vacío si dura un día) y `lrAgenda.hastaTxt(e)`.
 - Lo usan calendario (semana y año marcan todos los días; «Lo que viene» sale una vez), Inicio (sigue hasta el último día), Planeador, tablero, botón de Google Calendar y archivo .ics.
-- **Falta en el servidor:** la sincronización automática (`herramientas/google-calendar/google-calendar.ts`) ignora `hasta`: crea el evento solo el primer día, con las fechas completas en el detalle. Guía v145. Prueba: `probar_agenda_ferias_varios_dias.py`.
+- La sincronización automática con Google también recibe `hasta` desde la función `google-calendar` v16 (ver `agenda-google.md`). Guía v145. Prueba: `probar_agenda_ferias_varios_dias.py`.
