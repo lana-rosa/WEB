@@ -307,3 +307,4 @@
 - [x] **Aviso de pedidos pagados sin llegar al CRM (27-dic-2026):** función `avisar-pedido-sin-crm` + migración 53. Verificado: seco 0, clave mala 401, correo de prueba 200 y Jennifer confirmó que llegó.
 
 - [x] **Pago real de prueba Wompi (Nequi, $20.000, `LRW-2026-0019-973C`):** verificado hasta ERP (`PED-2026-00612`) y CRM (`LR-2026-037`); Jennifer confirmó el 27-dic que fue su compra de prueba.
+- [x] **Google Calendar, ferias de varios días (31-dic-2026):** `google-calendar` v16 desplegada, idéntica al repositorio; 27 comprobaciones con Google simulado. Cerrado: Jennifer confirmó el 31-dic-2026 que Expoferias se ve del 2 al 12 de enero en su Google Calendar real.
