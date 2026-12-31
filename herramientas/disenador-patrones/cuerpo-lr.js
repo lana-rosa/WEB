@@ -12,7 +12,7 @@
   var T = {
     13: { cab: 42, ca: [16, 1, 8], can: 1, cue: 18, ncue: 1, tor: [26, 26, 26, 26, 26, 24, 24, 22, 18], cad: 3, ojo: [10, 7], zapato: zapato(2, 2, 2, 13, 2), pier: [13, 13, 13, 13, 13, 13, 13], br: [9, 8, 8, 3, 3], fc: 6, fl: 10, ore: 9 },
     15: { cab: 48, ca: [18, 1, 10], can: 1, cue: 18, ncue: 1, tor: [28, 28, 28, 28, 28, 28, 26, 26, 24, 22, 18], cad: 3, ojo: [12, 8], zapato: zapato(3, 2, 3, 14, 2), pier: [14, 14, 14, 14, 14, 14, 14, 14], br: [9, 8, 8, 4, 3], fc: 7, fl: 12, ore: 9 },
-    20: { cab: 60, ca: [23, 1, 12], can: 2, cue: 24, ncue: 1, tor: [32, 32, 32, 32, 32, 32, 32, 30, 30, 30, 30, 28, 28, 26, 24], cad: 4, ojo: [14, 10], zapato: zapato(3, 3, 3, 16, 2), pier: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16], br: [12, 9, 10, 5, 6], fc: 9, fl: 16, ore: 12 }
+    20: { cab: 66, ca: [26, 1, 12], can: 2, cue: 24, ncue: 1, tor: [32, 32, 32, 32, 32, 32, 32, 30, 30, 30, 30, 28, 28, 26, 24], cad: 4, ojo: [16, 11], zapato: zapato(3, 3, 3, 16, 2), pier: [16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16], br: [12, 9, 10, 5, 6], fc: 9, fl: 16, ore: 12 }
   };
   // Cabellos: cada uno dice cómo se peina en el 3D (estilo) y cuántos mechones lleva a 15 cm: [cuántos, cadenetas]
   var PELOS = {
@@ -45,17 +45,17 @@
     for (i = baja; n > fin; i--) { d = Math.min(Math.ceil((n - fin) * (i > 1 ? 0.62 : 1)), Math.floor((n - 4) / 2)); g = n - 2 * d; L.push(Math.ceil(g / 2) + 'sc,' + d + 'dec,' + Math.floor(g / 2) + 'sc (' + (n - d) + ')'); n -= d; }
     return L;
   }
-  // Cabeza (31-dic-2026, como los personalizados de la web): casi tan alta como ancha, redonda arriba y con la barbilla llenita. Los puntos de cada vuelta salen de medir ese contorno
-  // a la altura de una vuelta (rv: ancho del punto entre alto de la vuelta). Los ojos van un poco más abajo de la mitad y los cachetes, en la vuelta siguiente. -> { l: renglones, ojo, sube: puntos con cachetes }
-  function contorno(cab, rv) { // [puntos] por vuelta y la vuelta de los ojos
-    var R = cab / 2 / Math.PI, h = R, P = [], L = 0, x0 = 0, y0 = -h, ojo = 0, N = 600, i; P.push([0, 0]);
-    for (i = 1; i <= N; i++) { var a = Math.PI * i / N, q = 2 / (i > N / 2 ? 2.5 : 2.15), y = -h * Math.sign(Math.cos(a)) * Math.pow(Math.abs(Math.cos(a)), q), x = R * Math.pow(Math.max(0, Math.sin(a)), q); L += Math.hypot(x - x0, y - y0); P.push([L, x]); if (y < h * 0.17) ojo = L; x0 = x; y0 = y; }
-    var corto = rv < 0.85 ? 0.95 : 1 - 0.13 * Math.min(1, Math.max(0, (cab - 72) / 40)), paso = 1 / rv / corto, en = function (k) { var s = (k + 0.1) * paso, j = 1; while (j < N && P[j][0] < s) j++; return s >= L ? 0 : 6 * Math.round(2 * Math.PI * P[j][1] / 6); };
-    return { en: en, ojo: Math.round(ojo / paso), fin: L / paso };
+  // Cabeza (31-dic-2026): Jennifer escogió la de la muñeca de 13 cm (42 puntos), un poco más ancha que alta y con la barbilla llenita, para todos los cuerpos. MODELO son los puntos de cada vuelta de esa cabeza;
+  // las demás los llevan en la misma proporción, según sus puntos y lo alta que quede cada vuelta (rv: ancho del punto entre alto de la vuelta). Ojos en la vuelta 12 del modelo y cachetes en la siguiente.
+  // -> { l: renglones, ojo, sube: puntos con cachetes }
+  var MODELO = [0, 6, 12, 18, 24, 30, 36, 38, 42, 42, 42, 42, 42, 42, 42, 42, 36, 30, 24, 18, 12, 6, 0];
+  function contorno(cab, rv, ajuste) {
+    var f = 42 / cab / rv / (ajuste || (rv < 0.85 ? 0.91 : cab < 60 ? 1 : cab <= 100 ? 0.92 : 0.88) /* medido en el 3D: las grandes salen más altas */); // cuántas vueltas del modelo vale una de esta cabeza
+    return { en: function (k) { var u = Math.min(MODELO.length - 1.001, k * f), j = Math.floor(u); return 6 * Math.round((MODELO[j] + (MODELO[j + 1] - MODELO[j]) * (u - j)) * cab / 252 + 1e-6); }, ojo: Math.round(12 / f) };
   }
   function cabeza(c) {
-    var q = c.ca, rv = c.rv || 1, B = contorno(c.cab, rv), ojo = Math.max(4, B.ojo), L = ['Mr 6sc'], n = 6, k, m, sube = c.cab + 2 * q[1], mucho = rv < 0.85 || c.cab > 84;
-    for (k = 2; k <= ojo; k++) { m = k > ojo - 1 ? c.cab : Math.min(c.cab, 2 * n, n + 12, Math.max(n, B.en(k))); L.push(n === 6 && m === 12 ? '6inc (12)' : reparte(n, m)); n = m; }
+    var q = c.ca, rv = c.rv || 1, B = contorno(c.cab, rv, c.corto), ojo = Math.max(4, B.ojo), ini = rv < 0.85 || c.cab > 72 ? 8 : 6 /* con 6 puntos la coronilla sale en punta en hilo grueso y en cabezas grandes */, va = c.cab > 72 ? 1 : 0, L = ['Mr ' + ini + 'sc'], n = ini, k, m, sube = c.cab + 2 * q[1], mucho = rv < 0.85 || c.cab > 84;
+    for (k = 2; k <= ojo; k++) { m = k > ojo - 1 ? c.cab : Math.min(c.cab, n < 16 ? 2 * n : 6 * Math.floor(n / 4), n + 12, Math.max(n, B.en(k + (k < ojo / 2 ? va : 0)))); L.push(m === 2 * n ? n + 'inc (' + m + ')' : reparte(n, m)); n = m; }
     if (n !== c.cab) throw new Error('La cabeza no alcanza a crecer'); var lado = function (op) { return q[0] + 'sc,' + q[1] + op + ',' + q[2] + 'sc,' + q[1] + op + ',' + q[0] + 'sc ('; };
     L.push(lado('inc') + sube + ')'); for (k = 0; k < c.can; k++) L.push(sube + 'sc'); L.push(lado('dec') + c.cab + ')');
     for (k = L.length + 1; n > c.cue; k++) { m = Math.max(c.cue, n - (mucho ? 12 : 6), Math.min(n, B.en(k))); L.push(reparte(n, m)); n = m; }

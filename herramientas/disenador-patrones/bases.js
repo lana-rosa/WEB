@@ -15,14 +15,14 @@
   // Tamaños que se pueden tejer con ese hilo: con muy pocos puntos no sale la cara y con demasiados ya no es un amigurumi
   function tamanos(m) { return TAMANOS.filter(function (a) { var k = escala(a, m); return k.x > 0.79 && k.y > 0.55 && k.x < 2.7; }); }
   function remuestra(l, n, k) { var r = []; for (var i = 0; i < n; i++) { var x = n > 1 ? i * (l.length - 1) / (n - 1) : 0, j = Math.min(l.length - 2, Math.floor(x)); r.push((l[j] + (l[j + 1] - l[j]) * (x - j)) * k); } return r; }
-  var OJOS = [5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24];
+  var OJOS = [5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24, 28, 30];
   function cuentas(alto, m) {
     if (igualMacrame(m) && C.T[alto]) return C.T[alto];
     var k = escala(alto, m), af = (k.x > k.y * 1.15 ? 0.94 : 0.995), x = k.x * af, y = k.y * af, c = {}, b = C.T[15]; // af: medido en el 3D, para que el muñeco armado dé el alto que se pide
     c.cab = max(36, 6 * R(8 * x)); c.cue = max(12, 6 * R(3 * x)); c.can = max(1, R(1.2 * y)); c.rv = m.v4 / m.pb4;
     var inc = max(1, R(1.1 * x)), entre = par(10 * x); c.ca = [(c.cab - 2 * inc - entre) / 2, inc, entre];
     c.ncue = max(1, R(1.2 * y));
-    c.ojo = [OJOS.reduce(function (a, z) { var q = 12 * alto / 15; return Math.abs(z - q) < Math.abs(a - q) ? z : a; }), R(8 * x)];
+    c.ojo = [OJOS.reduce(function (a, z) { var q = 10 * alto / 13; return Math.abs(z - q) < Math.abs(a - q) ? z : a; }), R(8 * x)];
     var i, n, fin = max(7, R(14 * x)), np = max(3, R(8 * y)); c.zapato = U.zapato(max(1, R(3 * x)), max(1, R((16 * x - 4) / 6 + 0.2)), max(1, R(3 * y)), fin, max(1, R(2 * y))); c.pier = rep(fin, np).map(function () { return fin; }); c.v4 = m.v4;
     fin = c.pier[np - 1]; var nt = max(5, R(11 * y)); c.tor = remuestra(b.tor, nt, x).map(par); c.cad = max(2, R(3 * y));
     c.tor = c.tor.map(function (z, j) { return j < c.cad ? 2 * fin : Math.min(z, 2 * fin); }); c.tor[nt - 1] = c.cue; for (i = nt - 2; i >= 0; i--) c.tor[i] = Math.min(max(c.tor[i], c.tor[i + 1]), Math.floor(c.tor[i + 1] * 1.4 / 2) * 2);
