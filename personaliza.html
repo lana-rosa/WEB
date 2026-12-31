@@ -197,6 +197,7 @@ form.tarjeta { background: var(--blanco); border-radius: var(--radio-suave); pad
 .boton-wa-exito { display: inline-block; margin-top: 10px; background: #167A3E; color: #fff !important; border-radius: 999px; padding: 8px 16px; font-weight: 700; text-decoration: none; }
 .boton-ir-form { display: inline-block; margin-top: 14px; background: var(--rosa-boton); color: var(--sobre-principal); text-decoration: none; padding: 12px 26px; border-radius: 999px; font-weight: 700; }
 .boton-ir-form:hover { background: var(--rosa-boton-hover); }
+.aviso-entrega:not([hidden]) { display: block; background: #FFF6D9; border-radius: 16px; padding: 12px 18px; margin: 0 0 18px; font-weight: 600; color: var(--tinta); text-wrap: balance; }
 .diseno-3d { display: flex; align-items: center; gap: 16px 36px; background: #FBE4EF; border-radius: 28px; padding: 22px 32px; margin: 18px 0 34px; text-decoration: none; color: var(--tinta); }
 .diseno-3d img { width: min(38%, 300px); height: auto; flex-shrink: 0; }
 .diseno-3d > span { display: grid; gap: 10px; justify-items: start; }
@@ -371,6 +372,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <img class="rosina-encabezado" src="/img/rosina-abrazo.webp" alt="Rosina abrazando un corazón tejido" style="width:130px; height:130px; object-fit:cover; border-radius:50%; box-shadow:var(--sombra-suave); flex-shrink:0;" width="320" height="350">
   </div>
 
+  <p class="aviso-entrega" data-aviso-entrega hidden></p>
+
   <a class="diseno-3d" href="/tu-amigurumi/">
     <img src="/img/tu-amigurumi/pareja.webp" alt="Pareja de muñecos tejidos diseñada en 3D: ella con moñitos y falda, él con camisa y pantalón" width="490" height="356">
     <span><strong>Diséñalo tú en 3D</strong><span>Escoge cabello, ropa, colores y tamaño, míralo girar y pídelo por WhatsApp.</span><b>Empezar a diseñar</b></span>
@@ -428,7 +431,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="respuestas-rapidas">
     <details><summary><span aria-hidden="true">🧸</span><h2>¿Qué puedo pedir?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>Personas, mascotas, parejas, personajes, llaveros, peluches, flores y más. Si lo puedes imaginar, lo podemos tejer.</p></details>
     <details><summary><span aria-hidden="true">💰</span><h2>¿Cuánto cuesta?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p><strong>Desde:</strong> amigurumis $65.000 · peluches $35.000 · llaveros $12.000. <strong>Precio base por cada muñeco, de 10, 13, 15 y 20 cm:</strong> $65.000 · $85.000 · $95.000 · $115.000 (con detalles como los de la imagen de muestra). Una pareja son dos muñecos, así que se suma el precio de cada uno. Si necesita más detalle, te lo confirmamos antes de empezar y cobramos solo la diferencia.</p></details>
-    <details><summary><span aria-hidden="true">🕒</span><h2>¿Cuánto tarda?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>La elaboración toma <strong>8 días hábiles</strong> y se despacha el siguiente día hábil; después, la entrega depende de la transportadora. Si tu diseño lleva mucho detalle o son varias unidades, te confirmamos el tiempo al aprobar la cotización.<br><button type="button" class="enlace-llega" data-abrir-llega aria-haspopup="dialog">Consultar si llega a tiempo →</button></p></details>
+    <details><summary><span aria-hidden="true">🕒</span><h2>¿Cuánto tarda?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p class="aviso-entrega" data-aviso-entrega hidden></p><p>La elaboración toma <strong>8 días hábiles</strong> y se despacha el siguiente día hábil; después, la entrega depende de la transportadora. Si tu diseño lleva mucho detalle o son varias unidades, te confirmamos el tiempo al aprobar la cotización.<br><button type="button" class="enlace-llega" data-abrir-llega aria-haspopup="dialog">Consultar si llega a tiempo →</button></p></details>
     <details><summary><span aria-hidden="true">📸</span><h2>¿Qué debo enviar?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>Fotos claras (de frente, con buena luz y mostrando la ropa y los accesorios importantes) y los detalles que no pueden faltar, o la descripción de lo que quieres.</p></details>
     <details><summary><span aria-hidden="true">📝</span><h2>¿Cómo hago el pedido?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>Llena el formulario y te enviamos la cotización, o escríbenos por <a href="https://wa.me/573205072801?text=Hola%20Lana%20Rosa.%20Quiero%20cotizar%20un%20amigurumi%20personalizado." target="_blank" rel="noopener">WhatsApp</a>.</p></details>
     <details><summary><span aria-hidden="true">📦</span><h2>¿Hacen envíos?</h2><span class="flecha-rapida" aria-hidden="true">▾</span></summary><p>A toda Colombia: Villamaría $8.000, Manizales $13.000 y otras ciudades $18.000. La cotización no incluye gastos de envío. Ya han viajado amigurumis nuestros a Bogotá, Medellín, Barranquilla, Tunja, Melgar, Pácora y Casanare, y también a España, Chile y Estados Unidos.</p></details>
@@ -461,6 +464,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h2>Pide el tuyo aquí</h2>
     <p>Cuéntanos tu idea y te enviamos la cotización.</p>
   </div>
+  <p class="aviso-entrega" data-aviso-entrega hidden></p>
   <div class="banner-personalizado" id="banner-personalizado" hidden></div>
   <form class="tarjeta" id="form-personalizado">
     <fieldset class="campos-directos" id="modo-formulario">
@@ -571,6 +575,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <dialog class="dialogo-llega" id="dialogo-llega" aria-labelledby="titulo-llega">
     <button type="button" class="cerrar-llega" id="cerrar-llega" aria-label="Cerrar">×</button>
     <h2 id="titulo-llega">¿Llega a tiempo?</h2>
+    <p class="aviso-entrega" data-aviso-entrega hidden></p>
     <p>La elaboración toma <strong>8 días hábiles</strong> y se despacha el siguiente día hábil; después, la entrega depende de la transportadora. Cuéntanos a dónde va y para cuándo lo necesitas.</p>
     <form id="form-llega">
       <div class="campo"><label for="llega-ciudad">Ciudad</label><input type="text" id="llega-ciudad" required maxlength="60" autocomplete="address-level2"></div>
@@ -1157,5 +1162,6 @@ if (haySesionGuardada()) {
 </script>
 <script src="/js/ampliar.js?v=2" defer></script>
 <script src="/js/animaciones.js?v=29" defer></script>
+<script src="/js/aviso-entrega.js?v=1"></script>
 </body>
 </html>

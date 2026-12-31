@@ -51,7 +51,7 @@ button{font:inherit}
 .pasos b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--rosa-boton);color:#fff;display:grid;place-items:center;font-size:.95rem}
 @media(max-width:560px){.pasos{flex-direction:column;align-items:flex-start;gap:8px}}
 @media(max-height:740px){.portada>div{gap:9px}.portada .ros{height:25vh}.portada .logo{width:min(36vw,150px)}.portada h1{font-size:clamp(28px,8vw,44px)}.portada p{font-size:1rem}.pasos{gap:4px 22px;margin:0}}
-@media(max-height:460px){.portada .ros{display:none}.portada .logo{width:130px}}
+@media(max-height:460px){.portada .ros{display:none}.portada .logo{width:130px}.portada:has(.aviso-entrega:not([hidden])) .logo{width:84px}.portada:has(.aviso-entrega:not([hidden]))>div{gap:6px}}
 @media(prefers-reduced-motion:no-preference){.portada .ros{animation:llega .6s cubic-bezier(.3,1.5,.5,1) both}@keyframes llega{from{transform:translateY(40px) scale(.85);opacity:0}}}
 dialog{background:#fff;border:0;border-radius:24px;padding:24px;width:min(520px,calc(100vw - 32px));color:var(--ink)}
 dialog::backdrop{background:#2b222880}
@@ -60,6 +60,7 @@ dialog .cab{display:flex;align-items:center;gap:14px}
 dialog .cab img{height:110px;width:auto}
 dialog ol{padding-left:22px}dialog li{margin-bottom:10px}
 .enlaces{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;margin:16px 0 0}.enlaces a{color:#C2185B;font-weight:700;padding:10px 4px}
+.portada .aviso-entrega:not([hidden]){background:#FFF6D9;border-radius:14px;padding:8px 16px;font-size:1rem;font-weight:600}
 .portada .enlaces{margin:4px 0 0;font-size:.95rem}.portada .enlaces a{padding:6px 4px}
 </style>
 <!-- ICONOS:INICIO (generado) -->
@@ -79,6 +80,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <h1 id="portada-t">Tu amigurumi en 3D</h1>
 <p>¡Hola! Soy Rosina. Te acompaño a diseñar tu muñeco tejido a mano.</p>
 <ol class="pasos"><li><b>1</b>Escoge a quién tejer</li><li><b>2</b>Vístelo a tu gusto</li><li><b>3</b>Pídelo por WhatsApp</li></ol>
+<p class="aviso-entrega" data-aviso-entrega hidden></p>
 <button type="button" class="fuerte" id="empezar">Empezar</button>
 <p class="enlaces"><a href="/index.html">Ir a la tienda</a><a href="/politicas.html#datos">Tus datos</a><a href="#" data-abrir-cookies>Configurar cookies</a></p>
 </div></div>
@@ -96,8 +98,9 @@ function ver(si){p.hidden=!si;a.inert=si;}
 ver(true);e.addEventListener('click',function(){ver(false);var t=document.getElementById('am-tit');if(t)t.focus({preventScroll:true});});
 document.addEventListener('am-portada',function(){ver(true);e.focus();});document.addEventListener('am-ayuda',function(){c.showModal();});c.addEventListener('click',function(x){if(x.target===c)c.close();});})();
 </script>
+<script src="/js/aviso-entrega.js?v=1"></script>
 <script src="/img/tu-amigurumi/lista.js?v=11"></script>
 <script src="/js/tu-amigurumi/qr.js?v=1"></script>
-<script src="/js/tu-amigurumi/amigurumi.js?v=21"></script>
+<script src="/js/tu-amigurumi/amigurumi.js?v=22"></script>
 </body>
 </html>
