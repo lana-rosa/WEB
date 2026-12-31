@@ -258,3 +258,7 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - Antes «2 al 12 de enero» se leía solo como el 12. Casilla nueva `ag-fr-hasta` («¿Dura varios días? Escribe el último») y `rangoFechas(desde, hasta)` en la página (`lrAgendaNucleo.rangoFechas`), que también entiende el rango escrito junto; tope de 60 días. `lrAgenda.eventos()` suma `hasta` (vacío si dura un día) y `lrAgenda.hastaTxt(e)`.
 - Lo usan calendario (semana y año marcan todos los días; «Lo que viene» sale una vez), Inicio (sigue hasta el último día), Planeador, tablero, botón de Google Calendar y archivo .ics.
 - La sincronización automática con Google también recibe `hasta` desde la función `google-calendar` v16 (ver `agenda-google.md`). Guía v145. Prueba: `probar_agenda_ferias_varios_dias.py`.
+
+## Botón «Imprimir» (31-dic-2026, en ESPERA del sí de Jennifer)
+- El botón del final de cada hoja decía «Más ⋯» y solo tenía las dos opciones de imprimir: ahora dice «Imprimir», con impresora y una flechita que gira al abrir (`agenda-rosina.html`, `.mas-acciones` en `css/agenda-fichas.css`). Las opciones no cambian. La guía de Rosina ya dice «el botón de imprimir de esa hoja»: no necesita versión nueva.
+- Prueba: `probar_agenda_boton_mas.py` (144: 9 tamaños sin taparse con Ayuda, tres idiomas, modo oscuro, teclado, las dos opciones).
