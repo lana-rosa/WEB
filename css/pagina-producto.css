@@ -49,4 +49,4 @@
 .resena-ficha p { margin: 4px 0; color: var(--tinta-suave); }
 .resena-ficha .estrellas { color: var(--rosa-texto); }
 .ficha-grid [hidden] { display: none !important; }
-.aviso-entrega:not([hidden]) { display: block; width: fit-content; max-width: 100%; background: #FFF6D9; border-radius: 16px; padding: 12px 18px; margin: 0 0 14px; font-size: 1rem; font-weight: 600; color: var(--tinta); text-wrap: balance; }
+.aviso-entrega:not([hidden]) { display: block; max-width: 480px; background: #FFF6D9; border-radius: 16px; padding: 12px 18px; margin: 0 0 14px; font-size: 1rem; font-weight: 600; color: var(--tinta); text-wrap: balance; }
