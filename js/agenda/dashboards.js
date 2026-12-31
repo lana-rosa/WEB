@@ -153,7 +153,7 @@
   };
   T['Fechas'] = function (c) {
     var evs = (window.lrAgenda && window.lrAgenda.eventos) ? window.lrAgenda.eventos() : [], h = new Date(); h = new Date(h.getFullYear(), h.getMonth(), h.getDate());
-    var sem = [0, 0, 0, 0]; evs.forEach(function (e) { var p = String(e.fecha).split('-'), d = Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - h) / 86400000); if (d >= 0 && d < 28) sem[Math.floor(d / 7)]++; });
+    var sem = [0, 0, 0, 0]; evs.forEach(function (e) { var p = String(e.fecha).split('-'), d = Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - h) / 86400000); if (d < 0 && e.hasta && e.hasta >= h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2)) d = 0; if (d >= 0 && d < 28) sem[Math.floor(d / 7)]++; });
     var k = tarjeta('Tus próximas fechas', 'calendario-anual', 'Ver calendario');
     if (!sem.some(function (v) { return v; })) k.appendChild(vacio('No hay fechas en las próximas 4 semanas. Anota entregas, ferias o cumpleaños y aquí verás cuántas hay cada semana.'));
     else { var W = 600, H = 150, mx = Math.max.apply(null, sem), s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'class': 'gr-svg' }); s.setAttribute('aria-label', 'Fechas por semana, próximas 4 semanas: ' + sem.join(', '));

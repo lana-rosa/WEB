@@ -26,7 +26,7 @@
 
   function eventosDe(d) {
     var evs = (window.lrAgenda && window.lrAgenda.eventos) ? window.lrAgenda.eventos() : [], k = iso(d), md = dd(d.getMonth() + 1) + '-' + dd(d.getDate());
-    return evs.filter(function (e) { return e.fecha === k || (e.anual && e.fecha.slice(5) === md); });
+    return evs.filter(function (e) { return e.fecha === k || (e.hasta && e.fecha < k && k <= e.hasta) || (e.anual && e.fecha.slice(5) === md); });
   }
   function tareasConteo(d) { var r = dias()[iso(d)]; return r ? (r.t || []).filter(function (x) { return !x.ok; }).length : 0; }
 
