@@ -252,7 +252,8 @@
     var fiel = res.pieza && !res.pieza.forma;
     if (res.resumen.ovalo) ; else if (!plana && fiel && conRelieve === 'relleno' && res.vueltas.length > 2) an = inflado(res); else if (!plana) an = res.pieza && res.pieza.forma === 'dibujo' ? redondear(an, res.resumen.cerrada, 'dibujo', 2) : redondear(an, res.resumen.cerrada, fiel); /* la dibujada con el dedo conserva su silueta */ /* la suela en óvalo queda plana */ else if (redonda) { // medio círculo: ancho abajo (donde se cose) y redonda arriba; un poquito relleno
       var Lr = an[an.length - 1].y, Rr = 0; an.forEach(function (a) { if (a.r > Rr) Rr = a.r; });
-      an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });
+      var sepa = detalles.some(function (d) { return d.tipo === 'separadas'; }); // oso: vueltas parejas sobre el arco, punta redonda y no en pico
+      an = an.map(function (a) { var u = Lr > 0 ? a.y / Lr : 0; if (sepa) return { r: Rr * Math.sin(u * Math.PI / 2) * 0.9, y: Lr * (1 - Math.cos(u * Math.PI / 2)) * 1.15 }; return { r: Rr * Math.sqrt(Math.max(0, 1 - Math.pow(1 - u, 2))) * 0.9, y: a.y * 1.15 }; });
       aplast = 0.55;
     }
     if (res.resumen.adentro && raiz.LRArmado && an.length > res.resumen.adentro + 2) an = raiz.LRArmado.plegar(an, res.altoVuelta, res.resumen.adentro); // maceta: el comienzo se empuja hacia adentro
@@ -551,6 +552,8 @@
           var rpi = radioEn(anC, Hc * 0.15);
           [-1, 1].forEach(function (s) { f.push(mat(0, s * 8 * G, 0, s * rpi * 0.48, -L * 0.3, rpi * 0.42, s < 0)); }); break;
         case 'orejas-redondas':
+          var sep = (g.detalles || []).filter(function (d) { return d.tipo === 'separadas'; })[0]; // oso: cada una donde dice el patrón, con la base entera sobre la cabeza
+          if (sep) { var gs = sep.grados * G, gi = gs * 0.92, Lo = L * 1.15; [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G - s * gi, s * (Rh * 0.82 * Math.sin(gs) + Lo * Math.sin(gi)), cabezaY + Rh * 0.82 * Math.cos(gs) + Lo * Math.cos(gi), orejaZ, s < 0)); }); break; }
           [-1, 1].forEach(function (s) { f.push(mat(0, 0, 180 * G + s * -14 * G, s * Rh * 0.6, cabezaY + Rh * 0.72 + L * 1.05, horizontal ? -Lh * 0.12 : 0, s < 0)); }); break;
         case 'cola-bolita':
           var yb = Hc * 0.16, rbol = radioEn(anC, yb) * (p.escrita ? 0.92 : 0.74);
