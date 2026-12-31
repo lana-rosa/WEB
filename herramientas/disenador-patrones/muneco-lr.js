@@ -41,7 +41,7 @@
       if (!el) b([[v - h * 0.45, x(-0.35)], [v - h * 0.62, x(0.1)], [v - h * 0.42, x(0.55)], [v - h * 0.5, x(0.95)]], 0.11, '#1d1a1c', 0.12);
       if (!c.carita) b([[v + h * 0.35, x(0.45)], [v + h * 0.1, x(0.66)], [v - h * 0.25, x(0.66)]], 0.09, '#ffffff', 0.1);
       b([[v - h * 1.35, x(-0.3)], [v - h * 1.6, x(0.15)], [v - h * 1.4, x(0.7)]], el ? 0.15 : 0.09, el ? '#3b2618' : '#7a4a2c');
-      if (c.carita) { if (!c.carita.quita) d.push({ tipo: 'rubor', v: c.carita.v, t: 0.5 + k * c.carita.t, r: mm / 20 * 1.35, color: '#EA7488' }); }
+      if (c.carita) { if (!c.carita.quita) d.push({ tipo: 'rubor', v: c.carita.v, t: 0.5 + k * c.carita.t, r: mm / 20 * 1.15, color: '#EE8C9B' }); }
       else d.push({ tipo: 'rubor', v: v + h * 1.25, t: x(0.75), r: mm / 20 * 1.15, color: '#F2A0A8' });
     });
     if (c.carita) NARIZ.forEach(function (q) { d.push({ tipo: 'boca', puntos: [-1, -0.5, 0, 0.5, 1].map(function (u) { return [v + h * q[0], 0.5 + u * q[1] * an]; }), w: q[2] * mm / 9, color: 'tejido', encima: q[3] * mm / 9 }); });

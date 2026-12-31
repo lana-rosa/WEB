@@ -18,10 +18,10 @@
   var OJOS = [5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24];
   function cuentas(alto, m) {
     if (igualMacrame(m) && C.T[alto]) return C.T[alto];
-    var k = escala(alto, m), af = (k.x > k.y * 1.15 ? 0.9 : 0.965) / (1 + 0.05 * max(0, k.y - 1)), x = k.x * af, y = k.y * af, c = {}, b = C.T[15]; // af: medido en el 3D, para que el muñeco armado dé el alto que se pide
-    c.cab = max(36, 6 * R(9 * x)); c.cue = max(12, 6 * R(3 * x)); c.can = max(1, R(2 * y));
-    var inc = max(2, R(2.3 * x)), entre = par(10 * x); c.ca = [(c.cab - 2 * inc - entre) / 2, inc, entre];
-    c.der = max(2, R(26 * y) - (c.cab / 6 + 2 + c.can + (c.cab - c.cue) / 6)); c.ncue = max(1, R(2 * y));
+    var k = escala(alto, m), af = (k.x > k.y * 1.15 ? 0.9 : 0.965) / (1 - 0.01 * max(0, k.y - 1)), x = k.x * af, y = k.y * af, c = {}, b = C.T[15]; // af: medido en el 3D, para que el muñeco armado dé el alto que se pide
+    c.cab = max(36, 6 * R(9 * x)); c.cue = max(12, 6 * R(3 * x)); c.can = max(1, R(1.2 * y)); c.rv = m.v4 / m.pb4;
+    var inc = max(1, R(1.3 * x)), entre = par(10 * x); c.ca = [(c.cab - 2 * inc - entre) / 2, inc, entre];
+    c.ncue = max(1, R(2 * y));
     c.ojo = [OJOS.reduce(function (a, z) { var q = 10 * alto / 15; return Math.abs(z - q) < Math.abs(a - q) ? z : a; }), R(9 * x)];
     // zapato: óvalo que crece 6 puntos por vuelta; adelante se quita la punta
     var ini = max(8, R(13 * x)), e = max(1, R(x - 0.4)), a = max(1, R((16 * x - 4 - 6 * e) / 2)), n = 2 * a + 4, s = function (q) { return q > 0 ? q + 'sc,' : ''; };
@@ -59,7 +59,7 @@
       L.push([ABRIGO[b.abrigo], 'ropa-abierta', V, H.abrigo, { ida: 1 }, ABRIGO[b.abrigo] + ': se teje de arriba hacia abajo, en filas de ida y vuelta, y queda abierto adelante. Pónselo antes de coser los brazos.' + (b.abrigo === 'chaleco' ? ' No lleva mangas: cose los brazos encima.' : '')]);
       if (b.abrigo !== 'chaleco') { var mg = c.br[2] + max(2, R(3 * k.x)), nm = max(5, R((c.br[3] + c.br[4]) * 0.95)), pu = mg + max(1, R(2 * k.x)); L.push(['Manga', 'mangas', rep(mg, nm - 2).concat([U.reparte(mg, pu), pu + 'sc']), H.abrigo, { par: 1, cad: 1 }, 'Mangas: se tejen aparte, en redondo. Mete cada brazo en su manga y cóselos juntos al hombro.']); }
     }
-    if (b.gorro) { var g = c.cab + max(6, 6 * R(1.4 * k.x)), rg = max(3, R(26 * k.y * 0.5) - R(g / 6 * 0.72)); L.push(['Gorro', 'gorro-puesto', U.anillo(g).concat(rep(g, rg)), H.gorro, {}, 'Gorro: se pone encima del cabello. Pruébalo antes de rematar: si queda justo, agrega 6 puntos.']); }
+    if (b.gorro) { var g = c.cab + max(6, 6 * R(1.4 * k.x)), Rc = c.cab * 4 / m.pb4 / (2 * Math.PI), llega = Math.floor((C.util.cabeza(c).ojo - c.ojo[0] / 20 * m.v4 / 4) * (1 + 0.62 / Rc) / 0.97) - g / 6, rg = max(1, Math.min(llega, max(3, R(26 * k.y * 0.5) - R(g / 6 * 0.72)))); /* llega: hasta encima de los ojos */ L.push(['Gorro', 'gorro-puesto', U.anillo(g).concat(rep(g, rg)), H.gorro, {}, 'Gorro: se pone encima del cabello. Pruébalo antes de rematar: si queda justo, agrega 6 puntos.']); }
     if (b.cuello === 'bufanda') { var nb = par(64 * k.x); L.push(['Bufanda', 'bufanda', rep(nb, max(3, R(4 * k.y))), H.cuello, { ida: 1 }, 'Bufanda: es una tira a lo largo. Dale la vuelta al cuello y cruza las puntas adelante.']); }
     if (b.cuello === 'corbatin') L.push(['Corbatín', 'lazo-cuello', rep(par(16 * k.x), max(3, R(4 * k.y))), H.cuello, { cad: 1 }, 'Corbatín: se teje en redondo, se aplana, se amarra en la mitad con el mismo hilo y se cose en el cuello.']);
     if (b.lazo) L.push(['Moño para el cabello', 'lazo', rep(par(30 * k.x), max(4, R(5 * k.y))), H.lazo, { cad: 1 }, 'Moño: se teje en redondo, se aplana y se amarra en la mitad con el mismo hilo. Cóselo sobre el cabello, a un lado.']);
@@ -85,7 +85,7 @@
     if (b.arriba && b.arriba === b.vestido) r.titulo = r.titulo.replace(/blusa.* y falda( larga| corta)?/i, 'vestido');
     if (mas) r.titulo = r.titulo.replace(/, (\S+ cm)$/, ', ' + mas + ', $1'); return r;
   }
-  function deEntrada(gen, h) { // el cuerpo base pelado; h(nombre) da el hilo
+  function deEntrada(gen, h) { // el cuerpo base en calzones (hilos.interior lo pone index.html: blanco o el más claro de esa línea); h(nombre) da el hilo
     return { gen: gen, pelo: '', arriba: '', abajo: '', abrigo: '', gorro: '', cuello: '', lazo: '', barba: false, boca: '', hilos: { piel: h('piel claro'), pelo: h('café'), arriba: h(gen === 'h' ? 'turquesa azulado' : 'rosa'), abajo: h('azul índigo'), zapatos: h('blanco'), abrigo: h('amarillo mostaza'), gorro: h('lila'), cuello: h('rojo carmín'), lazo: h('fucsia oscuro') } };
   }
   function ponerPrenda(b, clave, h) { // viste la base con esa prenda; h, para el muñeco de muestra: además lo peina y le pone lo que haga falta para que se vea
