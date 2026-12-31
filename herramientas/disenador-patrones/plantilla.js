@@ -179,10 +179,12 @@
       ore = hasta(6, Eo - 6, 6).concat([Eo - 6, Eo]).concat(veces(Eo, Math.max(1, Math.round(5 * sH))));
       for (var no = Eo - 6; no >= Eb; no -= 6) ore = ore.concat(veces(no, rep));
     }
+    // osos (31-dic-2026, Jennifer: «los ositos tienen las orejas muy juntas»): cada oreja va a unos 45° del centro de arriba; el 3D usa el mismo punto que dice el patrón
+    var rO = esp === 'oso' && tipoO === 'redondas' ? Math.round(Hm * 45 / 360) : 0;
     var resOre = M.desdeCuentas({ nombre: 'Oreja', cuentas: ore, color: function () { return cOrejas; }, plana: true }, m);
     var ultO = ore[ore.length - 1];
     piezas.push({ parte: 'oreja', nombre: NOMBRE_O[tipoO] || 'Orejas', papel: PAPEL_O[tipoO] || 'orejas-caidas', cantidad: 2, res: resOre,
-      detalles: gp && tipoO === 'gato' ? [{ tipo: 'juntas' }] : rp && /^(largas|cortas)$/.test(tipoO) ? [{ tipo: 'ovalada' }, { tipo: 'altas' }] : tipoO === 'redondas' ? [{ tipo: 'redonda' }] : PAPEL_O[tipoO] === 'orejas-caidas' ? [{ tipo: 'ovalada' }].concat(rp ? [{ tipo: 'arriba' }] : []) : undefined,
+      detalles: gp && tipoO === 'gato' ? [{ tipo: 'juntas' }] : rp && /^(largas|cortas)$/.test(tipoO) ? [{ tipo: 'ovalada' }, { tipo: 'altas' }] : tipoO === 'redondas' ? [{ tipo: 'redonda' }].concat(rO ? [{ tipo: 'separadas', grados: 360 * rO / Hm }] : []) : PAPEL_O[tipoO] === 'orejas-caidas' ? [{ tipo: 'ovalada' }].concat(rp ? [{ tipo: 'arriba' }] : []) : undefined,
       nota: 'No se rellenan. Al terminar, aplana y une los dos lados con ' + Math.floor(ultO / 2) + ' pb. ' + (PAPEL_O[tipoO] === 'orejas-caidas' ? 'Dobla ese borde por la mitad y asegúralo con una puntada: así cae con forma. ' : '') + 'Deja hebra larga para coser.' });
 
     // ---------- COLA ----------
@@ -206,7 +208,7 @@
     var o1 = fFin + Math.round(3 * sH), o2 = fFin + Math.round(7 * sH);
     if (PAPEL_O[tipoO] === 'orejas-caidas') { o1 = fFin + Math.round(2 * sH); o2 = fFin + Math.round(6 * sH); var dO = Math.round((rp ? 5 : 10) * Hm / 72); }
     var jO = rp && !dO && /^(largas|cortas)$/.test(tipoO) ? Math.round(4 * Hm / 60) : 0; // conejo: juntas, casi arriba
-    armado.push((jO ? 'Orejas arriba de la cabeza, juntas y derechas (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - jO) + ' y ' + (Hm / 2 - jO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + jO) + ' y ' + (Hm / 2 + jO + 1) + ')' : dO ? 'Orejas caídas a los lados de la cabeza (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - dO) + ' y ' + (Hm / 2 - dO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + dO) + ' y ' + (Hm / 2 + dO + 1) + ')' : 'Orejas a los lados de la cabeza') + ', entre V' + o1 + ' y V' + o2 + (o.cara ? ', sobre el color de la cara.' : '.'));
+    armado.push((jO ? 'Orejas arriba de la cabeza, juntas y derechas (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - jO) + ' y ' + (Hm / 2 - jO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + jO) + ' y ' + (Hm / 2 + jO + 1) + ')' : dO ? 'Orejas caídas a los lados de la cabeza (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - dO) + ' y ' + (Hm / 2 - dO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + dO) + ' y ' + (Hm / 2 + dO + 1) + ')' : rO ? 'Orejas arriba, a los lados de la cabeza y bien separadas (en una vuelta de ' + Hm + ' puntos, una centrada entre los puntos ' + (Hm / 2 - rO) + ' y ' + (Hm / 2 - rO + 1) + ' y la otra entre los puntos ' + (Hm / 2 + rO) + ' y ' + (Hm / 2 + rO + 1) + '; entre las dos quedan unos ' + (2 * rO - Math.floor(ultO / 2)) + ' puntos libres), con la base un poquito curva' : 'Orejas a los lados de la cabeza') + ', entre V' + o1 + ' y V' + o2 + (o.cara ? ', sobre el color de la cara.' : '.'));
     armado.push('Cabeza al cuerpo: el mentón sobre el pecho y la nuca sobre la espalda (columna del marcador).');
     // la pata se cose a la altura que alcanza: de 0,9 de su largo (un poco inclinada) a su largo completo (30-dic-2026: antes salía de la altura del cuerpo y en el aire en casi todos los tamaños)
     var subeC = subida(cue, m), largoP = subida(pat, m).pop(), llega = function (cm) { for (var i = 0; i < V - 1; i++) if (subeC[i] >= cm) return i + 1; return V - 1; }, pb2 = llega(largoP), pa2 = Math.min(llega(largoP * 0.9), pb2 - 1);
