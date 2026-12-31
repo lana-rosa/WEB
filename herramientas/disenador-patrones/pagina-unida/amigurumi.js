@@ -34,6 +34,12 @@
     if (!per(f)) return [['dis', 'Mascota', false], ['base', diseno(f)[4] > 1 ? 'Color principal' : 'Color', true]].concat(diseno(f)[4] > 1 ? [['dos', 'Segundo color', true]] : [], [['tam', 'Tamaño', false]]);
     var g = f.clase; return [['piel', 'Piel', true], ['pelo', 'Cabello', true], ['arriba', g === 'h' ? 'Camisa' : 'Blusa', f.arriba[g] !== '0'], ['abajo', g === 'h' ? 'Pantalón' : 'Falda o pantalón', f.abajo[g] !== '0'], ['extra', 'Abrigo y gorro', false], ['zapatos', 'Zapatos', true], ['tam', 'Tamaño', false]];
   }
+  // El recorrido de «Siguiente» (Jennifer, 31-dic-2026): parte por parte, en el orden de partes(); en la pareja, primero todo un muñeco y luego el otro. «Listo» sale solo en la última parte
+  function recorrido() {
+    var r = []; visibles().forEach(function (f, i) { var ks = partes(f).map(function (z) { return z[0]; }); if (E.quien === 'pareja') ks = ['tam'].concat(ks.filter(function (k) { return k !== 'tam'; })); /* en la pareja, «Tamaño» también dice quién es: va primero */ (foto ? ['foto'] : []).concat(ks).forEach(function (k) { r.push([i, k]); }); }); return r;
+  }
+  function vecino(n) { var r = recorrido(), i = 0; r.forEach(function (x, j) { if (x[0] === E.act && x[1] === F().parte) i = j; }); return r[i + n]; } // la parte que sigue (1) o la de antes (-1)
+  function irParte(x) { var cambia = x[0] !== E.act; F().vimos = F().aviso = ''; E.act = x[0]; F().parte = x[1]; E.seg = 'modelo'; E.pag = null; if (foto && (cambia || x[1] === 'foto')) { zoom.value = F().z * 100; oval.value = F().o * 100; textoGuia(); leerFoto(F()); pintarFoto(); } pintarOpciones(); mostrar(); if (cambia) brinca(); }
   function lleva(f, x) { return per(f) && f.extra[f.clase].indexOf(x) >= 0; } // x: abrigo o gorro
   function zonas(f) { return partes(f).filter(function (z) { return z[2]; }).map(function (z) { return z[0]; }).concat(['abrigo', 'gorro'].filter(function (x) { return lleva(f, x); })); }
   function zonaAct(f) { return f.parte !== 'extra' ? f.parte : lleva(f, E.seg) ? E.seg : ''; } // la zona que se está pintando: «Abrigo y gorro» tiene dos
@@ -113,7 +119,7 @@
     '<div class="am-partes" id="am-partes" hidden></div><div class="am-carga" id="am-carga">Preparando tu muñeco…</div></div></div><div class="am-abajo" id="am-abajo" hidden></div>' +
     '<div class="am-ctrl"><button type="button" class="am-sec" id="am-frente">De frente</button><button type="button" class="am-sec" id="am-lado">De lado</button><button type="button" class="am-sec" id="am-atras">Por detrás</button></div></div>' +
     '<div class="am-bandeja"><div class="am-op"><div id="am-op"></div><div class="am-acomoda" id="am-acomoda" hidden><p id="am-guia"></p><div class="am-ajustes"><label>Acercar la foto <input type="range" id="am-zoom" min="100" max="900" value="100"></label><label><span id="am-oval-t">Tamaño del óvalo</span> <input type="range" id="am-oval" min="45" max="175" value="100"></label></div></div></div>' +
-    '<div class="am-pie">' + redondo('am-dado', 'dado', 'Sorpréndeme') .replace('am-red', 'am-red am-cuad') + redondo('am-deshacer', 'undo', 'Deshacer').replace('am-red', 'am-red am-cuad') + '<button type="button" class="am-gran am-si" id="am-listo">Listo ' + dib('sig') + '</button></div></div></section>' +
+    '<div class="am-pie">' + redondo('am-dado', 'dado', 'Sorpréndeme') .replace('am-red', 'am-red am-cuad') + redondo('am-deshacer', 'undo', 'Deshacer').replace('am-red', 'am-red am-cuad') + '<button type="button" class="am-gran am-si" id="am-listo"></button></div></div></section>' +
     '<section class="am-final am-pant" data-pant="final" hidden><div class="am-papel" id="am-papel" aria-hidden="true"></div><div class="am-tarjeta"><div class="am-marco"><canvas class="am-lienzo" id="am-final-lienzo" role="img" tabindex="0"></canvas><div class="am-sin" id="am-sin" role="status" hidden></div></div><h3 id="am-final-t"></h3><p id="am-final-d"></p></div>' +
     '<div class="am-acc"><div class="am-rosina">' + (MARCA ? '<img src="' + MARCA + 'rosina-corazon.webp" alt="Rosina" width="72" height="72">' : '') + '<label class="am-nombre"><span id="am-nombre-t"></span><input type="text" id="am-nombre" maxlength="24" autocomplete="off" placeholder="Si quieres, ponle nombre"></label></div>' +
     '<button type="button" class="am-gran am-si" id="am-usar">Pedir por WhatsApp</button><button type="button" class="am-gran" id="am-seguir">Seguir cambiando</button><p class="am-aviso">Es una imagen de referencia: tu muñeco se teje a mano y puede variar un poco. Antes de despacharlo te enviamos una foto para que lo apruebes.</p></div></section>' +
@@ -198,6 +204,7 @@
     $id('am-partes').innerHTML = lados ? botones(f, true) : ''; $id('am-partes').hidden = !lados; $id('am-abajo').innerHTML = lados ? '' : botones(f, false); $id('am-abajo').hidden = lados;
     $id('am-act').hidden = !(par || foto); $id('am-act').innerHTML = '<div class="am-chips">' + (par ? E.figs.map(function (x, i) { return '<button type="button" class="am-chip" data-act="' + i + '" aria-pressed="' + (i === E.act) + '">' + (i + 1) + '. ' + (x.clase === 'a' ? ANIMALES[x.esp] : nombre(CLASES, x.clase)) + '</button>'; }).join('') : '') + (foto ? '<button type="button" class="am-chip" data-parte="foto" aria-pressed="' + (f.parte === 'foto') + '">' + (par ? 'Foto' : 'Acomodar la foto') + '</button>' : '') + '</div>';
     op.innerHTML = bandeja(f); $id('am-acomoda').hidden = !(foto && f.parte === 'foto'); $id('am-deshacer').disabled = !PASOS.length;
+    var sg = vecino(1), bl = $id('am-listo'), ns = sg && (sg[1] === 'foto' ? 'Acomodar la foto' : nombre(partes(E.figs[sg[0]]), sg[1])) + (par ? ' del muñeco ' + (sg[0] + 1) : ''); bl.innerHTML = sg ? 'Siguiente ' + dib('sig') : 'Listo ' + dib('ok'); if (sg) bl.setAttribute('aria-label', 'Siguiente: ' + ns); else bl.removeAttribute('aria-label');
   }
   function acerca() { // la cámara se acerca al muñeco; al abrir «Tamaño» se aleja para comparar los tres tamaños con la regla
     var vs = visibles(), fin = E.pant === 'final', an = vs.reduce(function (n, f) { return n + f.tam / 20 * (per(f) ? 150 : 175); }, 0), alto = Math.max.apply(null, vs.map(function (f) { return f.tam * CM * (per(f) ? 1.12 : diseno(f)[5] * 1.05); })), z = 1;
@@ -312,11 +319,11 @@
   function llegaClase(f, c) { f.clase = c; f.vimos = ''; f.parte = c === 'a' ? 'dis' : 'piel'; }
   function tocar(ev) {
     var b = ev.target.closest('button'); if (b && b.dataset.nuevo) { suena('atras'); nuevoCliente(b); return; } if (b && b.dataset.reintenta) { suena('toca'); mostrar(); return; } if (!b || b.closest('#am-pedido') || b.closest('.am-permiso')) return; var d = b.dataset, f = F(), g = f.clase, relee = false, i = b.id;
-    if (i === 'inicio') { suena('atras'); if (E.pant === 'quien') raiz.dispatchEvent(new CustomEvent('am-portada', { bubbles: true })); else ir({ vestir: 'quien', final: 'vestir', pedir: 'final' }[E.pant]); return; }
+    if (i === 'inicio') { suena('atras'); var an = E.pant === 'vestir' && vecino(-1); if (an) { irParte(an); return; } if (E.pant === 'quien') raiz.dispatchEvent(new CustomEvent('am-portada', { bubbles: true })); else ir({ vestir: 'quien', final: 'vestir', pedir: 'final' }[E.pant]); return; }
     if (i === 'ayuda') { raiz.dispatchEvent(new CustomEvent('am-ayuda', { bubbles: true })); return; }
     if (i === 'am-son') { conSonido = !conSonido; b.innerHTML = dib(conSonido ? 'son' : 'mudo'); b.setAttribute('aria-pressed', conSonido); b.setAttribute('aria-label', conSonido ? 'Apagar los sonidos' : 'Prender los sonidos'); b.title = b.getAttribute('aria-label'); suena('pone'); return; }
-    if (i === 'am-yo') { E.modo = 'yo'; quitarFoto(); if (E.quien === 'pareja' && !E.vistio) { E.vistio = true; E.figs.forEach(function (x) { x.parte = 'tam'; }); } E.pag = null; suena('toca'); ir('vestir'); return; }
-    if (i === 'am-listo') { ir('final'); return; } if (i === 'am-seguir') { suena('atras'); ir('vestir'); return; } if (i === 'am-usar') { suena('toca'); abrirPedido(); return; }
+    if (i === 'am-yo') { E.modo = 'yo'; quitarFoto(); E.act = 0; E.figs.forEach(function (x) { x.parte = E.quien === 'pareja' ? 'tam' : partes(x)[0][0]; }); E.seg = 'modelo'; E.pag = null; suena('toca'); ir('vestir'); return; }
+    if (i === 'am-listo') { var sg = vecino(1); if (sg) { suena('toca'); irParte(sg); } else ir('final'); return; } if (i === 'am-seguir') { suena('atras'); ir('vestir'); return; } if (i === 'am-usar') { suena('toca'); abrirPedido(); return; }
     if (i === 'am-deshacer') { deshacer(); suena('atras'); pintarOpciones(); mostrar(); brinca(); return; }
     if (i === 'am-dado') { paso(); sorprende(); suena('dado'); pintarOpciones(); mostrar(); brinca(); return; }
     var k = ['quien', 'act', 'clase', 'pelo', 'arriba', 'abajo', 'extra', 'esp', 'dis', 'barba', 'boca', 'tam', 'parte', 'seg', 'pag', 'hilo'].filter(function (x) { return d[x] !== undefined; })[0]; if (!k) return;
