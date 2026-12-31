@@ -204,4 +204,9 @@ FILAS = [
     ('Se suma solo con los pagos que anotes en «Pagos de este pedido».', 'It adds up by itself from the payments you record in “Payments for this order”.', 'Soma sozinho com os pagamentos que você anotar em “Pagamentos deste pedido”.'),
     ('Borraste la tarea', 'You deleted the task', 'Você apagou a tarefa'),
     ('Quitaste la lana', 'You removed the yarn', 'Você removeu o fio'),
+ ('¿Dura varios días? Escribe el último', 'Several days? Write the last one', 'Dura vários dias? Escreva o último'),
+    ('Último día', 'Last day', 'Último dia'), ('hasta el', 'until', 'até'), ('Días de feria', 'Fair days', 'Dias de feira'),
+    ('Escribe también el primer día.', 'Write the first day too.', 'Escreva também o primeiro dia.'),
+    ('Este día es antes del primero. Revísalo.', 'This day is before the first one. Please check it.', 'Este dia é antes do primeiro. Confira.'),
+    ('Son más de 60 días. Revisa las dos fechas.', 'That is more than 60 days. Check both dates.', 'São mais de 60 dias. Confira as duas datas.'),
 ]

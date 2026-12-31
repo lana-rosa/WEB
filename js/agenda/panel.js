@@ -42,8 +42,9 @@
       var p = String(e.fecha).split('-'); if (p.length !== 3) return;
       var f = new Date(+p[0], +p[1] - 1, +p[2]);
       if (e.anual) { f = new Date(hoy.getFullYear(), +p[1] - 1, +p[2]); if (f < hoy) f = new Date(hoy.getFullYear() + 1, +p[1] - 1, +p[2]); }
+      if (e.hasta && f < hoy && e.hasta >= iso(hoy)) f = new Date(hoy);   // una feria que ya empezó sigue saliendo hasta su último día
       if (f < hoy || f > lim) return;
-      out.push({ f: f, tipo: String(e.clave || '').split(':')[0], titulo: e.titulo, det: String(e.detalle || '').split('\n')[0] });
+      out.push({ f: f, hasta: e.hasta ? window.lrAgenda.hastaTxt(e) : '', tipo: String(e.clave || '').split(':')[0], titulo: e.titulo, det: String(e.detalle || '').split('\n')[0] });
     });
     out.sort(function (a, b) { return a.f - b.f; });
     return out.slice(0, max);
@@ -162,7 +163,7 @@
     prox.filter(function (e) { return !(e.tipo === 'pedido' && (e.f - hoy) / 86400000 < 3.5); }).slice(0, av.length ? 2 : 4).forEach(function (e) {
       var fila = txt('button', 'pn-fila'); fila.type = 'button'; fila.addEventListener('click', function () { ir(HOJA_DE[e.tipo] || 'calendario-anual'); });
       var fe = txt('span', 'pn-fecha'); fe.appendChild(txt('small', '', MES3(e.f.getMonth()))); fe.appendChild(txt('b', '', dd(e.f.getDate())));
-      var t = txt('span', 'pn-t'); t.appendChild(txt('b', '', e.titulo)); var tp = TIPOS[e.tipo] || 'Fecha'; if (String(e.titulo).indexOf(tp) !== 0) t.appendChild(txt('small', '', tp));
+      var t = txt('span', 'pn-t'); t.appendChild(txt('b', '', e.titulo)); var tp = TIPOS[e.tipo] || 'Fecha'; if (String(e.titulo).indexOf(tp) !== 0) t.appendChild(txt('small', '', tp)); if (e.hasta) { var hs = txt('small', '', e.hasta); hs.setAttribute('data-no-traducir', ''); t.appendChild(hs); }
       fila.appendChild(fe); fila.appendChild(t); lv.appendChild(fila); filasV++;
     });
     var reg = (N.datos()._dias || {})[iso(hoy)];

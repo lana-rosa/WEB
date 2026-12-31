@@ -80,7 +80,10 @@
     'ferias-mercados': {
       nuevo: 'Agregar feria', unidad: 'feria', vacio: 'Feria sin nombre',
       nombre: function (c) { return String(c['ag-fr-nombre'] || '').trim() || 'Feria sin nombre'; },
-      chips: function (c) { return String(c['ag-fr-fecha'] || '').trim() ? [[String(c['ag-fr-fecha']).trim().slice(0, 16), '']] : []; },
+      chips: function (c) {
+        var t = String(c['ag-fr-fecha'] || '').trim(), R = t && N.rangoFechas ? N.rangoFechas(t, c['ag-fr-hasta']) : null, x = function (f) { return f.d + '/' + f.m; };
+        return !t ? [] : [[R && R.fin ? x(R.f) + ' – ' + x(R.fin) + '/' + R.fin.a : t.slice(0, 16), '']];
+      },
       inicial: function () { return {}; }, siguiente: function () { return {}; }
     }
   };

@@ -608,9 +608,9 @@ section.intro-rincon { padding-top: 26px; padding-bottom: 30px; text-align: cent
 .cal-anual { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .cal-mes { border: 1.5px solid var(--rosa-suave); border-radius: 14px; padding: 8px 8px 10px; }
 .cal-mes h4 { margin: 0 0 6px; text-align: center; font-family: var(--fuente-titulo); font-weight: 600; font-size: .95rem; color: #45454A; border-radius: 999px; background: var(--c, var(--rosa-suave)); padding: 3px 0; }
-.cal-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; font-size: .74rem; }
+.cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; font-size: .74rem; }
 .cal-dias span.sem { font-weight: 800; color: var(--tinta-suave); padding: 2px 0; }
-.cal-dias button, .cal-dias i { aspect-ratio: 1; border: 0; background: transparent; font: inherit; font-size: .78rem; color: var(--tinta); border-radius: 8px; padding: 0; position: relative; }
+.cal-dias button, .cal-dias i { aspect-ratio: 1; border: 0; background: transparent; font: inherit; font-size: .78rem; color: var(--tinta); border-radius: 8px; padding: 0; min-width: 0; position: relative; }
 .cal-dias button { cursor: default; }
 .cal-dias button.tiene { cursor: pointer; background: var(--rosa-suave); font-weight: 800; color: var(--rosa-texto); }
 .cal-dias button.tiene::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--rosa-principal); }
@@ -2107,6 +2107,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="grid-ficha fs-basicos">
           <div class="linea"><label for="ag-fr-nombre">Feria o mercado</label><label class="fs-preg no-imprimir" for="ag-fr-nombre">¿Cómo se llama la feria?</label><input id="ag-fr-nombre" data-guardar></div>
           <div class="linea"><label for="ag-fr-fecha">Fecha</label><label class="fs-preg no-imprimir" for="ag-fr-fecha">¿Cuándo es?</label><input id="ag-fr-fecha" data-guardar><button type="button" class="boton-cal boton-cal-campo no-imprimir" data-cal="feria">📅 Añadir a Google Calendar</button></div>
+          <div class="linea"><label for="ag-fr-hasta">Último día</label><label class="fs-preg no-imprimir" for="ag-fr-hasta">¿Dura varios días? Escribe el último</label><input id="ag-fr-hasta" data-guardar></div>
           <div class="linea"><label for="ag-fr-lugar">Lugar</label><label class="fs-preg no-imprimir" for="ag-fr-lugar">¿Dónde es?</label><input id="ag-fr-lugar" data-guardar></div>
         </div>
         <div class="fs-bloque" data-cuenta="lista">
@@ -2779,7 +2780,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   /* Puente con /js/agenda/fichas.js (fichas desplegables, buscador y exportación a Excel) */
   window.lrAgendaNucleo = {
     tablas: tablas, datos: function() { return datos; }, guardar: guardarDatos, agregarRenglon: agregarRenglon,
-    leerFecha: function(t) { return leerFecha(t); }
+    leerFecha: function(t) { return leerFecha(t); },
+    rangoFechas: function(a, b) { return rangoFechas(a, b); }
   };
   document.getElementById('agenda').addEventListener('click', function(e) {
     var b = e.target.closest('.agregar-renglon'); if (!b) return;
@@ -2903,6 +2905,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (!fechaValida(a, m, d)) return null;
     return { a: a, m: m, d: d, sinAnio: !conAnio };
   }
+  /* Ferias de varios días (31-dic-2026, pedido de Jennifer). Primer día y, si lo hay, último: «2/1/2027» + «12/1/2027», o escrito junto («2 al 12 de enero», «30 enero al 2 febrero», «2-12 enero», «2 y 3 de enero»).
+     Devuelve { f, fin, dias, mal }: fin es null si dura un día; mal = 'antes' o 'largo' si el último día no cuadra (entonces cuenta solo el primero). */
+  function rangoFechas(desde, hasta) {
+    var t = String(desde || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b,?/g, ' ').replace(/\s+/g, ' ').trim(), una = leerFecha(desde), r, ini = una, fin = null, dia = 0;
+    var num = function(x) { return Date.UTC(x.a, x.m - 1, x.d) / 86400000; };
+    if ((r = t.match(/^(?:desde )?(?:del? |el )?(\d{1,2})(?:, ?\d{1,2})*(?: (al?|hasta(?: el)?|y) | ?[-\u2013\u2014] ?)(\d{1,2}[ \/].*)$/)) && (r[2] || /[a-z]{3}/.test(r[3])) && leerFecha(r[3])) { dia = +r[1]; fin = leerFecha(r[3]); }
+    else if ((r = t.match(/^(?:desde |del? )?(?:el )?(.+?) (?:al?|hasta(?: el)?) (\S.*)$/)) && leerFecha(r[1]) && leerFecha(r[2])) { ini = leerFecha(r[1]); fin = leerFecha(r[2]); }
+    if (dia) { ini = { a: fin.a, m: fin.m, d: dia, sinAnio: fin.sinAnio }; if (dia > fin.d && --ini.m < 1) { ini.m = 12; ini.a--; } if (!fechaValida(ini.a, ini.m, ini.d)) return { f: una, fin: null, dias: 1, mal: '' }; }
+    if (String(hasta || '').trim()) fin = leerFecha(hasta);
+    if (!ini || !fin) return { f: ini, fin: null, dias: 1, mal: '' };
+    if (ini.sinAnio && !dia) { ini = { a: fin.a, m: ini.m, d: ini.d, sinAnio: true }; if (num(ini) > num(fin)) ini.a--; }
+    else if (fin.sinAnio && !ini.sinAnio) { fin = { a: ini.a, m: fin.m, d: fin.d, sinAnio: true }; if (num(fin) < num(ini)) fin.a++; }
+    var n = num(fin) - num(ini) + 1;
+    if (n < 1 || n > 60) return { f: String(hasta || '').trim() && !dia ? leerFecha(r ? r[1] : desde) || una : una, fin: null, dias: 1, mal: n < 1 ? 'antes' : 'largo' };
+    return { f: ini, fin: n > 1 ? fin : null, dias: n, mal: '' };
+  }
   function ymd(f, sumar) { var x = new Date(f.a, f.m - 1, f.d + (sumar || 0)); return '' + x.getFullYear() + ('0' + (x.getMonth() + 1)).slice(-2) + ('0' + x.getDate()).slice(-2); }
   function valorDe(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
   function celdaFila(tabla, fila, col) { return valorDe(tablas[tabla].prefijo + fila + '-' + col); }
@@ -2941,13 +2959,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     },
     feria: function(k) {
       var g = function(id) { return window.lrVersiones ? window.lrVersiones.valor('ferias-mercados', k, id) : valorDe(id); };
-      return { fecha: g('ag-fr-fecha'), titulo: g('ag-fr-nombre') || 'Feria o mercado', lugar: g('ag-fr-lugar'),
-        detalles: [['Costo del puesto', g('ag-fr-costo')], ['Contacto', [g('ag-fr-contacto'), g('ag-fr-tel')].filter(Boolean).join(' · ')]] };
+      var R = rangoFechas(g('ag-fr-fecha'), g('ag-fr-hasta')), c = function(x) { return x.d + '/' + x.m + '/' + x.a; };
+      return { fecha: g('ag-fr-fecha'), rango: R, titulo: g('ag-fr-nombre') || 'Feria o mercado', lugar: g('ag-fr-lugar'),
+        detalles: [['Fechas', R.fin ? c(R.f) + ' al ' + c(R.fin) : ''], ['Costo del puesto', g('ag-fr-costo')], ['Contacto', [g('ag-fr-contacto'), g('ag-fr-tel')].filter(Boolean).join(' · ')]] };
     }
   };
   function eventoDe(tipo, fila) {
-    var ev = TIPOS_CAL[tipo](fila), f = leerFecha(ev.fecha);
-    ev.clave = tipo + ':' + (fila || '1'); ev.f = f; ev.texto = ev.detalles.filter(function(x) { return x[1]; }).map(function(x) { return x[0] + ': ' + x[1]; }).join('\n');
+    var ev = TIPOS_CAL[tipo](fila), f = ev.rango ? ev.rango.f : leerFecha(ev.fecha);
+    ev.fin = ev.rango && f ? ev.rango.fin : null; ev.clave = tipo + ':' + (fila || '1'); ev.f = f; ev.texto = ev.detalles.filter(function(x) { return x[1]; }).map(function(x) { return x[0] + ': ' + x[1]; }).join('\n');
     ev.texto = (ev.texto ? ev.texto + '\n' : '') + 'Desde la agenda para tejedoras · lanarosacrochet.com';
     return ev;
   }
@@ -2966,7 +2985,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (!ev.fecha) { avisoCal(b, 'Escribe primero la fecha (por ejemplo 15/11/2026 o 15 de noviembre).'); return; }
     if (!ev.f) { avisoCal(b, 'No pude entender la fecha "' + ev.fecha + '". Escríbela como 15/11/2026 o 15 de noviembre.'); return; }
     var url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(ev.titulo) +
-      '&dates=' + ymd(ev.f) + '/' + ymd(ev.f, 1) + '&details=' + encodeURIComponent(ev.texto) +
+      '&dates=' + ymd(ev.f) + '/' + ymd(ev.fin || ev.f, 1) + '&details=' + encodeURIComponent(ev.texto) +
       (ev.lugar ? '&location=' + encodeURIComponent(ev.lugar) : '') + (ev.anual ? '&recur=' + encodeURIComponent('RRULE:FREQ=YEARLY') : '');
     (window.dataLayer = window.dataLayer || []).push({ event: 'resource_use', recurso: 'agenda_google_calendar', tipo: b.dataset.cal });
     window.open(url, '_blank', 'noopener');
@@ -2997,9 +3016,11 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   window.lrAgenda = {
     alCambiar: null,
     alGuardar: null,
+    /* «hasta el 12 de ene», en el idioma elegido, para lo que dura varios días */
+    hastaTxt: function(e) { if (!e.hasta) return ''; var I = window.lrI18n, l = I && I.lang, p = e.hasta.split('-'); return (I && I.t ? I.t('hasta el') : 'hasta el') + ' ' + new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(l === 'en' ? 'en-US' : l === 'pt' ? 'pt-BR' : 'es-CO', { day: 'numeric', month: 'short' }); },
     eventos: function() {
       return todosLosEventos().map(function(ev) {
-        return { clave: ev.clave, titulo: ev.titulo, detalle: ev.texto, lugar: ev.lugar || '', fecha: ev.f.a + '-' + dos(ev.f.m) + '-' + dos(ev.f.d), anual: !!ev.anual };
+        return { clave: ev.clave, titulo: ev.titulo, detalle: ev.texto, lugar: ev.lugar || '', fecha: ev.f.a + '-' + dos(ev.f.m) + '-' + dos(ev.f.d), hasta: ev.fin ? ev.fin.a + '-' + dos(ev.fin.m) + '-' + dos(ev.fin.d) : '', anual: !!ev.anual };
       });
     }
   };
@@ -3010,7 +3031,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lana Rosa Crochet//Agenda para tejedoras//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Agenda para tejedoras'];
     lista.forEach(function(ev, i) {
       l.push('BEGIN:VEVENT', 'UID:agenda-rosina-' + Date.now() + '-' + i + '@lanarosacrochet.com', 'DTSTAMP:' + ahora,
-        'DTSTART;VALUE=DATE:' + ymd(ev.f), 'DTEND;VALUE=DATE:' + ymd(ev.f, 1), icsLinea('SUMMARY:' + icsTexto(ev.titulo)), icsLinea('DESCRIPTION:' + icsTexto(ev.texto)));
+        'DTSTART;VALUE=DATE:' + ymd(ev.f), 'DTEND;VALUE=DATE:' + ymd(ev.fin || ev.f, 1), icsLinea('SUMMARY:' + icsTexto(ev.titulo)), icsLinea('DESCRIPTION:' + icsTexto(ev.texto)));
       if (ev.lugar) l.push(icsLinea('LOCATION:' + icsTexto(ev.lugar)));
       if (ev.anual) l.push('RRULE:FREQ=YEARLY');
       l.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Recordatorio', 'TRIGGER:-PT15H', 'END:VALARM', 'END:VEVENT');
@@ -3263,7 +3284,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       var evs = (window.lrAgenda && window.lrAgenda.eventos) ? window.lrAgenda.eventos() : [];
       evs.forEach(function(e) {
         var p = e.fecha.split('-'), t = TIPO[e.clave.split(':')[0]] ? e.clave.split(':')[0] : 'fecha';
-        var item = { tipo: t, titulo: e.titulo, detalle: (e.detalle || '').split('\n').filter(function(x) { return x && x.indexOf('Desde la agenda para tejedoras') !== 0 && !/^(Cliente|Pedido|Proyecto|Para quién): /.test(x); }), lugar: e.lugar || '' };
+        var item = { tipo: t, titulo: e.titulo, detalle: (e.detalle || '').split('\n').filter(function(x) { return x && x.indexOf('Desde la agenda para tejedoras') !== 0 && !/^(Cliente|Pedido|Proyecto|Para quién): /.test(x); }), lugar: e.lugar || '', hasta: e.hasta || '' };
+        if (e.hasta && !e.anual) { for (var x = new Date(+p[0], +p[1] - 1, +p[2]); iso(x) <= e.hasta; x.setDate(x.getDate() + 1)) { var kx = x.getFullYear() + '-' + (x.getMonth() + 1) + '-' + x.getDate(); (indice.fijo[kx] = indice.fijo[kx] || []).push(item); } return; }   // una feria de varios días se marca en todos
         var k = e.anual ? (+p[1]) + '-' + (+p[2]) : (+p[0]) + '-' + (+p[1]) + '-' + (+p[2]);
         ((e.anual ? indice.anual : indice.fijo)[k] = (e.anual ? indice.anual : indice.fijo)[k] || []).push(item);
       });
@@ -3299,13 +3321,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       el('agc-dia').innerHTML = h;
     }
     function pintarProx() {
-      var h = '', n = 0;
+      var h = '', n = 0, ya = [];
       for (var i = 0; i < 90 && n < 8; i++) {
         var d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i), evs = deDia(d);
         evs.forEach(function(e) {
-          if (n >= 8) return; n++;
+          if (n >= 8 || (e.hasta && ya.indexOf(e) >= 0)) return; n++; ya.push(e);   // la de varios días sale una sola vez
           var t = TIPO[e.tipo], ti = document.createElement('span'); ti.className = 'agc-p-t'; ti.textContent = e.titulo;
-          h += '<button type="button" class="agc-p" data-d="' + iso(d) + '" style="--c:' + t.c + '"><span class="agc-p-f"><b>' + d.getDate() + '</b><small>' + MESES[d.getMonth()].slice(0, 3) + '</small></span>' + ti.outerHTML + '<small class="agc-p-n">' + (t.img ? '<img class="agc-mini" src="/img/agenda/menu/tipo-' + t.img + '.webp?v=1" width="18" height="18" alt="" loading="lazy"> ' : t.ic + ' ') + t.n + (i === 0 ? ' · hoy' : (i === 1 ? ' · mañana' : '')) + '</small></button>';
+          h += '<button type="button" class="agc-p" data-d="' + iso(d) + '" style="--c:' + t.c + '"><span class="agc-p-f"><b>' + d.getDate() + '</b><small>' + MESES[d.getMonth()].slice(0, 3) + '</small></span>' + ti.outerHTML + '<small class="agc-p-n">' + (t.img ? '<img class="agc-mini" src="/img/agenda/menu/tipo-' + t.img + '.webp?v=1" width="18" height="18" alt="" loading="lazy"> ' : t.ic + ' ') + t.n + (i === 0 ? ' · hoy' : (i === 1 ? ' · mañana' : '')) + (e.hasta ? '<span data-no-traducir> · ' + window.lrAgenda.hastaTxt(e) + '</span>' : '') + '</small></button>';
         });
       }
       el('agc-prox').innerHTML = h || '<p class="agc-vacio">Todavía no tienes fechas en los próximos 90 días.</p>';
@@ -4636,12 +4658,12 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=115" defer></script>
+<script src="/js/agenda/idioma.js?v=116" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=19" defer></script>
 <script src="/js/agenda/tour.js?v=10" defer></script>
 <script src="/js/agenda/fichas.js?v=14" defer></script>
-<script src="/js/agenda/formas.js?v=12" defer></script>
+<script src="/js/agenda/formas.js?v=13" defer></script>
 <script src="/js/agenda/merceria.js?v=2" defer></script>
 <script src="/js/agenda/meses.js?v=1" defer></script>
 <script src="/js/agenda/dinero.js?v=3" defer></script>
@@ -4658,11 +4680,11 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/patrones-propios.js?v=2" defer></script>
 <script src="/js/agenda/pestanas-hoja.js?v=9" defer></script>
 <script src="/js/agenda/compras-semana.js?v=1" defer></script>
-<script src="/js/agenda/planeador.js?v=5" defer></script>
+<script src="/js/agenda/planeador.js?v=6" defer></script>
 <script src="/js/agenda/vacios.js?v=5" defer></script>
 <script src="/js/agenda/hojas-sencillas.js?v=13" defer></script>
 <script src="/js/agenda/agujas.js?v=1" defer></script>
-<script src="/js/agenda/panel.js?v=44" defer></script>
+<script src="/js/agenda/panel.js?v=45" defer></script>
 <script src="/js/agenda/miles.js?v=1" defer></script>
 <script src="/js/agenda/voz.js?v=7" defer></script>
 <script src="/js/agenda/tinta.js?v=2" defer></script>
@@ -4689,10 +4711,10 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/validar-agenda.js?v=1" defer></script>
 <script src="/js/agenda/fotos-proyecto.js?v=3" defer></script>
 <script src="/js/agenda/ficha-sencilla.js?v=7" defer></script>
-<script src="/js/agenda/fecha-calendario.js?v=3" defer></script>
+<script src="/js/agenda/fecha-calendario.js?v=4" defer></script>
 <script src="/js/agenda/inventario.js?v=3" defer></script>
 <script src="/js/agenda/informe.js?v=8" defer></script>
-<script src="/js/agenda/dashboards.js?v=13" defer></script>
+<script src="/js/agenda/dashboards.js?v=14" defer></script>
 <script src="/js/agenda/ayuda.js?v=4" defer></script>
 <script src="/js/agenda/prendas.js?v=2" defer></script>
 <script src="/js/agenda/promo.js?v=3" defer></script>
