@@ -13,13 +13,12 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
   var PRECIO_MES = '$5.000', PRECIO_ANIO = '$45.000';
   var CLAVE = 'lrMembresia';
   // Versión de las condiciones que la persona acepta al pagar: debe coincidir con VERSION_CONDICIONES de la función crear-pago-wompi y con la «Fecha de actualización» de politicas.html#membresia.
-  var VERSION_CONDICIONES = '2026-10-29';
+  var VERSION_CONDICIONES = '2026-12-31';
   if (!MEMBRESIA_ACTIVA || !haySesionGuardada()) return;
   var $ = function (id) { return document.getElementById(id); };
   var estado = null, sb = null, TEXTOS = {
     'Mis materiales': 'Tu inventario de lanas, tus agujas y tu lista de compras.',
-    'Negocio': 'Pedidos con cuentas y saldos, clientas, ventas, catálogo de precios, ferias, gastos y resultados del negocio.',
-    'Mis números': 'Tu presupuesto y tus metas, tus gastos fijos, tarjetas y deudas, los de tu negocio y los personales, cada uno por separado.',
+    'Negocio': 'Pedidos con saldos, clientas y contactos, precios, ferias, resumen del negocio, presupuesto y metas, gastos fijos, tarjetas y deudas.',
     'Fechas': 'El calendario del año con todas tus fechas, fechas especiales, diario de tejido y pausas activas.'
   };
 
@@ -53,8 +52,8 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 
   function textoTarjeta(a) {
     if (a === 'miembro') return '💎 <strong>Tu membresía está activa</strong> hasta el ' + fecha(estado.vence) + '. Tienes toda la agenda.';
-    if (a === 'prueba') return '🎁 <strong>Prueba gratis:</strong> tienes toda la agenda hasta el ' + fecha(estado.prueba_hasta) + ' (' + (diasQue(estado.prueba_hasta) === 1 ? 'último día' : 'quedan ' + diasQue(estado.prueba_hasta) + ' días') + '). Después, Inicio y Mis proyectos siguen gratis y el resto es con membresía desde ' + PRECIO_MES + ' al mes.';
-    return '🔒 <strong>Tu prueba gratis terminó.</strong> Inicio y Mis proyectos siguen gratis. Con la membresía recuperas Materiales, Emprendimiento, Finanzas del negocio y Fechas y bienestar desde ' + PRECIO_MES + ' al mes.';
+    if (a === 'prueba') return '🎁 <strong>Prueba gratis:</strong> tienes toda la agenda hasta el ' + fecha(estado.prueba_hasta) + ' (' + (diasQue(estado.prueba_hasta) === 1 ? 'último día' : 'quedan ' + diasQue(estado.prueba_hasta) + ' días') + '). Después, Inicio, Mis proyectos y Ventas y gastos siguen gratis y las demás hojas son con membresía desde ' + PRECIO_MES + ' al mes.';
+    return '🔒 <strong>Tu prueba gratis terminó.</strong> Inicio, Mis proyectos y Ventas y gastos siguen disponibles gratis con tu cuenta. Con la membresía puedes volver a acceder a las demás hojas de Mis materiales, Negocio y Fechas desde ' + PRECIO_MES + ' al mes.';
   }
   function tarjeta(id, antes) {
     var t = $(id); if (t) return t;
@@ -89,6 +88,15 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
       t.hidden = a === 'desconocido';
       if (!t.hidden) { t.querySelector('p').innerHTML = textoTarjeta(a); t.querySelector('button').textContent = a === 'miembro' ? 'Renovar' : 'Ver planes'; }
     });
+    /* Aviso para quien ya tenía membresía: cambiaron los nombres y la descripción, no el servicio (recomendado por la abogada, 31-dic-2026). Se quita con «Entendido»; deja de salir el 1-mar-2027. */
+    var visto = false; try { visto = localStorage.getItem('lrAvisoCondiciones') === VERSION_CONDICIONES; } catch (x) {}
+    var av = $('membresia-aviso'), toca = a === 'miembro' && !visto && Date.now() < Date.parse('2027-03-01');
+    if (toca && !av && t1) {
+      av = document.createElement('div'); av.className = 'membresia-tarjeta no-imprimir'; av.id = 'membresia-aviso'; av.setAttribute('role', 'status');
+      av.innerHTML = '<p><strong>Aclaramos los textos de tu membresía.</strong> Tu precio y tu fecha de vencimiento no cambian, y tampoco los días de prueba ni las devoluciones. Ventas y gastos sigue gratis para todas, Mi tablero ahora está dentro de Inicio y las demás hojas de pago siguen con tu membresía. No tienes que hacer nada. <a href="/politicas.html#membresia" target="_blank" rel="noopener">Ver las condiciones</a></p><button type="button" class="boton-secundario boton-chico">Entendido</button>';
+      av.querySelector('button').addEventListener('click', function () { try { localStorage.setItem('lrAvisoCondiciones', VERSION_CONDICIONES); } catch (x) {} av.remove(); });
+      t1.parentNode.insertBefore(av, t1.nextSibling);
+    } else if (av && !toca) av.remove();
     window.lrMembresia = { acceso: a, activa: a === 'miembro', vence: estado && estado.vence || null, prueba_hasta: estado && estado.prueba_hasta || null };
     var actual = document.querySelector('#menu-hojas-lista a.activa'); if (actual && $('menu-hojas-actual')) $('menu-hojas-actual').textContent = actual.textContent.trim();
     if (window.lrPintarPestanas && actual) window.lrPintarPestanas(actual.dataset.hoja);
@@ -98,8 +106,8 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
   /* Ventana de planes y pago */
   var HTML = '<button type="button" class="mm-cerrar" id="mm-cerrar" aria-label="Cerrar">✕</button>' +
     '<h2 id="mm-titulo">Agenda completa 💎</h2><p class="mm-estado" id="mm-estado"></p>' +
-    '<ul class="mm-lista"><li>Mis materiales: inventario de lanas, agujas y lista de compras</li><li>Mi emprendimiento: pedidos con saldos, clientas, ventas, catálogo, ferias y gastos</li><li>Finanzas del negocio: ingresos, gastos, presupuesto, deudas, tarjetas y análisis del negocio</li><li>Fechas y bienestar: calendario del año, fechas especiales, diario y pausas activas</li></ul>' +
-    '<p class="mm-gratis">Siempre gratis con tu cuenta: Inicio (con Mi tablero) y Mis proyectos.</p>' +
+    '<p class="mm-con"><strong>Con la membresía:</strong></p><ul class="mm-lista"><li><strong>Mis materiales:</strong> inventario de lanas, agujas y lista de compras.</li><li><strong>Negocio:</strong> pedidos con saldos, clientas y contactos, precios, ferias, resumen del negocio, presupuesto y metas, gastos fijos, tarjetas y deudas.</li><li><strong>Fechas:</strong> calendario del año, fechas especiales, diario y pausas activas.</li></ul>' +
+    '<p class="mm-gratis"><strong>Siempre gratis con tu cuenta:</strong> Inicio (que incluye Mi tablero), Mis proyectos y Ventas y gastos.</p>' +
     '<div class="mm-planes" role="radiogroup" aria-label="Plan de la membresía">' +
     '<label class="mm-plan"><input type="radio" name="mm-plan" value="mensual"><span><strong>Mensual</strong><em>' + PRECIO_MES + '</em><small>al mes</small></span></label>' +
     '<label class="mm-plan"><input type="radio" name="mm-plan" value="anual" checked><span><strong>Anual</strong><em>' + PRECIO_ANIO + '</em><small>al año · ahorras $15.000</small><b>3 meses gratis</b></span></label></div>' +
