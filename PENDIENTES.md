@@ -478,6 +478,7 @@ Quién lo hace: un chat NUEVO de «Agenda · Rosina e idiomas» (texto de arranq
 - [ ] **Ideas para después:** galería «De tu foto a tu amigurumi» con 3 o 4 casos reales con permiso (la pregunta frecuente de Manizales ya está publicada, #941). Logos de terceros solo si Jennifer los manda.
 
 ## 🧶 Diseño de patrones (pasa a un proyecto de Claude el 25-dic-2026; detalle en `herramientas/memoria/diseno-patrones.md`, sección «Estado al 25-dic-2026»)
+- [ ] **«Tu amigurumi en 3D» en la web (31-dic):** lista en `/tu-amigurumi/` con entradas en Personaliza e inicio, sin foto del cliente. Falta: el sí de Jennifer para publicar, comprobarla publicada y que la pruebe en su celular. Después: encender la foto, cuando `politicas.html` tenga los plazos nuevos.
 - [ ] **Dibujar una pieza con el dedo (30-dic):** EN su diseñador con su sí (`1798667380-4eee`; archivos en línea comparados y sus 144 documentos iguales antes y después). Falta: que lo pruebe en su celular y tejer una pieza dibujada para comparar (después del 12-ene).
 - [ ] **Agrandar o achicar un patrón escrito (30-dic):** EN su diseñador con su sí (`1798666922-1388`; archivos en línea comparados y sus 144 documentos iguales antes y después). Falta: que lo pruebe en su celular y tejer una pieza cambiada de tamaño (después del 12-ene).
 - [ ] **Pruebas viejas del diseñador:** `probar_errores.js`, `probar_tamano.js`, `probar_ficha.js` y `probar_pasos.js` buscan botones de la portada anterior; ponerlas al día.

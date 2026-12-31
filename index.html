@@ -450,6 +450,13 @@ main { padding-bottom: 0; }
   .franja-corta[aria-label="Más de Lana Rosa"] .franja-enlaces { gap: 6px; flex-wrap: nowrap; }
 }
 .estrellas-google { margin: 6px 0 14px; font-weight: 700; } .estrellas-google span { color: #B45309; letter-spacing: 2px; margin-right: 6px; } .estrellas-google a { color: var(--rosa-texto); }
+.diseno-3d { display: flex; align-items: center; gap: 16px 36px; background: #fff; border-radius: 28px; padding: 22px 32px; margin: 32px 0 0; text-decoration: none; color: var(--tinta); }
+.diseno-3d img { width: min(38%, 300px); height: auto; flex-shrink: 0; }
+.diseno-3d > span { display: grid; gap: 10px; justify-items: start; }
+.diseno-3d strong { font-family: var(--fuente-titulo); font-weight: 600; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.1; color: var(--rosa-texto); }
+.diseno-3d b { background: var(--rosa-boton); color: var(--sobre-principal); padding: 12px 26px; border-radius: 999px; }
+.diseno-3d:hover b { background: var(--rosa-boton-hover); }
+@media (max-width: 560px) { .diseno-3d { flex-direction: column; text-align: center; padding: 18px; } .diseno-3d > span { justify-items: center; } .diseno-3d img { width: 210px; } }
 </style>
 <link rel="stylesheet" href="/css/editorial.css?v=18">
 <!-- ICONOS:INICIO (generado) -->
@@ -598,6 +605,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <a class="ed-tejer-item" href="/personaliza.html?idea=detalle"><img src="/img/inicio/tejer-detalle.webp" alt="Llavero de ballena azul tejido a mano" loading="lazy" decoding="async" width="640" height="800"><span>Un recuerdo especial</span></a>
         <a class="ed-tejer-item" href="/personaliza.html?idea=regalo"><img src="/img/inicio/tejer-flores.webp?v=2" alt="Ramo de tulipanes rojos y lilas tejidos a mano, con cinta morada" loading="lazy" decoding="async" width="640" height="800"><span>Un regalo para alguien especial</span></a>
       </div>
+      <a class="diseno-3d" href="/tu-amigurumi/">
+        <img src="/img/tu-amigurumi/pareja.webp" alt="Pareja de muñecos tejidos diseñada en 3D: ella con moñitos y falda, él con camisa y pantalón" width="490" height="356" loading="lazy" decoding="async">
+        <span><strong>Diséñalo tú en 3D</strong><span>Escoge cabello, ropa, colores y tamaño, míralo girar y pídelo por WhatsApp.</span><b>Empezar a diseñar</b></span>
+      </a>
     </div>
   </section>
 
