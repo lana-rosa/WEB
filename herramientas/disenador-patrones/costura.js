@@ -68,7 +68,7 @@
   // ---------- quién va con quién ----------
   var CUERPO = [/^cuerpo-4$/, /^cuerpo$/, /^cabeza-entera/, /^torso$/, /^cuerpo/, /^mitad/], ALCUERPO = /^(cabeza($|-(hocico|persona))|brazos|patas|muslos|pies$|piernas|cola|caparazon|falda|vestido|ropa-cintura)/, ALACABEZA = /^(orejas|hocico|chongo|lazo$|media-bola|boton|melena)/;
   // Va puesta, va suelta o se explica mejor en el armado (el cabello se cose mechón por mechón)
-  var PUESTA = /^(dino|armada|peluca|ropa|gorro|sombrero|capucha|capa$|mangas|perneras|panal|pretina|delantal|diadema|cuello|bufanda|zapatos-pie|chupo|ojos-|hojas|petalos|corona|lazo-cuello)/;
+  var PUESTA = /^(dino|armada|peluca|ropa|gorro|sombrero|capucha|capa$|mangas|perneras|panal|pretina|delantal|diadema|cuello|bufanda|zapatos-pie|chupo|ojos-|hojas|petalos|corona|lazo-cuello|gafas)/;
   function va(p, caras) { var c = p.cose || {}; if (p.papel === 'ropa-cintura') return true; return !p.suelta && !c.suelta && !PUESTA.test(p.papel || '') && !/^(funda|gorro)/.test(c.modo || '') && !(p.papel === 'otra') && !(((caras.pivotes || {})[p.key] || {}).fija); }
 
   // ---------- lo que dice el patrón: «Orejas… entre V12 y V15» ----------
