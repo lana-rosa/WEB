@@ -31,7 +31,7 @@
       c.out[p.key] = { par: true, g: U.malla(V, function (k, t) { return pB(d[k], rr(k), TAU * (t - 0.5)); }, function (k) { return pB(d[k], 0, 0); }, true) };
     });
     de('gorro-puesto').forEach(function (p) {
-      var V = U.vueltas(p), K = V.length, sale = /crespo|rizos|rizado/.test(c.estilo) ? 1.05 : c.estilo ? 0.62 : 0.22, s = [0]; V.forEach(function (v) { s.push(s[s.length - 1] + v.h * 0.97); });
+      var V = U.vueltas(p), K = V.length, sale = /crespo|rizos|rizado/.test(c.estilo) ? 1.12 + 0.07 * c.Rh : c.estilo === 'clasico' ? 0.1 + 0.24 * c.Rh : c.estilo ? 0.56 + 0.03 * c.Rh : 0.22, /* medido para que ningún cabello asome */ s = [0]; V.forEach(function (v) { s.push(s[s.length - 1] + v.h * 0.97); });
       var A = s.map(function (x, k) { var e = c.cab(x / (1 + sale / c.Rh), sale + (k > K - 3 ? 0.14 : 0)); return { r: k ? e.r : 0.02, y: e.y }; });
       c.out[p.key] = { g: U.malla(V, function (k, t) { var a = TAU * (t - 0.5); return [A[k].r * sn(a), A[k].y, A[k].r * cs(a)]; }, function (k) { return [0, A[k].y - 1.2, 0]; }, true) };
     });
