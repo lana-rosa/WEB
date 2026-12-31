@@ -690,6 +690,8 @@ body.dib-bloqueo { overflow: hidden; }
 #agenda .mas-acciones { display: block; margin: 10px 0; text-align: right; }
 #agenda .mas-acciones > summary { display: inline-flex; align-items: center; cursor: pointer; list-style: none; }
 #agenda .mas-acciones > summary::-webkit-details-marker { display: none; }
+#agenda .mas-acciones > summary::after { content: ''; width: 7px; height: 7px; margin: -4px 2px 0 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }   /* flechita: se abre para elegir */
+#agenda .mas-acciones[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
 #agenda .mas-acciones .mas-lista { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
 @media (min-width: 821px) { #agenda .mas-acciones { text-align: left; } #agenda .mas-acciones .mas-lista { justify-content: flex-start; } }   /* a la derecha lo tapaba el botón redondo de Ayuda (30-dic-2026) */
 
