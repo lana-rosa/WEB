@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v145 (31-dic-2026; pedido de Jennifer; página en ESPERA de su sí): ferias de varios días.
+// v145 (31-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): ferias de varios días.
 // v144 (31-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): frase que explica «Tejer en ciclos».
 // v143 (30-dic-2026; pedido de Jennifer; página PUBLICADA, falta desplegar): título «¿Se te olvidó el cronómetro? Anota los minutos» en «Tiempo tejido».
 // v142 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 30-dic-2026): «Deshacer» al borrar una tarea del Planeador y al quitar una lana de un proyecto.
