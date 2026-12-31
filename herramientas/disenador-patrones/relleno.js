@@ -15,7 +15,7 @@
     { n: 120, t: 'Apretada', p: 'relleno apretado', d: 'El tejido se estira: se pueden abrir los puntos y verse el relleno.' }
   ];
   // Lo que no se rellena: ropa, cabello, gorros, hojas, orejas planas y las piezas del dinosaurio (se arma aparte)
-  var NO = /^(ropa|peluca|gorro|sombrero|capucha|capa$|caparazon|delantal|mangas|perneras|panal|pretina|lazo|corbatin|bolso|diadema|cuello|orejas-(lados|persona)|zapatos-pie|media-bola|ojos-|melena|armada|dino|chupo|panza-plana|hojas|petalos|corona|boton|falda|bufanda)/;
+  var NO = /^(ropa|peluca|gorro|sombrero|capucha|capa$|caparazon|delantal|mangas|perneras|panal|pretina|lazo|corbatin|bolso|diadema|cuello|orejas-(lados|persona)|gafas|zapatos-pie|media-bola|ojos-|melena|armada|dino|chupo|panza-plana|hojas|petalos|corona|boton|falda|bufanda)/;
   function sirve(it) {
     var r = it && it.res, s = r && r.resumen; if (!s || s.plana || s.filas || s.esquinas || it.suelta || r.vueltas.length < 4 || NO.test(it.papel || '')) return false;
     if (/^(cosida|otra)$/.test(it.papel || '') && !s.cerrada && !s.ovalo && r.vueltas[0].n > 12) return false; // tubo abierto por los dos lados: funda, manga, collar

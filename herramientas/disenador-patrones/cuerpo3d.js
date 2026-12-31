@@ -139,7 +139,7 @@
       var dos = p.cantidad === 2, g = dos ? [1.7, ST * 0.2] : [PI, ST * 0.1], c = sobre(g[0], g[1], 0.05), o = uni(resta(sobre(g[0], g[1], 1), c)), x = uni(cruz(o, [0, 0.2, 1])), z = cruz(x, o);
       out[p.key] = { par: dos, g: malla(V, function (k, t) { var a = TAU * (t - 0.5); return mas(mas(mas(c, o, (y - A[k].y) * 0.95), x, A[k].r * sn(a)), z, A[k].r * cs(a)); }, function () { return mas(c, o, y / 2); }) };
     });
-    if (PR) PR.resto(piezas, { C: C, N: N, nCue: nCue, en: en, ropa: ropa, out: out, U: U, S: S, th: th, Lb: Lb, Rb: Rb, yb: yb, cab: cab, ST: ST, Rh: Rh, top: top, estilo: est, sobre: sobre, dir: dir });
+    if (PR) PR.resto(piezas, { C: C, N: N, nCue: nCue, en: en, ropa: ropa, out: out, U: U, S: S, th: th, Lb: Lb, Rb: Rb, yb: yb, cab: cab, ST: ST, Rh: Rh, top: top, estilo: est, sobre: sobre, dir: dir, ojos: { y: yOjo, r: cab(sOjo, 0).r, a: TAU * ((ca.cara || {}).sep || 8) / 2 / (vueltas(ca)[Math.round(ojo) - 1] || { n: 48 }).n } });
     return { piezas: out, cabezaY: cabezaY, Rh: Rh, tapa: 0.2 };
   }
   // cachetes rellenos: el tejido se abomba alrededor de los aumentos juntos (el relleno que se empuja ahí)
