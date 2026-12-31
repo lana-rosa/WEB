@@ -172,6 +172,7 @@ window.lrI18n.add("pt", {
 "Otro ciclo": "Outro ciclo",
 "ciclo hoy": "ciclo hoje",
 "ciclos hoy": "ciclos hoje",
+"Teje un rato y la agenda te avisa cuándo descansar. Déjala abierta.": "Faça crochê um pouco e a agenda avisa quando descansar. Deixe-a aberta.",
 "Pasar al inventario": "Passar para o inventário",
 "Esta compra se parece a «{a}». Súmala a esa lana.": "Esta compra se parece com «{a}». Some à essa lã.",
 "Si es una lana, pásala al inventario como lana nueva con {n} ovillo(s).": "Se for uma lã, passe para o inventário como lã nova com {n} novelo(s).",

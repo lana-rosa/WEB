@@ -76,10 +76,11 @@
       par.appendChild(mas); par.appendChild(menos); f.appendChild(ti); f.appendChild(c); f.appendChild(par); td.appendChild(f);
       var cc = ciclos(), fc = el('div', 'pl-fila ct-ciclos'), lab = el('label', 'ct-ciclos-l'), ck = el('input'); ck.type = 'checkbox'; ck.className = 'ct-ck'; ck.checked = !!cc.on; lab.appendChild(ck); lab.appendChild(el('span', '', 'Tejer en ciclos'));
       ck.addEventListener('change', function () { cc.on = ck.checked; N.guardar(); });
-      fc.appendChild(lab);
+      var ex = el('p', 'ct-explica', 'Teje un rato y la agenda te avisa cuándo descansar. Déjala abierta.'); ex.id = 'ct-explica-' + k; ck.setAttribute('aria-describedby', ex.id);
+      fc.appendChild(lab); fc.appendChild(ex);
       if (cc.on) {
         [['trabajo', 'Tejer (min)', 1, 120], ['pausa', 'Pausa (min)', 1, 60]].forEach(function (x) {
-          var l = el('label', 'ct-ciclos-n'), i = el('input', 'pl-n ct-cic'); i.type = 'number'; i.min = x[2]; i.max = x[3]; i.inputMode = 'numeric'; i.value = cc[x[0]]; l.appendChild(el('span', '', x[1])); l.appendChild(i);
+          var l = el('label', 'pd-campo ct-ciclos-n'), i = el('input', 'pl-n ct-cic'); i.type = 'number'; i.min = x[2]; i.max = x[3]; i.inputMode = 'numeric'; i.value = cc[x[0]]; l.appendChild(el('span', '', x[1])); l.appendChild(i);
           i.addEventListener('change', function () { var n = Math.round(parseFloat(i.value)); if (n >= x[2] && n <= x[3]) { cc[x[0]] = n; N.guardar(); } else i.value = cc[x[0]]; }); fc.appendChild(l);
         });
         fc.appendChild(el('small', 'ct-nota', ciclosHoy() + ' ' + T(ciclosHoy() === 1 ? 'ciclo hoy' : 'ciclos hoy')));

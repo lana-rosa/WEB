@@ -11,4 +11,5 @@ FILAS = [
  ('Otro ciclo', 'Another cycle', 'Outro ciclo'),
  ('ciclo hoy', 'cycle today', 'ciclo hoje'),
  ('ciclos hoy', 'cycles today', 'ciclos hoje'),
+ ('Teje un rato y la agenda te avisa cuándo descansar. Déjala abierta.', 'Crochet for a while and the planner tells you when to rest. Keep it open.', 'Faça crochê um pouco e a agenda avisa quando descansar. Deixe-a aberta.'),
 ]
