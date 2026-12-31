@@ -1,3 +1,5 @@
+> REEMPLAZADA el 31-dic-2026 por `PARA-LA-ABOGADA-PLANES-2026-12-31.md`. No enviar esta.
+
 # Para la abogada: textos de los planes de la Agenda (26-dic-2026)
 
 Estado: PREPARADO, sin enviar y sin cambiar nada en la página. Lo envía Jennifer. Al aprobarse: `politicas.html#membresia` (3 párrafos), `js/agenda/membresia.js` (ventana y tarjetas) y, si pide nueva versión, la fecha y `VERSION_CONDICIONES` en `membresia.js` y en `crear-pago-wompi` (chat 5, a la vez).
