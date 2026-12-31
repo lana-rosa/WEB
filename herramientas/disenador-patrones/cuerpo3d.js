@@ -12,27 +12,28 @@
     var pi = de('piernas-largas')[0], cu = de('cuerpo')[0], ca = de('cabeza')[0], br = de('brazos')[0], pel = de('peluca')[0], vueltas = U.vueltas, malla = U.malla;
     // ---------- piernas y cuerpo ----------
     var vp = vueltas(pi), pr = U.pierna(vp, (pi.ovalo || 0) / 2, null, 0, 0), n = pr.A.length - 1, rt = pr.A[n].r, xp = rt * 1.06, Lp = pr.alto, vc = vueltas(cu), P0 = vc[0].P;
-    var A0 = xp + rt * 1.06, B0 = Math.max(P0 / PI - A0, rt * 1.2), nm = Math.min(5, n - 5), C = [{ a: A0, b: B0, y: Lp }], y = Lp, q0 = A0 / B0;
+    var A0 = xp + rt * 1.06, B0 = Math.max(P0 / PI - A0, rt * 1.2), nm = Math.min(+(cu.ajuste || {}).parejo === 2 ? Math.max(2, Math.round(n * 0.16)) : 5, n - 5), C = [{ a: A0, b: B0, y: Lp }], y = Lp, q0 = A0 / B0;
+    var nuevo = +(cu.ajuste || {}).parejo === 2, zx = Math.max(xp, Math.max.apply(null, pr.A.map(function (a) { return a.r; })) * 1.2), xk = function (k) { return nuevo ? mez(zx, xp, sua((k / n - 0.4) / 0.6)) : xp; }; // 2: cuerpo del 31-dic-2026; los guardados antes se dibujan como antes. // el zapato es más ancho que la pierna: los dos se tocan, no se meten uno en otro
     out[pi.key] = { par: true, g: malla(vp, function (k, t) {
-      var p = pr.pos(k, t, xp), w = sua((k - (n - nm)) / nm); if (!w) return p;
+      var p = pr.pos(k, t, xk(k)), w = sua((k - (n - nm)) / nm); if (!w) return p;
       var f = TAU * (t - 0.5) - PI / 2; if (f < -PI) f += TAU; // ángulo desde el lado de afuera
       var af = Math.abs(f) / PI, s = f < 0 ? 1 : -1, x, z; if (af <= 0.8) { x = A0 * cs(af / 0.8 * PI / 2); z = s * B0 * sn(af / 0.8 * PI / 2); } else { x = 0.02; z = s * B0 * (1 - (af - 0.8) / 0.2); }
       return [mez(p[0], x, w), p[1], mez(p[2], z, w)];
-    }, function (k) { return [xp, pr.A[k].y + (k < 3 ? 1 : 0), pr.A[k].z]; }) };
+    }, function (k) { return [xk(k), pr.A[k].y + (k < 3 ? 1 : 0), pr.A[k].z]; }) };
     vc.forEach(function (v, i) { var u = (i + 1) / vc.length, q = mez(q0, 1.12, sua(u)), b = v.P / (PI * (q + 1)), c = C[i], d = (q * b + b - c.a - c.b) / 2; y += Math.sqrt(Math.max(v.h * v.h * 0.3, v.h * v.h - d * d)) * 0.97; C.push({ a: q * b, b: b, y: y }); });
-    var pC = function (k, t, s) { var e = C[k], a = TAU * (t - 0.5); return [(e.a + (s || 0)) * sn(a), e.y, (e.b + (s || 0)) * cs(a)]; }, N = C.length - 1, yC = C[N].y, nCue = 2 + (N > 16 ? 1 : 0);
+    var pC = function (k, t, s) { var e = C[k], a = TAU * (t - 0.5); return [(e.a + (s || 0)) * sn(a), e.y, (e.b + (s || 0)) * cs(a)]; }, N = C.length - 1, yC = C[N].y, nCue = 2 + (N > 16 ? 1 : 0); if (nuevo) { nCue = 0; while (nCue < N - 4 && Math.abs(vc[N - 2 - nCue].P - vc[N - 1].P) < 1e-6) nCue++; nCue = Math.max(1, nCue); }
     out[cu.key] = { g: malla(vc, pC, function (k) { return [0, C[k].y, 0]; }) };
     function en(y) { if (y <= C[0].y) return { a: C[0].a, b: C[0].b }; for (var i = 1; i <= N; i++) if (C[i].y >= y) { var f = (y - C[i - 1].y) / Math.max(C[i].y - C[i - 1].y, 1e-3); return { a: mez(C[i - 1].a, C[i].a, f), b: mez(C[i - 1].b, C[i].b, f) }; } return C[N]; }
     var ropa = []; // lo que el cabello largo y los brazos no deben atravesar
     de('ropa-cintura').forEach(function (p) { // falda: sale de la cintura y se abre pareja, sin ondas
-      var V = vueltas(p), kc = N > 16 ? 5 : 4, y = C[kc].y + 0.05, c = C[kc], A = [{ a: c.a + 0.12, b: c.b + 0.12, y: y }]; V.forEach(function (v, i) { var m = A[i], c = en(y), q = mez(m.a / m.b, 1.12, 0.12), b = v.P / (PI * (q + 1)), a = Math.max(q * b, c.a + 0.16), d; b = Math.max(b, c.b + 0.16); d = lim((a + b - m.a - m.b) / 2, 0, v.h * 0.85); a = m.a + d * 1.0; b = m.b + d; y -= Math.sqrt(v.h * v.h - d * d) * 0.97; A.push({ a: a, b: b, y: Math.max(0.1, y) }); });
+      var V = vueltas(p), kc = nuevo ? Math.min(N - 2, (cu.ajuste.cad || 3) + 1) : N > 16 ? 5 : 4, y = C[kc].y + 0.05, c = C[kc], A = [{ a: c.a + 0.12, b: c.b + 0.12, y: y }]; V.forEach(function (v, i) { var m = A[i], c = en(y), q = mez(m.a / m.b, 1.12, 0.12), b = v.P / (PI * (q + 1)), a = Math.max(q * b, c.a + 0.16), d; b = Math.max(b, c.b + 0.16); d = lim((a + b - m.a - m.b) / 2, 0, v.h * 0.85); a = m.a + d * 1.0; b = m.b + d; y -= Math.sqrt(v.h * v.h - d * d) * 0.97; A.push({ a: a, b: b, y: Math.max(0.1, y) }); });
       ropa.push(A); out[p.key] = { g: malla(V, function (k, t) { var e = A[k], a = TAU * (t - 0.5); return [e.a * sn(a), e.y, e.b * cs(a)]; }, function (k) { return [0, A[k].y - 0.3, 0]; }, true) };
     });
     var PR = nodo ? require('./prendas3d.js') : raiz.LRPrendas3D; if (PR) PR.abrigo(piezas, { C: C, N: N, nCue: nCue, en: en, ropa: ropa, out: out, U: U }); // prendas sueltas de bases.js
     // brazos: salen del hombro, justo debajo del cuello, y cuelgan pegados al cuerpo
-    var vb = vueltas(br), Rb = [0.02], yb = [0], Lb = 0, kS = N - nCue - 1, S = [C[kS].a * 0.86, C[kS].y - 0.12, 0], th = 0.2; vb.forEach(function (v, i) { var r = v.P / TAU, d = r - Rb[i]; Lb += Math.sqrt(Math.max(v.h * v.h * 0.25, v.h * v.h - d * d)); Rb.push(r); yb.push(Lb); });
+    var vb = vueltas(br), Rb = [0.02], yb = [0], Lb = 0, kS = N - nCue - (nuevo ? Math.max(1, Math.round((N - nCue) * 0.13)) : 1), S = [C[kS].a * (nuevo ? 0.97 : 0.86), C[kS].y - 0.12, 0], th = 0.2; vb.forEach(function (v, i) { var r = v.P / TAU, d = r - Rb[i]; Lb += Math.sqrt(Math.max(v.h * v.h * 0.25, v.h * v.h - d * d)); Rb.push(r); yb.push(Lb); });
     var filo = C.map(function (e) { return { a: e.a, y: e.y }; }), rb = Rb[Rb.length - 1]; ropa.forEach(function (A) { filo = filo.concat(A); });
-    for (k = 0; k < 60; k++) { if (!filo.some(function (e) { var d = (S[1] - e.y) / cs(th); return d > Lb * 0.3 && d < Lb && e.a + rb * 0.92 > S[0] + d * sn(th); })) break; th += 0.0175; }
+    for (k = 0; k < 60; k++) { if (!filo.some(function (e) { var d = (S[1] - e.y) / cs(th); return d > Lb * 0.3 && d < Lb && e.a + rb * (nuevo ? 0.5 : 0.92) > S[0] + d * sn(th); })) break; th += 0.0175; }
     var pB = function (k, t) { var d = Lb - yb[k], r = Rb[k], a = TAU * (t - 0.5), u = sua(1 - d / 0.9); return [S[0] + d * sn(th) + r * sn(a) * cs(th) - 0.2 * u, S[1] - d * cs(th) + r * sn(a) * sn(th) - u * 0.55 * r * sn(a), r * cs(a)]; };
     out[br.key] = { par: true, g: malla(vb, pB, function (k) { var d = Lb - yb[k] - (k ? 0 : 0.5); return [S[0] + d * sn(th), S[1] - d * cs(th), 0]; }) };
     de('cuello-camisa').forEach(function (p) { // solapa doblada hacia afuera, abierta adelante, con la fila de botones
@@ -42,7 +43,7 @@
       out[p.key] = { g: g };
     });
     // ---------- cabeza ----------
-    var an = ca.geo.anillos, Hh = an[an.length - 1].y, cabezaY = yC + Hh * 0.435, top = cabezaY + Hh / 2, Sx = [0], Rh = 0; an.forEach(function (a, k) { Rh = Math.max(Rh, a.r); if (k) Sx.push(Sx[k - 1] + Math.hypot(a.r - an[k - 1].r, a.y - an[k - 1].y)); });
+    var an = ca.geo.anillos, Hh = an[an.length - 1].y, cabezaY = yC + Hh * (nuevo ? 0.42 : 0.435), top = cabezaY + Hh / 2, Sx = [0], Rh = 0; an.forEach(function (a, k) { Rh = Math.max(Rh, a.r); if (k) Sx.push(Sx[k - 1] + Math.hypot(a.r - an[k - 1].r, a.y - an[k - 1].y)); });
     var ST = Sx[Sx.length - 1], ojo = (ca.cara || {}).v || 16, gen = (ca.cara || {}).tipo === 'muneco' ? 'h' : 'm', sR = function (v) { v = lim(v, 0, an.length - 1); var i = Math.min(an.length - 2, Math.floor(v)); return mez(Sx[i], Sx[i + 1], v - i); };
     function cab(s, sale) { s = lim(s, 0, ST); var j = 1; while (j < Sx.length - 1 && Sx[j] < s) j++; var f = (s - Sx[j - 1]) / Math.max(Sx[j] - Sx[j - 1], 1e-3), T = function (i) { var a = an[Math.max(0, i - 2)], b = an[Math.min(an.length - 1, i + 2)]; return [b.r - a.r, b.y - a.y]; }, t0 = T(j - 1), t1 = T(j), dr = mez(t0[0], t1[0], f), dy = mez(t0[1], t1[1], f), l = Math.hypot(dr, dy) || 1; return { r: mez(an[j - 1].r, an[j].r, f) + dy / l * sale, y: top - mez(an[j - 1].y, an[j].y, f) + dr / l * sale }; }
     var sOjo = sR(ojo), yOjo = cab(sOjo, 0).y;
@@ -52,7 +53,7 @@
     });
     // ---------- cabello ----------
     var est = pel ? (/estilo\s+(\w+)/.exec(pel.mechones || '') || [])[1] || 'largo' : '', q = [], color = pel ? vueltas(pel)[0].col[0] : '', W = 0.4;
-    var bor = function (a) { return sR(CL.borde(Math.atan2(sn(a), cs(a)), ojo, an.length - 1, gen)); }, dir = function (a, s) { var t = s / ST * PI; return [sn(t) * sn(a), cs(t), sn(t) * cs(a)]; }, deDir = function (d) { return [Math.atan2(d[0], d[2]), Math.acos(lim(d[1], -1, 1)) / PI * ST]; };
+    var bor = function (a) { return sR(CL.borde(Math.atan2(sn(a), cs(a)), ojo, an.length - 1, gen, nuevo)); }, dir = function (a, s) { var t = s / ST * PI; return [sn(t) * sn(a), cs(t), sn(t) * cs(a)]; }, deDir = function (d) { return [Math.atan2(d[0], d[2]), Math.acos(lim(d[1], -1, 1)) / PI * ST]; };
     var sobre = function (a, s, sale) { var c = cab(s, sale); return [c.r * sn(a), c.y, c.r * cs(a)]; };
     function cuadro(Q, nn, doble) { q.push({ p: Q, c: color, n: nn, v: 1, i: 0 }); if (doble) q.push({ p: [Q[1], Q[0], Q[3], Q[2]].map(function (z) { return mas(z, nn, -0.07); }), c: color, n: nn.map(function (z) { return -z; }), v: 1, i: 0 }); }
     // hileras entre curvas vecinas: F[j](u) da el punto; ctr(P) el punto de adentro para saber cuál es el lado de afuera
@@ -70,7 +71,7 @@
     function libra(a, y) {
       var r = 0; [C].concat(ropa).forEach(function (A) { for (var i = 1; i < A.length; i++) if ((A[i].y - y) * (A[i - 1].y - y) <= 0) { var e = A[i - 1].a > A[i].a ? A[i - 1] : A[i]; r = Math.max(r, 1 / Math.hypot(sn(a) / e.a, cs(a) / e.b) + 0.3); } });
       var yh = top - y; if (yh > 0 && yh < Hh) for (var j = 1; j < an.length; j++) if (an[j].y >= yh) { r = Math.max(r, an[j].r + 0.2 + 0.25 * sua((2 - Math.abs(a)) / 0.5) * sua((yOjo + 0.3 - y) / 0.6)); break; }
-      if (y < S[1] + 0.2 && y > S[1] - Lb && Math.abs(cs(a)) < 0.45) { var d = (S[1] - y) / cs(th); r = Math.max(r, S[0] + d * sn(th) + rb + 0.22); } return r;
+      if (y < S[1] + 0.2 && y > S[1] - Lb && Math.abs(cs(a)) < (nuevo ? 0.25 : 0.45)) { var d = (S[1] - y) / cs(th); r = Math.max(r, S[0] + d * sn(th) + rb + 0.22); } return r;
     }
     var grueso = function (j, u) { return 0.2 + 0.13 * Math.pow(Math.abs(cs(j * PI / 3)), 1) * sua(u * 4); }; // mechones: cada tres hileras se marca una línea
     // Suelto con raya: salen de la raya, pasan por detrás de la oreja y caen. o: raya, largo (cm debajo de la barbilla), ini (ángulo donde empieza a caer), infla, mete
@@ -115,12 +116,12 @@
     }
     if (pel) {
       var e = Rh / 3.44, med = [0, sOjo];
-      if (est === 'largo') suelto({ raya: 0, largo: 4.6 * e, ini: 1.62, pico: 0.5 });
+      if (est === 'largo') suelto({ raya: 0, largo: 4.6 * e, ini: nuevo ? 1.85 : 1.62, pico: 0.5 });
       else if (est === 'lado') suelto({ raya: 0.55, largo: 2.2 * e, ini: 1.3, mete: 0.3 });
       else if (est === 'suelto') suelto({ raya: 0, largo: 0.7 * e, ini: 1.66, mete: 0.3 });
       else if (est === 'melena') { suelto({ raya: 0, largo: 0.55 * e, ini: 1.14, infla: 0.14, mete: 0.35 }); capul(1.02, 1.25 * e, 0.9, 0); }
       else if (est === 'rizado' || est === 'crespo') {
-        var ri = est === 'rizado', L = suelto({ raya: 0.0, largo: (ri ? 3.4 : 1.1) * e, ini: 1.6, infla: ri ? 0.05 : 0.3 });
+        var ri = est === 'rizado', L = suelto({ raya: 0.0, largo: (ri ? 3.4 : 1.1) * e, ini: nuevo && ri ? 1.85 : 1.6, infla: ri ? 0.05 : 0.3 });
         L.forEach(function (F, l) { F.forEach(function (f, j) { if (ri && j % 2) return; var g = ri ? 0.32 : 0.36, lar = 0; for (var i = 0; i < 20; i++) lar += dis(f(i / 20), f((i + 1) / 20)); resorte(function (u) { var c = f(mez(0.02, 1, u)), o = uni(resta(c, [0, Math.min(c[1], cabezaY), 0])); return mas(c, o, 0.12 + (ri ? 0 : 0.12)); }, lar, g, ri ? 1.0 : 0.95, j * 2.1 + l); }); }); bucles(Math.round((ri ? 150 : 230) * e * e), 0.46, ri ? 0.42 : 0.62, function (a) { return ri ? Math.min(ST * 0.3, bor(a)) : bor(a) - 0.1; });
       } else if (est === 'cola') { G = [PI, ST * 0.27]; recoge(G, 0, TAU, true, 0.08); coleta(G, 9 * e, 1.5 * e); }
       else if (est === 'mono') { G = [PI, ST * 0.1]; recoge(G, 0, TAU, true, 0.1); }
