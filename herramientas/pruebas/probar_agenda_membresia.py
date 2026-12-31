@@ -65,20 +65,30 @@ with sync_playwright() as p:
     pg.evaluate("window.lrIrAHoja('fin-resumen')"); pg.wait_for_timeout(300)
     pg.click('#fin-resumen [data-abrir-membresia]'); pg.wait_for_timeout(400)
     T.v('la ventana muestra $5.000 al mes y $45.000 al año', pg.locator('#modal-membresia').is_visible() and '$5.000' in pg.inner_text('#modal-membresia') and '$45.000' in pg.inner_text('#modal-membresia') and 'ahorras $15.000' in pg.inner_text('#modal-membresia'))
-    T.v('dice qué siempre es gratis', 'Inicio (con Mi tablero) y Mis proyectos' in pg.inner_text('#modal-membresia'))
+    v = pg.inner_text('#modal-membresia'); T.v('dice qué siempre es gratis', 'Siempre gratis con tu cuenta: Inicio (que incluye Mi tablero), Mis proyectos y Ventas y gastos.' in v, v)
+    neg = pg.locator('.mm-lista li').nth(1).inner_text(); T.v('lo de pago son 3 secciones con los nombres del menú y «Negocio» no ofrece las ventas y los gastos', pg.locator('.mm-lista li strong').all_inner_texts() == ['Mis materiales:', 'Negocio:', 'Fechas:'] and 'ventas' not in neg.lower() and 'análisis' not in neg, neg)
+    T.v('no quedan nombres viejos en la ventana, las tarjetas ni los candados', not pg.evaluate("[...document.querySelectorAll('#modal-membresia,.membresia-tarjeta,.candado-pago,#candado-texto')].some(e => /Finanzas del negocio|emprendimiento|Fechas y bienestar|clientas, ventas/i.test(e.textContent))"))
+    T.v('fin de la prueba: texto de la abogada', 'Inicio, Mis proyectos y Ventas y gastos siguen disponibles gratis con tu cuenta. Con la membresía puedes volver a acceder a las demás hojas de Mis materiales, Negocio y Fechas desde $5.000 al mes.' in pg.evaluate("document.getElementById('membresia-tarjeta').textContent"))
+    T.v('sin membresía no sale el aviso para suscriptoras', pg.locator('#membresia-aviso').count() == 0)
     pg.click('#mm-pagar'); pg.wait_for_timeout(400)
     T.v('sin las dos casillas no se paga', not pagos and 'dos casillas' in pg.inner_text('#mm-aviso'), pagos)
     pg.check('#mm-acepto-cond'); pg.check('#mm-acepto-inicio'); pg.check('input[name="mm-plan"][value="mensual"]', force=True)
     if CAP: os.makedirs(CAP, exist_ok=True); pg.screenshot(path=CAP + '/membresia-ventana.png')
     pg.click('#mm-pagar'); pg.wait_for_timeout(1200)
-    T.v('con las casillas manda el plan, la aceptación y la versión de las condiciones, y abre Wompi', pagos and pagos[0].get('accion') == 'membresia' and pagos[0].get('plan') == 'mensual' and pagos[0]['acepta'] == {'condiciones': True, 'inicio_inmediato': True, 'version': '2026-10-29'} and pg.url.startswith('https://checkout.wompi.co/'), (pagos, pg.url))
+    T.v('con las casillas manda el plan, la aceptación y la versión de las condiciones, y abre Wompi', pagos and pagos[0].get('accion') == 'membresia' and pagos[0].get('plan') == 'mensual' and pagos[0]['acepta'] == {'condiciones': True, 'inicio_inmediato': True, 'version': '2026-12-31'} and pg.url.startswith('https://checkout.wompi.co/'), (pagos, pg.url))
     ctx.close()
 
     # 4. miembro
     ctx, pg = pagina(b, {'activa': True, 'plan': 'anual', 'vence': iso(200), 'prueba_hasta': iso(-30), 'en_prueba': False})
     T.v('miembro: ninguna hoja bloqueada y la tarjeta dice «membresía activa»', bloqueadas(pg) == [] and 'membresía está activa' in pg.inner_text('#membresia-tarjeta'), (bloqueadas(pg), pg.inner_text('#membresia-tarjeta')))
     pg.evaluate("window.lrIrAHoja('contactos')"); pg.wait_for_timeout(300); T.v('miembro: Contactos abre sin candado', pg.locator('#tabla-contactos').is_visible() and not pg.locator('#contactos .candado-pago').is_visible()); pg.evaluate("window.lrIrAHoja('panel-agenda')"); pg.wait_for_timeout(300)
-    T.v('miembro: el botón dice «Renovar»', pg.inner_text('#membresia-tarjeta button').strip() == 'Renovar'); ctx.close()
+    T.v('miembro: el botón dice «Renovar»', pg.inner_text('#membresia-tarjeta button').strip() == 'Renovar')
+    x = pg.locator('#membresia-aviso'); T.v('miembro: sale el aviso de textos aclarados y dice que no cambia nada', x.is_visible() and 'no cambian' in x.inner_text() and 'Ventas y gastos sigue gratis' in x.inner_text())
+    x.locator('button').click(); pg.wait_for_timeout(200); T.v('miembro: «Entendido» lo quita', x.count() == 0); pg.reload(); pg.wait_for_timeout(1800); T.v('miembro: no vuelve a salir', pg.locator('#membresia-aviso').count() == 0); ctx.close()
+    # 4b. políticas: textos nuevos y versión anterior guardada
+    ctx = contexto(b, 390, 900); pg = ctx.new_page(); pg.goto(BASE + '/politicas.html#membresia', wait_until='load'); pg.wait_for_timeout(500); q = pg.locator('#membresia').inner_text()
+    T.v('políticas: versión nueva con fecha y número', 'Versión 2026-12-31' in q); T.v('políticas: sin nombres viejos a la vista', not any(z in q for z in ('Finanzas', 'emprendimiento', 'bienestar', '29/10/2026:')), q[:300])
+    pg.locator('#membresia details summary').click(); pg.wait_for_timeout(200); T.v('políticas: la versión anterior se puede leer', 'Finanzas del negocio' in pg.locator('#membresia details').inner_text()); T.v('políticas: nada se sale en celular', pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')); ctx.close()
 
     # 5. sin saber el estado (error de red): no se bloquea nada
     ctx = contexto(b, 1280, 900, datos={'ag-duena': 'Sara'}); ctx.route('**/rest/v1/rpc/mi_membresia', lambda r: r.abort()); pg = abrir(ctx, '', 1800)
