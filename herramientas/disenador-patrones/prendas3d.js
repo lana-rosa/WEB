@@ -7,12 +7,18 @@
   function telaEn(ropa, y) { var r = { a: 0, b: 0 }; ropa.forEach(function (A) { for (var i = 1; i < A.length; i++) if (A[i].y <= y + 0.05 && A[i - 1].y >= y - 0.05) { r.a = Math.max(r.a, A[i].a, A[i - 1].a); r.b = Math.max(r.b, A[i].b, A[i - 1].b); } }); return r; }
   // c: { C: contorno del cuerpo, N, nCue, en(y), ropa, out, U }
   function abrigo(piezas, c) {
+    var tela = function (y, h) { var r = { a: 0, b: 0 }; for (var i = -1; i < 3; i++) { var t = telaEn(c.ropa, y + i * h / 3); r.a = Math.max(r.a, t.a); r.b = Math.max(r.b, t.b); } return r; };
+    var liso = function (A, x) { // la línea más corta que pasa por fuera de todo: del hombro al borde, sin entradas
+      var P = []; A.forEach(function (e) { var q = [-e.y, e[x]]; while (P.length > 1) { var m = P[P.length - 1], o = P[P.length - 2]; if ((m[1] - o[1]) * (q[0] - o[0]) > (q[1] - o[1]) * (m[0] - o[0])) break; P.pop(); } P.push(q); });
+      A.forEach(function (e) { for (var i = 1; i < P.length; i++) if (-e.y <= P[i][0] + 1e-9) { var o = P[i - 1], m = P[i]; e[x] = m[0] - o[0] < 1e-9 ? m[1] : mez(o[1], m[1], (-e.y - o[0]) / (m[0] - o[0])); break; } });
+    };
     piezas.filter(function (p) { return p.papel === 'ropa-abierta'; }).forEach(function (p) {
       var V = c.U.vueltas(p), arc = 0.9, k0 = c.N - c.nCue, e = c.C[k0], y = e.y + 0.12, A = [{ a: e.a + 0.16, b: e.b + 0.16, y: y }];
       V.forEach(function (v, i) {
-        var m = A[i], paso = v.h, a, b, d; for (var r = 0; r < 3; r++) { var yy = y - paso, bo = c.en(Math.max(yy, 0.2)), te = telaEn(c.ropa, yy), P = v.P / arc, q = mez(1.25, 1.12, i / V.length); b = Math.max(bo.b + 0.22, te.b ? te.b + 0.16 : 0, m.b - 0.1); a = Math.max(bo.a + 0.24, te.a ? te.a + 0.16 : 0, m.a - 0.1); var li = P / (PI * (q + 1)); b = Math.max(b, Math.min(li, m.b + v.h * 0.4)); a = Math.max(a, Math.min(q * li, m.a + v.h * 0.4)); d = lim((a + b - m.a - m.b) / 2, 0, v.h * 0.93); paso = Math.sqrt(v.h * v.h - d * d) * 0.97; }
+        var m = A[i], paso = v.h, a, b, d; for (var r = 0; r < 3; r++) { var yy = y - paso, bo = c.en(Math.max(yy, 0.2)), te = tela(yy, v.h), P = v.P / arc, q = mez(1.25, 1.12, i / V.length); b = Math.max(bo.b + 0.22, te.b ? te.b + 0.16 : 0, m.b - 0.1); a = Math.max(bo.a + 0.24, te.a ? te.a + 0.16 : 0, m.a - 0.1); var li = P / (PI * (q + 1)); b = Math.max(b, Math.min(li, m.b + v.h * 0.4)); a = Math.max(a, Math.min(q * li, m.a + v.h * 0.4)); d = lim((a + b - m.a - m.b) / 2, 0, v.h * 0.93); paso = Math.sqrt(v.h * v.h - d * d) * 0.97; }
         y -= paso; A.push({ a: a, b: b, y: Math.max(0.12, y) });
       });
+      if (c.ropa.length) { liso(A, 'a'); liso(A, 'b'); } // cae derecho: no se mete en la cintura ni copia el vuelo de la falda que lleva debajo (31-dic-2026)
       c.ropa.push(A); c.out[p.key] = { g: c.U.malla(V, function (k, t) { var e = A[k], a = PI + TAU * arc * (t - 0.5); return [e.a * sn(a), e.y, e.b * cs(a)]; }, function (k) { return [0, A[k].y - (k < 3 ? 0.4 : 0), 0]; }, true) };
     });
   }

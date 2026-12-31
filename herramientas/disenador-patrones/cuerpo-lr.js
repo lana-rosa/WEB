@@ -82,7 +82,7 @@
     var brazo = [['piel', mano.concat(ante.slice(0, 1))], [largaM ? 'arriba' : 'piel', ante.slice(1)], [arr && arr !== 'sisa' ? 'arriba' : 'piel', hombro]];
     var pier = cuentas(c.pier), corta = aba === 'pantaloneta' ? Math.ceil(pier.length / 2) : 0, tela = aba === 'pantalon' || corta ? 'abajo' : 'piel';
     var pie = [['zapatos', c.zapato], ['piel', pier.slice(0, corta)], [tela, pier.slice(corta)]];
-    var tr = c.tor[0], nf = aba === 'falda' ? c.fl : c.fc, fin = tr * (aba === 'falda' ? 1.9 : 1.75), fal = []; for (var k = 0; k < nf; k++) { var u = k / (nf - 1); fal.push(k % 2 && k < nf - 1 ? fal[k - 1] : 2 * Math.round((tr + (fin - tr) * Math.pow(u, 0.85)) / 2)); }
+    var tr = c.tor[0], nf = aba === 'falda' ? c.fl : c.fc, fin = tr * (o.abrigo === 'abrigo' ? (aba === 'falda' ? 1.5 : 1.3) /* debajo del abrigo largo, falda más recta: así el abrigo cae liso */ : aba === 'falda' ? 1.9 : 1.75), fal = []; for (var k = 0; k < nf; k++) { var u = k / (nf - 1); fal.push(k % 2 && k < nf - 1 ? fal[k - 1] : 2 * Math.round((tr + (fin - tr) * Math.pow(u, 0.85)) / 2)); }
     var cuantos = Math.round((CUANTOS[pelo] || 36) * f), cads = Math.round((LARGO[pelo] || 0) * f), cola = COLA[pelo], tren = /^trenza/.test(pelo);
     var L = [['Cabeza', 'cabeza', [['piel', cab]], { cara: { v: ojo, mm: c.ojo[0], sep: c.ojo[1], tipo: g === 'h' ? 'muneco' : 'muneca', carita: { suave: 1, quita: o.barba && g === 'h', sinBoca: o.boca === '', t: (q[2] / 2 + q[1]) / sube, v: ojo + 0.6 + c.ojo[0] / 10 * (c.v4 || 10) / 8 } } }],
       ['Cuerpo (se teje sobre las dos piernas)', 'cuerpo', tronco, { aj: { parejo: 2, cad: c.cad } }], ['Brazo', 'brazos', brazo, { par: 1 }], ['Pierna con zapato', 'piernas-largas', pie, { par: 1 }],
