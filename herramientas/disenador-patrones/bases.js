@@ -18,24 +18,18 @@
   var OJOS = [5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 24];
   function cuentas(alto, m) {
     if (igualMacrame(m) && C.T[alto]) return C.T[alto];
-    var k = escala(alto, m), af = (k.x > k.y * 1.15 ? 0.9 : 0.965) / (1 - 0.01 * max(0, k.y - 1)), x = k.x * af, y = k.y * af, c = {}, b = C.T[15]; // af: medido en el 3D, para que el muñeco armado dé el alto que se pide
-    c.cab = max(36, 6 * R(9 * x)); c.cue = max(12, 6 * R(3 * x)); c.can = max(1, R(1.2 * y)); c.rv = m.v4 / m.pb4;
-    var inc = max(1, R(1.3 * x)), entre = par(10 * x); c.ca = [(c.cab - 2 * inc - entre) / 2, inc, entre];
-    c.ncue = max(1, R(2 * y));
-    c.ojo = [OJOS.reduce(function (a, z) { var q = 10 * alto / 15; return Math.abs(z - q) < Math.abs(a - q) ? z : a; }), R(9 * x)];
-    // zapato: óvalo que crece 6 puntos por vuelta; adelante se quita la punta
-    var ini = max(8, R(13 * x)), e = max(1, R(x - 0.4)), a = max(1, R((16 * x - 4 - 6 * e) / 2)), n = 2 * a + 4, s = function (q) { return q > 0 ? q + 'sc,' : ''; };
-    c.zapato = [a + 2 + 'ch, ' + s(a) + '1w,' + s(a - 1) + '1inc (' + n + ')'];
-    for (var i = 0; i < e; i++) { var g = s(i) + '1inc'; n += 6; c.zapato.push(g + ',' + s(a - 1) + [g, g, g].join(',') + ',' + s(a - 1) + g + ',' + g + ' (' + n + ')'); }
-    c.zapato = c.zapato.concat(rep(n, max(1, R(2 * y)))); var q = max(2, n - ini); while (n - 2 * q < 4) q--;
-    c.zapato.push((n - 2 * q) / 2 + 'sc,' + q + 'dec,' + (n - 2 * q) / 2 + 'sc (' + (n - q) + ')'); ini = n - q;
-    var fin = max(ini, R(15 * x)), np = max(3, R(6 * y)); c.pier = []; for (i = 0; i < np; i++) c.pier.push(R(ini + (fin - ini) * Math.floor(i / np * 2.99) / 2));
-    fin = c.pier[np - 1]; var nt = max(6, R(13 * y)); c.tor = remuestra(b.tor, nt, x).map(par); c.cad = max(2, R(4 * y));
+    var k = escala(alto, m), af = (k.x > k.y * 1.15 ? 0.94 : 0.995), x = k.x * af, y = k.y * af, c = {}, b = C.T[15]; // af: medido en el 3D, para que el muñeco armado dé el alto que se pide
+    c.cab = max(36, 6 * R(8 * x)); c.cue = max(12, 6 * R(3 * x)); c.can = max(1, R(1.2 * y)); c.rv = m.v4 / m.pb4;
+    var inc = max(1, R(1.1 * x)), entre = par(10 * x); c.ca = [(c.cab - 2 * inc - entre) / 2, inc, entre];
+    c.ncue = max(1, R(1.2 * y));
+    c.ojo = [OJOS.reduce(function (a, z) { var q = 12 * alto / 15; return Math.abs(z - q) < Math.abs(a - q) ? z : a; }), R(8 * x)];
+    var i, n, fin = max(7, R(14 * x)), np = max(3, R(8 * y)); c.zapato = U.zapato(max(1, R(3 * x)), max(1, R((16 * x - 4) / 6 + 0.2)), max(1, R(3 * y)), fin, max(1, R(2 * y))); c.pier = rep(fin, np).map(function () { return fin; }); c.v4 = m.v4;
+    fin = c.pier[np - 1]; var nt = max(5, R(11 * y)); c.tor = remuestra(b.tor, nt, x).map(par); c.cad = max(2, R(3 * y));
     c.tor = c.tor.map(function (z, j) { return j < c.cad ? 2 * fin : Math.min(z, 2 * fin); }); c.tor[nt - 1] = c.cue; for (i = nt - 2; i >= 0; i--) c.tor[i] = Math.min(max(c.tor[i], c.tor[i + 1]), Math.floor(c.tor[i + 1] * 1.4 / 2) * 2);
     for (i = 0; i < c.cad; i++) c.tor[i] = 2 * fin; if (c.tor[c.cad] < 1.4 * fin) c.tor[c.cad] = par(1.4 * fin);
-    var ma = max(6, 3 * R(3 * x)), ant = max(5, R(7 * x)), bra = max(ant, R(8 * x)); ant = Math.min(ant, ma);
-    c.br = [ma, ant, bra, max(3, R(5 * y)), max(3, R(6 * y))]; c.mano = ['Mr 6sc']; for (n = 6; n < ma;) { i = Math.min(ma, n + 6); c.mano.push(U.reparte(n, i)); n = i; } c.mano = c.mano.concat(rep(ma, max(1, R(1.4 * y))), [U.reparte(ma, ant)]);
-    c.fc = max(4, R(6 * y)); c.fl = max(6, R(10 * y)); c.oreja = ['Mr 6sc']; for (n = 6; n < max(9, 3 * R(3 * x));) { i = Math.min(max(9, 3 * R(3 * x)), n + 6); c.oreja.push(U.reparte(n, i)); n = i; }
+    var ma = max(6, 3 * R(3 * x)), ant = max(5, R(8 * x)), bra = max(ant, R(8 * x)); ant = Math.min(ant, ma);
+    c.br = [ma, ant, bra, max(2, R(4 * y)), max(2, R(3 * y))]; c.mano = ['Mr 6sc']; for (n = 6; n < ma;) { i = Math.min(ma, n + 6); c.mano.push(U.reparte(n, i)); n = i; } c.mano = c.mano.concat(rep(ma, max(1, R(1.4 * y))), [U.reparte(ma, ant)]);
+    c.fc = max(4, R(7 * y)); c.fl = max(6, R(12 * y)); c.oreja = ['Mr 6sc']; for (n = 6; n < max(9, 3 * R(3 * x));) { i = Math.min(max(9, 3 * R(3 * x)), n + 6); c.oreja.push(U.reparte(n, i)); n = i; }
     c.gr = 6 * R(4 * x); c.ch = max(12, 6 * R(3 * x)); return c;
   }
 
@@ -54,13 +48,13 @@
   function sueltas(b, m) { // piezas aparte: [nombre, papel, filas, hilo, extras, nota de armado]
     var c = cuentas(b.alto, m), k = escala(b.alto, m), L = [], H = b.hilos, tr = c.tor[0];
     if (b.abrigo) {
-      var largo = max(5, R((b.abrigo === 'abrigo' ? 17 : 10) * k.y)), a = par(tr * 0.8), p = [1.17, 1.33, 1.42, 1.5].map(function (z) { return par(a * z); }), sube = Math.min(5, largo - 2), V = [a + 'sc', U.reparte(a, p[0]), U.reparte(p[0], p[1])];
+      var largo = max(5, R((b.abrigo === 'abrigo' ? 15 : 9) * k.y)), a = par(tr * 0.8), p = [1.17, 1.33, 1.42, 1.5].map(function (z) { return par(a * z); }), sube = Math.min(5, largo - 2), V = [a + 'sc', U.reparte(a, p[0]), U.reparte(p[0], p[1])];
       if (sube > 3) V.push(p[1] + 'sc'); V.push(U.reparte(p[1], p[2])); while (V.length < largo - 2) V.push(p[2] + 'sc'); V.push(U.reparte(p[2], p[3]), p[3] + 'sc');
       L.push([ABRIGO[b.abrigo], 'ropa-abierta', V, H.abrigo, { ida: 1 }, ABRIGO[b.abrigo] + ': se teje de arriba hacia abajo, en filas de ida y vuelta, y queda abierto adelante. Pónselo antes de coser los brazos.' + (b.abrigo === 'chaleco' ? ' No lleva mangas: cose los brazos encima.' : '')]);
       if (b.abrigo !== 'chaleco') { var mg = c.br[2] + max(2, R(3 * k.x)), nm = max(5, R((c.br[3] + c.br[4]) * 0.95)), pu = mg + max(1, R(2 * k.x)); L.push(['Manga', 'mangas', rep(mg, nm - 2).concat([U.reparte(mg, pu), pu + 'sc']), H.abrigo, { par: 1, cad: 1 }, 'Mangas: se tejen aparte, en redondo. Mete cada brazo en su manga y cóselos juntos al hombro.']); }
     }
     if (b.gorro) { var g = c.cab + max(6, 6 * R(1.4 * k.x)), Rc = c.cab * 4 / m.pb4 / (2 * Math.PI), llega = Math.floor((C.util.cabeza(c).ojo - c.ojo[0] / 20 * m.v4 / 4) * (1 + 0.62 / Rc) / 0.97) - g / 6, rg = max(1, Math.min(llega, max(3, R(26 * k.y * 0.5) - R(g / 6 * 0.72)))); /* llega: hasta encima de los ojos */ L.push(['Gorro', 'gorro-puesto', U.anillo(g).concat(rep(g, rg)), H.gorro, {}, 'Gorro: se pone encima del cabello. Pruébalo antes de rematar: si queda justo, agrega 6 puntos.']); }
-    if (b.cuello === 'bufanda') { var nb = par(64 * k.x); L.push(['Bufanda', 'bufanda', rep(nb, max(3, R(4 * k.y))), H.cuello, { ida: 1 }, 'Bufanda: es una tira a lo largo. Dale la vuelta al cuello y cruza las puntas adelante.']); }
+    if (b.cuello === 'bufanda') { var nb = par(52 * k.x); L.push(['Bufanda', 'bufanda', rep(nb, max(3, R(4 * k.y))), H.cuello, { ida: 1 }, 'Bufanda: es una tira a lo largo. Dale la vuelta al cuello y cruza las puntas adelante.']); }
     if (b.cuello === 'corbatin') L.push(['Corbatín', 'lazo-cuello', rep(par(16 * k.x), max(3, R(4 * k.y))), H.cuello, { cad: 1 }, 'Corbatín: se teje en redondo, se aplana, se amarra en la mitad con el mismo hilo y se cose en el cuello.']);
     if (b.lazo) L.push(['Moño para el cabello', 'lazo', rep(par(30 * k.x), max(4, R(5 * k.y))), H.lazo, { cad: 1 }, 'Moño: se teje en redondo, se aplana y se amarra en la mitad con el mismo hilo. Cóselo sobre el cabello, a un lado.']);
     return L;
