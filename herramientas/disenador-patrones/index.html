@@ -2088,11 +2088,12 @@ function leerCodigo(m) {
   return o.figura ? o : null;
 }
 const hiloExacto = n => (deLinea(MACRAME).find(h => h.nombre.toLowerCase() === String(n || '').toLowerCase()) || {}).id;
-const deVestir = (o, h) => ({gen: o.gen, pelo: o.cabello, arriba: o.arriba, abajo: o.abajo, alto: +o.tam, barba: o.barba === 'si', boca: o.boca, hilos: {piel: h('piel', 'piel claro'), pelo: h('pelo', 'café'), arriba: h('hiloArriba', 'rosa fuerte'), abajo: h('hiloAbajo', 'azul índigo'), zapatos: h('zapatos', 'blanco'), interior: h('', 'blanco')}}); // cuerpo base para vestir
+const deVestir = (o, h) => ({gen: o.gen, pelo: o.cabello, arriba: o.arriba, abajo: o.abajo, alto: +o.tam, barba: o.barba === 'si', boca: o.boca, abrigo: o.abrigo, gorro: o.gorro, hilos: {piel: h('piel', 'piel claro'), pelo: h('pelo', 'café'), arriba: h('hiloArriba', 'rosa fuerte'), abajo: h('hiloAbajo', 'azul índigo'), zapatos: h('zapatos', 'blanco'), interior: h('', 'blanco'), abrigo: h('hiloAbrigo', 'amarillo mostaza'), gorro: h('hiloGorro', 'lila')}}); // cuerpo base para vestir
+const armaVestir = b => b.abrigo || b.gorro ? LB.persona(b, {pb4: 10, v4: 10}, window.LREscrito) : LRCuerpo.crear(b, window.LREscrito); // el abrigo y el gorro son prendas sueltas de bases.js
 function nombrePedido(o) {
   const t = (o.tam || '') + ' cm';
   const propia = o.figura === 'persona' && LRPlantillasLR.LISTA[o.ropa], pelo = String(LRPersona.PELOS[o.cabello] || o.cabello).toLowerCase();
-  if (o.vestir) return LRCuerpo.crear(deVestir(o, (k, d) => d), window.LREscrito).titulo;
+  if (o.vestir) return armaVestir(deVestir(o, (k, d) => d)).titulo;
   if (o.diseno) { const d = (PL.DISENOS[o.figura] || {})[o.diseno]; return `${{perro: 'Perrito', gato: 'Gatito', oso: 'Osito', conejo: 'Conejito'}[o.figura]}${d ? ', ' + d[0].toLowerCase() : ''}, ${t}`; }
   if (propia) return `${propia.t}, cabello ${pelo}, ${t}`;
   if (o.figura === 'persona') return `${{h: 'Hombre', m: 'Mujer'}[o.gen] || 'Persona'} cabello ${pelo}${o.barba === 'si' ? ' y barba' : ''} con ${LRPersona.ROPAS[o.ropa] || o.ropa} ${t}`;
@@ -2116,7 +2117,7 @@ function cargarCodigo(o) {
   E = Object.assign(vacio(), {piezas: ejemplo().piezas, sinPiezas: true}); // diseño nuevo: no toca el que estaba abierto
   E.linea = MACRAME; E.muestra = {pb4: 10, v4: 10}; $('pb4').value = 10; $('v4').value = 10; cacheP = {k: null, v: null};
   if (o.vestir) { // el juego de vestir: cuerpo base con la ropa, el cabello y los colores del pedido
-    const r = LRCuerpo.crear(deVestir(o, (k, d) => h(k) || hiloDe(d, MACRAME)), window.LREscrito);
+    const r = armaVestir(deVestir(o, (k, d) => h(k) || hiloDe(d, MACRAME)));
     Object.assign(E, {piezas: r.piezas, escritas: r.escritas, ajustes: r.ajustes, armado: r.armado, modo: 'libre', activa: 0});
   } else if (o.diseno && (PL.DISENOS[o.figura] || {})[o.diseno]) { // mascota con uno de los diseños nuevos
     const d = PL.DISENOS[o.figura][o.diseno], base = h('base') || hiloDe(d[2], MACRAME);
