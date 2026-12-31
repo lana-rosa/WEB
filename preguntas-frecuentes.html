@@ -164,6 +164,7 @@ html { scroll-behavior: auto; }
 body { margin: 0; font-family: var(--fuente-cuerpo); color: var(--tinta); background: var(--blanco-hueso); line-height: 1.65; }
 h1, h2 { font-family: var(--fuente-titulo); font-weight: 600; margin: 0 0 0.5em; }
 h1 { font-size: clamp(2.2rem, 4.5vw, 3rem); }
+.aviso-entrega:not([hidden]) { display: block; max-width: 480px; background: #FFF6D9; border-radius: 16px; padding: 12px 18px; margin: 14px 0 0; font-size: 1rem; font-weight: 600; color: var(--tinta); text-wrap: balance; }
 .encabezado-pagina { padding: 56px 0 24px; max-width: 700px; }
 .encabezado-pagina .eslogan { color: var(--rosa-texto); font-weight: 600; margin-bottom: 8px; }
 .encabezado-pagina p { color: var(--tinta-suave); font-size: 1.1rem; }
@@ -271,6 +272,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <h1>Preguntas frecuentes</h1>
     <p>Aquí resolvemos las dudas que más nos hacen nuestras clientas sobre pedidos personalizados, piezas de la tienda, pagos y envíos.</p>
     <p style="font-size:0.95rem;">¿Tu duda es de otra casa? Mira las <a href="/merceria/preguntas-frecuentes/">preguntas de la Mercería</a> o las de <a href="/academy/preguntas-frecuentes/">Lana Rosa Academy</a>.</p>
+    <p class="aviso-entrega" data-aviso-entrega data-antes="🕒 Personalizados y productos bajo pedido. " hidden></p>
   </div>
 
   <nav class="faq-temas" aria-label="Temas de preguntas">
@@ -286,6 +288,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <summary>¿Dónde conseguir un amigurumi personalizado en Manizales?</summary>
       <p>En <strong>Lana Rosa Crochet</strong>. Somos un taller artesanal en Villamaría, Caldas, junto a Manizales, especializado en amigurumis personalizados a partir de una foto de referencia de una persona, mascota o personaje. Tenemos 10 años de experiencia tejiendo, y Lana Rosa Crochet nació como negocio formal en enero de 2025 (<a href="/sobre-nosotras.html#reconocimientos">ver formación y reconocimientos</a>).</p>
       <p>Subes tus fotos en el formulario de <a href="/personaliza.html#form-personalizado">Personaliza el tuyo</a> y te enviamos la cotización: generalmente entre $65.000 y $200.000 COP según tamaño y detalles (<a href="/precios.html">ver precios</a>). La elaboración toma 8 días hábiles y se despacha el siguiente día hábil; antes de despachar te enviamos una foto del producto terminado para tu aprobación. Atendemos Manizales, Villamaría y toda Colombia; el envío a Manizales cuesta $13.000 COP y dentro de Villamaría, $8.000. <a href="https://share.google/0JoGMBgdPvaKHMRCu" target="_blank" rel="noopener">Ver reseñas en Google</a>.</p>
+      <p class="aviso-entrega" data-aviso-entrega data-antes="🕒 Personalizados y productos bajo pedido. " hidden></p>
     </details>
     <details class="faq-item">
       <summary>¿Los amigurumis se hacen personalizados a partir de una imagen de referencia?</summary>
@@ -319,6 +322,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <details class="faq-item">
       <summary>¿Cuánto se demoran en entregar un pedido personalizado?</summary>
       <p>La elaboración toma 8 días hábiles y se despacha el siguiente día hábil; después, la entrega depende de la transportadora. Si tu diseño lleva mucho detalle o son varias unidades, te confirmamos el tiempo estimado al aprobar tu cotización. Antes de despachar te enviamos una foto del producto terminado para tu aprobación.</p>
+      <p class="aviso-entrega" data-aviso-entrega data-antes="🕒 Personalizados y productos bajo pedido. " hidden></p>
     </details>
     <h2 class="faq-grupo" id="faq-3">Pagos y envíos</h2>
     <details class="faq-item">
@@ -328,6 +332,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <details class="faq-item">
       <summary>¿Lana Rosa Crochet hace envíos a toda Colombia?</summary>
       <p>Sí, enviamos a toda Colombia desde nuestro taller en Villamaría, Caldas, junto a Manizales. El envío a otras ciudades de Colombia cuesta $18.000 COP; a Manizales, $13.000, y dentro de Villamaría, $8.000. Si la pieza está disponible en inventario, la despachamos el siguiente día hábil después de la compra; si se teje por pedido, la elaboración toma 8 días hábiles y se despacha el siguiente día hábil. Después, la entrega depende de la transportadora. Ya han viajado amigurumis nuestros a Bogotá (Kennedy, Bosa, Fontibón), Medellín, Barranquilla, Tunja, Manizales, Melgar (Tolima), Pácora (Caldas) y Casanare, y fuera del país a España, Chile y Estados Unidos.</p>
+      <p class="aviso-entrega" data-aviso-entrega data-antes="🕒 Personalizados y productos bajo pedido. " hidden></p>
     </details>
     <details class="faq-item">
       <summary>¿Necesito una cuenta para comprar?</summary>
@@ -345,6 +350,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a class="boton-primario" href="https://wa.me/573205072801" target="_blank" rel="noopener">Escribir por WhatsApp</a>
   </div>
 </main>
+<script src="/js/aviso-entrega.js?v=2"></script>
 
 <!-- PIE:INICIO (generado) -->
 <footer class="pie-rico">

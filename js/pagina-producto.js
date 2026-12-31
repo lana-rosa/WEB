@@ -35,6 +35,14 @@
     if (p.foto_url && img.getAttribute('src') !== '/img/productos/' + p.foto_url) img.src = '/img/productos/' + encodeURIComponent(p.foto_url);
   });
 
+  /* ---------- Aviso de entrega temporal: solo en productos bajo pedido (texto y fecha en js/aviso-entrega.js) ---------- */
+  enVivo.then(function () {
+    if ($('ficha-disponibilidad').textContent !== 'Bajo pedido' || !$('ficha-retirado').hidden) return;
+    var a = document.createElement('p'); a.className = 'aviso-entrega'; a.setAttribute('data-aviso-entrega', ''); a.dataset.antes = '🕒 '; a.hidden = true;
+    $('ficha-compra').before(a);
+    var s = document.createElement('script'); s.src = '/js/aviso-entrega.js?v=2'; document.body.append(s);
+  });
+
   /* ---------- Cantidad y carrito ---------- */
   var cant = $('ficha-cantidad');
   function cantidad() { return Math.max(1, Math.min(99, parseInt(cant.value, 10) || 1)); }

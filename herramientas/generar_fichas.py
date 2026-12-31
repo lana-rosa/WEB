@@ -30,7 +30,7 @@ ENTREGA_PEDIDO = '8 días hábiles de elaboración; se despacha el siguiente dí
 # Título y resumen para Google escritos a mano (Jennifer, 22-dic-2026), por id. El que no esté aquí usa el automático.
 GOOGLE = json.load(open(os.path.join(RAIZ, 'herramientas', 'fichas-google.json'), encoding='utf-8'))
 
-V_CSS, V_JS = 1, 1   # subir al cambiar css/pagina-producto.css o js/pagina-producto.js
+V_CSS, V_JS = 2, 2   # subir al cambiar css/pagina-producto.css o js/pagina-producto.js
 
 
 def slug(t):
