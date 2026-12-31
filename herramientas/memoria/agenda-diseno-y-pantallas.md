@@ -250,3 +250,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 
 ## Minutos a mano en «Tiempo tejido» (30-dic-2026, PUBLICADO con el sí de Jennifer)
 - `cronometro.js`: título `label.ct-olvido` «¿Se te olvidó el cronómetro? Anota los minutos» ligado a la casilla, sin el «min» suelto, y «Sumar»/«Restar» juntos (`.ct-par`). Las cuentas no cambian. Guía v143. Prueba: `probar_agenda_minutos_titulo.py`.
+
+## Frase de «Tejer en ciclos» (31-dic-2026, en ESPERA del sí de Jennifer)
+- `cronometro.js`: `p.ct-explica` «Teje un rato y la agenda te avisa cuándo descansar. Déjala abierta.» ligada a la casilla (`aria-describedby`); «Tejer (min)» y «Pausa (min)» con el título encima. Los ciclos funcionan igual. Guía v144. Prueba: `probar_agenda_ciclos_frase.py`.

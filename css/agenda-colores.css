@@ -494,3 +494,6 @@ html body .buscar-agenda:focus-within { border-color: var(--rosa-boton); box-sha
 /* Minutos a mano en «Tiempo tejido»: título y los dos botones juntos (30-dic-2026, pedido de Jennifer) */
 #agenda .ct-olvido { flex: 1 0 100%; margin-top: 6px; font-size: 1rem; font-weight: 700; line-height: 1.35; color: #45454A; } #agenda .ct-par { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 @media screen { #agenda .ct-min:not(.pd-valor):not(#x):not(#y) { width: 80px; } }
+/* «Tejer en ciclos» dice para qué sirve (31-dic-2026, pedido de Jennifer) */
+#agenda .ct-explica { flex: 1 0 100%; margin: 0; font-size: 1rem; line-height: 1.4; color: #64646A; } #agenda .ct-ciclos-l { font-size: 1rem; }
+#agenda .ct-ciclos .ct-ciclos-n { display: grid; gap: 4px; font-size: 1rem; } #agenda .ct-ciclos .ct-nota { flex: 1 0 100%; font-size: 1rem; }

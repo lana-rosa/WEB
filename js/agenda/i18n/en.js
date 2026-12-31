@@ -172,6 +172,7 @@ window.lrI18n.add("en", {
 "Otro ciclo": "Another cycle",
 "ciclo hoy": "cycle today",
 "ciclos hoy": "cycles today",
+"Teje un rato y la agenda te avisa cuándo descansar. Déjala abierta.": "Crochet for a while and the planner tells you when to rest. Keep it open.",
 "Pasar al inventario": "Move to inventory",
 "Esta compra se parece a «{a}». Súmala a esa lana.": "This purchase looks like “{a}”. Add it to that yarn.",
 "Si es una lana, pásala al inventario como lana nueva con {n} ovillo(s).": "If it is a yarn, move it to the inventory as a new yarn with {n} skein(s).",
