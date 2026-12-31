@@ -309,3 +309,4 @@
 - [x] **Pago real de prueba Wompi (Nequi, $20.000, `LRW-2026-0019-973C`):** verificado hasta ERP (`PED-2026-00612`) y CRM (`LR-2026-037`); Jennifer confirmó el 27-dic que fue su compra de prueba.
 - [x] **Google Calendar, ferias de varios días (31-dic-2026):** `google-calendar` v16 desplegada, idéntica al repositorio; 27 comprobaciones con Google simulado. Cerrado: Jennifer confirmó el 31-dic-2026 que Expoferias se ve del 2 al 12 de enero en su Google Calendar real.
 - [x] **Botón «Imprimir» al final de cada hoja (31-dic-2026):** antes «Más ⋯»; PUBLICADO con el sí de Jennifer; `probar_agenda_boton_mas.py` 144 sin fallas.
+- [x] **Simplificar la agenda, los dos recorridos como persona nueva y sus hallazgos (30-dic-2026):** todo publicado. Cerrado el 31-dic-2026: se repitieron 11 pruebas (491 comprobaciones, 0 fallas) y Jennifer dijo que en su celular «todo fácil» de encontrar. Quedan aparte los nombres viejos en textos legales y de planes (esperan a la abogada).
