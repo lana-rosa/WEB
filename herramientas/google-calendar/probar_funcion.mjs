@@ -12,14 +12,14 @@ function tabla(n){ const f=[]; const q={
   then(res){ const t=db[n]; if(q._del){ db[n]=t.filter(r=>!f.every(([c,v])=>r[c]===v)); return res({}); } if(q._upd){ fil().forEach(r=>Object.assign(r,q._upd)); return res({}); } return res({data:fil()}); } };
   function fil(){ return db[n].filter(r=>f.every(([c,v])=>r[c]===v)); } return q; }
 globalThis.__createClient = () => ({ from: tabla, auth:{ getUser: async jwt => ({data:{user: jwt==='ok'?{id:'u1'}:null}}) } });
-let nextId=1, nextCal=1; const googleLog=[]; let calBorrados=[]; let eventos404=false;
+let nextId=1, nextCal=1; const googleLog=[], cuerpos=[]; let calBorrados=[]; let eventos404=false;
 globalThis.fetch = async (url, init={}) => {
   const m=(init.method||'GET'); const u=String(url); googleLog.push(m+' '+u.replace('https://www.googleapis.com/calendar/v3',''));
   if(u.includes('oauth2.googleapis.com/token')) return new Response(JSON.stringify(String(init.body||'').includes('authorization_code') ? {access_token:'at',refresh_token:'rt'} : {access_token:'at'}));
   if(u.includes('oauth2.googleapis.com/revoke')) return new Response('{}');
   if(u.endsWith('/calendars') && m==='POST') return new Response(JSON.stringify({id:'cal'+(nextCal++)+'@group.calendar.google.com'}));
   if(/\/calendars\/[^/]+$/.test(u) && m==='DELETE') { calBorrados.push(decodeURIComponent(u.split('/').pop())); return new Response(null,{status:204}); }
-  if(u.includes('/events')) { if(eventos404 && m==='POST' && u.includes('cal1')) return new Response('{}',{status:404}); if(m==='POST') return new Response(JSON.stringify({id:'ev'+(nextId++)})); }
+  if(u.includes('/events')) { if(init.body) cuerpos.push([m,JSON.parse(init.body)]); if(eventos404 && m==='POST' && u.includes('cal1')) return new Response('{}',{status:404}); if(m==='POST') return new Response(JSON.stringify({id:'ev'+(nextId++)})); }
   return new Response('{}');
 };
 await import('./fn.ts');
@@ -60,4 +60,13 @@ v('reconectar sin desconectar: no crea otro calendario y conserva el id', db.goo
 // más de 300 fechas: se envían 300 y se avisa cuántas quedaron fuera
 r = await post({accion:'sincronizar',eventos:ev(305)}); v('305 fechas: se envían 300 y se avisa de 5 omitidas', r.omitidos===5 && r.creados+r.actualizados+r.sinCambio===300, r);
 r = await post({accion:'sincronizar',eventos:ev(10),confirmarBorrado:true}); v('sin pasar del tope, omitidos es 0', r.omitidos===0, r);
+// ferias de varios días (31-dic-2026)
+const fe = x => [...ev(10), {clave:'feria:k1',titulo:'Feria',detalle:'',lugar:'',fecha:'2027-01-02',anual:false,...x}]; const ult = () => cuerpos[cuerpos.length-1];
+r = await post({accion:'sincronizar',eventos:fe({hasta:''})}); v('feria de un día: termina al día siguiente', r.creados===1 && ult()[1].start.date==='2027-01-02' && ult()[1].end.date==='2027-01-03', ult());
+const antesH = db.google_calendar_eventos.find(x=>x.clave==='feria:k1').huella;
+r = await post({accion:'sincronizar',eventos:fe({})}); v('página vieja sin «hasta»: misma huella, no se reescribe nada', r.sinCambio===11 && db.google_calendar_eventos.find(x=>x.clave==='feria:k1').huella===antesH, r);
+r = await post({accion:'sincronizar',eventos:fe({hasta:'2027-01-12'})}); v('al poner el último día se cambia el mismo evento y cubre del 2 al 12', r.actualizados===1 && r.creados===0 && r.sinCambio===10 && ult()[0]==='PUT' && ult()[1].start.date==='2027-01-02' && ult()[1].end.date==='2027-01-13', [r,ult()]);
+r = await post({accion:'sincronizar',eventos:fe({hasta:'2027-01-12'})}); v('sin cambios: no llama a Google', r.sinCambio===11, r);
+r = await post({accion:'sincronizar',eventos:fe({hasta:'2027-01-15'})}); v('si cambia el último día, se actualiza', r.actualizados===1 && ult()[1].end.date==='2027-01-16', r);
+for (const [n,h] of [['antes del primero','2026-12-30'],['de más de 60 días','2027-09-01'],['que no existe','2027-13-45'],['con texto raro','mañana']]) { r = await post({accion:'sincronizar',eventos:fe({hasta:h,lugar:n})}); v('último día '+n+': queda de un día y no falla', r.fallos===0 && r.actualizados===1 && ult()[1].end.date==='2027-01-03', [r,ult()]); }
 console.log(`\n${bien} correctas, ${mal} con falla.`); process.exit(mal?1:0);
