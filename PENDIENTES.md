@@ -315,6 +315,7 @@ Hoy UCP no funciona desde Colombia (ver `herramientas/innovacion/12-IA-COMERCIO-
 - [ ] **Cómo se va a vender la agenda** (decidir con Sara): precio, pago (Wompi), cómo se activa por cuenta y política de condiciones.
 
 ## Base de datos y pagos — plan del 3-nov-2026 (rama `claude/modest-allen-rn99x9`)
+- [ ] **Retirar la versión `2026-10-29` de las condiciones** de `VERSIONES_CONDICIONES` en `crear-pago-wompi` (anotado el 31-dic-2026), cuando la página con `2026-12-31` lleve un tiempo publicada; preguntar a Jennifer antes.
 - [x] **A1 aceptado (3-nov-2026):** «Leaked password protection» solo existe en el plan Pro de Supabase y el proyecto está en el plan gratis (Supabase lo rechazó al guardar). Se deja el aviso del asesor como aceptado: la gente entra con enlace al correo o Google, casi sin contraseñas. Volver a encenderlo si algún día se pasa a Pro.
 - [ ] **A5 (esfuerzo medio):** lista lista para Jennifer en `herramientas/auditoria-360/LISTA-SEGURIDAD-PARA-JENNIFER.md` (3-nov-2026; incluye A1). Falta que ella la recorra y envíe capturas de lo que no coincida. Después Claude: SEG-10 y SEG-11 (tocan pagos: preguntar antes), SEG-12 y SEG-14.
 - [ ] **B (Jennifer + Claude):** pago real de prueba con Wompi (ovillo, pieza, membresía) cuando haya existencias; mirar Merchant Center por el aviso de disponibilidad.
