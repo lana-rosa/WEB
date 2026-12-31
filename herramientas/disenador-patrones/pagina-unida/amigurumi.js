@@ -157,7 +157,7 @@
   var CLASES = [['m', 'Mujer'], ['h', 'Hombre'], ['a', 'Mascota']];
   function vistas(f) { // lo que se puede cambiar en la parte abierta: modelo, color y, en el hombre, barba
     var g = f.clase, p = f.parte; if (p === 'piel' && g !== 'a') return [['modelo', 'Color'], ['boca', 'Boca']]; if (p === 'pelo') return [['modelo', 'Modelo'], ['color', 'Color']].concat(g === 'h' ? [['barba', 'Barba']] : []);
-    if (p === 'extra') return f.extra[g] === '0' ? [] : [['modelo', 'Modelo'], ['abrigo', 'Color abrigo'], ['gorro', 'Color gorro']].filter(function (x) { return x[0] === 'modelo' || lleva(f, x[0]); });
+    if (p === 'extra') return f.extra[g] === '0' ? [] : [['modelo', 'Modelo'], ['abrigo', 'Abrigo'], ['gorro', 'Gorro']].filter(function (x) { return x[0] === 'modelo' || lleva(f, x[0]); });
     return (p === 'arriba' || p === 'abajo') && f[p][g] !== '0' ? [['modelo', 'Modelo'], ['color', 'Color']] : [];
   }
   function bandeja(f) { // lo que se escoge en la parte que está abierta
@@ -168,7 +168,7 @@
     else if (p === 'dis') { h = chips('esp', Object.keys(ANIMALES).map(function (a) { return [a, ANIMALES[a]]; }), f.esp, '', 'am-igual') + cartas('dis', LISTA.mascotas[f.esp].map(function (x) { return [x[0], x[1], f.esp + '-' + x[0]]; }), diseno(f)[0]); lleno = true; }
     else if (v === 'boca') h = chips('boca', [['no', 'Sin boca'], ['si', 'Con boca']], f.boca ? 'si' : 'no', '', 'am-igual am-barba');
     else if (v === 'barba') h = chips('barba', [['no', 'Sin barba'], ['si', 'Con barba y bigote']], f.barba ? 'si' : 'no', '', 'am-igual am-barba');
-    else if (p === 'extra' && v !== 'modelo') { h = muestras_(f, v, v === 'abrigo' ? 'Color del abrigo' : 'Color del gorro'); sub = color(f, v); lleno = true; }
+    else if (p === 'extra' && v !== 'modelo') { t = v === 'abrigo' ? 'Color del abrigo' : 'Color del gorro'; h = muestras_(f, v, t); sub = color(f, v); lleno = true; }
     else if (p === 'extra') { h = cartas('extra', EXTRA.map(function (x) { return [x[0], x[1], x[0] === '0' ? 'a' + g + '-0' : 'x' + g + '-' + x[0]]; }), f.extra[g]); sub = f.extra[g] === '0' ? 'Escoge si quieres' : nombre(EXTRA, f.extra[g]); if (f.aviso) d = ['idea', f.aviso]; }
     else if (v === 'color' || p === 'piel' || !vs.length && p !== 'arriba' && p !== 'abajo') { h = muestras_(f, p, t); sub = color(f, p); lleno = p !== 'piel'; }
     else if (p === 'pelo') { h = cartas('pelo', LISTA.pelos[g].map(function (x) { return [x[0], x[1], 'p' + g + '-' + x[0]]; }), f.pelo[g], g); sub = nombre(LISTA.pelos[g], f.pelo[g]); lleno = !f.aviso; if (f.aviso) d = ['idea', f.aviso]; }
@@ -345,7 +345,7 @@
   function capas(f) { // capas que se piden y cuántas hojas de datos trae cada una
     if (!per(f)) return [{ k: f.esp + f.tam + '-' + diseno(f)[0], z: 1 }];
     var g = f.clase; var ab = lleva(f, 'abrigo'), ar = f.arriba[g]; return [{ k: g + f.tam + '-' + (ab && ar === 'larga' ? 'sisa' : ar) + '-' + f.abajo[g] + (ab ? '-abrigo' : ''), z: 2 }] /* el abrigo tapa las mangas: la blusa manga larga usa la misma capa que la de manga sisa */.concat(f.boca ? [] : [{ k: 's' + g + f.tam, z: 1, c: 'piel' }], g === 'h' && f.barba ? [{ k: (f.boca ? 'b' : 'bs') + f.tam, z: 1 }] : [], // s…: parche de piel que tapa la boca; bs…: barba sin boca
-      [{ k: 'p' + g + f.tam + '-' + f.pelo[g], z: 1 }], lleva(f, 'gorro') ? [{ k: 'g' + f.tam + (/^(crespo|rizado|rizos)$/.test(f.pelo[g]) ? '-rizo' : '-liso'), z: 1, c: 'gorro', d: 1 }] : []); // c: de qué color va (sin c, el del cabello); d: aun así se compara la profundidad
+      [{ k: 'p' + g + f.tam + '-' + f.pelo[g], z: 1 }], lleva(f, 'gorro') ? [{ k: 'g' + f.tam + (/^(crespo|rizado|rizos)$/.test(f.pelo[g]) ? '-rizo' : f.pelo[g] === 'clasico' ? '-lado' : '-liso'), z: 1, c: 'gorro' }] : []); // c: de qué color va (sin c, el del cabello)
   }
   if (LISTA.unos) LISTA.unos = new RegExp(LISTA.unos); // capas que vienen completas en un solo archivo (armar-privada.js)
   var PAQ = {}, PEDIDOS = {}; window.LRCapa = function (k, hojas) { Object.keys(hojas).forEach(function (h) { PAQ[k + '-' + h] = hojas[h]; }); }; // paquetes de empacar.js: a trae la hoja 0 y b las otras tres
@@ -387,10 +387,10 @@
       tenir(L, i, t, r, g, b);
     }
     if (n < 4) return luz; var B = D[1], pf = n % 3; // la profundidad va en el canal que sigue a los colores
-    hs.slice(1).forEach(function (hc, cual) { var H = hilo(HEX[color(f, ps[cual + 1].c || 'pelo')]); // la barba y el cabello van encima donde quedan más adelante; si no, los tapan la ropa o los brazos. El parche de la boca va siempre: nada le queda por delante
+    hs.slice(1).forEach(function (hc, cual) { var H = hilo(HEX[color(f, ps[cual + 1].c || 'pelo')]); // la barba y el cabello van encima donde quedan más adelante; si no, los tapan la ropa o los brazos. El parche de la boca y el gorro van siempre: nada les queda por delante
       var P = recorte(hc[0], x, y, LD).data, Q = recorte(hc[1], x, y, LD).data;
       for (i = 0; i < P.length; i += 4) {
-        var a = P[i + 3] / 255; if (!a || ((!ps[cual + 1].c || ps[cual + 1].d) && B[i + pf] && L[i + 3] > 128 && Q[i + 1] > B[i + pf] + 4)) continue;
+        var a = P[i + 3] / 255; if (!a || (!ps[cual + 1].c && B[i + pf] && L[i + 3] > 128 && Q[i + 1] > B[i + pf] + 4)) continue;
         var s = Math.min(1, Q[i] / 255 / a); if (s > 0.02) tenir(P, i, s, H[0] * s, H[1] * s, H[2] * s);
         var o = L[i + 3] / 255 * (1 - a), T = a + o; for (z = 0; z < 3; z++) L[i + z] = (P[i + z] * a + L[i + z] * o) / T; L[i + 3] = T * 255; if (Q[i + 1] && a > 0.5) B[i + pf] = Q[i + 1];
       }
