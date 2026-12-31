@@ -1,7 +1,7 @@
 // Rosina en la web: ayuda y asesora a visitantes de lanarosacrochet.com.
 // Solo conoce el texto PÚBLICO de las páginas y el catálogo público de la web.
 // La llave de Anthropic vive solo en los secretos de Supabase (ANTHROPIC_API_KEY).
-// v146 (31-dic-2026; sí de Jennifer): aclara dónde está el cronómetro (pestaña «Por tejer», no «Ficha de proyecto»). Falta desplegar.
+// v146 (31-dic-2026; sí de Jennifer; Desplegada el 31-dic-2026): aclara dónde está el cronómetro (pestaña «Por tejer», no «Ficha de proyecto»).
 // v145 (31-dic-2026; pedido de Jennifer; página publicada; Desplegada el 31-dic-2026): ferias de varios días.
 // v144 (31-dic-2026; pedido de Jennifer; página publicada; Desplegada el 31-dic-2026): frase que explica «Tejer en ciclos».
 // v143 (30-dic-2026; pedido de Jennifer; página publicada; Desplegada el 31-dic-2026): título «¿Se te olvidó el cronómetro? Anota los minutos» en «Tiempo tejido».

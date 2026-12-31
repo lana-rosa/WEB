@@ -8,7 +8,7 @@
 //   Exige sesión (Authorization: Bearer). El precio sale de PRECIOS_MEMBRESIA, nunca del navegador. Es un pedido digital
 //   (sin envío, sin descuento de primera compra, sin ERP/CRM); al quedar pagado, un trigger de la base activa la membresía.
 //   ACEPTACIÓN EXPRESA (12-oct-2026, revisión legal): no se crea el pedido si no llegan las dos casillas (aceptar las condiciones y pedir que el
-//   servicio empiece de inmediato) con la versión vigente de las condiciones; la hora la pone el servidor y queda en pedidos_web
+//   servicio empiece de inmediato) con una versión admitida de las condiciones; la hora la pone el servidor y queda en pedidos_web
 //   (acepta_condiciones_version / _at / acepta_inicio_inmediato). El correo del comprobante la incluye como constancia.
 // Entrega: 'domicilio' (por defecto, con tarifa de envío por ciudad) o 'recogida' (recoge en tienda, envío $0, sin dirección).
 // Patrones digitales (categoría de inventario "Patrones", se venden desde la Mercería): sin envío ni dirección, se descargan desde la cuenta.
@@ -32,9 +32,11 @@ const CATEGORIA_DIGITAL = 'Patrones';
 const CATEGORIAS_POR_OVILLO = ['Lanas', 'Hilos'];
 const CATEGORIA_EMPAQUES = 'Empaques'; // las bolsas se cobran en la venta, no se venden en la web
 const CENTRO_MERCERIA = '2c1577b5-514e-4952-ba15-4feb64ea1879'; // Tienda/Mercería: el mismo filtro de obtener_merceria_web
-// Versión vigente de las condiciones de la membresía (= su «Fecha de actualización» en politicas.html#membresia). Si cambian de forma
-// importante: subir esta versión, la de agenda-rosina.html (VERSION_CONDICIONES) y la de la base (fn_nube_version).
-const VERSION_CONDICIONES = '2026-10-29';
+// Versiones de las condiciones de la membresía que se aceptan (= su «Fecha de actualización» en politicas.html#membresia). La página envía la suya
+// (VERSION_CONDICIONES de js/agenda/membresia.js) y en el pedido queda guardada la que la persona aceptó. Al cambiarlas: agregar aquí la nueva y
+// desplegar ANTES de publicar la página; retirar la anterior después. La copia en la nube tiene su propia versión (fn_nube_version), aparte de esta.
+// 2026-12-31: solo aclara nombres de secciones (abogada, 31-dic-2026: sin aceptación nueva). Pendiente retirar 2026-10-29.
+const VERSIONES_CONDICIONES = ['2026-10-29', '2026-12-31'];
 // Casilla «sin derecho de retracto» de los amigurumis personalizados (abogada, 5-nov-2026). ENCENDIDA el 10-dic-2026 (texto final del chat 6, migración 43 aplicada); antes estaba apagada hasta confirmar
 const EXIGIR_SIN_RETRACTO = true;
 const VERSION_SIN_RETRACTO = '2026-12-10-v2';
@@ -96,7 +98,7 @@ Deno.serve(async (req) => {
     if (!usuario || !CORREO_OK.test(usuario.email || '')) return json({ error: 'Tu sesión venció. Entra de nuevo a tu cuenta.' }, 401);
     const ac = body?.acepta || {};
     if (ac.condiciones !== true || ac.inicio_inmediato !== true) return json({ error: 'Para continuar, acepta las condiciones de la membresía y pide que el servicio empiece de inmediato.' }, 400);
-    if (ac.version !== VERSION_CONDICIONES) return json({ error: 'Las condiciones se actualizaron. Recarga la página, léelas y vuelve a aceptarlas.' }, 409);
+    if (!VERSIONES_CONDICIONES.includes(ac.version)) return json({ error: 'Las condiciones se actualizaron. Recarga la página, léelas y vuelve a aceptarlas.' }, 409);
     const correo = String(usuario.email).toLowerCase();
     const cl = body?.cliente || {};
     const meta: any = usuario.user_metadata || {};
@@ -108,7 +110,7 @@ Deno.serve(async (req) => {
     const { data: pedido, error: e } = await sb.from('pedidos_web').insert({
       referencia, user_id: usuario.id, nombre, correo, telefono, ciudad: TEXTO_MEMBRESIA, direccion: TEXTO_MEMBRESIA,
       subtotal: total, envio: 0, total, descuento_pct: 0, descuento: 0, es_digital: true, membresia_plan: plan,
-      acepta_condiciones_version: VERSION_CONDICIONES, acepta_condiciones_at: new Date().toISOString(), acepta_inicio_inmediato: true,
+      acepta_condiciones_version: ac.version, acepta_condiciones_at: new Date().toISOString(), acepta_inicio_inmediato: true,
     }).select('id').single();
     if (e || !pedido) return json({ error: 'No pudimos crear tu pedido.' }, 500);
     await sb.from('pedidos_web_items').insert({ pedido_id: pedido.id, producto_id: null, nombre: precio.nombre, precio: total, cantidad: 1 });
