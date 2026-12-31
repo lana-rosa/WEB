@@ -259,6 +259,6 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - Lo usan calendario (semana y año marcan todos los días; «Lo que viene» sale una vez), Inicio (sigue hasta el último día), Planeador, tablero, botón de Google Calendar y archivo .ics.
 - La sincronización automática con Google también recibe `hasta` desde la función `google-calendar` v16 (ver `agenda-google.md`). Guía v145. Prueba: `probar_agenda_ferias_varios_dias.py`.
 
-## Botón «Imprimir» (31-dic-2026, en ESPERA del sí de Jennifer)
+## Botón «Imprimir» (31-dic-2026, PUBLICADO)
 - El botón del final de cada hoja decía «Más ⋯» y solo tenía las dos opciones de imprimir: ahora dice «Imprimir», con impresora y una flechita que gira al abrir (`agenda-rosina.html`, `.mas-acciones` en `css/agenda-fichas.css`). Las opciones no cambian. La guía de Rosina ya dice «el botón de imprimir de esa hoja»: no necesita versión nueva.
 - Prueba: `probar_agenda_boton_mas.py` (144: 9 tamaños sin taparse con Ayuda, tres idiomas, modo oscuro, teclado, las dos opciones).
