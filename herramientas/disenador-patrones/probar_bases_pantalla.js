@@ -25,7 +25,7 @@ let mal = 0; const ver = (t, ok, x) => { if (!ok) mal++; console.log(ok ? 'bien'
   ver('arriba salen solo los suyos', await mios() === nMios, `${await mios()} de ${nMios}`); ver('seis cuerpos base', await n('[data-base]') === 6); await ancho('inicio'); await foto('1-inicio');
   ver('no se escribió ningún diseño al abrir', antes === JSON.stringify(Object.entries(nube).filter(([k]) => k.startsWith(U + '/d-'))));
   await p.locator('[data-ba="figuras"]').click(); ver('quince figuras', await n('[data-base]') === 15); await ancho('figuras'); await foto('2-figuras');
-  await p.locator('[data-ba="ropa"]').click(); ver('diecisiete prendas', await n('[data-base]') === 17); await ancho('ropa'); await foto('3-ropa'); await p.locator('[data-sola="1"]').click(); ver('nueve prendas sueltas', await n('[data-base]') === 9, await n('[data-base]'));
+  await p.locator('[data-ba="ropa"]').click(); ver('veintiuna prendas', await n('[data-base]') === 21); await ancho('ropa'); await foto('3-ropa'); await p.locator('[data-sola="1"]').click(); ver('trece prendas sueltas', await n('[data-base]') === 13, await n('[data-base]'));
   ver('todas las fotos cargan', await p.evaluate(async () => { const l = [...document.querySelectorAll('#ba-tarjetas img')]; l.forEach(i => i.loading = 'eager'); await Promise.all(l.map(i => i.decode().catch(() => 0))); return l.every(i => i.naturalWidth); }));
   await abre('r-chaqueta'); const e = await est(); ver('chaqueta sola: cuerpo y manga', e.n === 2, e.t + ' · ' + e.tam); await foto('4-prenda-sola'); await ancho('prenda sola'); await casa();
   }
@@ -37,7 +37,7 @@ let mal = 0; const ver = (t, ok, x) => { if (!ok) mal++; console.log(ok ? 'bien'
   // vestir
   const elige = async (id, v) => { await p.locator(id).selectOption(v); await p.waitForTimeout(900); }; await p.locator('#panel-base').scrollIntoViewIfNeeded();
   await elige('#b-pelo', 'melena'); await elige('#b-arriba', 'larga'); await elige('#b-abajo', 'falda'); await elige('#b-abrigo', 'chaqueta'); await elige('#b-cuello', 'bufanda'); e = await est(); ver('vestida', e.n > 6 && e.base.abrigo === 'chaqueta', e.t); await foto('5-vestir'); await ancho('vestir'); await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(300); await foto('6-vestida');
-  await p.locator('#b-gorro').check(); await p.waitForTimeout(900); ver('con gorro no ofrece coletas', !await n('#b-pelo option[value="coletas"]')); await p.locator('#b-gorro').uncheck(); await p.waitForTimeout(900);
+  await p.selectOption('#b-gorro', 'sombrero'); await p.selectOption('#b-gafas', 'cuadradas'); await p.waitForTimeout(900); ver('con gorro no ofrece coletas', !await n('#b-pelo option[value="coletas"]')); await p.selectOption('#b-gorro', ''); await p.selectOption('#b-gafas', ''); await p.waitForTimeout(900);
   await elige('#b-gen', 'h'); e = await est(); ver('pasa a hombre con ropa de hombre', e.base.gen === 'h' && e.base.arriba && e.base.arriba !== 'larga', e.t); await elige('#b-alto', '20'); e = await est(); ver('cambia a 20 cm', /20 cm/.test(e.t), e.t);
   await elige('#b-mat', hilos[hilos.length - 1]); e = await est(); ver('cambia de hilo y conserva la ropa', e.m.pb4 !== 10 && e.base.abrigo === 'chaqueta', e.tam);
   const pasos = 11; for (let i = 0; i < pasos; i++) { await p.evaluate(() => document.getElementById('paso-atras').click()); await p.waitForTimeout(250); } e = await est(); ver('deshacer todo vuelve al cuerpo pelado', e.e === pelada && e.base.pelo === '', e.t);

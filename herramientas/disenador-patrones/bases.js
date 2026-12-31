@@ -41,12 +41,12 @@
     corta: { t: 'Falda corta', en: 'abajo', gen: 'm', suelta: true }, falda: { t: 'Falda larga', en: 'abajo', gen: 'm', suelta: true }, pantalon: { t: 'Pantalón', en: 'abajo' }, pantaloneta: { t: 'Pantaloneta', en: 'abajo', gen: 'h' },
     vestido: { t: 'Vestido', en: 'vestido', gen: 'm' },
     chaqueta: { t: 'Chaqueta', en: 'abrigo', suelta: true }, abrigo: { t: 'Abrigo largo', en: 'abrigo', suelta: true }, chaleco: { t: 'Chaleco', en: 'abrigo', suelta: true },
-    gorro: { t: 'Gorro con doblez', en: 'gorro', val: 'si', suelta: true }, pescador: { t: 'Sombrero pescador', en: 'gorro', suelta: true }, sombrero: { t: 'Sombrero de ala con cinta', en: 'gorro', suelta: true }, gafas: { t: 'Gafas', en: 'gafas', suelta: true }, bufanda: { t: 'Bufanda', en: 'cuello', suelta: true }, corbatin: { t: 'Corbatín', en: 'cuello', gen: 'h', suelta: true }, lazo: { t: 'Moño para el cabello', en: 'lazo', gen: 'm', suelta: true }
+    gorro: { t: 'Gorro con doblez', en: 'gorro', val: 'si', suelta: true }, pescador: { t: 'Sombrero pescador', en: 'gorro', suelta: true }, sombrero: { t: 'Sombrero de ala con cinta', en: 'gorro', suelta: true }, redondas: { t: 'Gafas redondas', en: 'gafas', suelta: true }, cuadradas: { t: 'Gafas cuadradas', en: 'gafas', suelta: true }, bufanda: { t: 'Bufanda', en: 'cuello', suelta: true }, corbatin: { t: 'Corbatín', en: 'cuello', gen: 'h', suelta: true }, lazo: { t: 'Moño para el cabello', en: 'lazo', gen: 'm', suelta: true }
   };
   var ABRIGO = { '': 'Sin abrigo', chaqueta: 'Chaqueta', abrigo: 'Abrigo largo', chaleco: 'Chaleco' }, CUELLO = { '': 'Nada', bufanda: 'Bufanda', corbatin: 'Corbatín' };
   var SIN_GORRO = ['cola', 'coletas', 'mono', 'monitos', 'copete']; // cabellos que no caben debajo del gorro
   // Gorro y sombreros (31-dic-2026): la copa se cuenta para que tape la cabeza con el cabello y llegue encima de las cejas; después, el doblez o el ala
-  var GORRO = { '': 'Nada', si: 'Gorro con doblez', pescador: 'Sombrero pescador', sombrero: 'Sombrero de ala con cinta' };
+  var GAFAS = { '': 'Nada', redondas: 'Gafas redondas', cuadradas: 'Gafas cuadradas' }, GORRO = { '': 'Nada', si: 'Gorro con doblez', pescador: 'Sombrero pescador', sombrero: 'Sombrero de ala con cinta' };
   function altura(Z, w, h) { // alto de la copa con los aumentos repartidos, igual que en prendas3d.js
     var A = [0].concat(Z.map(function (z) { return z * w / 2 / Math.PI; })), y = 0, k; for (var o = 0; o < 3; o++) { var S = A.slice(); for (k = 1; k < A.length - 1; k++) A[k] = (S[k - 1] + 2 * S[k] + S[k + 1]) / 4; }
     for (k = 1; k < A.length; k++) y += 0.97 * Math.sqrt(max(h * h * 0.03, h * h - Math.pow(A[k] - A[k - 1], 2))); return y;
@@ -60,7 +60,7 @@
     // perfil de la copa: arco redondo (el pescador, de tapa plana y lados casi rectos); se mide por fuera, vuelta por vuelta
     var ex = { si: 2, pescador: 4.2, sombrero: 2.7 }[que], Rg = g * w / tau, arco = [[0, 0, 0]], q, x, z; for (k = 1; k <= 200; k++) { q = k / 200 * Math.PI / 2; x = Rg * Math.pow(Math.sin(q), 2 / ex) * (que === 'pescador' ? 0.8 + 0.2 * (1 - Math.pow(Math.cos(q), 2 / ex)) : 1); z = llega * (1 - Math.pow(Math.max(0, Math.cos(q)), 2 / ex)); var u = arco[k - 1]; arco.push([x, z, u[2] + Math.hypot(x - u[0], z - u[1])]); }
     var largo = arco[200][2], nv = max(4, R(largo / h)); for (k = 1; k <= nv; k++) { q = 0; while (q < 200 && arco[q][2] < k / nv * largo - 1e-9) q++; pon(k === nv ? max(n, Math.min(g, n + 6)) : max(n, k < 3 ? 6 * k : Math.min(n + 6, g, 6 * Math.round(arco[q][0] * tau / w / 6)))); }
-    while (n < g) pon(n + 6); while (altura(Z, w, h) < llega - h * 0.5) pon(n); var copa = V.length, mas = max(3, R(g * (que === 'pescador' ? 0.065 : 0.105)));
+    while (n < g) pon(n + 6); while (altura(Z, w, h) < llega - h * 0.5) pon(n); var copa = V.length, mas = max(3, Math.round((que === 'pescador' ? 0.56 : 0.93) * h * tau / w));
     for (k = 0; k < ala; k++) pon(que === 'si' || k === ala - 1 && que === 'sombrero' ? n : n + mas);
     var nota = que === 'si' ? 'Gorro: dobla hacia afuera las últimas ' + ala + ' vueltas. Va encima del cabello.' : que === 'pescador' ? 'Sombrero pescador: el ala empieza en la V' + (copa + 1) + '; teje esa vuelta solo en la hebra de adelante para que doble. Va encima del cabello.' : 'Sombrero: el ala empieza en la V' + (copa + 1) + '; teje esa vuelta solo en la hebra de adelante. La cinta va alrededor de la copa, junto al ala.';
     L.push([GORRO[que], que === 'si' ? 'gorro-puesto' : 'sombrero-' + (que === 'pescador' ? 'pescador' : 'ala'), V, H.gorro, { aj: { ala: ala, aire: aire + pelo * f * 0.8, pelo: pelo * f } }, nota + ' Pruébalo antes de rematar: si queda justo, agrega 6 puntos.']);
@@ -75,7 +75,7 @@
       if (b.abrigo !== 'chaleco') { var mg = c.br[2] + max(2, R(3 * k.x)), nm = max(5, R((c.br[3] + c.br[4]) * 0.95)), pu = mg + max(1, R(2 * k.x)); L.push(['Manga', 'mangas', rep(mg, nm - 2).concat([U.reparte(mg, pu), pu + 'sc']), H.abrigo, { par: 1, cad: 1 }, 'Mangas: se tejen aparte, en redondo. Mete cada brazo en su manga y cóselos juntos al hombro.']); }
     }
     if (b.gorro) sombrero(L, b, m, c, H);
-    if (b.gafas) { var wg = 4 / m.pb4, ro = c.ojo[0] / 20, na = 2 * R((ro * 1.62 + 0.06) * Math.PI / wg); L.push(['Aro de las gafas', 'gafas', [na + 'sc'], H.gafas, { par: 1, cad: 1 }, 'Gafas: los dos aros se unen con 2 cadenetas sobre la nariz, y a cada lado salen ' + max(4, R(c.cab / 5.5)) + ' cadenetas hasta la oreja. Para que queden firmes, téjelas sobre un alambre delgado forrado; si es para un niño menor de 3 años, sin alambre y bien cosidas.']); }
+    if (b.gafas) { var wg = 4 / m.pb4, ro = c.ojo[0] / 20, na = 2 * R((ro * 1.62 + 0.06) * Math.PI / wg); var cua = b.gafas === 'cuadradas'; if (cua) na += 2; L.push(['Aro de las gafas', 'gafas', [na + 'sc'], H.gafas, { par: 1, cad: 1, aj: { cuadrada: cua } }, 'Gafas' + (cua ? ' cuadradas: marca las cuatro esquinas de cada aro al coserlo o con el alambre. Los' : ': los') + ' dos aros se unen con 2 cadenetas sobre la nariz, y a cada lado salen ' + max(4, R(c.cab / 5.5)) + ' cadenetas hasta la oreja. Para que queden firmes, téjelas sobre un alambre delgado forrado; si es para un niño menor de 3 años, sin alambre y bien cosidas.']); }
     if (b.cuello === 'bufanda') { var nb = par(52 * k.x); L.push(['Bufanda', 'bufanda', rep(nb, max(3, R(4 * k.y))), H.cuello, { ida: 1 }, 'Bufanda: es una tira a lo largo. Dale la vuelta al cuello y cruza las puntas adelante.']); }
     if (b.cuello === 'corbatin') L.push(['Corbatín', 'lazo-cuello', rep(par(16 * k.x), max(3, R(4 * k.y))), H.cuello, { cad: 1 }, 'Corbatín: se teje en redondo, se aplana, se amarra en la mitad con el mismo hilo y se cose en el cuello.']);
     if (b.lazo) L.push(['Moño para el cabello', 'lazo', rep(par(30 * k.x), max(4, R(5 * k.y))), H.lazo, { cad: 1 }, 'Moño: se teje en redondo, se aplana y se amarra en la mitad con el mismo hilo. Cóselo sobre el cabello, a un lado.']);
@@ -97,7 +97,7 @@
   }
   function persona(b, m, X) {
     var r = C.crear(Object.assign({}, b, { cuentas: cuentas(b.alto, m) }), X), fin = r.armado.splice(-2); suma(r, sueltas(b, m), X); r.armado = r.armado.concat(fin);
-    var mas = [b.abrigo && ABRIGO[b.abrigo], b.gorro && (GORRO[b.gorro] || 'gorro'), b.gafas && 'gafas', b.cuello && CUELLO[b.cuello], b.lazo && 'moño'].filter(Boolean).join(', ').toLowerCase();
+    var mas = [b.abrigo && ABRIGO[b.abrigo], b.gorro && (GORRO[b.gorro] || 'gorro'), b.gafas && (GAFAS[b.gafas] || 'gafas'), b.cuello && CUELLO[b.cuello], b.lazo && 'moño'].filter(Boolean).join(', ').toLowerCase();
     if (b.arriba && b.arriba === b.vestido) r.titulo = r.titulo.replace(/blusa.* y falda( larga| corta)?/i, 'vestido');
     if (mas) r.titulo = r.titulo.replace(/, (\S+ cm)$/, ', ' + mas + ', $1'); return r;
   }
@@ -107,7 +107,7 @@
   function ponerPrenda(b, clave, h) { // viste la base con esa prenda; h, para el muñeco de muestra: además lo peina y le pone lo que haga falta para que se vea
     var p = PRENDAS[clave]; if (p.gen) b.gen = p.gen;
     if (h) { b.pelo = b.gen === 'h' ? 'clasico' : p.en === 'gorro' ? 'largo' : 'melena'; if (p.en !== 'arriba' && p.en !== 'vestido') b.arriba = b.gen === 'h' ? 'camiseta' : 'sisa'; if (p.en !== 'abajo' && p.en !== 'vestido') b.abajo = 'pantalon'; if (p.en !== 'arriba') b.hilos.arriba = h('blanco'); if (p.en === 'abajo' || p.en === 'vestido') b.hilos.zapatos = h('café'); }
-    if (p.en === 'vestido') { b.arriba = b.vestido = 'sisa'; b.abajo = 'falda'; if (h) b.hilos.arriba = h('fucsia oscuro'); b.hilos.abajo = b.hilos.arriba; } else b[p.en] = p.val || (p.en === 'gafas' || p.en === 'lazo' ? 'si' : clave); return b;
+    if (p.en === 'vestido') { b.arriba = b.vestido = 'sisa'; b.abajo = 'falda'; if (h) b.hilos.arriba = h('fucsia oscuro'); b.hilos.abajo = b.hilos.arriba; } else b[p.en] = p.val || (p.en === 'lazo' ? 'si' : clave); return b;
   }
   function prenda(clave, b, m, X) { // solo la prenda, para un muñeco que ya está tejido
     var p = PRENDAS[clave], r = { piezas: [], escritas: {}, ajustes: {}, armado: [], alto: b.alto }; b = Object.assign({}, b, { arriba: '', abajo: '', abrigo: '', gorro: '', gafas: '', cuello: '', lazo: '' }); ponerPrenda(b, clave);
@@ -137,6 +137,6 @@
     }
     return { pieza: q, escrita: Object.assign({ filas: lee(F.t, L, color, X, ida), cerrada: false, plana: false, nueva: true }, ida ? { ida: true } : {}) };
   }
-  var api = { cuentas: cuentas, tamanos: tamanos, persona: persona, prenda: prenda, ponerPrenda: ponerPrenda, deEntrada: deEntrada, figura: figura, PRENDAS: PRENDAS, FIGURAS: FIGURAS, TAM_FIG: TAM_FIG, ABRIGO: ABRIGO, CUELLO: CUELLO, GORRO: GORRO, SIN_GORRO: SIN_GORRO };
+  var api = { cuentas: cuentas, tamanos: tamanos, persona: persona, prenda: prenda, ponerPrenda: ponerPrenda, deEntrada: deEntrada, figura: figura, PRENDAS: PRENDAS, FIGURAS: FIGURAS, TAM_FIG: TAM_FIG, ABRIGO: ABRIGO, CUELLO: CUELLO, GORRO: GORRO, GAFAS: GAFAS, SIN_GORRO: SIN_GORRO };
   if (nodo) module.exports = api; else raiz.LRBases = api;
 })(typeof window !== 'undefined' ? window : globalThis);

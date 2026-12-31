@@ -9,7 +9,7 @@
   'use strict';
   var raiz = document.getElementById('tu-amigurumi'), LISTA = window.LRListaVestir;
   if (!raiz || !LISTA) return;
-  var V = '?v=11', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
+  var V = '?v=12', BASE = raiz.dataset.base || '/img/tu-amigurumi/', MINI = raiz.dataset.mini || BASE + 'mini/';
   var HILOS = [ // hilo de macramé Miratex (el que usamos para tejer los personalizados)
     ['blanco', '#FBFAF6'], ['piel claro', '#F3D2B8'], ['beige rosado', '#E6C3B4'], ['camel', '#C1915E'], ['café claro', '#A9774F'], ['café caramelo', '#9B5E2E'], ['café', '#6F4A33'],
     ['gris claro', '#C9C9CC'], ['negro', '#232023'], ['amarillo', '#F5D130'], ['amarillo mostaza', '#C99A1E'], ['naranja', '#F08A24'], ['naranja caramelo', '#D9822B'],
@@ -19,8 +19,8 @@
   ];
   var HEX = {}; HILOS.forEach(function (h) { HEX[h[0]] = h[1]; }); // el orden de HILOS va en la referencia del diseño (LRV1): los nuevos se suman al final. Igual a LRCuerpo.HILOS
   var ANIMALES = { perro: 'Perrito', gato: 'Gatito', conejo: 'Conejito', oso: 'Osito' }, PIELES = ['piel claro', 'beige rosado', 'camel', 'café claro', 'café caramelo', 'café'];
-  var PARTIDA = { m: { piel: 'piel claro', pelo: 'café', arriba: 'rosa fuerte', abajo: 'azul índigo', zapatos: 'blanco', abrigo: 'amarillo mostaza', gorro: 'lila' }, h: { piel: 'piel claro', pelo: 'café', arriba: 'turquesa azulado', abajo: 'azul índigo', zapatos: 'blanco', abrigo: 'amarillo mostaza', gorro: 'gris claro' } };
-  var EXTRA = [['0', 'Sin abrigo ni gorro'], ['abrigo', 'Abrigo largo'], ['gorro', 'Gorro'], ['abrigogorro', 'Abrigo y gorro']], SIN_GORRO = ['cola', 'coletas', 'mono', 'monitos', 'copete']; // cabellos que no caben debajo del gorro: igual a LRBases.SIN_GORRO
+  var PARTIDA = { m: { piel: 'piel claro', pelo: 'café', arriba: 'rosa fuerte', abajo: 'azul índigo', zapatos: 'blanco', abrigo: 'amarillo mostaza', gorro: 'lila', gafas: 'rojo' }, h: { piel: 'piel claro', pelo: 'café', arriba: 'turquesa azulado', abajo: 'azul índigo', zapatos: 'blanco', abrigo: 'amarillo mostaza', gorro: 'gris claro', gafas: 'negro' } };
+  var EXTRA = [['abrigo', 'Abrigo largo'], ['gorro', 'Gorro con doblez'], ['pescador', 'Sombrero pescador'], ['sombrero', 'Sombrero de ala con cinta café'], ['redondas', 'Gafas redondas'], ['cuadradas', 'Gafas cuadradas']], GORROS = ['gorro', 'pescador', 'sombrero'], GAFAS = ['redondas', 'cuadradas'], /* f.extra junta lo que lleva, en este orden: abrigosombreroredondas; '0' es nada */ SIN_GORRO = ['cola', 'coletas', 'mono', 'monitos', 'copete']; // cabellos que no caben debajo del gorro: igual a LRBases.SIN_GORRO
   var TAMS = LISTA.tam.map(String);
   function figura(clase) { return { clase: clase, tam: '15', barba: false, boca: false, esp: 'perro', dis: {}, pelo: { m: 'melena', h: 'clasico' }, arriba: { m: '0', h: '0' }, abajo: { m: '0', h: '0' }, extra: { m: '0', h: '0' }, col: {}, fijo: {}, parte: 'piel', x: 250, y: 250, z: 1, o: 1 }; }
   function inicial() { return { pant: 'quien', seg: 'modelo', pag: null, nombre: '', quien: 'mujer', modo: '', act: 0, figs: [figura('m'), figura('h')] }; }
@@ -32,11 +32,16 @@
   function diseno(f) { var l = LISTA.mascotas[f.esp], k = f.dis[f.esp]; return l.filter(function (d) { return d[0] === k; })[0] || l[0]; } // [clave, nombre, hilo principal, segundo hilo, cuántos colores, alto del cuadro]
   function partes(f) { // [clave, nombre, ¿tiene color?]
     if (!per(f)) return [['dis', 'Mascota', false], ['base', diseno(f)[4] > 1 ? 'Color principal' : 'Color', true]].concat(diseno(f)[4] > 1 ? [['dos', 'Segundo color', true]] : [], [['tam', 'Tamaño', false]]);
-    var g = f.clase; return [['piel', 'Piel', true], ['pelo', 'Cabello', true], ['arriba', g === 'h' ? 'Camisa' : 'Blusa', f.arriba[g] !== '0'], ['abajo', g === 'h' ? 'Pantalón' : 'Falda o pantalón', f.abajo[g] !== '0'], ['extra', 'Abrigo y gorro', false], ['zapatos', 'Zapatos', true], ['tam', 'Tamaño', false]];
+    var g = f.clase; return [['piel', 'Piel', true], ['pelo', 'Cabello', true], ['arriba', g === 'h' ? 'Camisa' : 'Blusa', f.arriba[g] !== '0'], ['abajo', g === 'h' ? 'Pantalón' : 'Falda o pantalón', f.abajo[g] !== '0'], ['extra', 'Accesorios', false], ['zapatos', 'Zapatos', true], ['tam', 'Tamaño', false]];
   }
-  function lleva(f, x) { return per(f) && f.extra[f.clase].indexOf(x) >= 0; } // x: abrigo o gorro
-  function zonas(f) { return partes(f).filter(function (z) { return z[2]; }).map(function (z) { return z[0]; }).concat(['abrigo', 'gorro'].filter(function (x) { return lleva(f, x); })); }
-  function zonaAct(f) { return f.parte !== 'extra' ? f.parte : lleva(f, E.seg) ? E.seg : ''; } // la zona que se está pintando: «Abrigo y gorro» tiene dos
+  function cual(f, l) { return per(f) ? l.filter(function (x) { return f.extra[f.clase].indexOf(x) >= 0; })[0] || '' : ''; }
+  function lleva(f, x) { return !!cual(f, x === 'gorro' ? GORROS : x === 'gafas' ? GAFAS : [x]); } // x: abrigo, gorro (cualquiera de los tres) o gafas
+  function ponExtra(f, x) { // toca una tarjeta: la pone o la quita; solo cabe un gorro y unas gafas
+    var l = EXTRA.map(function (e) { return e[0]; }).filter(function (e) { return f.extra[f.clase].indexOf(e) >= 0; }), ya = l.indexOf(x) >= 0, g = [GORROS, GAFAS].filter(function (q) { return q.indexOf(x) >= 0; })[0] || [x];
+    l = l.filter(function (e) { return g.indexOf(e) < 0; }); if (!ya) l.push(x); f.extra[f.clase] = EXTRA.map(function (e) { return e[0]; }).filter(function (e) { return l.indexOf(e) >= 0; }).join('') || '0'; return !ya;
+  }
+  function zonas(f) { return partes(f).filter(function (z) { return z[2]; }).map(function (z) { return z[0]; }).concat(['abrigo', 'gorro', 'gafas'].filter(function (x) { return lleva(f, x); })); }
+  function zonaAct(f) { return f.parte !== 'extra' ? f.parte : lleva(f, E.seg) ? E.seg : ''; } // la zona que se está pintando: «Accesorios» tiene hasta tres
   function claveCol(f, z) { return per(f) ? z : f.esp + '-' + diseno(f)[0] + '-' + z; }
   function color(f, z) { return f.col[claveCol(f, z)] || (per(f) ? PARTIDA[f.clase][z] : diseno(f)[z === 'dos' ? 3 : 2]); }
   function pinta(f, z, hilo) { f.col[claveCol(f, z)] = hilo; }
@@ -66,7 +71,7 @@
     '.am-con-foto:not(.am-con-par) .am-act{left:max(25%,86px);top:auto;bottom:6px}.am-con-par .am-lado-foto{padding-top:48px}.am-lado-foto{position:relative;flex:1 1 0;min-width:0;display:grid;place-items:center;padding-left:10px}.am-foto{display:block;max-width:100%;max-height:100%;width:100%;aspect-ratio:1;object-fit:contain;border-radius:16px;touch-action:none;cursor:grab}.am-con-par .am-lado-m{flex-grow:1.5}',
     '.am-ctrl{display:none;gap:8px;justify-content:center;padding:4px 8px 12px}.am-sec{background:#fff;color:inherit;border:2px solid var(--suave);border-radius:999px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}.am-pedido .am-sec{border-color:var(--sombra)}',
     '.am-bandeja{flex:none;height:min(57%,416px);display:flex;flex-direction:column;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -4px 0 var(--sombra);padding:12px max(12px,env(safe-area-inset-right,0px)) 14px max(12px,env(safe-area-inset-left,0px));position:relative;z-index:3}.am-op{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;margin:0 -4px;padding:0 4px}',
-    '.am-cab{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:8px}.am-cab h3{margin:0;font:600 1.1rem/1.1 var(--t)}.am-cab h3 small{display:block;font:400 .84rem/1.2 "Hanken Grotesk",system-ui,sans-serif;color:var(--gris);margin-top:2px}.am-seg{flex:none;display:flex;background:var(--suave);border-radius:14px;padding:3px}.am-seg button{border:0;background:none;color:inherit;border-radius:11px;min-height:44px;padding:4px 13px;font:inherit;font-size:.92rem;font-weight:700;cursor:pointer}.am-seg button[aria-pressed="true"]{background:#fff;color:var(--fuerte)}',
+    '.am-cab{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;margin-bottom:8px}.am-cab h3{margin:0;font:600 1.1rem/1.1 var(--t)}.am-cab h3 small{display:block;font:400 .84rem/1.2 "Hanken Grotesk",system-ui,sans-serif;color:var(--gris);margin-top:2px}.am-seg{flex:none;display:flex;background:var(--suave);border-radius:14px;padding:3px}.am-seg button{border:0;background:none;color:inherit;border-radius:11px;min-height:44px;padding:4px 13px;font:inherit;font-size:.92rem;font-weight:700;cursor:pointer}.am-seg4 button{padding:4px 7px}@media(max-width:399px),(max-height:560px){.am-seg4 button{padding:4px 5px;font-size:.82rem}}.am-seg button[aria-pressed="true"]{background:#fff;color:var(--fuerte)}',
     '.am-cartas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.am-carta{border:2px solid var(--suave);background:#fff;color:inherit;border-radius:16px;padding:3px 1px 6px;font:500 .8rem/1.1 "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;text-align:center;min-height:84px}.am-carta img{display:block;width:60px;height:60px;margin:0 auto 1px;object-fit:contain}.am-carta[aria-pressed="true"]{border-color:var(--fuerte);background:#FFF0F6;color:var(--fuerte);font-weight:700}',
     '.am-pag{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px;font-weight:700;font-size:.92rem}.am-pag .am-red{width:44px;height:44px}',
     '.am-chips{display:flex;flex-wrap:wrap;gap:8px}.am-chip{border:2px solid var(--suave);background:#fff;color:inherit;border-radius:14px;padding:6px 12px;min-height:44px;font:inherit;font-size:.95rem;font-weight:600;cursor:pointer}.am-chip[aria-pressed="true"]{border-color:var(--fuerte);background:#FFF0F6;color:var(--fuerte);font-weight:700}.am-igual{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.am-igual .am-chip{padding:6px 2px}.am-act .am-chips{flex-wrap:nowrap}.am-act .am-chip{white-space:nowrap}.am-cartas+.am-aviso,.am-chips+.am-cartas,.am-chips+.am-chips,.am-chips+.am-rosina,.am-cartas+.am-rosina,.am-sws+.am-rosina{margin-top:10px}',
@@ -126,11 +131,11 @@
     return '<div class="am-chips ' + (clase || '') + '" role="group">' + lista.map(function (x) { return '<button type="button" class="am-chip" data-' + id + '="' + x[0] + '"' + (extra || '') + ' aria-pressed="' + (x[0] === val) + '">' + (x[2] || esc(x[1])) + '</button>'; }).join('') + '</div>';
   }
   // Nombres cortos para las tarjetas; el nombre completo queda para el lector de pantalla y para el pedido
-  var CORTO = { m: { melena: 'Flequillo', largo: 'Largo', lado: 'De lado', crespo: 'Crespo', rizado: 'Largo rizado', cola: 'Cola', coletas: 'Coletas', trenza: 'Trenza', trenzas: 'Dos trenzas', mono: 'Moño', monitos: 'Dos moñitos', sisa: 'Manga sisa', larga: 'Manga larga' }, h: { clasico: 'De lado', copete: 'Copete', flequillo: 'Flequillo', rizos: 'Crespo', ras: 'Al ras', suelto: 'Largo' } };
+  var CORTO = { m: { melena: 'Flequillo', largo: 'Largo', lado: 'De lado', crespo: 'Crespo', rizado: 'Largo rizado', cola: 'Cola', coletas: 'Coletas', trenza: 'Trenza', trenzas: 'Dos trenzas', mono: 'Moño', monitos: 'Dos moñitos', sisa: 'Manga sisa', larga: 'Manga larga' }, h: { clasico: 'De lado', copete: 'Copete', flequillo: 'Flequillo', rizos: 'Crespo', ras: 'Al ras', suelto: 'Largo' }, x: { abrigo: 'Abrigo', gorro: 'Gorro', pescador: 'Pescador', sombrero: 'De ala', redondas: 'Redondas', cuadradas: 'Cuadradas' } };
   function cabe() { return innerWidth > 719 ? (innerHeight > 700 ? 12 : innerHeight > 560 ? 8 : 4) : innerHeight > 739 ? 8 : 4; } // tarjetas por página: nunca una barra que se deslice
   function cartas(id, lista, val, g) { // por páginas, con flechas y «1 de 2»
-    var n = cabe(), t = Math.ceil(lista.length / n), i = lista.map(function (x) { return x[0]; }).indexOf(val); if (E.pag == null) E.pag = Math.max(0, Math.floor(i / n)); E.pag = Math.min(E.pag, t - 1);
-    return '<div class="am-cartas" role="group">' + lista.slice(E.pag * n, E.pag * n + n).map(function (x) { return '<button type="button" class="am-carta" data-' + id + '="' + x[0] + '" aria-pressed="' + (x[0] === val) + '" aria-label="' + esc(x[1]) + '" title="' + esc(x[1]) + '"><img src="' + MINI + x[2] + '.webp' + V + '" alt="" width="72" height="72">' + esc((CORTO[g] || {})[x[0]] || x[1]) + '</button>'; }).join('') + '</div>' +
+    var n = cabe(), t = Math.ceil(lista.length / n), es = typeof val === 'function' ? val : function (k) { return k === val; }, i = lista.map(function (x) { return es(x[0]); }).indexOf(true); if (E.pag == null) E.pag = Math.max(0, Math.floor(i / n)); E.pag = Math.min(E.pag, t - 1);
+    return '<div class="am-cartas" role="group">' + lista.slice(E.pag * n, E.pag * n + n).map(function (x) { return '<button type="button" class="am-carta" data-' + id + '="' + x[0] + '" aria-pressed="' + es(x[0]) + '" aria-label="' + esc(x[1]) + '" title="' + esc(x[1]) + '"><img src="' + MINI + x[2] + '.webp' + V + '" alt="" width="72" height="72">' + esc((CORTO[g] || {})[x[0]] || x[1]) + '</button>'; }).join('') + '</div>' +
       (t > 1 ? '<div class="am-pag"><button type="button" class="am-red" data-pag="' + (E.pag - 1) + '" aria-label="Página anterior"' + (E.pag ? '' : ' disabled') + '>' + dib('atras') + '</button><span aria-live="polite">' + (E.pag + 1) + ' de ' + t + '</span><button type="button" class="am-red" data-pag="' + (E.pag + 1) + '" aria-label="Página siguiente"' + (E.pag < t - 1 ? '' : ' disabled') + '>' + dib('sig') + '</button></div>' : '');
   }
   function muestras_(f, z, titulo) { // los hilos para pintar una parte; en la piel solo van los tonos de piel
@@ -142,7 +147,7 @@
     var g = f.clase, img = function (n) { return '<img src="' + MINI + n + '.webp' + V + '" alt="" width="42" height="42">'; }, gota = function () { return '<i style="background:' + HEX[color(f, z)] + '"></i>'; };
     if (z === 'tam') return '<b>' + f.tam + '<small>cm</small></b>'; if (z === 'dis') return img(f.esp + '-' + diseno(f)[0]);
     if (z === 'pelo') return img('p' + g + '-' + f.pelo[g]) + gota(); if (z === 'arriba' || z === 'abajo') return f[z][g] === '0' ? img('a' + g + '-0') : img((z === 'arriba' ? 'a' : 'b') + g + '-' + f[z][g]) + gota();
-    if (z === 'extra') return f.extra[g] === '0' ? img('x' + g + '-abrigogorro').replace('<img', '<img style="opacity:.45"') : img('x' + g + '-' + f.extra[g]);
+    if (z === 'extra') return f.extra[g] === '0' ? img('x' + g + '-gorro').replace('<img', '<img style="opacity:.45"') : img('x' + g + '-' + (cual(f, GORROS) || cual(f, GAFAS) || 'abrigo'));
     if (z === 'zapatos') return '<svg viewBox="0 0 32 28" aria-hidden="true"><path d="' + ZAPATO + '" fill="' + HEX[color(f, z)] + '" stroke="#6d5f67" stroke-width="1.5" stroke-linejoin="round"/><path d="M4 21h24" stroke="#6d5f67" stroke-width="1.5"/></svg>';
     return gota();
   }
@@ -156,13 +161,13 @@
       return '<button type="button" class="am-tab" role="tab" data-parte="' + z[0] + '" aria-label="' + esc(z[1]) + '" aria-selected="' + (z[0] === f.parte) + '"' + (lados ? ' style="' + (izq ? 'left' : 'right') + ':12px;top:' + (n > 1 ? 'calc(4px + (100% - var(--ht) - 14px) * ' + k / (n - 1) * (n === 2 ? 0.6 : 1) + ')' : '30%') + '"' : '') + '><span class="am-ico">' + icono(f, z[0]) + '</span>' + esc(rotulo(f, z)) + '</button>'; }).join('') + '</div>';
   }
   // Rosina acompaña con frases fijas (no es el chat): un consejo según la parte que está abierta. Solo si la página trae sus dibujos (data-marca)
-  var DICE = { piel: ['tejiendo', 'Empecemos por el tono de piel.'], pelo: ['gancho', '¡El cabello le da mucha personalidad!'], arriba: ['ovillo', 'Ahora la ropa. Escoge la prenda y su color.'], abajo: ['ovillo', 'Combina esta prenda con la de arriba.'], extra: ['idea', 'El gorro va con el cabello suelto o corto.'], zapatos: ['lista', 'Un color de zapatos y queda completo.'], tam: ['idea', 'Mira la regla: así de alto quedaría.'], dis: ['lupa', '¿Cuál se parece más a tu mascota?'], base: ['tejiendo', 'Escoge el color principal de su pelito.'], dos: ['tejiendo', 'Este color va en los detalles.'] };
+  var DICE = { piel: ['tejiendo', 'Empecemos por el tono de piel.'], pelo: ['gancho', '¡El cabello le da mucha personalidad!'], arriba: ['ovillo', 'Ahora la ropa. Escoge la prenda y su color.'], abajo: ['ovillo', 'Combina esta prenda con la de arriba.'], extra: ['idea', 'Toca para poner o quitar. Puedes combinarlos.'], zapatos: ['lista', 'Un color de zapatos y queda completo.'], tam: ['idea', 'Mira la regla: así de alto quedaría.'], dis: ['lupa', '¿Cuál se parece más a tu mascota?'], base: ['tejiendo', 'Escoge el color principal de su pelito.'], dos: ['tejiendo', 'Este color va en los detalles.'] };
   function habla(dibujo, texto, clase, id) { return '<div class="am-rosina ' + (clase || '') + '">' + (MARCA ? '<img src="' + MARCA + 'rosina-' + dibujo + '.webp" alt="Rosina" width="72" height="72">' : '') + '<p' + (id ? ' id="' + id + '"' : '') + '>' + texto + '</p></div>'; }
   var LOGO = null; if (MARCA) { LOGO = new Image(); LOGO.src = MARCA + 'logo.webp'; }
   var CLASES = [['m', 'Mujer'], ['h', 'Hombre'], ['a', 'Mascota']];
   function vistas(f) { // lo que se puede cambiar en la parte abierta: modelo, color y, en el hombre, barba
     var g = f.clase, p = f.parte; if (p === 'piel' && g !== 'a') return [['modelo', 'Color'], ['boca', 'Boca']]; if (p === 'pelo') return [['modelo', 'Modelo'], ['color', 'Color']].concat(g === 'h' ? [['barba', 'Barba']] : []);
-    if (p === 'extra') return f.extra[g] === '0' ? [] : [['modelo', 'Modelo'], ['abrigo', 'Abrigo'], ['gorro', 'Gorro']].filter(function (x) { return x[0] === 'modelo' || lleva(f, x[0]); });
+    if (p === 'extra') return f.extra[g] === '0' ? [] : [['modelo', 'Todos'], ['abrigo', 'Abrigo'], ['gorro', cual(f, GORROS) === 'gorro' ? 'Gorro' : 'Sombrero'], ['gafas', 'Gafas']].filter(function (x) { return x[0] === 'modelo' || lleva(f, x[0]); });
     return (p === 'arriba' || p === 'abajo') && f[p][g] !== '0' ? [['modelo', 'Modelo'], ['color', 'Color']] : [];
   }
   function bandeja(f) { // lo que se escoge en la parte que está abierta
@@ -173,12 +178,12 @@
     else if (p === 'dis') { h = chips('esp', Object.keys(ANIMALES).map(function (a) { return [a, ANIMALES[a]]; }), f.esp, '', 'am-igual') + cartas('dis', LISTA.mascotas[f.esp].map(function (x) { return [x[0], x[1], f.esp + '-' + x[0]]; }), diseno(f)[0]); lleno = true; }
     else if (v === 'boca') h = chips('boca', [['no', 'Sin boca'], ['si', 'Con boca']], f.boca ? 'si' : 'no', '', 'am-igual am-barba');
     else if (v === 'barba') h = chips('barba', [['no', 'Sin barba'], ['si', 'Con barba y bigote']], f.barba ? 'si' : 'no', '', 'am-igual am-barba');
-    else if (p === 'extra' && v !== 'modelo') { t = v === 'abrigo' ? 'Color del abrigo' : 'Color del gorro'; h = muestras_(f, v, t); sub = color(f, v); lleno = true; }
-    else if (p === 'extra') { h = cartas('extra', EXTRA.map(function (x) { return [x[0], x[1], x[0] === '0' ? 'a' + g + '-0' : 'x' + g + '-' + x[0]]; }), f.extra[g]); sub = f.extra[g] === '0' ? 'Escoge si quieres' : nombre(EXTRA, f.extra[g]); if (f.aviso) d = ['idea', f.aviso]; }
+    else if (p === 'extra' && v !== 'modelo') { t = v === 'abrigo' ? 'Abrigo' : v === 'gafas' ? 'Gafas' : cual(f, GORROS) === 'gorro' ? 'Gorro' : 'Sombrero'; h = muestras_(f, v, t); sub = color(f, v); lleno = true; }
+    else if (p === 'extra') { h = cartas('extra', EXTRA.map(function (x) { return [x[0], x[1], 'x' + g + '-' + x[0]]; }), function (k) { return f.extra[g].indexOf(k) >= 0; }, 'x'); sub = 'Pon o quita'; if (f.aviso) d = ['idea', f.aviso]; }
     else if (v === 'color' || p === 'piel' || !vs.length && p !== 'arriba' && p !== 'abajo') { h = muestras_(f, p, t); sub = color(f, p); lleno = p !== 'piel'; }
     else if (p === 'pelo') { h = cartas('pelo', LISTA.pelos[g].map(function (x) { return [x[0], x[1], 'p' + g + '-' + x[0]]; }), f.pelo[g], g); sub = nombre(LISTA.pelos[g], f.pelo[g]); lleno = !f.aviso; if (f.aviso) d = ['idea', f.aviso]; }
     else { h = cartas(p, [['0', 'Sin prenda', 'a' + g + '-0']].concat(LISTA[p][g].map(function (x) { return [x[0], x[1], (p === 'arriba' ? 'a' : 'b') + g + '-' + x[0]]; })), f[p][g], g); sub = f[p][g] === '0' ? 'Escoge una' : nombre(LISTA[p][g], f[p][g]); }
-    return '<div class="am-cab"><h3>' + esc(t) + (sub ? '<small aria-live="polite">' + esc(sub.charAt(0).toUpperCase() + sub.slice(1)) + '</small>' : '') + '</h3>' + (vs.length ? '<div class="am-seg" role="group" aria-label="Qué cambiar">' + vs.map(function (x) { return '<button type="button" data-seg="' + x[0] + '" aria-pressed="' + (x[0] === v) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div>' + h +
+    return '<div class="am-cab"><h3>' + esc(t) + (sub ? '<small aria-live="polite">' + esc(sub.charAt(0).toUpperCase() + sub.slice(1)) + '</small>' : '') + '</h3>' + (vs.length ? '<div class="am-seg' + (vs.length > 2 && p === 'extra' ? ' am-seg4' : '') + '" role="group" aria-label="Qué cambiar">' + vs.map(function (x) { return '<button type="button" data-seg="' + x[0] + '" aria-pressed="' + (x[0] === v) + '">' + x[1] + '</button>'; }).join('') + '</div>' : '') + '</div>' + h +
       (d && !(foto && v === 'color') ? habla(d[0], '<b>' + d[1] + '</b>', (lleno ? 'am-lleno ' : '') + (p === 'tam' && par || p === 'arriba' || p === 'abajo' || p === 'extra' && !f.aviso ? 'am-sobra' : '')) : '');
   }
   var QUIENES = [['mujer', 'Una mujer'], ['hombre', 'Un hombre'], ['pareja', 'Una pareja'], ['mascota', 'Una mascota']], TITULO = { quien: '¿A quién vas a tejer?', final: '¡Quedó hermoso!', pedir: 'Tu pedido' };
@@ -228,7 +233,7 @@
   function sorprende() { // cambia el muñeco que se está vistiendo: respeta quién es, su piel y su tamaño
     var f = F(), g = f.clase, al = function (l) { return l[Math.floor(Math.random() * l.length)]; }, cl = function (l) { return al(l)[0]; }, telas = HILOS.map(function (h) { return h[0]; }).filter(function (h) { return ['piel claro', 'beige rosado', 'camel', 'café claro'].indexOf(h) < 0; });
     if (!per(f)) { f.dis[f.esp] = cl(LISTA.mascotas[f.esp]); var a = al(NATURAL.base), b = al(NATURAL.base.filter(function (h) { return h !== a; })); pinta(f, 'base', a); if (diseno(f)[4] > 1) pinta(f, 'dos', b); }
-    else { f.pelo[g] = cl(LISTA.pelos[g]); f.arriba[g] = cl(LISTA.arriba[g]); f.abajo[g] = cl(LISTA.abajo[g]); f.fijo.peinado = f.fijo['p-arriba'] = f.fijo['p-abajo'] = true; pinta(f, 'pelo', al(NATURAL.pelo)); var c = al(telas); pinta(f, 'arriba', c); pinta(f, 'abajo', al(telas.filter(function (h) { return h !== c; }))); pinta(f, 'zapatos', al(['blanco', 'negro', 'café', 'gris claro', c])); if (g === 'h') f.barba = Math.random() < 0.3; f.extra[g] = al(['0', '0', '0', 'abrigo', 'gorro', 'abrigogorro']); if (lleva(f, 'gorro') && SIN_GORRO.indexOf(f.pelo[g]) >= 0) f.extra[g] = f.extra[g] === 'gorro' ? '0' : 'abrigo'; pinta(f, 'abrigo', al(telas.filter(function (h) { return h !== c && h !== color(f, 'abajo'); }))); pinta(f, 'gorro', al(telas.filter(function (h) { return h !== color(f, 'pelo'); }))); f.aviso = ''; }
+    else { f.pelo[g] = cl(LISTA.pelos[g]); f.arriba[g] = cl(LISTA.arriba[g]); f.abajo[g] = cl(LISTA.abajo[g]); f.fijo.peinado = f.fijo['p-arriba'] = f.fijo['p-abajo'] = true; pinta(f, 'pelo', al(NATURAL.pelo)); var c = al(telas); pinta(f, 'arriba', c); pinta(f, 'abajo', al(telas.filter(function (h) { return h !== c; }))); pinta(f, 'zapatos', al(['blanco', 'negro', 'café', 'gris claro', c])); if (g === 'h') f.barba = Math.random() < 0.3; f.extra[g] = '0'; if (Math.random() < 0.3) ponExtra(f, 'abrigo'); if (Math.random() < 0.35 && SIN_GORRO.indexOf(f.pelo[g]) < 0) ponExtra(f, al(GORROS)); if (Math.random() < 0.25) ponExtra(f, al(GAFAS)); pinta(f, 'gafas', al(['negro', 'café', 'rojo', 'azul índigo', 'vino rojizo'])); pinta(f, 'abrigo', al(telas.filter(function (h) { return h !== c && h !== color(f, 'abajo'); }))); pinta(f, 'gorro', al(telas.filter(function (h) { return h !== color(f, 'pelo'); }))); f.aviso = ''; }
     zonas(f).forEach(function (z) { if (z !== 'piel') f.fijo[claveCol(f, z)] = true; }); if (foto) { f.puntos = (f.puntos || []).filter(function (q) { return q.z === 'piel'; }); pintarFoto(); } E.pag = null;
   }
 
@@ -242,12 +247,12 @@
   function describe(f) { // título y renglones en palabras
     var g = f.clase; if (g === 'a') { var d = diseno(f); return { t: ANIMALES[f.esp] + ' de ' + f.tam + ' cm', l: [['Diseño', d[1].toLowerCase()], [d[4] > 1 ? 'Color principal' : 'Color', color(f, 'base')]].concat(d[4] > 1 ? [['Segundo color', color(f, 'dos')]] : []) }; }
     var l = [['Piel', color(f, 'piel')], ['Cabello', nombre(LISTA.pelos[g], f.pelo[g]).toLowerCase() + ', color ' + color(f, 'pelo')]]; if (g === 'h' && f.barba) l.push(['Barba y bigote', 'sí']); l.push(['Boca', f.boca ? 'con boca' : 'sin boca']);
-    ['arriba', 'abajo'].forEach(function (p) { if (f[p][g] !== '0') l.push([nombre(LISTA[p][g], f[p][g]), color(f, p)]); }); if (lleva(f, 'abrigo')) l.push(['Abrigo largo', color(f, 'abrigo')]); if (lleva(f, 'gorro')) l.push(['Gorro', color(f, 'gorro')]); if (f.arriba[g] === '0' && f.abajo[g] === '0' && !lleva(f, 'abrigo')) l.push(['Ropa', 'sin ropa por ahora']);
+    ['arriba', 'abajo'].forEach(function (p) { if (f[p][g] !== '0') l.push([nombre(LISTA[p][g], f[p][g]), color(f, p)]); }); if (lleva(f, 'abrigo')) l.push(['Abrigo largo', color(f, 'abrigo')]); if (lleva(f, 'gorro')) l.push([nombre(EXTRA, cual(f, GORROS)), color(f, 'gorro')]); if (lleva(f, 'gafas')) l.push([nombre(EXTRA, cual(f, GAFAS)), color(f, 'gafas')]); if (f.arriba[g] === '0' && f.abajo[g] === '0' && !lleva(f, 'abrigo')) l.push(['Ropa', 'sin ropa por ahora']);
     return { t: (g === 'h' ? 'Hombre' : 'Mujer') + ' de ' + f.tam + ' cm', l: l.concat([['Zapatos', color(f, 'zapatos')]]) };
   }
   function referencia(f) { // abre el mismo diseño en el diseñador de Lana Rosa; no lleva el patrón
     var num = function (z) { return HILOS.map(function (h) { return h[0]; }).indexOf(color(f, z)); }, g = f.clase;
-    return g === 'a' ? ['LRV1', f.esp + f.tam, diseno(f)[0], [num('base'), num('dos')].join('.')].join('-') : ['LRV1', g + f.tam, f.pelo[g], f.arriba[g], f.abajo[g], (g === 'h' && f.barba ? 'barba' : f.boca ? '0' : '') + (f.boca ? '' : 'sinboca')].concat(f.extra[g] === '0' ? [] : [f.extra[g]], [['piel', 'pelo', 'arriba', 'abajo', 'zapatos'].concat(f.extra[g] === '0' ? [] : ['abrigo', 'gorro']).map(num).join('.')]).join('-'); // abrigo y gorro: solo si los lleva, para que las referencias de siempre no cambien
+    return g === 'a' ? ['LRV1', f.esp + f.tam, diseno(f)[0], [num('base'), num('dos')].join('.')].join('-') : ['LRV1', g + f.tam, f.pelo[g], f.arriba[g], f.abajo[g], (g === 'h' && f.barba ? 'barba' : f.boca ? '0' : '') + (f.boca ? '' : 'sinboca')].concat(f.extra[g] === '0' ? [] : [f.extra[g]], [['piel', 'pelo', 'arriba', 'abajo', 'zapatos'].concat(f.extra[g] === '0' ? [] : ['abrigo', 'gorro'], lleva(f, 'gafas') ? ['gafas'] : []).map(num).join('.')]).join('-'); // accesorios: solo si los lleva, para que las referencias de siempre no cambien
   }
   function mensaje(conFoto, sinImagen) { // sinImagen: el pedido sale por el código QR o la imagen no cargó
     // solo letras, asteriscos y guiones: los dibujitos y símbolos se dañan en algunos celulares
@@ -329,8 +334,8 @@
     else if (k === 'clase') { E.escogio = true; E.act = +d.cual; llegaClase(F(), d.clase); F().parte = 'tam'; relee = true; }
     else if (k === 'barba') f.barba = d.barba === 'si';
     else if (k === 'boca') { f.boca = d.boca === 'si'; girar(false); lado = 0; } // de frente, para verla
-    else if (k === 'pelo') { f.pelo[g] = d.pelo; f.fijo.peinado = true; if (lleva(f, 'gorro') && SIN_GORRO.indexOf(d.pelo) >= 0) { f.extra[g] = f.extra[g] === 'gorro' ? '0' : 'abrigo'; f.aviso = 'Le quitamos el gorro: no cabe con este peinado.'; } }
-    else if (k === 'extra') { f.extra[g] = d.extra; if (lleva(f, 'gorro') && SIN_GORRO.indexOf(f.pelo[g]) >= 0) { f.pelo[g] = g === 'h' ? 'clasico' : 'largo'; f.fijo.peinado = true; f.aviso = (g === 'h' ? 'Le cambiamos el peinado' : 'Le soltamos el cabello') + ' para que quepa el gorro.'; } }
+    else if (k === 'pelo') { f.pelo[g] = d.pelo; f.fijo.peinado = true; if (lleva(f, 'gorro') && SIN_GORRO.indexOf(d.pelo) >= 0) { f.aviso = 'Le quitamos el ' + (cual(f, GORROS) === 'gorro' ? 'gorro' : 'sombrero') + ': no cabe con este peinado.'; ponExtra(f, cual(f, GORROS)); } }
+    else if (k === 'extra') { ponExtra(f, d.extra); f.aviso = ''; if (lleva(f, 'gorro') && SIN_GORRO.indexOf(f.pelo[g]) >= 0) { f.pelo[g] = g === 'h' ? 'clasico' : 'largo'; f.fijo.peinado = true; f.aviso = (g === 'h' ? 'Le cambiamos el peinado' : 'Le soltamos el cabello') + ' para que quepa el ' + (cual(f, GORROS) === 'gorro' ? 'gorro' : 'sombrero') + '.'; } }
     else if (k === 'arriba' || k === 'abajo') { f[k][g] = d[k]; f.fijo['p-' + k] = true; }
     else if (k === 'esp') { f.esp = d.esp; E.pag = null; relee = true; }
     else if (k === 'dis') { f.dis[f.esp] = d.dis; relee = true; }
@@ -351,7 +356,7 @@
   function capas(f) { // capas que se piden y cuántas hojas de datos trae cada una
     if (!per(f)) return [{ k: f.esp + f.tam + '-' + diseno(f)[0], z: 1 }];
     var g = f.clase; var ab = lleva(f, 'abrigo'), ar = f.arriba[g]; return [{ k: g + f.tam + '-' + (ab && ar === 'larga' ? 'sisa' : ar) + '-' + f.abajo[g] + (ab ? '-abrigo' : ''), z: 2 }] /* el abrigo tapa las mangas: la blusa manga larga usa la misma capa que la de manga sisa */.concat(f.boca ? [] : [{ k: 's' + g + f.tam, z: 1, c: 'piel' }], g === 'h' && f.barba ? [{ k: (f.boca ? 'b' : 'bs') + f.tam, z: 1 }] : [], // s…: parche de piel que tapa la boca; bs…: barba sin boca
-      [{ k: 'p' + g + f.tam + '-' + f.pelo[g], z: 1 }], lleva(f, 'gorro') ? [{ k: 'g' + f.tam + (/^(crespo|rizado|rizos)$/.test(f.pelo[g]) ? '-rizo' : f.pelo[g] === 'clasico' ? '-lado' : '-liso'), z: 1, c: 'gorro' }] : []); // c: de qué color va (sin c, el del cabello)
+      lleva(f, 'gafas') ? [{ k: (cual(f, GAFAS) === 'redondas' ? 'vr' : 'vc') + f.tam, z: 1, c: 'gafas' }] : [], [{ k: 'p' + g + f.tam + '-' + f.pelo[g], z: 1 }], lleva(f, 'gorro') ? [{ k: { gorro: 'g', pescador: 'gp', sombrero: 'gs' }[cual(f, GORROS)] + f.tam + (/^(crespo|rizado|rizos)$/.test(f.pelo[g]) ? '-rizo' : f.pelo[g] === 'clasico' ? '-lado' : '-liso'), z: 1, c: 'gorro' }] : []); // c: de qué color va (sin c, el del cabello)
   }
   if (LISTA.unos) LISTA.unos = new RegExp(LISTA.unos); // capas que vienen completas en un solo archivo (armar-privada.js)
   var PAQ = {}, PEDIDOS = {}; window.LRCapa = function (k, hojas) { Object.keys(hojas).forEach(function (h) { PAQ[k + '-' + h] = hojas[h]; }); }; // paquetes de empacar.js: a trae la hoja 0 y b las otras tres
@@ -393,7 +398,7 @@
       tenir(L, i, t, r, g, b);
     }
     if (n < 4) return luz; var B = D[1], pf = n % 3; // la profundidad va en el canal que sigue a los colores
-    hs.slice(1).forEach(function (hc, cual) { var H = hilo(HEX[color(f, ps[cual + 1].c || 'pelo')]); // la barba y el cabello van encima donde quedan más adelante; si no, los tapan la ropa o los brazos. El parche de la boca y el gorro van siempre: nada les queda por delante
+    hs.slice(1).forEach(function (hc, cual) { var H = hilo(HEX[color(f, ps[cual + 1].c || 'pelo')]); // la barba y el cabello van encima donde quedan más adelante; si no, los tapan la ropa o los brazos. El parche de la boca, las gafas y el gorro van siempre: nada les queda por delante
       var P = recorte(hc[0], x, y, LD).data, Q = recorte(hc[1], x, y, LD).data;
       for (i = 0; i < P.length; i += 4) {
         var a = P[i + 3] / 255; if (!a || (!ps[cual + 1].c && B[i + pf] && L[i + 3] > 128 && Q[i + 1] > B[i + pf] + 4)) continue;

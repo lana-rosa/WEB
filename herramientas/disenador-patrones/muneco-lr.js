@@ -81,11 +81,11 @@
     }
     return [{ key: 'cabezona', papel: 'armada', caras: L }];
   }
-  // El juego de vestir: cuerpo base con piel, cabello, ropa y zapatos a gusto. o: { gen, peinado, arriba, abajo, abrigo, gorro, alto, barba, hilos: { piel, pelo, arriba, abajo, zapatos, interior, abrigo, gorro } }
+  // El juego de vestir: cuerpo base con piel, cabello, ropa y zapatos a gusto. o: { gen, peinado, arriba, abajo, abrigo, gorro (si, pescador o sombrero), gafas (redondas o cuadradas), alto, barba, hilos: { piel, pelo, arriba, abajo, zapatos, interior, abrigo, gorro, cinta, gafas } }
   function vestir(o, hex) {
     var b = { gen: o.gen, pelo: o.peinado, arriba: o.arriba, abajo: o.abajo, alto: o.alto, barba: o.barba, boca: o.boca, hilos: o.hilos };
-    if (!o.abrigo && !o.gorro) return geometria(CU.crear(b, X), hex);
-    b.abrigo = o.abrigo; b.gorro = o.gorro; return geometria((nodo ? require('./bases.js') : raiz.LRBases).persona(b, MUESTRA, X), hex); // abrigo y gorro: prendas sueltas de bases.js
+    if (!o.abrigo && !o.gorro && !o.gafas) return geometria(CU.crear(b, X), hex);
+    b.abrigo = o.abrigo; b.gorro = o.gorro; b.gafas = o.gafas; return geometria((nodo ? require('./bases.js') : raiz.LRBases).persona(b, MUESTRA, X), hex); // abrigo, gorro o sombrero y gafas: prendas sueltas de bases.js
   }
   var api = { CUERPO: CU, vestir: vestir, PLANTILLAS: PLANTILLAS, MODELOS: MODELOS, PELOS: PE.PELOS, busca: busca, piezas: piezas };
   if (nodo) module.exports = api; else raiz.LRMuneco = api;
