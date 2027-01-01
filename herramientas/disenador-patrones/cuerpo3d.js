@@ -148,6 +148,9 @@
   function ceja(v, h, x, mm) { return { tipo: 'boca', puntos: CEJA.map(function (q) { return [v - h * q[0], x(q[1])]; }), w: 0.2 * Math.sqrt(mm / 12), color: '#3b2618' }; }
   // Pestañas: dos puntadas cortas que salen de la esquina de afuera del ojo. Las de antes cruzaban por encima, inclinadas, y parecían cejas bravas
   function pestanas(v, h, x) { return [[[0.5, 0.1], [0.44, 0.42], [0.56, 0.78]], [[0.26, 0.48], [0.28, 0.62], [0.36, 0.82]]].map(function (l) { return { tipo: 'boca', puntos: l.map(function (q) { return [v - h * q[0], x(q[1])]; }), w: 0.11, color: '#1d1a1c', sale: 0.12 }; }); }
+  // Nariz (1-ene-2027, como la teje Jennifer): una sola vuelta de alto y dos puntos de ancho. filaNariz: cuántas vueltas debajo de la línea de los ojos va; n: puntos de la vuelta
+  function filaNariz(h) { return Math.max(1, Math.round(h * 0.3 + 0.5)); }
+  function nariz(v, h, n) { var c = v + filaNariz(h) - 0.5; return [[-0.24, 0.66, 0], [0, 1, 0], [0.24, 0.66, 0], [-0.11, 0.84, 0.1], [0.11, 0.84, 0.1], [0, 0.66, 0.2]].map(function (q) { return { tipo: 'boca', puntos: [-1, -0.5, 0, 0.5, 1].map(function (u) { return [c + q[0], 0.5 + u * q[1] * 0.86 / n]; }), w: 0.28, color: 'tejido', encima: q[2] }; }); }
   // Bigote (1-ene-2027): dos puntadas gruesas que salen del centro, debajo de la nariz, con el hilo de la barba
   function bigote(v, h, an, mm, color) { return [-1, 1].map(function (k) { return { tipo: 'boca', puntos: [[0.7, 0.02], [0.72, 0.22], [0.8, 0.46], [0.74, 0.74]].map(function (q) { return [v + h * q[0], 0.5 + k * q[1] * an]; }), w: 0.34 * mm / 12, color: color, sale: 0.1 }; }); }
   // cachetes rellenos: el tejido se abomba alrededor de los aumentos juntos (el relleno que se empuja ahí)
@@ -156,5 +159,5 @@
     var sale = function (p) { var s = 0; [-1, 1].forEach(function (k) { var a = k * c.t * 2 * Math.PI, d2 = Math.pow(p[0] - R * Math.sin(a), 2) + Math.pow(p[1] - y, 2) + Math.pow(p[2] - R * Math.cos(a), 2); s += A * Math.exp(-d2 / 2 / S / S); }); var l = Math.hypot(p[0], p[2]) || 1; return [p[0] * (1 + s / l), p[1], p[2] * (1 + s / l)]; };
     g.q.forEach(function (q) { q.p = q.p.map(sale); }); (g.extras || []).forEach(function (e) { if (e.p) e.p = sale(e.p); if (e.pts) e.pts = e.pts.map(sale); if (e.a) { e.a = sale(e.a); e.b = sale(e.b); } }); return g;
   }
-  var api = { poner: poner, abomba: abomba, ceja: ceja, pestanas: pestanas, bigote: bigote }; if (nodo) module.exports = api; else raiz.LRCuerpo3D = api;
+  var api = { poner: poner, abomba: abomba, ceja: ceja, pestanas: pestanas, bigote: bigote, nariz: nariz, filaNariz: filaNariz }; if (nodo) module.exports = api; else raiz.LRCuerpo3D = api;
 })(typeof window !== 'undefined' ? window : this);

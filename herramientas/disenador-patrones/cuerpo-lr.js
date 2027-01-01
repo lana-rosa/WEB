@@ -116,7 +116,7 @@
       'Brazos: con poquito relleno, cosidos a los lados del cuerpo entre la V' + (vc - 2 - kh) + ' y la V' + (vc - 1 - kh) + '.',
       'Ojos de ' + c.ojo[0] + ' mm entre la V' + ojo + ' y la V' + (ojo + 1) + ' de la cabeza, con ' + c.ojo[1] + ' puntos entre los dos. Ponlos antes de cerrar el relleno. Si es para un niño menor de 3 años, bórdalos.',
       'Cachetes suaves: ' + (q[1] > 1 ? 'son los ' + q[1] + ' aumentos juntos' : 'es el aumento') + ' de cada lado en la V' + (ojo + 1) + '. Ponles poquito rubor.',
-      'Nariz: con el mismo hilo de la piel borda 4 puntadas acostadas, una debajo de otra y de unos 2 puntos de ancho, en el centro de la cara, justo debajo de la línea de los ojos. Encima borda otras 3 más cortas para que quede abultada y dale un toque suave de rubor.',
+      'Nariz: de 2 puntos de ancho y una sola vuelta de alto. Con el mismo hilo de la piel, borda 6 puntadas acostadas sobre los 2 puntos del centro de la cara, en la V' + (ojo + Math.max(1, Math.round(c.ojo[0] / 10 * (c.v4 || 10) / 4 * 0.3 + 0.5))) + ' de la cabeza. Pon las últimas encima de las primeras para que quede abultada y dale un toque suave de rubor.',
       'Orejas: una a cada lado, a la altura de los ojos.'
     ];
     if (pelo) armado.push('Cabeza: la parte del cabello se teje de una vez con el hilo del cabello; los puntos de cada color están en cada vuelta. El centro de la cara queda en la mitad de la vuelta.');
