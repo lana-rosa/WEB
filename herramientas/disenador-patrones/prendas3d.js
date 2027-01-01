@@ -22,6 +22,26 @@
       c.ropa.push(A); c.out[p.key] = { g: c.U.malla(V, function (k, t) { var e = A[k], a = PI + TAU * arc * (t - 0.5); return [e.a * sn(a), e.y, e.b * cs(a)]; }, function (k) { return [0, A[k].y - (k < 3 ? 0.4 : 0), 0]; }, true) };
     });
   }
+  // Calzado (1-ene-2027). c: { n: vueltas de la pierna con zapato, x(k): dónde queda el eje, pos(k, t): la pierna, A }. ajuste.desde: última vuelta del zapato
+  function calzado(piezas, c) {
+    var en = function (k, t) { k = lim(k, 0, c.n); var i = Math.min(c.n - 1, Math.floor(k)), a = c.pos(i, t), b = c.pos(i + 1, t); return [0, 1, 2].map(function (j) { return mez(a[j], b[j], k - i); }); };
+    var fuera = function (k, t, d) { var p = en(k, t), x = c.x(Math.round(lim(k, 0, c.n))), z = mez(c.A[Math.floor(lim(k, 0, c.n))].z, c.A[Math.ceil(lim(k, 0, c.n))].z, k % 1), l = Math.hypot(p[0] - x, p[2] - z) || 1; return [p[0] + (p[0] - x) / l * d, p[1], p[2] + (p[2] - z) / l * d]; };
+    piezas.filter(function (p) { return p.papel === 'bota-cana'; }).forEach(function (p) { // caña: sube pegada a la pierna y abre un poco arriba
+      var V = c.U.vueltas(p), K = V.length, k0 = (p.ajuste || {}).desde; c.out[p.key] = { par: true, g: c.U.malla(V, function (k, t) { var q = fuera(k0 + k, t, 0.2 + (k === K ? 0.14 : 0) + (k ? 0 : -0.06)); q[0] = Math.max(0.03, q[0]); return q; }, function (k) { return [c.x(Math.min(c.n, k0 + k)), c.A[Math.min(c.n, k0 + k)].y, c.A[Math.min(c.n, k0 + k)].z]; }, true) };
+    });
+    piezas.filter(function (p) { return p.papel === 'sandalia-tobillo'; }).forEach(function (p) {
+      var V = c.U.vueltas(p), K = V.length, k0 = (p.ajuste || {}).desde; c.out[p.key] = { par: true, g: c.U.malla(V, function (k, t) { return fuera(k0 + k, t, 0.16); }, function () { return [c.x(k0), c.A[k0].y, c.A[k0].z]; }, true) };
+    });
+    piezas.filter(function (p) { return p.papel === 'sandalia-tira'; }).forEach(function (p) { // tira del empeine: cruza el pie de lado a lado
+      var V = c.U.vueltas(p), K = V.length, aj = p.ajuste || {}, x0 = c.x(0), zs = [], i, j; for (i = 0; i < 40; i++) zs.push(c.pos(aj.suela, i / 40)[2]); var zm = Math.max.apply(null, zs), zn = Math.min.apply(null, zs), zc = mez(zn, zm, 0.76), an = K * V[0].h;
+      var nube = []; for (i = aj.suela * 6; i <= aj.desde * 6; i++) for (j = 0; j < 120; j++) nube.push(en(i / 6, j / 120));
+      var corte = function (z) { // el contorno por fuera de todo lo que hay en esa franja: así la tira no se mete en el pie
+        var y0 = c.pos(aj.suela, 0)[1], P = nube.filter(function (q) { return Math.abs(q[2] - z) < 0.3; }).map(function (q) { return [q[0], q[1]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }), L = [];
+        P.unshift([P[0][0], y0]); P.push([P[P.length - 1][0], y0]); P.forEach(function (q) { while (L.length > 1) { var m = L[L.length - 1], o = L[L.length - 2]; if ((m[0] - o[0]) * (q[1] - o[1]) - (m[1] - o[1]) * (q[0] - o[0]) < 0) break; L.pop(); } L.push(q); }); return L; };
+      var B = [], k; for (k = 0; k <= K; k++) { var L = corte(zc + (k / K - 0.5) * an), S = [0]; for (i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); B.push([L, S]); }
+      c.out[p.key] = { par: true, g: c.U.malla(V, function (k, t) { var L = B[k][0], S = B[k][1], s = lim(t, 0, 1) * S[S.length - 1], i = 1; while (i < S.length - 1 && S[i] < s) i++; var f = (s - S[i - 1]) / Math.max(1e-6, S[i] - S[i - 1]), x = mez(L[i - 1][0], L[i][0], f), y = mez(L[i - 1][1], L[i][1], f), y0 = L[0][1], dx = x - x0, dy = Math.max(0, y - y0), l = Math.hypot(dx, dy) || 1; return [x + dx / l * 0.2, y + dy / l * 0.2, zc + (k / K - 0.5) * an]; }, function (k) { return [x0, B[k][0][0][1] - 0.3, zc]; }, true) };
+    });
+  }
   function lazada(V, U, cen, X, Y, Z) { // aro aplanado y amarrado en la mitad
     var K = V.length, W = V[0].P / 4, alto = K * V[0].h, fz = Math.min(W * 0.3, 0.9), en = function (x, y, z) { return [0, 1, 2].map(function (i) { return cen[i] + X[i] * x + Y[i] * y + Z[i] * z; }); };
     var g = U.malla(V, function (k, t) { var a = TAU * (t - 0.5), s = sn(a), u = Math.abs(s), v = (k / K - 0.5) * alto; return en(W * s, v * (0.28 + 0.72 * Math.pow(u, 0.6)) + 0.1 * W * u * u, fz * cs(a) * Math.min(1, u * 1.6 + 0.12)); }, function () { return cen; }, true), m = Math.max(0.2, alto * 0.18), n = Math.max(0.2, W * 0.13), c = V[0].col[0];
@@ -39,12 +59,14 @@
     // Gorro y sombreros: la forma sale de los puntos de cada vuelta; donde el cabello es más grueso, la copa se estira. ajuste: ala (vueltas del doblez o del ala), aire (lo que sube sobre la cabeza)
     var est = c.estilo, sale = /crespo|rizos|rizado/.test(est) ? 1.12 + 0.07 * c.Rh : est === 'clasico' ? 0.1 + 0.24 * c.Rh : est ? 0.56 + 0.03 * c.Rh : 0.22, /* medido para que ningún cabello asome */ B = [], borde = null; for (var z = 0; z <= 60; z++) B.push(c.cab(c.ST * z / 60, sale));
     var pide = function (y) { var r = 0; for (var i = 1; i < B.length; i++) if ((B[i].y - y) * (B[i - 1].y - y) <= 0) r = Math.max(r, B[i].r, B[i - 1].r); return r; };
-    piezas.filter(function (p) { return /^(gorro-puesto|sombrero-(pescador|ala))$/.test(p.papel); }).forEach(function (p) {
+    piezas.filter(function (p) { return /^(gorro-puesto|sombrero-(pescador|ala|gorra))$/.test(p.papel); }).forEach(function (p) {
       var V = U.vueltas(p), K = V.length, aj = p.ajuste || {}, ala = Math.min(K - 2, aj.ala || 0), n = K - ala, gorro = p.papel === 'gorro-puesto', y = c.top + Math.max(aj.aire || 0.4, sale * 0.85), A = [{ r: 0.02, y: y }], r = 0, k;
       for (k = 1; k <= n; k++) A.push({ r: V[k - 1].P / TAU, y: y }); for (var o = 0; o < 3; o++) { var S = A.map(function (e) { return e.r; }); for (k = 1; k < n; k++) A[k].r = (S[k - 1] + 2 * S[k] + S[k + 1]) / 4; } // los aumentos no se ven como escalones
       for (k = 1; k <= n; k++) { var d = A[k].r - (A[k - 1].r0 || 0), hh = V[k - 1].h; A[k].r0 = A[k].r; y -= 0.97 * Math.sqrt(Math.max(hh * hh * 0.03, hh * hh - d * d)); A[k].y = y; A[k].r = Math.max(A[k].r0, Math.min(pide(y), A[k].r0 + 0.45)); } borde = A[n]; r = borde.r;
       for (k = n + 1; k <= K; k++) { var v = V[k - 1], g = V[k - 1].P / TAU - V[k - 2].P / TAU, u = k - n; if (gorro) { y = borde.y + v.h * 0.93 * u - v.h * 0.25; r = Math.max(borde.r - 0.05 * u, A[Math.max(1, n - u)].r) + (u === ala ? 0.2 : 0.32); } else { g = Math.min(g, v.h * 0.97); r += g; y += (p.papel === 'sombrero-ala' && u >= ala - 1 ? 0.5 : -1) * Math.sqrt(v.h * v.h - g * g) * (p.papel === 'sombrero-ala' ? 0.75 : 0.97); } A.push({ r: r, y: y }); }
       c.out[p.key] = { g: U.malla(V, function (k, t) { var a = TAU * (t - 0.5); return [A[k].r * sn(a), A[k].y, A[k].r * cs(a)]; }, function (k) { return gorro && k >= n ? [0, A[k].y, 0] : [0, (k < n ? A[k].y - 1.2 : A[k].y - 5), 0]; }, true) };
+      de('sombrero-visera').forEach(function (z) { // visera: sale del borde al frente, más larga en el centro, y cae un poco a los lados
+        var W = U.vueltas(z), Kv = W.length, a0 = W[0].P / 2 / borde.r, sal = Kv * W[0].h; c.out[z.key] = { g: U.malla(W, function (k, t) { var s = 2 * t - 1, a = a0 * s, x = k / Kv, d = sal * x * (1 - Math.pow(Math.abs(s), 2.6)), q = borde.r - 0.06 + d; return [q * sn(a), borde.y + 0.12 - d * 0.36 - 0.32 * sal * s * s * (0.35 + 0.65 * x) * 0.6, q * cs(a)]; }, function (k) { return [0, borde.y - 6, 0]; }, true) }; });
       de('sombrero-cinta').forEach(function (z) { var W = U.vueltas(z), en = function (y) { for (var i = 1; i <= n; i++) if (A[i].y <= y) return mez(A[i].r, A[i - 1].r, (y - A[i].y) / Math.max(A[i - 1].y - A[i].y, 1e-6)); return borde.r; }; c.out[z.key] = { g: U.malla(W, function (k, t) { var a = TAU * (t - 0.5), y = borde.y + 0.06 + (W.length - k) * W[0].h * 0.95, r = en(y) + 0.13; return [r * sn(a), y, r * cs(a)]; }, function (k) { return [0, borde.y, 0]; }, true) }; });
     });
     de('gafas').forEach(function (p) {
@@ -70,5 +92,5 @@
       var y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]]; if (y[1] < 0) y = y.map(function (q) { return -q; }); c.out[p.key] = { g: lazada(U.vueltas(p), U, o, x, y, z) };
     });
   }
-  var api = { abrigo: abrigo, resto: resto }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRPrendas3D = api;
+  var api = { abrigo: abrigo, resto: resto, calzado: calzado }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRPrendas3D = api;
 })(typeof window !== 'undefined' ? window : this);
