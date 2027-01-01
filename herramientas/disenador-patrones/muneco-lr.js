@@ -83,7 +83,7 @@
   }
   // El juego de vestir: cuerpo base con piel, cabello, ropa y zapatos a gusto. o: { gen, peinado, arriba, abajo, abrigo, gorro (si, pescador o sombrero), gafas (redondas o cuadradas), alto, barba, calzado (sandalias o botas), hilos: { piel, pelo, arriba, abajo, zapatos, interior, abrigo, gorro, cinta, gafas } }
   function vestir(o, hex) {
-    var b = { gen: o.gen, pelo: o.peinado, arriba: o.arriba, abajo: o.abajo, alto: o.alto, barba: o.barba, boca: o.boca, hilos: o.hilos };
+    var b = { gen: o.gen, pelo: o.peinado, arriba: o.arriba, abajo: o.abajo, vestido: o.vestido, alto: o.alto, barba: o.barba, boca: o.boca, hilos: o.hilos };
     if (!o.abrigo && !o.gorro && !o.gafas && !/sandalias|botas/.test(o.calzado)) return geometria(CU.crear(b, X), hex);
     b.abrigo = o.abrigo; b.gorro = o.gorro; b.gafas = o.gafas; b.calzado = o.calzado; return geometria((nodo ? require('./bases.js') : raiz.LRBases).persona(b, MUESTRA, X), hex); // abrigo, gorro o sombrero y gafas: prendas sueltas de bases.js
   }
