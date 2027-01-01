@@ -5,5 +5,6 @@ const fs = require('fs'), path = require('path'), W = path.join(__dirname, '../.
 for (const d of ['img/p', 'mini', 'js']) fs.mkdirSync(path.join(OUT, d), { recursive: true }); const lee = f => fs.readFileSync(path.join(W, 'p', f)); let n = 0;
 for (const f of fs.readdirSync(path.join(W, 'p'))) { const [, k, l] = /^(.+)-([ab])\.js$/.exec(f); if (uno.test(k) && l === 'b') continue; fs.writeFileSync(path.join(OUT, 'img/p', f), uno.test(k) ? Buffer.concat([lee(f), lee(k + '-b.js')]) : lee(f)); n++; }
 for (const f of fs.readdirSync(path.join(W, 'mini'))) { fs.copyFileSync(path.join(W, 'mini', f), path.join(OUT, 'mini', f)); n++; }
-for (const f of ['amigurumi.js', 'qr.js']) { fs.copyFileSync(path.join(__dirname, f), path.join(OUT, 'js', f)); n++; }
+// Aquí las imágenes llevan otro número (?v=13-2): al unir -a y -b el archivo cambia sin cambiar de nombre. Si cambia UNOS, súbelo.
+for (const f of ['amigurumi.js', 'qr.js']) { const t = fs.readFileSync(path.join(__dirname, f), 'utf8'); fs.writeFileSync(path.join(OUT, 'js', f), f === 'qr.js' ? t : t.replace(/V = '(\?v=\d+)'/, "V = '$1-2'")); n++; }
 fs.writeFileSync(path.join(OUT, 'img/lista.js'), fs.readFileSync(path.join(W, 'lista.js'), 'utf8').replace(/};\s*$/, ',"unos":' + JSON.stringify(UNOS) + '};\n')); console.log(n + 1 + ' archivos, más index.html y marca/');
