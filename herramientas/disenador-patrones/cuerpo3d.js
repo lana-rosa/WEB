@@ -126,7 +126,7 @@
       } else if (est === 'cola') { G = [PI, ST * 0.27]; recoge(G, 0, TAU, true, 0.08); coleta(G, 9 * e, 1.5 * e); }
       else if (est === 'mono') { G = [PI, ST * 0.1]; recoge(G, 0, TAU, true, 0.1); }
       else if (est === 'trenza') { [1, -1].forEach(function (l) { var g = [(PI - 0.02) * l, ST * 0.6]; recoge(g, l > 0 ? 0 : -PI, l > 0 ? PI : 0, false, 0.05); rayaMedio(g, l); }); trenza([PI, ST * 0.6], 7.4 * e); }
-      else if (est === 'coletas' || est === 'monitos' || est === 'trenzas') [1, -1].forEach(function (l) { var G = est === 'coletas' ? [1.75 * l, ST * 0.33] : est === 'monitos' ? [1.7 * l, ST * 0.2] : [1.9 * l, ST * 0.6]; recoge(G, l > 0 ? 0 : -PI, l > 0 ? PI : 0, false, 0.05); rayaMedio(G, l); if (est === 'coletas') coleta(G, 7 * e, 1.15 * e); if (est === 'trenzas') trenza(G, 5.6 * e); });
+      else if (est === 'coletas' || est === 'monitos' || est === 'trenzas') [1, -1].forEach(function (l) { var G = est === 'coletas' ? [1.75 * l, ST * 0.33] : est === 'monitos' ? [1.6 * l, ST * 0.25] : [1.9 * l, ST * 0.6]; recoge(G, l > 0 ? 0 : -PI, l > 0 ? PI : 0, false, 0.05); rayaMedio(G, l); if (est === 'coletas') coleta(G, 7 * e, 1.15 * e); if (est === 'trenzas') trenza(G, 5.6 * e); });
       else if (est === 'copete') { var M = 34, F = []; for (var j = 0; j <= M; j++) (function (j) { var a = mez(-1.5, 1.5, j / M), ini = [a, bor(a) - 0.02], f = PI - 1.42 * a / 1.5, fin = [f, bor(f) + 0.1], alza = 0.62 * e * Math.pow(cs(a), 2); var A = dir(ini[0], ini[1]), B = dir(fin[0], fin[1]), T = dir(a < 0 ? -PI / 2 : PI / 2, Math.abs(a) / 1.5 * ST * 0.36); F.push(function (u) { var g = deDir(uni(mas(mas([0, 0, 0], A, (1 - u) * (1 - u)), mas(mas([0, 0, 0], T, 2.6 * u * (1 - u)), B, u * u), 1))); return sobre(g[0], g[1], u < 0.015 ? 0.05 : 0.2 + alza * sn(PI * Math.pow(u, 0.42)) + 0.12 * Math.abs(cs(j * PI / 3)) * (1 - u)); }); })(j); hileras(F, false, true); }
       else if (est === 'clasico') { var ra = 0.75; [[1, 0.12], [-1, 0.5]].forEach(function (x) { var l = x[0], M = Math.round((l > 0 ? 18 : 24) * e), F = []; for (var j = 0; j <= M; j++) (function (j) { var p = j / M, s0 = bor(ra), at = ST * 0.3, d = mez(s0, -at, p), ini = [d > 0 ? ra : ra + PI, Math.abs(d)], f = l > 0 ? mez(ra + 0.12, PI + 0.0, Math.pow(p, 0.8)) : mez(ra - 1.75, -PI, Math.pow(p, 0.9)), fin = [f, bor(f) + 0.12 + 0.06 * sn(j * 2.7)], pl = 0.9 * sua((0.45 - p) / 0.4); if (ini[0] > PI && l < 0) ini[0] -= TAU; F.push(function (u) { var g = camino(ini, fin, u, pl); return sobre(g[0], g[1], u < 0.02 ? 0.05 : 0.2 + x[1] * e * sn(PI * Math.pow(u, 0.6)) * (1 - 0.5 * p) + 0.1 * Math.abs(cs(j * PI / 3))); }); })(j); hileras(F, false, true); }); }
       else if (est === 'flequillo') { var M2 = Math.round(TAU * Rh / W * 0.9), F2 = []; for (var j2 = 0; j2 < M2; j2++) (function (j) { var a = TAU * j / M2, r = Math.abs(Math.atan2(sn(a), cs(a))), fr = sua((1.15 - r) / 0.35), fin = [a, bor(a) + 0.12 + 0.55 * e * fr + 0.09 * sn(j * 2.6)]; F2.push(function (u) { var s = mez(0.12, fin[1], u); return sobre(a + 0.55 * (1 - u) * (1 - u) - 0.0, s, 0.2 + 0.2 * sn(PI * Math.pow(u, 0.8)) + 0.12 * fr * u + 0.1 * Math.abs(cs(j * PI / 3)) * u); }); })(j2); hileras(F2, true, true); }
@@ -136,17 +136,25 @@
     var G;
     de('chongo').forEach(function (p) {
       var V = vueltas(p), y = 0, A = [{ r: 0.02, y: 0 }]; V.forEach(function (v, k) { var r = v.P / TAU, d = r - A[k].r; y += Math.sqrt(Math.max(v.h * v.h * 0.15, v.h * v.h - d * d)); A.push({ r: r, y: y }); });
-      var dos = p.cantidad === 2, g = dos ? [1.7, ST * 0.2] : [PI, ST * 0.1], c = sobre(g[0], g[1], 0.05), o = uni(resta(sobre(g[0], g[1], 1), c)), x = uni(cruz(o, [0, 0.2, 1])), z = cruz(x, o);
+      var dos = p.cantidad === 2; if (dos) for (var q = 0; q < 3; q++) { var S0 = A.map(function (e) { return e.r; }); for (var j = 1; j < A.length - 1; j++) A[j].r = (S0[j - 1] + 2 * S0[j] + S0[j + 1]) / 4; } // redondita
+      var g = dos ? [1.6, ST * 0.25] : [PI, ST * 0.1], c = sobre(g[0], g[1], 0.05), o = uni(resta(sobre(g[0], g[1], 1), c)), x = uni(cruz(o, [0, 0.2, 1])), z = cruz(x, o);
       out[p.key] = { par: dos, g: malla(V, function (k, t) { var a = TAU * (t - 0.5); return mas(mas(mas(c, o, (y - A[k].y) * 0.95), x, A[k].r * sn(a)), z, A[k].r * cs(a)); }, function () { return mas(c, o, y / 2); }) };
     });
     if (PR) PR.resto(piezas, { C: C, N: N, nCue: nCue, en: en, ropa: ropa, out: out, U: U, S: S, th: th, Lb: Lb, Rb: Rb, yb: yb, cab: cab, ST: ST, Rh: Rh, top: top, estilo: est, sobre: sobre, dir: dir, ojos: { y: yOjo, r: cab(sOjo, 0).r, a: TAU * ((ca.cara || {}).sep || 8) / 2 / (vueltas(ca)[Math.round(ojo) - 1] || { n: 48 }).n } });
     return { piezas: out, cabezaY: cabezaY, Rh: Rh, tapa: 0.2 };
   }
+  // Cejas de los cuerpos base (1-ene-2027): Jennifer escogió las rectas, gruesas y separadas del ojo, como en sus personalizados. Cada punto: [alto sobre el centro del ojo, hacia afuera], en diámetros de ojo
+  var CEJA = [[1.08, -0.66], [1.13, -0.3], [1.12, 0.05], [1.02, 0.4]];
+  function ceja(v, h, x, mm) { return { tipo: 'boca', puntos: CEJA.map(function (q) { return [v - h * q[0], x(q[1])]; }), w: 0.2 * Math.sqrt(mm / 12), color: '#3b2618' }; }
+  // Pestañas: dos puntadas cortas que salen de la esquina de afuera del ojo. Las de antes cruzaban por encima, inclinadas, y parecían cejas bravas
+  function pestanas(v, h, x) { return [[[0.5, 0.1], [0.44, 0.42], [0.56, 0.78]], [[0.26, 0.48], [0.28, 0.62], [0.36, 0.82]]].map(function (l) { return { tipo: 'boca', puntos: l.map(function (q) { return [v - h * q[0], x(q[1])]; }), w: 0.11, color: '#1d1a1c', sale: 0.12 }; }); }
+  // Bigote (1-ene-2027): dos puntadas gruesas que salen del centro, debajo de la nariz, con el hilo de la barba
+  function bigote(v, h, an, mm, color) { return [-1, 1].map(function (k) { return { tipo: 'boca', puntos: [[0.7, 0.02], [0.72, 0.22], [0.8, 0.46], [0.74, 0.74]].map(function (q) { return [v + h * q[0], 0.5 + k * q[1] * an]; }), w: 0.34 * mm / 12, color: color, sale: 0.1 }; }); }
   // cachetes rellenos: el tejido se abomba alrededor de los aumentos juntos (el relleno que se empuja ahí)
   function abomba(g, c, mm) {
     var an = g.anillos, v = Math.min(an.length - 1, c.v), i = Math.floor(v), y = an[i].y + (an[Math.min(i + 1, an.length - 1)].y - an[i].y) * (v - i), R = an[i].r, A = mm / 10 * 0.1, S = mm / 10 * 0.8;
     var sale = function (p) { var s = 0; [-1, 1].forEach(function (k) { var a = k * c.t * 2 * Math.PI, d2 = Math.pow(p[0] - R * Math.sin(a), 2) + Math.pow(p[1] - y, 2) + Math.pow(p[2] - R * Math.cos(a), 2); s += A * Math.exp(-d2 / 2 / S / S); }); var l = Math.hypot(p[0], p[2]) || 1; return [p[0] * (1 + s / l), p[1], p[2] * (1 + s / l)]; };
     g.q.forEach(function (q) { q.p = q.p.map(sale); }); (g.extras || []).forEach(function (e) { if (e.p) e.p = sale(e.p); if (e.pts) e.pts = e.pts.map(sale); if (e.a) { e.a = sale(e.a); e.b = sale(e.b); } }); return g;
   }
-  var api = { poner: poner, abomba: abomba }; if (nodo) module.exports = api; else raiz.LRCuerpo3D = api;
+  var api = { poner: poner, abomba: abomba, ceja: ceja, pestanas: pestanas, bigote: bigote }; if (nodo) module.exports = api; else raiz.LRCuerpo3D = api;
 })(typeof window !== 'undefined' ? window : this);

@@ -32,19 +32,20 @@
   function busca(id) { return PLANTILLAS.concat(MODELOS).filter(function (p) { return p.id === id; })[0]; }
   // ojos, cejas, pestañas, nariz, rubor y gafas de la muñeca (igual que caraDe del diseñador, solo los tipos que usan estas plantillas)
   var NARIZ = [[0.16, 0.2, 0.27, 0], [0.29, 0.31, 0.27, 0], [0.42, 0.33, 0.27, 0], [0.55, 0.22, 0.27, 0], [0.24, 0.13, 0.27, 0.12], [0.36, 0.21, 0.27, 0.17], [0.47, 0.14, 0.27, 0.12]]; // puntadas de la naricita: [alto, medio ancho, grueso, relleno]; igual en caraDe del diseñador
-  function cara(c, res) {
+  function cara(c, res, hex) {
     var n = (res.vueltas[Math.round(c.v) - 1] || { n: 1 }).n, d = [], v = c.v, s = c.sep / 2 / n, mm = c.mm, h = mm / 10 / (4 / MUESTRA.v4), an = mm / 10 / (4 / MUESTRA.pb4) / n, el = c.tipo === 'muneco';
     var b = function (puntos, w, color, sale) { d.push(Object.assign({ tipo: 'boca', puntos: puntos, w: w, color: color }, sale ? { sale: sale } : {})); };
     [-1, 1].forEach(function (k) {
       var x = function (z) { return 0.5 + k * (s + z * an); };
       d.push({ tipo: 'ojo', v: v, t: x(0), mm: mm, hundido: true });
-      if (!el) b([[v - h * 0.45, x(-0.35)], [v - h * 0.62, x(0.1)], [v - h * 0.42, x(0.55)], [v - h * 0.5, x(0.95)]], 0.11, '#1d1a1c', 0.12);
+      if (!el && c.carita) d.push.apply(d, C3.pestanas(v, h, x)); else if (!el) b([[v - h * 0.45, x(-0.35)], [v - h * 0.62, x(0.1)], [v - h * 0.42, x(0.55)], [v - h * 0.5, x(0.95)]], 0.11, '#1d1a1c', 0.12);
       if (!c.carita) b([[v + h * 0.35, x(0.45)], [v + h * 0.1, x(0.66)], [v - h * 0.25, x(0.66)]], 0.09, '#ffffff', 0.1);
-      b([[v - h * 1.35, x(-0.3)], [v - h * 1.6, x(0.15)], [v - h * 1.4, x(0.7)]], el ? 0.15 : 0.09, el ? '#3b2618' : '#7a4a2c');
+      if (c.carita) d.push(C3.ceja(v, h, x, mm)); else b([[v - h * 1.35, x(-0.3)], [v - h * 1.6, x(0.15)], [v - h * 1.4, x(0.7)]], el ? 0.15 : 0.09, el ? '#3b2618' : '#7a4a2c');
       if (c.carita) { if (!c.carita.quita) d.push({ tipo: 'rubor', v: c.carita.v, t: 0.5 + k * c.carita.t, r: mm / 20 * (c.carita.suave ? 1 : 1.35), color: c.carita.suave ? '#EE8C9B' : '#EA7488' }); }
       else d.push({ tipo: 'rubor', v: v + h * 1.25, t: x(0.75), r: mm / 20 * 1.15, color: '#F2A0A8' });
     });
     if (c.carita) NARIZ.forEach(function (q) { d.push({ tipo: 'boca', puntos: [-1, -0.5, 0, 0.5, 1].map(function (u) { return [v + h * q[0], 0.5 + u * q[1] * an]; }), w: q[2] * mm / 9, color: 'tejido', encima: q[3] * mm / 9 }); });
+    if (c.carita && c.carita.bigote) d.push.apply(d, C3.bigote(v, h, an, mm, hex(c.carita.bigote)));
     if (c.carita && c.carita.sinBoca) return d;
     if (c.carita) b([[v + h * 0.78, 0.5 - 0.72 * an], [v + h * 1.06, 0.5 - 0.42 * an], [v + h * 1.16, 0.5], [v + h * 1.06, 0.5 + 0.42 * an], [v + h * 0.78, 0.5 + 0.72 * an]], 0.15, '#c8585a');
     else b([[v + h * 0.95, 0.5 - 0.45 * an], [v + h * 1.02, 0.5], [v + h * 0.95, 0.5 + 0.45 * an]], 0.16, '#f0a08c');
@@ -64,7 +65,7 @@
         return { ops: ops, col: col, cad: f.k, resto: f.r };
       }), res = M.desdeVueltas({ nombre: p.nombre, plana: w.plana, filas: false, tiras: 0, cerrada: false, vueltas: vs }, MUESTRA);
       return { nombre: p.nombre, letra: 'V', vueltas: res.vueltas.length, key: p.id, cantidad: p.cantidad, escrita: true, w: res.anchoPunto, h: res.altoVuelta, altos: res.vueltas.map(function (v) { return v.alto || 1; }), ovalo: res.resumen.ovalo || 0, mechones: p.mechones || '', cara: p.cara, bordado: p.bordado || '', bordadoColor: p.bordadoColor, papel: p.papel, ajuste: r.ajustes[p.id],
-        geo: (cach ? function (g) { return C3.abomba(g, cach, p.cara.mm); } : function (g) { return g; })(V3.cuadritos(res, hex, p.cara && p.papel === 'cabeza' ? cara(p.cara, res) : undefined, /^orejas/.test(p.papel) ? 'suelta' : 'relleno')) };
+        geo: (cach ? function (g) { return C3.abomba(g, cach, p.cara.mm); } : function (g) { return g; })(V3.cuadritos(res, hex, p.cara && p.papel === 'cabeza' ? cara(p.cara, res, hex) : undefined, /^orejas/.test(p.papel) ? 'suelta' : 'relleno')) };
     });
   }
   function piezas(o, hex) {
