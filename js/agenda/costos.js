@@ -81,7 +81,7 @@
         f.appendChild(nom); f.appendChild(pista); f.appendChild(el('span', 'ct-pct', x.margen + ' %')); g.appendChild(f);
       });
       c.appendChild(g);
-      var lg = el('div', 'gr-leyenda'); [['Bien', '#4F8A5B'], ['Por debajo de tu meta', '#D9A441'], ['Pierdes', '#C81B6D']].forEach(function (p) { var s = el('span'); var i = el('i'); i.style.background = p[1]; s.appendChild(i); s.appendChild(document.createTextNode(p[0])); lg.appendChild(s); });
+      var lg = el('div', 'gr-leyenda'); [['Bien', 'var(--gr-bien)'], ['Por debajo de tu meta', 'var(--gr-ojo)'], ['Pierdes', 'var(--gr-mal)']].forEach(function (p) { var s = el('span'); var i = el('i'); i.style.background = p[1]; s.appendChild(i); s.appendChild(document.createTextNode(p[0])); lg.appendChild(s); });
       if (num(r.margen)) { var s2 = el('span'); var i2 = el('i', 'gr-raya'); s2.appendChild(i2); s2.appendChild(document.createTextNode('Tu ganancia deseada')); lg.appendChild(s2); }
       c.appendChild(lg);
     }

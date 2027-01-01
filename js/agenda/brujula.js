@@ -36,11 +36,11 @@
     var NS = 'http://www.w3.org/2000/svg', n = AREAS.length, c = 150, R = 105, s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 300 300'); s.setAttribute('class', 'bj-svg'); s.setAttribute('role', 'img');
     s.setAttribute('aria-label', T('Rueda de la vida') + ': ' + AREAS.map(function (a, i) { return (i + 1) + ' = ' + (b.rueda[a[0]] || 0); }).join(', '));
     function pt(i, v) { var an = -Math.PI / 2 + i * 2 * Math.PI / n, r = R * v / 10; return [c + r * Math.cos(an), c + r * Math.sin(an)]; }
-    function mk(tag, at) { var e = document.createElementNS(NS, tag); Object.keys(at).forEach(function (k) { e.setAttribute(k, at[k]); }); s.appendChild(e); return e; }
-    [2.5, 5, 7.5, 10].forEach(function (v) { mk('polygon', { points: AREAS.map(function (_, i) { return pt(i, v).join(','); }).join(' '), fill: 'none', stroke: '#F28FC0', 'stroke-width': v === 10 ? 1.5 : 0.8, opacity: 0.8 }); });
-    AREAS.forEach(function (_, i) { var p = pt(i, 10); mk('line', { x1: c, y1: c, x2: p[0], y2: p[1], stroke: '#F28FC0', 'stroke-width': 0.8, opacity: 0.8 }); });
-    mk('polygon', { points: AREAS.map(function (a, i) { return pt(i, b.rueda[a[0]] || 0).join(','); }).join(' '), fill: 'rgba(231,78,150,.35)', stroke: '#E74E96', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
-    AREAS.forEach(function (a, i) { var p = pt(i, 10), q = [c + (p[0] - c) * 1.16, c + (p[1] - c) * 1.16], t = mk('text', { x: q[0], y: q[1] + 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#7A3FD6' }); t.textContent = String(i + 1); });
+    function mk(tag, at) { var e = document.createElementNS(NS, tag); Object.keys(at || {}).forEach(function (k) { if (String(at[k]).indexOf('var(') === 0) e.style.setProperty(k, at[k]); else e.setAttribute(k, at[k]); }); s.appendChild(e); return e; }
+    [2.5, 5, 7.5, 10].forEach(function (v) { mk('polygon', { points: AREAS.map(function (_, i) { return pt(i, v).join(','); }).join(' '), fill: 'none', stroke: 'var(--gr-b)', 'stroke-width': v === 10 ? 1.5 : 0.8, opacity: 0.8 }); });
+    AREAS.forEach(function (_, i) { var p = pt(i, 10); mk('line', { x1: c, y1: c, x2: p[0], y2: p[1], stroke: 'var(--gr-b)', 'stroke-width': 0.8, opacity: 0.8 }); });
+    mk('polygon', { points: AREAS.map(function (a, i) { return pt(i, b.rueda[a[0]] || 0).join(','); }).join(' '), fill: 'var(--gr-a)', 'fill-opacity': 0.3, stroke: 'var(--gr-c)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+    AREAS.forEach(function (a, i) { var p = pt(i, 10), q = [c + (p[0] - c) * 1.16, c + (p[1] - c) * 1.16], t = mk('text', { x: q[0], y: q[1] + 5, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: 'var(--sec-fg)' }); t.textContent = String(i + 1); });
     return s;
   }
   function pintarRueda(cont) {

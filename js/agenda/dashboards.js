@@ -6,10 +6,11 @@
 (function () {
   'use strict';
   var N = window.lrAgendaNucleo; if (!N) return;
-  var VERDE = '#4F8A5B', ROSA = '#C81B6D', AMBAR = '#D9A441', LILA = '#6C70E8', AZUL = '#3F7FD4', GRIS = '#B9AAB2', SVGNS = 'http://www.w3.org/2000/svg';
+  /* Colores de las gráficas: salen de css/agenda-colores.css (--gr-…) y cambian con la sección, el modo oscuro y el color propio */
+  var COL = 'var(--gr-a)', CLARO = 'var(--gr-b)', FUERTE = 'var(--gr-c)', VERDE = 'var(--gr-bien)', MAL = 'var(--gr-mal)', AMBAR = 'var(--gr-ojo)', GRIS = '#B9AAB2', SVGNS = 'http://www.w3.org/2000/svg';
   function lang() { return window.lrI18n ? window.lrI18n.lang : 'es'; }
   function el(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
-  function sv(tag, a, t) { var e = document.createElementNS(SVGNS, tag); Object.keys(a || {}).forEach(function (k) { e.setAttribute(k, a[k]); }); if (t != null) e.textContent = t; return e; }
+  function sv(tag, a, t) { var e = document.createElementNS(SVGNS, tag); Object.keys(a || {}).forEach(function (k) { if (String(a[k]).indexOf('var(') === 0) e.style.setProperty(k, a[k]); else e.setAttribute(k, a[k]); }); if (t != null) e.textContent = t; return e; }
   function num(t) { var n = parseInt(String(t == null ? '' : t).replace(/[^0-9]/g, ''), 10); return isFinite(n) ? n : 0; }
   function plata(x) { return (x < 0 ? '−' : '') + '$ ' + Math.abs(Math.round(x)).toLocaleString('es-CO'); }
   function corto(x) { x = Math.round(x); var en = lang() === 'en', dec = function (n) { return String(Math.round(n * 10) / 10).replace('.', en ? '.' : ','); }; if (x >= 1000000) return '$' + dec(x / 1000000) + (en ? 'M' : ' M'); if (x >= 1000) return '$' + Math.round(x / 1000) + (en ? 'k' : ' mil'); return '$' + x; }
@@ -42,7 +43,7 @@
   function donut(items, centro, aria) {
     var total = items.reduce(function (s, i) { return s + i.v; }, 0), s = sv('svg', { viewBox: '0 0 42 42', 'class': 'db-donut', role: 'img' });
     s.setAttribute('aria-label', aria + ': ' + items.map(function (i) { return i.n + ' ' + i.v; }).join(', '));
-    s.appendChild(sv('circle', { cx: 21, cy: 21, r: 15.9155, fill: 'none', stroke: '#F4E6EC', 'stroke-width': 6 }));
+    s.appendChild(sv('circle', { cx: 21, cy: 21, r: 15.9155, fill: 'none', stroke: 'var(--gr-fondo)', 'stroke-width': 6 }));
     var acc = 0; items.forEach(function (i) { if (!i.v) return; var pc = i.v / total * 100; s.appendChild(sv('circle', { cx: 21, cy: 21, r: 15.9155, fill: 'none', stroke: i.c, 'stroke-width': 6, 'stroke-dasharray': pc + ' ' + (100 - pc), 'stroke-dashoffset': 25 - acc })); acc += pc; });
     s.appendChild(sv('text', { x: 21, y: 24.5, 'text-anchor': 'middle', 'class': 'db-donut-n' }, String(centro)));
     return s;
@@ -70,7 +71,7 @@
     var term = pr.filter(function (p) { return p.estado === 'Terminado'; }).length, teje = pr.filter(function (p) { return p.estado === 'Tejiendo'; }).length, resto = pr.length - term - teje;
     var k = tarjeta('Tus proyectos', 'proyectos-fila', 'Ver proyectos');
     if (!pr.length) k.appendChild(vacio('Cuando anotes proyectos en «Proyectos por tejer» verás aquí cuántos tienes terminados, tejiéndose y por empezar.'));
-    else { var w = el('div', 'db-donut-wrap'); w.appendChild(donut([{ n: 'Terminados', v: term, c: VERDE }, { n: 'Tejiendo', v: teje, c: ROSA }, { n: 'Por empezar', v: resto, c: GRIS }], pr.length, 'Tus proyectos')); w.appendChild(leyenda([['Terminados', VERDE, term], ['Tejiendo', ROSA, teje], ['Por empezar', GRIS, resto]])); k.appendChild(w);
+    else { var w = el('div', 'db-donut-wrap'); w.appendChild(donut([{ n: 'Terminados', v: term, c: FUERTE }, { n: 'Tejiendo', v: teje, c: COL }, { n: 'Por empezar', v: resto, c: CLARO }], pr.length, 'Tus proyectos')); w.appendChild(leyenda([['Terminados', FUERTE, term], ['Tejiendo', COL, teje], ['Por empezar', CLARO, resto]])); k.appendChild(w);
       var prox = pr.map(function (p) { return { p: p, d: dif(p.fecha) }; }).filter(function (x) { return x.d !== null && x.d >= 0 && x.p.estado !== 'Terminado'; }).sort(function (a, b) { return a.d - b.d; })[0];
       if (prox) { var f = el('p', 'gr-resumen', 'Tu próxima fecha: '); var n = el('span', '', prox.p.proyecto); n.setAttribute('data-no-traducir', ''); f.appendChild(n); f.appendChild(document.createTextNode(prox.d === 0 ? ' · hoy' : ' · en ' + prox.d + (prox.d === 1 ? ' día' : ' días'))); k.appendChild(f); } }
     c.appendChild(k);
@@ -91,12 +92,12 @@
       k.appendChild(kpis(kp));
       var por = {}; la.forEach(function (l) { var m = l.marca || 'Sin marca'; por[m] = (por[m] || 0) + num(l.ovillos); });
       var top = Object.keys(por).map(function (m) { return { n: m, v: por[m] }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
-      if (top.some(function (x) { return x.v; })) { k.appendChild(el('h5', 'cl-titulo cl-sub', 'Ovillos por marca')); k.appendChild(barrasH(top, LILA)); } }
+      if (top.some(function (x) { return x.v; })) { k.appendChild(el('h5', 'cl-titulo cl-sub', 'Ovillos por marca')); k.appendChild(barrasH(top, COL)); } }
     c.appendChild(k);
     var co = filas('tabla-compras', ['material', 'comprado']).filter(function (x) { return x.material; }), ya = co.filter(function (x) { return x.comprado; }).length, ag = agujas();
     var k2 = tarjeta('Tus compras', 'lista-compras', 'Ver lista');
     if (!co.length) k2.appendChild(vacio('Tu lista de compras está vacía. Cuando anotes lo que te falta, aquí verás cuánto llevas comprado.'));
-    else { var w = el('div', 'db-donut-wrap'); w.appendChild(donut([{ n: 'Comprado', v: ya, c: VERDE }, { n: 'Por comprar', v: co.length - ya, c: AMBAR }], co.length, 'Lista de compras')); w.appendChild(leyenda([['Comprado', VERDE, ya], ['Por comprar', AMBAR, co.length - ya]])); k2.appendChild(w); }
+    else { var w = el('div', 'db-donut-wrap'); w.appendChild(donut([{ n: 'Comprado', v: ya, c: COL }, { n: 'Por comprar', v: co.length - ya, c: AMBAR }], co.length, 'Lista de compras')); w.appendChild(leyenda([['Comprado', COL, ya], ['Por comprar', AMBAR, co.length - ya]])); k2.appendChild(w); }
     k2.appendChild(kpis([['Agujas anotadas', ag]]));
     c.appendChild(k2);
   };
@@ -109,14 +110,14 @@
     var ms = seisMeses(); (window.lrDinero ? window.lrDinero.registros() : []).forEach(function (v) { if (v.tipo !== 'venta' && v.tipo !== 'ingreso') return; ms.forEach(function (m) { if (enMes(v.f, m.y, m.m)) m.v += v.v; }); });   /* lector único del dinero (4-nov-2026) */
     var kv = tarjeta('Tus ventas de los últimos 6 meses', 'fin-movimientos', 'Ver ventas');
     if (!ms.some(function (m) { return m.v; })) kv.appendChild(vacio('Cuando anotes ventas en «Ventas y gastos», aquí verás cómo van mes a mes.'));
-    else { var w = el('div', 'gr-svg-wrap'); w.appendChild(barrasMeses(ms, VERDE, 'Ventas de los últimos 6 meses', corto)); kv.appendChild(w);
+    else { var w = el('div', 'gr-svg-wrap'); w.appendChild(barrasMeses(ms, COL, 'Ventas de los últimos 6 meses', corto)); kv.appendChild(w);
       var a = ms[5].v, b = ms[4].v; kv.appendChild(el('p', 'gr-resumen', a >= b ? 'Este mes vas igual o mejor que el anterior (' + plata(a) + ' contra ' + plata(b) + ').' : 'Este mes llevas ' + plata(a) + ', y el mes anterior vendiste ' + plata(b) + '.')); }
     c.appendChild(kv);
     var pe = filas('tabla-pedidos', ['cliente', 'estado', 'entrega', 'totalcompra', 'precio', 'abono']).filter(function (p) { return p.cliente || p.estado; });
     var kp = tarjeta('Tus pedidos', 'control-pedidos', 'Ver pedidos');
     if (!pe.length) kp.appendChild(vacio('Anota tus pedidos en «Control de pedidos» y aquí verás en qué estado están y cuánto te deben.'));
     else {
-      var ESTADOS = [['Cotizado', GRIS], ['Pedido confirmado', LILA], ['En proceso', ROSA], ['Terminado', AMBAR], ['Despachado', AZUL], ['Entregado', VERDE]], items = ESTADOS.map(function (e) { return { n: e[0], c: e[1], v: pe.filter(function (p) { return p.estado === e[0]; }).length }; });
+      var ESTADOS = [['Cotizado', GRIS], ['Pedido confirmado', 'var(--gr-p1)'], ['En proceso', 'var(--gr-p2)'], ['Terminado', 'var(--gr-p3)'], ['Despachado', 'var(--gr-p4)'], ['Entregado', 'var(--gr-p5)']], items = ESTADOS.map(function (e) { return { n: e[0], c: e[1], v: pe.filter(function (p) { return p.estado === e[0]; }).length }; });
       var sinE = pe.filter(function (p) { return !p.estado; }).length; if (sinE) items.push({ n: 'Sin estado', c: '#E3D5DB', v: sinE });
       var w2 = el('div', 'db-donut-wrap'); w2.appendChild(donut(items, items.reduce(function (s, i) { return s + i.v; }, 0), 'Pedidos por estado'));
       w2.appendChild(leyenda(items.filter(function (i) { return i.v; }).map(function (i) { return [i.n, i.c, i.v]; }))); kp.appendChild(w2);
@@ -130,7 +131,7 @@
     var top = Object.keys(por).map(function (n) { return { n: n, v: por[n] }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 5);
     var kc = tarjeta('Tus clientas y lo que más vendes', 'mis-clientas', 'Ver clientas');
     kc.appendChild(kpis([['Clientas', cl.length], ['Nuevas este mes', nuevas]]));
-    if (top.length) { kc.appendChild(el('h5', 'cl-titulo cl-sub', 'Lo que más has vendido')); kc.appendChild(barrasH(top, ROSA, corto)); }
+    if (top.length) { kc.appendChild(el('h5', 'cl-titulo cl-sub', 'Lo que más has vendido')); kc.appendChild(barrasH(top, COL, corto)); }
     c.appendChild(kc);
     T['Mis números'](c);   /* 26-dic-2026: «Mis números» ya no es una sección aparte; sus gráficas van aquí */
   };
@@ -143,8 +144,8 @@
       var W = 600, H = 200, mx = Math.max.apply(null, ing.concat(gas).concat([1])), bw = 28, base = 160, grupo = (W - 20) / 6, s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'class': 'gr-svg' });
       s.setAttribute('aria-label', 'Ingresos y gastos de los últimos 6 meses: ' + ms.map(function (m, i) { return MES3(m.m) + ' ' + plata(ing[i]) + ' / ' + plata(gas[i]); }).join(', '));
       s.appendChild(sv('line', { x1: 0, x2: W, y1: base, y2: base, stroke: '#CFC3C9', 'stroke-width': 1 }));
-      ms.forEach(function (m, i) { var x0 = 10 + i * grupo + (grupo - 2 * bw - 6) / 2; [[ing[i], VERDE, 0], [gas[i], ROSA, bw + 6]].forEach(function (b) { var h = b[0] ? Math.max(4, b[0] / mx * 120) : 0; s.appendChild(sv('rect', { x: x0 + b[2], y: base - h, width: bw, height: h, rx: 5, fill: b[1], opacity: i === 5 ? 1 : 0.6 })); }); s.appendChild(sv('text', { x: x0 + bw + 3, y: 184, 'text-anchor': 'middle', 'class': 'gr-t gr-mes' }, MES3(m.m))); });
-      var w = el('div', 'gr-svg-wrap'); w.appendChild(s); k.appendChild(w); k.appendChild(leyenda([['Ingresos', VERDE], ['Gastos', ROSA]]));
+      ms.forEach(function (m, i) { var x0 = 10 + i * grupo + (grupo - 2 * bw - 6) / 2; [[ing[i], VERDE, 0], [gas[i], MAL, bw + 6]].forEach(function (b) { var h = b[0] ? Math.max(4, b[0] / mx * 120) : 0; s.appendChild(sv('rect', { x: x0 + b[2], y: base - h, width: bw, height: h, rx: 5, fill: b[1], opacity: i === 5 ? 1 : 0.6 })); }); s.appendChild(sv('text', { x: x0 + bw + 3, y: 184, 'text-anchor': 'middle', 'class': 'gr-t gr-mes' }, MES3(m.m))); });
+      var w = el('div', 'gr-svg-wrap'); w.appendChild(s); k.appendChild(w); k.appendChild(leyenda([['Ingresos', VERDE], ['Gastos', MAL]]));
       var u = ing[5] - gas[5]; k.appendChild(el('p', 'gr-resumen', u >= 0 ? 'Este mes te quedan ' + plata(u) + ' después de los gastos.' : 'Este mes gastaste ' + plata(-u) + ' más de lo que entró.')); }
     c.appendChild(k);
     if (window.lrGraficas) [['Punto de equilibrio del mes', 'equilibrioEn', 'fin-resumen'], ['Utilidad de cada mes', 'utilidadEn', 'fin-resumen'], ['Ventas del mes contra tu meta', 'acumuladoEn', 'fin-presupuesto']].forEach(function (g) {
@@ -158,8 +159,8 @@
     if (!sem.some(function (v) { return v; })) k.appendChild(vacio('No hay fechas en las próximas 4 semanas. Anota entregas, ferias o cumpleaños y aquí verás cuántas hay cada semana.'));
     else { var W = 600, H = 150, mx = Math.max.apply(null, sem), s = sv('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'class': 'gr-svg' }); s.setAttribute('aria-label', 'Fechas por semana, próximas 4 semanas: ' + sem.join(', '));
       s.appendChild(sv('line', { x1: 0, x2: W, y1: 110, y2: 110, stroke: '#CFC3C9' }));
-      sem.forEach(function (v, i) { var bw = 90, x = 40 + i * 140, hh = v ? Math.max(6, v / mx * 80) : 0; s.appendChild(sv('rect', { x: x, y: 110 - hh, width: bw, height: hh, rx: 6, fill: i === 0 ? ROSA : LILA, opacity: i === 0 ? 1 : 0.65 })); s.appendChild(sv('text', { x: x + bw / 2, y: 110 - hh - 6, 'text-anchor': 'middle', 'class': 'gr-t' }, v ? String(v) : '')); s.appendChild(sv('text', { x: x + bw / 2, y: 132, 'text-anchor': 'middle', 'class': 'gr-t gr-mes' }, i === 0 ? '0–6' : (i * 7) + '–' + (i * 7 + 6))); });
-      var w = el('div', 'gr-svg-wrap'); w.appendChild(s); k.appendChild(w); k.appendChild(el('p', 'gr-resumen', 'Fechas por semana: la barra rosa es la de esta semana y las lilas son las siguientes. Los números de abajo son los días desde hoy.')); }
+      sem.forEach(function (v, i) { var bw = 90, x = 40 + i * 140, hh = v ? Math.max(6, v / mx * 80) : 0; s.appendChild(sv('rect', { x: x, y: 110 - hh, width: bw, height: hh, rx: 6, fill: i === 0 ? FUERTE : CLARO })); s.appendChild(sv('text', { x: x + bw / 2, y: 110 - hh - 6, 'text-anchor': 'middle', 'class': 'gr-t' }, v ? String(v) : '')); s.appendChild(sv('text', { x: x + bw / 2, y: 132, 'text-anchor': 'middle', 'class': 'gr-t gr-mes' }, i === 0 ? '0–6' : (i * 7) + '–' + (i * 7 + 6))); });
+      var w = el('div', 'gr-svg-wrap'); w.appendChild(s); k.appendChild(w); k.appendChild(el('p', 'gr-resumen', 'Fechas por semana: la primera barra es la de esta semana y las demás son las siguientes. Los números de abajo son los días desde hoy.')); }
     c.appendChild(k);
     var di = filas('tabla-diario', ['fecha', 'animo', 'teji']).filter(function (x) { return enMes(x.fecha, h.getFullYear(), h.getMonth()); }), kd = tarjeta('Tu diario de tejido', 'diario-tejido', 'Ver diario');
     if (!di.length) kd.appendChild(vacio('Anota cómo te fue tejiendo y aquí verás los días del mes y cómo te sentiste.'));
@@ -167,7 +168,7 @@
       kd.appendChild(kpis([['Días anotados este mes', di.length, 'de ' + h.getDate() + ' días que van']]));
       var por = {}; di.forEach(function (x) { if (x.animo) por[x.animo] = (por[x.animo] || 0) + 1; });
       var an = Object.keys(por).map(function (n) { return { n: n, v: por[n] }; }).sort(function (a, b) { return b.v - a.v; });
-      if (an.length) { kd.appendChild(el('h5', 'cl-titulo cl-sub', 'Cómo te sentiste')); kd.appendChild(barrasH(an, LILA)); } }
+      if (an.length) { kd.appendChild(el('h5', 'cl-titulo cl-sub', 'Cómo te sentiste')); kd.appendChild(barrasH(an, COL)); } }
     c.appendChild(kd);
     var pa = 0; for (var i = 1; i <= 31; i++) { var e = document.getElementById('ag-pa' + i); if (e && e.checked) pa++; }
     var kpz = tarjeta('Tus pausas activas', 'registro-pausas', 'Ver registro'), barra = el('div', 'fin-progreso'), ii = el('i'); ii.style.width = Math.round(pa / 31 * 100) + '%'; barra.appendChild(ii);

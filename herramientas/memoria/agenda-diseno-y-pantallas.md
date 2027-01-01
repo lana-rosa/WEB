@@ -268,3 +268,8 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 - **Regla: en los css de la agenda no se escribe un rosado fijo; se usa `var(--sec-…)`.** Las gráficas, el chat, la portada, el dibujo y los avisos (verde, rojo) conservan sus colores.
 - Quien elige un color propio en Configuración (`data-tema`) lo ve en todas las secciones; «Volver a los colores de la agenda» devuelve el de cada una. Los íconos del menú (`img/agenda/menu/*.svg`) llevan el color de su sección.
 - Prueba: `probar_agenda_colores_seccion.py [390|1280]`. Guía de Rosina v147.
+
+### Gráficas con el color de su sección (1-ene-2027; lista, sin publicar)
+- Los colores salen de `--gr-…` (inicio de `css/agenda-colores.css`; de noche, final de `agenda-oscuro/manual.css`): a = principal, b = clara, c = fuerte, bien/ojo/mal = avisos, p1…p5 = pasos de un pedido. En los `.js` se escribe `'var(--gr-a)'`; `sv()` lo pasa a `style` porque `var()` no es seguro como atributo SVG. Entra = verde y sale = ROJO (el rosado de antes se confundía con el verde en daltonismo).
+- En Inicio, `.de-1/.de-3/.de-4` da a cada tarjeta el color de su sección. «Gastos por categoría» conserva un color fijo por categoría (`CATCOL`).
+- Prueba: `probar_agenda_graficas_color.py [390|1280]`.
