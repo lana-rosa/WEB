@@ -50,7 +50,7 @@ tr.ficha.abierta .ficha-flecha { transform: rotate(90deg); }
 .check-ficha { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; color: var(--rosa-texto); cursor: pointer; }
 .check-ficha input { width: 22px; height: 22px; accent-color: var(--rosa-principal); flex: none; }
 .ficha-acciones { text-align: right; }
-.ficha-acciones .boton-secundario { color: #C81B6D; }
+.ficha-acciones .boton-secundario { color: var(--sec-fg); }
 .tabla-agenda td.celda-cal { text-align: left; width: auto; }
 
 /* Fichas sin llenar que no se muestran; la agenda empieza con una sola */
@@ -105,7 +105,7 @@ tr.ficha.cumplida:not(.abierta) .ficha-cab { background: var(--rosa-suave); min-
 .vers-item.abierta .ficha-flecha { transform: rotate(90deg); }
 .vers-item.abierta > .vers-body { padding: 14px 14px 12px; }
 .vers-acciones { margin: 14px 0 0; text-align: right; }
-.vers-acciones .boton-secundario { color: #C81B6D; }
+.vers-acciones .boton-secundario { color: var(--sec-fg); }
 .linea textarea.una-linea { min-height: 2.4em; height: auto; background-image: none; line-height: 1.5; resize: none; overflow: hidden; border-bottom: 1.5px solid rgba(69,69,74,0.25); field-sizing: content; }
 .linea textarea.una-linea:focus { border-bottom-color: var(--rosa-principal); }
 @media print { .vers-item:not(.abierta) { display: none !important; } .vers-item { border: none; } .vers-item .vers-cab { display: none; } .vers-item.abierta > .vers-body { padding: 0; } }
@@ -244,7 +244,7 @@ body.en-blanco .tinta-canvas { display: none; }
 .tb-sep { width: 1px; height: 26px; background: rgba(69,69,74,0.2); }
 .tb-dedo { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; font-weight: 700; color: var(--tinta); min-height: 40px; }
 .tinta-barra .tb-listo { background: var(--rosa-boton); color: var(--sobre-principal); font-weight: 700; font-size: 0.9rem; padding: 4px 14px; }
-.tb-aviso { flex: 1 1 100%; text-align: center; font-size: 0.82rem; color: #C81B6D; font-weight: 600; }
+.tb-aviso { flex: 1 1 100%; text-align: center; font-size: 0.82rem; color: var(--sec-fg); font-weight: 600; }
 .tb-aviso:empty { display: none; }
 @media print { .tinta-barra { display: none !important; } }
 
@@ -282,7 +282,7 @@ html.agenda-gratis [data-completa] { display: none !important; }
 .dib-barra .dib-color-libre:focus-within { outline: 3px solid var(--lila); outline-offset: 2px; }
 .dib-barra .dib-ancho i { display: block; width: 22px; background: var(--tinta); border-radius: 4px; }
 .dib-dedo { display: inline-flex; align-items: center; gap: 4px; font-size: 0.85rem; font-weight: 700; min-height: 40px; }
-.dib-aviso { flex: 1 1 100%; font-size: 0.82rem; color: #C81B6D; font-weight: 600; }
+.dib-aviso { flex: 1 1 100%; font-size: 0.82rem; color: var(--sec-fg); font-weight: 600; }
 .dib-aviso:empty { display: none; }
 .dib-caja { position: relative; width: 100%; border: 1.5px solid var(--rosa-medio); border-radius: 14px; background: #fff; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .dib-fondo-puntos { background-image: radial-gradient(circle, #8a8a92 1.3px, transparent 1.6px); background-size: 24px 24px; background-position: 12px 12px; }
@@ -322,7 +322,7 @@ html.agenda-gratis [data-completa] { display: none !important; }
 .pl-tareas label { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
 .pl-tareas input { width: 22px; height: 22px; accent-color: var(--rosa-principal); flex: none; }
 .pl-tareas li.hecha span { text-decoration: line-through; color: var(--tinta-suave); }
-.pl-borrar { font: inherit; border: none; background: transparent; cursor: pointer; font-size: 1rem; width: 40px; height: 40px; color: #C81B6D; }
+.pl-borrar { font: inherit; border: none; background: transparent; cursor: pointer; font-size: 1rem; width: 40px; height: 40px; color: var(--sec-fg); }
 .pl-notas { width: 100%; box-sizing: border-box; font: inherit; padding: 10px 12px; border: 1.5px solid var(--rosa-suave); border-radius: 14px; resize: vertical; min-height: 6em; background-image: repeating-linear-gradient(transparent, transparent 27px, rgba(69,69,74,0.12) 27px, rgba(69,69,74,0.12) 28px); line-height: 28px; color: var(--tinta); }
 .pl-ayuda { margin: 0 0 8px; font-size: 0.9rem; color: var(--tinta-suave); }
 .pl-botones { margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -508,7 +508,7 @@ html[data-casa="agenda"][data-tema="grafito"] .nav-principal li.g-agenda a:hover
 #agenda .tabla-agenda tr.ficha > td.ficha-acciones, #agenda .tabla-agenda tr.ficha > td.celda-cal { display: none !important; }
 .ficha-barra { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; }
 .ficha-barra .boton-chico { white-space: nowrap; flex: 0 0 auto; }
-.ficha-barra .barra-borrar { color: #C81B6D; }
+.ficha-barra .barra-borrar { color: var(--sec-fg); }
 .ficha-barra button:disabled { opacity: .45; cursor: not-allowed; }
 .ficha-barra .t-corto { display: none; }
 @media (max-width: 560px) { .ficha-barra { gap: 6px; } .ficha-barra .boton-chico { padding-left: 10px; padding-right: 10px; } .ficha-barra .t-largo { display: none; } .ficha-barra .t-corto { display: inline; } }
@@ -517,7 +517,7 @@ html[data-casa="agenda"][data-tema="grafito"] .nav-principal li.g-agenda a:hover
 /* Hojas de una sola ficha con versiones (mes, proyecto, semana, feria): Agregar y Borrar debajo de la lista, en un solo renglón */
 .vers-barra { display: flex; flex-wrap: nowrap; align-items: center; gap: 8px; margin: 12px 0 0; }
 .vers-barra .boton-chico { white-space: nowrap; flex: 0 0 auto; }
-.vers-barra .vers-borrar { color: #C81B6D; }
+.vers-barra .vers-borrar { color: var(--sec-fg); }
 .vers-barra .t-corto { display: none; }
 @media (max-width: 560px) { .vers-barra { gap: 6px; } .vers-barra .boton-chico { padding-left: 10px; padding-right: 10px; } .vers-barra .t-largo { display: none; } .vers-barra .t-corto { display: inline; } }
 @media (max-width: 380px) { .vers-barra { flex-wrap: wrap; } }
@@ -638,7 +638,7 @@ body.dib-bloqueo { overflow: hidden; }
 
 /* Hoja de dibujo: paleta con 60 colores + selector (1-nov-2026, pedido de Jennifer: «solo salen unas pocas opciones») */
 .dib-barra .dib-color-libre { border: 0; padding: 0; }
-.dib-paleta { flex-basis: 100%; display: grid; grid-template-columns: repeat(12, minmax(26px, 1fr)); gap: 6px; padding: 10px; margin-top: 4px; background: #fff; border: 1.5px solid #F7C6DE; border-radius: 14px; max-width: 520px; }
+.dib-paleta { flex-basis: 100%; display: grid; grid-template-columns: repeat(12, minmax(26px, 1fr)); gap: 6px; padding: 10px; margin-top: 4px; background: #fff; border: 1.5px solid var(--sec-borde); border-radius: 14px; max-width: 520px; }
 .dib-paleta[hidden] { display: none; }
 .dib-tono { width: 100%; aspect-ratio: 1; min-height: 26px; border-radius: 8px; border: 1.5px solid rgba(69, 69, 74, .2); background: var(--c); cursor: pointer; padding: 0; position: relative; display: grid; place-items: center; font: 700 1rem 'Hanken Grotesk', sans-serif; color: #45454A; }
 .dib-tono-otro { background: conic-gradient(#E53935, #FBC02D, #3FAE73, #26C6DA, #4C9BEA, #8E5BD9, #E53935); color: #fff; text-shadow: 0 0 3px #000; overflow: hidden; }
@@ -651,18 +651,18 @@ body.dib-bloqueo { overflow: hidden; }
 
 /* Hoja de dibujo: rueda de colores + «Agregar a mis colores» (1-nov-2026) */
 .dib-barra .dib-paleta { display: none !important; }
-.dib-rueda { order: 100; flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 12px; margin-top: 4px; background: #fff; border: 1.5px solid #F7C6DE; border-radius: 16px; }
+.dib-rueda { order: 100; flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding: 12px; margin-top: 4px; background: #fff; border: 1.5px solid var(--sec-borde); border-radius: 16px; }
 .dib-rueda[hidden] { display: none; }
 .dr-disco { --v: 1; position: relative; width: 168px; height: 168px; flex: none; border-radius: 50%; cursor: crosshair; touch-action: none; background: radial-gradient(circle closest-side, #fff, rgba(255, 255, 255, 0)), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); box-shadow: inset 0 0 0 1.5px rgba(69, 69, 74, .2); filter: brightness(calc(.25 + var(--v) * .75)); }
 .dr-disco:focus-visible { outline: 3px solid var(--lila, #9EA2F9); outline-offset: 3px; }
 .dr-punto { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #45454A, 0 2px 6px rgba(0, 0, 0, .35); pointer-events: none; }
 .dr-lado { display: grid; gap: 10px; min-width: 190px; flex: 1 1 190px; }
-.dr-etq { display: grid; gap: 4px; font-size: .78rem; font-weight: 700; color: #C81B6D; }
-.dr-claridad { width: 100%; accent-color: #E01E79; }
+.dr-etq { display: grid; gap: 4px; font-size: .78rem; font-weight: 700; color: var(--sec-fg); }
+.dr-claridad { width: 100%; accent-color: var(--sec-fg); }
 .dr-muestra { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
 .dr-color { width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px rgba(69, 69, 74, .25); background: #E74E96; }
 .dib-barra .dib-mio { width: 28px; height: 28px; }
-.dib-rueda .dr-agregar { min-height: 44px; background: #E01E79; color: #fff; border: 0; border-radius: 999px; padding: 8px 18px; font: 700 .9rem 'Hanken Grotesk', sans-serif; cursor: pointer; }
+.dib-rueda .dr-agregar { min-height: 44px; background: var(--sec-boton); color: #fff; border: 0; border-radius: 999px; padding: 8px 18px; font: 700 .9rem 'Hanken Grotesk', sans-serif; cursor: pointer; }
 
 /* Matriz de Eisenhower en el planeador (23-nov-2026) */
 .pl-vistas { display: inline-flex; gap: 0; margin: 0 0 10px; border: 1.5px solid var(--rosa-medio); border-radius: 12px; overflow: hidden; }
@@ -671,7 +671,7 @@ body.dib-bloqueo { overflow: hidden; }
 .pl-q { font: inherit; font-size: 0.85rem; max-width: 130px; min-height: 40px; border: 1.5px solid var(--rosa-medio); border-radius: 10px; background: var(--blanco); color: var(--tinta); flex: none; }
 .pl-matriz { display: grid; grid-template-columns: 1fr; gap: 10px; }
 .pl-cuadro { border: 1.5px solid var(--rosa-suave); border-radius: 14px; padding: 10px; background: var(--rosa-suave); }
-.pl-cuadro-a { background: #FBE4EF; border-color: var(--rosa-principal); }
+.pl-cuadro-a { background: var(--sec-bg); border-color: var(--rosa-principal); }
 .pl-cuadro-b { background: #E6E7FD; border-color: var(--lila); }
 .pl-cuadro-c { background: #E3F1FD; border-color: var(--azul-acero); }
 .pl-cuadro-d, .pl-cuadro-x { background: #F4F4F6; border-color: #D8D8DE; }
@@ -704,7 +704,7 @@ body.dib-bloqueo { overflow: hidden; }
 .dib-barra .dib-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .dib-barra .dib-usar button, .dib-barra .dib-otras button, .dib-barra .dib-otras .dib-subir, .dib-extra button { min-height: 44px; padding: 6px 14px; gap: 7px; font: 700 .95rem 'Hanken Grotesk', sans-serif; color: #3A2A33; border-radius: 999px; }
 .dib-barra .dib-colores { gap: 8px; }
-.dib-extra { flex: 1 1 100%; padding: 14px; border: 1.5px solid #F7C6DE; border-radius: 16px; background: #fff; }
+.dib-extra { flex: 1 1 100%; padding: 14px; border: 1.5px solid var(--sec-borde); border-radius: 16px; background: #fff; }
 .dib-extra .dib-tit { margin: 0 0 8px; font: 700 1rem 'Hanken Grotesk', sans-serif; color: #3A2A33; }
 .dib-extra .dib-dedo { display: flex; gap: 10px; margin: 10px 0; min-height: 44px; font-size: 1rem; cursor: pointer; } .dib-extra .dib-dedo input { width: 22px; height: 22px; }
 .dib-extra .dib-todo { color: #B3261E; border-color: #B3261E; }

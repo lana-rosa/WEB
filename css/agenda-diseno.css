@@ -17,7 +17,7 @@ body { color: #2B1B21; }
 /* Hoja: tarjeta más serena */
 .hoja-agenda { border: 1px solid var(--linea-diseno); box-shadow: 0 6px 24px rgba(142, 20, 87, 0.07); }
 .hoja-agenda > header { border-bottom: 1px solid var(--linea-diseno); }
-.hoja-agenda header img.avatar-sticker { background: #FEF2F7; }
+.hoja-agenda header img.avatar-sticker { background: var(--sec-suave); }
 
 /* Botones: 44 px de alto, redondeados, foco visible */
 .boton-primario, .boton-secundario, .boton-plegar, .ficha-barra button, .hojas-pasos button {
@@ -26,7 +26,7 @@ body { color: #2B1B21; }
 .boton-primario { background: var(--vino); border-color: var(--vino); color: #fff; }
 .boton-primario:hover { background: var(--vino-osc); border-color: var(--vino-osc); }
 .boton-secundario, .boton-plegar { background: #fff; color: var(--vino); border-color: var(--vino); }
-.boton-secundario:hover, .boton-plegar:hover { background: #FEF2F7; border-color: var(--vino-osc); }
+.boton-secundario:hover, .boton-plegar:hover { background: var(--sec-suave); border-color: var(--vino-osc); }
 .boton-chico { min-height: 40px; padding: 6px 16px; }
 .boton-cal { min-height: 36px; border-color: var(--vino); color: var(--vino); }
 .ficha-barra .barra-borrar, .ficha-acciones .boton-secundario { color: #B3261E; border-color: #B3261E; background: #fff; }
@@ -40,7 +40,7 @@ body { color: #2B1B21; }
 #agenda input:focus, #agenda select:focus, #agenda textarea:focus { outline: 3px solid var(--vino); outline-offset: 2px; border-radius: 6px; }
 
 /* Fichas: cabecera rosa suave, etiquetas con la familia de la paleta */
-.ficha-cab { background: #FEF2F7; min-height: 52px; }
+.ficha-cab { background: var(--sec-suave); min-height: 52px; }
 .ficha-cab:focus-visible { outline: 3px solid var(--vino); }
 .ficha-flecha { color: var(--vino); }
 .ficha-chip { border-color: var(--rosa-emp); color: var(--vino-osc); background: #fff; }
@@ -51,7 +51,7 @@ body { color: #2B1B21; }
 .ficha-chip.gris { background: #F2EDEE; color: var(--tinta-ayuda); }
 .ficha-titulo.vacia { color: var(--tinta-ayuda); }
 
-@media print { .hoja-agenda { border: 0; box-shadow: none; } .hoja-agenda > header { border-bottom: 2px dashed #F28FC0; } }
+@media print { .hoja-agenda { border: 0; box-shadow: none; } .hoja-agenda > header { border-bottom: 2px dashed var(--sec-borde); } }
 
 /* Opción A (30-oct-2026, pedido de Sara «que no se vea infantil»): sin el dibujo de Rosina junto al título de cada hoja; el contorno de cada fondo se conserva */
 .hoja-agenda > header > img { display: none !important; }
@@ -64,6 +64,6 @@ body { color: #2B1B21; }
 
 /* Íconos de línea (js/agenda/iconos.js): reemplazan al emoji que abría el texto de botones y enlaces */
 .ic-l { width: 1.2em; height: 1.2em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.22em; margin-right: .25em; }
-.ic-l-g { width: 26px; height: 26px; margin: 0; color: #C81B6D; }
-.atajo-ic { background: #FEF2F7 !important; }
+.ic-l-g { width: 26px; height: 26px; margin: 0; color: var(--sec-fg); }
+.atajo-ic { background: var(--sec-suave) !important; }
 .ficha-barra .ic-l { margin-right: 0; }

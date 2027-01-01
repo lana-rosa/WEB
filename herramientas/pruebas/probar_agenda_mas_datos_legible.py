@@ -28,7 +28,7 @@ with sync_playwright() as p:
             if r: cal += r['cal']; T.v(n + 'el botón de Google Calendar contiene su texto', not r['mal'] and not r['lejos'], r)
             T.v(n + 'nada se sale', pg.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         T.v('%d px: se midió el botón de Google en varias hojas y sin errores' % w, cal >= 3 and cajas >= 25 and not pg.errs, (cal, cajas, pg.errs[:2])); c.close()
-    for modo, tono in (('oscuro', '%23F28FC0'), ('claro', '%233b2a30')):
+    for modo, tono in (('oscuro', '%23EEE8EB'), ('claro', '%233b2a30')):
         c = contexto(b, 390, 844, datos=D, config_abierta=False); c.add_init_script("localStorage.lrAgendaModo='%s'" % modo); pg = abrir(c, 'mis-clientas', 1800, config=False); x = pg.evaluate("getComputedStyle(document.querySelector('.selector-hoja select')).backgroundImage"); T.v(modo + ': la flecha de la lista contrasta', tono.lower() in x.lower(), x[:260]); c.close()
     b.close()
 T.fin()
