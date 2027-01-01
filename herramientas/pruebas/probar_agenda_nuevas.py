@@ -42,6 +42,10 @@ with sync_playwright() as p:
     ancho = pg.evaluate("document.querySelector('#portada-hoja').getBoundingClientRect().width"); T.v('al imprimir la portada ocupa todo el ancho', ancho > 300, ancho)
     pg.emulate_media(media='screen')
     T.v('sin desplazamiento horizontal', pg.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
+    malas = 0
+    for _ in range(12):   # al volver de imprimir, el lienzo de la tinta no puede quedar más ancho que la hoja (1-ene-2027)
+        pg.emulate_media(media='print'); pg.screenshot(full_page=True); pg.emulate_media(media='screen'); malas += pg.evaluate("document.documentElement.scrollWidth > innerWidth + 1")
+    T.v('al volver de imprimir 12 veces, la hoja no se corre de lado', malas == 0, malas)
     T.v('sin errores de JavaScript', not pg.errs, pg.errs[:2]); ctx.close()
     # ideas y voz
     ctx = contexto(b, 390); ctx.add_init_script(VOZ_FALSA); pg = abrir(ctx, 'mis-ideas')
