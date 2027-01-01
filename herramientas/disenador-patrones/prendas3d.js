@@ -22,6 +22,26 @@
       c.ropa.push(A); c.out[p.key] = { g: c.U.malla(V, function (k, t) { var e = A[k], a = PI + TAU * arc * (t - 0.5); return [e.a * sn(a), e.y, e.b * cs(a)]; }, function (k) { return [0, A[k].y - (k < 3 ? 0.4 : 0), 0]; }, true) };
     });
   }
+  // Calzado (1-ene-2027). c: { n: vueltas de la pierna con zapato, x(k): dónde queda el eje, pos(k, t): la pierna, A }. ajuste.desde: última vuelta del zapato
+  function calzado(piezas, c) {
+    var en = function (k, t) { k = lim(k, 0, c.n); var i = Math.min(c.n - 1, Math.floor(k)), a = c.pos(i, t), b = c.pos(i + 1, t); return [0, 1, 2].map(function (j) { return mez(a[j], b[j], k - i); }); };
+    var fuera = function (k, t, d) { var p = en(k, t), x = c.x(Math.round(lim(k, 0, c.n))), z = mez(c.A[Math.floor(lim(k, 0, c.n))].z, c.A[Math.ceil(lim(k, 0, c.n))].z, k % 1), l = Math.hypot(p[0] - x, p[2] - z) || 1; return [p[0] + (p[0] - x) / l * d, p[1], p[2] + (p[2] - z) / l * d]; };
+    piezas.filter(function (p) { return p.papel === 'bota-cana'; }).forEach(function (p) { // caña: sube pegada a la pierna y abre un poco arriba
+      var V = c.U.vueltas(p), K = V.length, k0 = (p.ajuste || {}).desde; c.out[p.key] = { par: true, g: c.U.malla(V, function (k, t) { var q = fuera(k0 + k, t, 0.2 + (k === K ? 0.14 : 0) + (k ? 0 : -0.06)); q[0] = Math.max(0.03, q[0]); return q; }, function (k) { return [c.x(Math.min(c.n, k0 + k)), c.A[Math.min(c.n, k0 + k)].y, c.A[Math.min(c.n, k0 + k)].z]; }, true) };
+    });
+    piezas.filter(function (p) { return p.papel === 'sandalia-tobillo'; }).forEach(function (p) {
+      var V = c.U.vueltas(p), K = V.length, k0 = (p.ajuste || {}).desde; c.out[p.key] = { par: true, g: c.U.malla(V, function (k, t) { return fuera(k0 + k, t, 0.16); }, function () { return [c.x(k0), c.A[k0].y, c.A[k0].z]; }, true) };
+    });
+    piezas.filter(function (p) { return p.papel === 'sandalia-tira'; }).forEach(function (p) { // tira del empeine: cruza el pie de lado a lado
+      var V = c.U.vueltas(p), K = V.length, aj = p.ajuste || {}, x0 = c.x(0), zs = [], i, j; for (i = 0; i < 40; i++) zs.push(c.pos(aj.suela, i / 40)[2]); var zm = Math.max.apply(null, zs), zn = Math.min.apply(null, zs), zc = mez(zn, zm, 0.76), an = K * V[0].h;
+      var nube = []; for (i = aj.suela * 6; i <= aj.desde * 6; i++) for (j = 0; j < 120; j++) nube.push(en(i / 6, j / 120));
+      var corte = function (z) { // el contorno por fuera de todo lo que hay en esa franja: así la tira no se mete en el pie
+        var y0 = c.pos(aj.suela, 0)[1], P = nube.filter(function (q) { return Math.abs(q[2] - z) < 0.3; }).map(function (q) { return [q[0], q[1]]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }), L = [];
+        P.unshift([P[0][0], y0]); P.push([P[P.length - 1][0], y0]); P.forEach(function (q) { while (L.length > 1) { var m = L[L.length - 1], o = L[L.length - 2]; if ((m[0] - o[0]) * (q[1] - o[1]) - (m[1] - o[1]) * (q[0] - o[0]) < 0) break; L.pop(); } L.push(q); }); return L; };
+      var B = [], k; for (k = 0; k <= K; k++) { var L = corte(zc + (k / K - 0.5) * an), S = [0]; for (i = 1; i < L.length; i++) S.push(S[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); B.push([L, S]); }
+      c.out[p.key] = { par: true, g: c.U.malla(V, function (k, t) { var L = B[k][0], S = B[k][1], s = lim(t, 0, 1) * S[S.length - 1], i = 1; while (i < S.length - 1 && S[i] < s) i++; var f = (s - S[i - 1]) / Math.max(1e-6, S[i] - S[i - 1]), x = mez(L[i - 1][0], L[i][0], f), y = mez(L[i - 1][1], L[i][1], f), y0 = L[0][1], dx = x - x0, dy = Math.max(0, y - y0), l = Math.hypot(dx, dy) || 1; return [x + dx / l * 0.2, y + dy / l * 0.2, zc + (k / K - 0.5) * an]; }, function (k) { return [x0, B[k][0][0][1] - 0.3, zc]; }, true) };
+    });
+  }
   function lazada(V, U, cen, X, Y, Z) { // aro aplanado y amarrado en la mitad
     var K = V.length, W = V[0].P / 4, alto = K * V[0].h, fz = Math.min(W * 0.3, 0.9), en = function (x, y, z) { return [0, 1, 2].map(function (i) { return cen[i] + X[i] * x + Y[i] * y + Z[i] * z; }); };
     var g = U.malla(V, function (k, t) { var a = TAU * (t - 0.5), s = sn(a), u = Math.abs(s), v = (k / K - 0.5) * alto; return en(W * s, v * (0.28 + 0.72 * Math.pow(u, 0.6)) + 0.1 * W * u * u, fz * cs(a) * Math.min(1, u * 1.6 + 0.12)); }, function () { return cen; }, true), m = Math.max(0.2, alto * 0.18), n = Math.max(0.2, W * 0.13), c = V[0].col[0];
@@ -72,5 +92,5 @@
       var y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]]; if (y[1] < 0) y = y.map(function (q) { return -q; }); c.out[p.key] = { g: lazada(U.vueltas(p), U, o, x, y, z) };
     });
   }
-  var api = { abrigo: abrigo, resto: resto }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRPrendas3D = api;
+  var api = { abrigo: abrigo, resto: resto, calzado: calzado }; if (typeof module !== 'undefined' && module.exports) module.exports = api; else raiz.LRPrendas3D = api;
 })(typeof window !== 'undefined' ? window : this);

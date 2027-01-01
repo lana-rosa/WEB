@@ -39,10 +39,12 @@
     sisa: { t: 'Blusa manga sisa', en: 'arriba', gen: 'm' }, larga: { t: 'Blusa manga larga', en: 'arriba', gen: 'm' }, blusa: { t: 'Camisa de mujer', en: 'arriba', val: 'camisa', gen: 'm' },
     camiseta: { t: 'Camiseta', en: 'arriba', gen: 'h' }, camisa: { t: 'Camisa de hombre', en: 'arriba', gen: 'h' },
     corta: { t: 'Falda corta', en: 'abajo', gen: 'm', suelta: true }, falda: { t: 'Falda larga', en: 'abajo', gen: 'm', suelta: true }, pantalon: { t: 'Pantalón', en: 'abajo' }, pantaloneta: { t: 'Pantaloneta', en: 'abajo', gen: 'h' }, short: { t: 'Short', en: 'abajo' },
+    cerrados: { t: 'Zapatos cerrados', en: 'calzado' }, sandalias: { t: 'Sandalias', en: 'calzado' }, botas: { t: 'Botas largas', en: 'calzado' },
     vestido: { t: 'Vestido', en: 'vestido', gen: 'm' },
     chaqueta: { t: 'Chaqueta', en: 'abrigo', suelta: true }, abrigo: { t: 'Abrigo largo', en: 'abrigo', suelta: true }, chaleco: { t: 'Chaleco', en: 'abrigo', suelta: true },
     gorro: { t: 'Gorro con doblez', en: 'gorro', val: 'si', suelta: true }, gorra: { t: 'Gorra con visera', en: 'gorro', suelta: true }, pescador: { t: 'Sombrero pescador', en: 'gorro', suelta: true }, sombrero: { t: 'Sombrero de ala con cinta', en: 'gorro', suelta: true }, redondas: { t: 'Gafas redondas', en: 'gafas', suelta: true }, cuadradas: { t: 'Gafas cuadradas', en: 'gafas', suelta: true }, bufanda: { t: 'Bufanda', en: 'cuello', suelta: true }, corbatin: { t: 'Corbatín', en: 'cuello', gen: 'h', suelta: true }, lazo: { t: 'Moño para el cabello', en: 'lazo', gen: 'm', suelta: true }
   };
+  var CALZADO = { cerrados: 'Zapatos cerrados', sandalias: 'Sandalias', botas: 'Botas largas' };
   var ABRIGO = { '': 'Sin abrigo', chaqueta: 'Chaqueta', abrigo: 'Abrigo largo', chaleco: 'Chaleco' }, CUELLO = { '': 'Nada', bufanda: 'Bufanda', corbatin: 'Corbatín' };
   var SIN_GORRO = ['cola', 'coletas', 'mono', 'monitos', 'copete']; // cabellos que no caben debajo del gorro
   // Gorro y sombreros (31-dic-2026): la copa se cuenta para que tape la cabeza con el cabello y llegue encima de las cejas; después, el doblez o el ala
@@ -67,8 +69,15 @@
     if (que === 'gorra') { var nv0 = par(g * 0.36), nf = max(3, R(1.55 * f / h)), W = [nv0 + 'sc']; for (k = 1; k < nf; k++) { W.push(U.reparte(nv0, nv0 - 2)); nv0 -= 2; } L.push(['Visera de la gorra', 'sombrero-visera', W, H.gorro, { ida: 1 }, 'Visera: téjela en filas de ida y vuelta y cósela al borde de la gorra, centrada al frente. Para que quede firme, haz dos iguales y cóselas una sobre otra.']); }
     if (que === 'sombrero') L.push(['Cinta del sombrero', 'sombrero-cinta', rep(g + 2, max(1, R(0.75 * f / h))), H.cinta || H.gorro, { cad: 1 }, 'Cinta: cósela alrededor de la copa.']);
   }
+  function puntos(l) { return +(/\((\d+)\)$/.exec(l) || /(\d+)sc$/.exec(l))[1]; } // los que quedan en esa vuelta
   function sueltas(b, m) { // piezas aparte: [nombre, papel, filas, hilo, extras, nota de armado]
     var c = cuentas(b.alto, m), k = escala(b.alto, m), L = [], H = b.hilos, tr = c.tor[0];
+    var nz = c.zapato.length, fin = puntos(c.zapato[nz - 1]), su = c.zapato.filter(function (l) { return /inc/.test(l); }).length + 1;
+    if (b.calzado === 'botas') { var nc = max(2, R(c.pier.length * 0.55)), bc = fin + 2; L.push(['Caña de la bota', 'bota-cana', rep(bc, nc - 1).concat([U.reparte(bc, bc + 2)]), H.zapatos, { par: 1, cad: 1, aj: { desde: nz - 1 } }, 'Botas largas: teje dos cañas en redondo. Mete cada pierna en su caña antes de unir las piernas y cósela al borde del zapato, en la V' + nz + '. Quedan por fuera del pantalón.']); }
+    if (b.calzado === 'sandalias') {
+      var nt = max(6, R(puntos(c.zapato[su - 1]) * 0.42)); L.push(['Tira del empeine', 'sandalia-tira', rep(nt, m.v4 > 7 ? 2 : 1), H.zapatos, { par: 1, ida: 1, aj: { suela: su, desde: nz } }, 'Sandalias: la tira del empeine cruza el pie de lado a lado, cerca de la punta. Cósela al borde de la suela, en la V' + su + '.']);
+      L.push(['Tira del tobillo', 'sandalia-tobillo', [fin + 2 + 'sc'], H.zapatos, { par: 1, cad: 1, aj: { desde: nz } }, 'Tira del tobillo: va alrededor de la pierna, en la V' + (nz + 1) + '. Dale unas puntadas atrás para que no se suba.']);
+    }
     if (b.abrigo) {
       var largo = max(5, R((b.abrigo === 'abrigo' ? 15 : 9) * k.y)), a = par(tr * 0.8), p = [1.17, 1.33, 1.42, 1.5].map(function (z) { return par(a * z); }), sube = Math.min(5, largo - 2), V = [a + 'sc', U.reparte(a, p[0]), U.reparte(p[0], p[1])];
       if (sube > 3) V.push(p[1] + 'sc'); V.push(U.reparte(p[1], p[2])); while (V.length < largo - 2) V.push(p[2] + 'sc'); V.push(U.reparte(p[2], p[3]), p[3] + 'sc');
@@ -98,20 +107,20 @@
   }
   function persona(b, m, X) {
     var r = C.crear(Object.assign({}, b, { cuentas: cuentas(b.alto, m) }), X), fin = r.armado.splice(-2); suma(r, sueltas(b, m), X); r.armado = r.armado.concat(fin);
-    var mas = [b.abrigo && ABRIGO[b.abrigo], b.gorro && (GORRO[b.gorro] || 'gorro'), b.gafas && (GAFAS[b.gafas] || 'gafas'), b.cuello && CUELLO[b.cuello], b.lazo && 'moño'].filter(Boolean).join(', ').toLowerCase();
+    var mas = [b.abrigo && ABRIGO[b.abrigo], b.gorro && (GORRO[b.gorro] || 'gorro'), b.gafas && (GAFAS[b.gafas] || 'gafas'), b.calzado && b.calzado !== 'cerrados' && CALZADO[b.calzado], b.cuello && CUELLO[b.cuello], b.lazo && 'moño'].filter(Boolean).join(', ').toLowerCase();
     if (b.arriba && b.arriba === b.vestido) r.titulo = r.titulo.replace(/blusa.* y falda( larga| corta)?/i, 'vestido');
     if (mas) r.titulo = r.titulo.replace(/, (\S+ cm)$/, ', ' + mas + ', $1'); return r;
   }
   function deEntrada(gen, h) { // el cuerpo base en calzones (hilos.interior lo pone index.html: blanco o el más claro de esa línea); h(nombre) da el hilo
-    return { gen: gen, pelo: '', arriba: '', abajo: '', abrigo: '', gorro: '', gafas: '', cuello: '', lazo: '', barba: false, boca: '', hilos: { piel: h('piel claro'), pelo: h('café'), arriba: h(gen === 'h' ? 'turquesa azulado' : 'rosa'), abajo: h('azul índigo'), zapatos: h('blanco'), abrigo: h('amarillo mostaza'), gorro: h('lila'), cinta: h('café'), gafas: h('negro'), cuello: h('rojo carmín'), lazo: h('fucsia oscuro') } };
+    return { gen: gen, pelo: '', arriba: '', abajo: '', abrigo: '', gorro: '', gafas: '', calzado: '', cuello: '', lazo: '', barba: false, boca: '', hilos: { piel: h('piel claro'), pelo: h('café'), arriba: h(gen === 'h' ? 'turquesa azulado' : 'rosa'), abajo: h('azul índigo'), zapatos: h('blanco'), abrigo: h('amarillo mostaza'), gorro: h('lila'), cinta: h('café'), gafas: h('negro'), cuello: h('rojo carmín'), lazo: h('fucsia oscuro') } };
   }
   function ponerPrenda(b, clave, h) { // viste la base con esa prenda; h, para el muñeco de muestra: además lo peina y le pone lo que haga falta para que se vea
     var p = PRENDAS[clave]; if (p.gen) b.gen = p.gen;
-    if (h) { b.pelo = b.gen === 'h' ? 'clasico' : p.en === 'gorro' ? 'largo' : 'melena'; if (p.en !== 'arriba' && p.en !== 'vestido') b.arriba = b.gen === 'h' ? 'camiseta' : 'sisa'; if (p.en !== 'abajo' && p.en !== 'vestido') b.abajo = 'pantalon'; if (p.en !== 'arriba') b.hilos.arriba = h('blanco'); if (p.en === 'abajo' || p.en === 'vestido') b.hilos.zapatos = h('café'); }
+    if (h) { b.pelo = b.gen === 'h' ? 'clasico' : p.en === 'gorro' ? 'largo' : 'melena'; if (p.en !== 'arriba' && p.en !== 'vestido') b.arriba = b.gen === 'h' ? 'camiseta' : 'sisa'; if (p.en !== 'abajo' && p.en !== 'vestido') b.abajo = p.en === 'calzado' ? 'short' : 'pantalon'; if (p.en !== 'arriba') b.hilos.arriba = h('blanco'); if (p.en === 'abajo' || p.en === 'vestido' || p.en === 'calzado') b.hilos.zapatos = h('café'); }
     if (p.en === 'vestido') { b.arriba = b.vestido = 'sisa'; b.abajo = 'falda'; if (h) b.hilos.arriba = h('fucsia oscuro'); b.hilos.abajo = b.hilos.arriba; } else b[p.en] = p.val || (p.en === 'lazo' ? 'si' : clave); return b;
   }
   function prenda(clave, b, m, X) { // solo la prenda, para un muñeco que ya está tejido
-    var p = PRENDAS[clave], r = { piezas: [], escritas: {}, ajustes: {}, armado: [], alto: b.alto }; b = Object.assign({}, b, { arriba: '', abajo: '', abrigo: '', gorro: '', gafas: '', cuello: '', lazo: '' }); ponerPrenda(b, clave);
+    var p = PRENDAS[clave], r = { piezas: [], escritas: {}, ajustes: {}, armado: [], alto: b.alto }; b = Object.assign({}, b, { arriba: '', abajo: '', abrigo: '', gorro: '', gafas: '', calzado: '', cuello: '', lazo: '' }); ponerPrenda(b, clave);
     if (p.en === 'abajo') { var t = persona(b, m, X); t.piezas.forEach(function (q) { if (q.papel === 'ropa-cintura') { r.piezas.push(q); r.escritas[q.id] = t.escritas[q.id]; } }); r.armado = t.armado.filter(function (l) { return /^Falda/.test(l); }); }
     else suma(r, sueltas(b, m), X);
     r.armado.push('Medidas aproximadas: están calculadas para el cuerpo base de ' + b.alto + ' cm. Todavía no se ha tejido: pruébala en el muñeco antes de rematar.'); r.titulo = p.t + ' para muñeco de ' + b.alto + ' cm'; return r;
@@ -138,6 +147,6 @@
     }
     return { pieza: q, escrita: Object.assign({ filas: lee(F.t, L, color, X, ida), cerrada: false, plana: false, nueva: true }, ida ? { ida: true } : {}) };
   }
-  var api = { cuentas: cuentas, tamanos: tamanos, persona: persona, prenda: prenda, ponerPrenda: ponerPrenda, deEntrada: deEntrada, figura: figura, PRENDAS: PRENDAS, FIGURAS: FIGURAS, TAM_FIG: TAM_FIG, ABRIGO: ABRIGO, CUELLO: CUELLO, GORRO: GORRO, GAFAS: GAFAS, SIN_GORRO: SIN_GORRO };
+  var api = { cuentas: cuentas, tamanos: tamanos, persona: persona, prenda: prenda, ponerPrenda: ponerPrenda, deEntrada: deEntrada, figura: figura, PRENDAS: PRENDAS, FIGURAS: FIGURAS, TAM_FIG: TAM_FIG, ABRIGO: ABRIGO, CUELLO: CUELLO, GORRO: GORRO, CALZADO: CALZADO, GAFAS: GAFAS, SIN_GORRO: SIN_GORRO };
   if (nodo) module.exports = api; else raiz.LRBases = api;
 })(typeof window !== 'undefined' ? window : globalThis);
