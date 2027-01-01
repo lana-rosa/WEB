@@ -8,11 +8,11 @@
   'use strict';
   var N = window.lrAgendaNucleo, SVGNS = 'http://www.w3.org/2000/svg';
   if (!N) return;
-  var VERDE = '#4F8A5B', ROSA = '#C81B6D', LILA = '#6C70E8', GRIS = '#8A7A82', FONDO = '#F4E6EC';
+  var VERDE = 'var(--gr-bien)', MAL = 'var(--gr-mal)', COL = 'var(--gr-a)', GRIS = '#8A7A82', FONDO = 'var(--gr-fondo)';   /* css/agenda-colores.css */
   function T(t) { return window.lrI18n && window.lrI18n.t ? window.lrI18n.t(t) : t; }
   function lang() { return window.lrI18n ? window.lrI18n.lang : 'es'; }
   function el(tag, cls, t) { var e = document.createElement(tag); if (cls) e.className = cls; if (t != null) e.textContent = t; return e; }
-  function sv(tag, a, t) { var e = document.createElementNS(SVGNS, tag); Object.keys(a || {}).forEach(function (k) { e.setAttribute(k, a[k]); }); if (t != null) e.textContent = t; return e; }
+  function sv(tag, a, t) { var e = document.createElementNS(SVGNS, tag); Object.keys(a || {}).forEach(function (k) { if (String(a[k]).indexOf('var(') === 0) e.style.setProperty(k, a[k]); else e.setAttribute(k, a[k]); }); if (t != null) e.textContent = t; return e; }
   function plata(x) { return (x < 0 ? '−' : '') + '$ ' + Math.abs(Math.round(x)).toLocaleString('es-CO'); }
   function corto(x) {   // $850 mil · $1,2 M (en inglés: $850k · $1.2M)
     x = Math.round(x); var en = lang() === 'en', dec = function (n) { return String(Math.round(n * 10) / 10).replace('.', en ? '.' : ','); };
@@ -38,14 +38,14 @@
     var supera = d.ventas >= d.eq, pct = Math.round(d.ventas / d.eq * 100);
     s.setAttribute('aria-label', T('Punto de equilibrio del mes') + ': ' + plata(d.ventas) + ' / ' + plata(d.eq) + ' (' + pct + ' %)' + (d.meta ? ' · ' + T('Tu meta') + ': ' + plata(d.meta) : ''));
     s.appendChild(sv('rect', { x: pad, y: 38, width: W - 2 * pad, height: 26, rx: 13, fill: FONDO }));
-    if (d.ventas > 0) s.appendChild(sv('rect', { x: pad, y: 38, width: Math.max(26, x(d.ventas) - pad), height: 26, rx: 13, fill: supera ? VERDE : ROSA }));
+    if (d.ventas > 0) s.appendChild(sv('rect', { x: pad, y: 38, width: Math.max(26, x(d.ventas) - pad), height: 26, rx: 13, fill: supera ? VERDE : MAL }));
     s.appendChild(sv('line', { x1: x(d.eq), x2: x(d.eq), y1: 24, y2: 78, stroke: '#45454A', 'stroke-width': 3, 'stroke-dasharray': '5 4' }));
     s.appendChild(sv('text', { x: x(d.eq), y: 18, 'text-anchor': 'middle', 'class': 'gr-t' }, corto(d.eq)));
-    if (d.meta) { s.appendChild(sv('line', { x1: x(d.meta), x2: x(d.meta), y1: 24, y2: 78, stroke: LILA, 'stroke-width': 3 })); s.appendChild(sv('text', { x: Math.min(W - 24, x(d.meta)), y: 92, 'text-anchor': 'middle', 'class': 'gr-t gr-lila' }, corto(d.meta))); }
+    if (d.meta) { s.appendChild(sv('line', { x1: x(d.meta), x2: x(d.meta), y1: 24, y2: 78, stroke: COL, 'stroke-width': 3 })); s.appendChild(sv('text', { x: Math.min(W - 24, x(d.meta)), y: 92, 'text-anchor': 'middle', 'class': 'gr-t gr-lila' }, corto(d.meta))); }
     s.appendChild(sv('text', { x: pad + 2, y: 92, 'class': 'gr-t' }, '$0'));
     if (d.ventas > 0) s.appendChild(sv('text', { x: Math.min(W - 8, Math.max(pad + 40, x(d.ventas) - 8)), y: 56, 'text-anchor': 'end', 'class': 'gr-t gr-blanco' }, corto(d.ventas)));
     c.appendChild(s);
-    c.appendChild(leyenda([['Ventas del mes', supera ? VERDE : ROSA], ['Punto de equilibrio', '#45454A', 'gr-raya'], d.meta ? ['Tu meta', LILA] : null].filter(Boolean)));
+    c.appendChild(leyenda([['Ventas del mes', supera ? VERDE : MAL], ['Punto de equilibrio', '#45454A', 'gr-raya'], d.meta ? ['Tu meta', COL] : null].filter(Boolean)));
     if (ej) { notaEjemplo(c, pista); return true; }
     if (supera && !ej) { var fi = document.createElement('img'); fi.src = '/img/agenda/rosina/confeti.webp'; fi.alt = ''; fi.width = 56; fi.height = 56; fi.className = 'gr-fiesta'; fi.loading = 'lazy'; c.appendChild(fi); }
     c.appendChild(el('p', 'gr-resumen', supera ? 'Ya superaste tu punto de equilibrio: lo que vendes de aquí en adelante empieza a dejarte ganancia.' : 'Llevas ' + plata(d.ventas) + ' de los ' + plata(d.eq) + ' que necesitas para no perder este mes (' + pct + ' %).'));
@@ -64,12 +64,12 @@
     s.appendChild(sv('line', { x1: 0, x2: W, y1: base, y2: base, stroke: '#CFC3C9', 'stroke-width': 1 }));
     meses.forEach(function (ms, i) {
       var h = Math.max(ms.u ? 3 : 0, Math.abs(ms.u) / mx * 62), x = gap + i * (bw + gap), pos = ms.u >= 0;
-      s.appendChild(sv('rect', { x: x, y: pos ? base - h : base, width: bw, height: h, rx: 6, fill: pos ? VERDE : ROSA }));
+      s.appendChild(sv('rect', { x: x, y: pos ? base - h : base, width: bw, height: h, rx: 6, fill: pos ? VERDE : MAL }));
       s.appendChild(sv('text', { x: x + bw / 2, y: pos ? base - h - 6 : base + h + 14, 'text-anchor': 'middle', 'class': 'gr-t' }, ms.u ? (pos ? '' : '−') + corto(Math.abs(ms.u)) : '$0'));
       s.appendChild(sv('text', { x: x + bw / 2, y: 198, 'text-anchor': 'middle', 'class': 'gr-t gr-mes' }, MES3(ms.m)));
     });
     c.appendChild(s);
-    c.appendChild(leyenda([['Te quedó', VERDE], ['Perdiste', ROSA]]));
+    c.appendChild(leyenda([['Te quedó', VERDE], ['Perdiste', MAL]]));
     if (ej) notaEjemplo(c, 'Cuando anotes ingresos y gastos del negocio verás aquí cuánto te queda cada mes.');
     return true;
   }
@@ -88,11 +88,11 @@
     var acc = 0, pts = [];
     for (var i = 1; i <= d.hoyDia; i++) { acc += d.porDia[i] || 0; pts.push(x(i).toFixed(1) + ',' + y(acc).toFixed(1)); }
     var ok = d.ventas >= d.meta * (d.hoyDia / n);
-    if (pts.length > 1) s.appendChild(sv('polyline', { points: pts.join(' '), fill: 'none', stroke: ok ? VERDE : ROSA, 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-    s.appendChild(sv('circle', { cx: x(d.hoyDia), cy: y(d.ventas), r: 5, fill: ok ? VERDE : ROSA }));
+    if (pts.length > 1) s.appendChild(sv('polyline', { points: pts.join(' '), fill: 'none', stroke: ok ? VERDE : MAL, 'stroke-width': 3.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+    s.appendChild(sv('circle', { cx: x(d.hoyDia), cy: y(d.ventas), r: 5, fill: ok ? VERDE : MAL }));
     [1, Math.round(n / 2), n].forEach(function (dia) { s.appendChild(sv('text', { x: x(dia), y: H - 8, 'text-anchor': dia === 1 ? 'start' : dia === n ? 'end' : 'middle', 'class': 'gr-t gr-mes' }, String(dia))); });
     var c1 = el('div', 'gr-svg-wrap'); c1.appendChild(s); c.appendChild(c1);
-    c.appendChild(leyenda([['Ventas del mes', ok ? VERDE : ROSA], ['Ritmo ideal para tu meta', GRIS, 'gr-punteada'], d.eq ? ['Punto de equilibrio', '#45454A', 'gr-raya'] : null].filter(Boolean)));
+    c.appendChild(leyenda([['Ventas del mes', ok ? VERDE : MAL], ['Ritmo ideal para tu meta', GRIS, 'gr-punteada'], d.eq ? ['Punto de equilibrio', '#45454A', 'gr-raya'] : null].filter(Boolean)));
     if (ej) { notaEjemplo(c, 'Escribe tu meta de ventas en «Presupuesto y metas» y aquí verás cómo vas día a día.'); return true; }
     c.appendChild(el('p', 'gr-resumen', ok ? 'Vas al día o adelantada con tu meta.' : 'Vas por debajo del ritmo que necesitas para llegar a tu meta.'));
     return true;

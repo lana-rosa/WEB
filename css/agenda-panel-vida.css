@@ -29,14 +29,14 @@
 #agenda .pn-vacio-rosina { display: flex; align-items: center; gap: 12px; } #agenda .pn-vacio-rosina img { flex: none; height: 86px; width: auto; }
 #agenda .pn-barras { display: flex; align-items: flex-end; gap: 10px; height: 150px; padding-top: 8px; }
 #agenda .pn-barras > div { flex: 1; text-align: center; font-size: .78rem; color: #64646A; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
-#agenda .pn-barras b { display: block; border-radius: 10px 10px 4px 4px; background: linear-gradient(var(--sec-vivo), #F7B6CB); margin-bottom: 6px; }
-#agenda .pn-barras .hoy b { background: linear-gradient(var(--sec-boton), var(--sec-boton)); }
+#agenda .pn-barras b { display: block; border-radius: 10px 10px 4px 4px; background: var(--gr-b); margin-bottom: 6px; }
+#agenda .pn-barras .hoy b { background: var(--gr-a); }
 #agenda .pn-total { margin: 8px 0 0; font-weight: 700; color: var(--sec-fg); }
 #agenda .pn-cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: .82rem; }
 #agenda .pn-cal span { padding: 6px 0; border-radius: 10px; position: relative; color: #45454A; }
 #agenda .pn-cal .pn-cal-t { font-weight: 700; font-size: .72rem; color: #64646A; }
 #agenda .pn-cal .hoy { background: var(--sec-boton); color: #fff; font-weight: 700; }
-#agenda .pn-cal .ev::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #E74E96; }
+#agenda .pn-cal .ev::after { content: ''; position: absolute; left: 50%; bottom: 2px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--sec-fg); }
 #agenda .pn-cal .hoy.ev::after { background: #fff; }
 #agenda .pn-dos { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 #agenda .pn-fila { background: var(--sec-suave); border: 0; border-radius: 16px; padding: 10px 12px; margin-bottom: 8px; width: 100%; }
@@ -105,7 +105,7 @@
 
 /* Gráficas del negocio (31-oct-2026) */
 #agenda .gr-svg { display: block; width: 100%; height: auto; }
-#agenda .gr-t { font: 700 12px 'Hanken Grotesk', sans-serif; fill: #64646A; } #agenda .gr-blanco { fill: #fff; } #agenda .gr-lila { fill: #4B4FC9; } #agenda .gr-mes { font-weight: 600; }
+#agenda .gr-t { font: 700 12px 'Hanken Grotesk', sans-serif; fill: #64646A; } #agenda .gr-blanco { fill: #fff; } #agenda .gr-lila { fill: var(--sec-fg); } #agenda .gr-mes { font-weight: 600; }
 #agenda .gr-leyenda { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 2px; font-size: .86rem; color: #64646A; }
 #agenda .gr-leyenda span { display: inline-flex; align-items: center; gap: 6px; } #agenda .gr-leyenda i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
 #agenda .gr-leyenda i.gr-raya { background: repeating-linear-gradient(90deg, #45454A 0 4px, transparent 4px 7px) !important; height: 3px; border-radius: 0; }
@@ -136,8 +136,8 @@
 #agenda .ct-barras { display: grid; gap: 8px; margin: 8px 0 4px; }
 #agenda .ct-barra { display: grid; grid-template-columns: minmax(80px, 160px) 1fr 52px; gap: 10px; align-items: center; }
 #agenda .ct-nom { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#agenda .ct-pista { position: relative; height: 16px; border-radius: 8px; background: #F4E6EC; }
-#agenda .ct-rel { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; } #agenda .ct-rel.bien { background: #4F8A5B; } #agenda .ct-rel.alerta { background: #D9A441; } #agenda .ct-rel.mal { background: #C81B6D; }
+#agenda .ct-pista { position: relative; height: 16px; border-radius: 8px; background: var(--gr-fondo); }
+#agenda .ct-rel { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; } #agenda .ct-rel.bien { background: var(--gr-bien); } #agenda .ct-rel.alerta { background: var(--gr-ojo); } #agenda .ct-rel.mal { background: var(--gr-mal); }
 #agenda .ct-meta { position: absolute; top: -3px; bottom: -3px; width: 3px; background: #45454A; border-radius: 2px; }
 #agenda .ct-pct { font-weight: 700; text-align: right; }
 @media (max-width: 520px) { #agenda .ct-barra { grid-template-columns: 1fr 52px; } #agenda .ct-barra .ct-pista { grid-column: 1 / -1; grid-row: 2; } }

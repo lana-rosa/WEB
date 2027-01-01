@@ -2178,7 +2178,7 @@ window.lrI18n.add("pt", {
 "Este mes gastaste {a} más de lo que entró.": "Neste mês você gastou {a} a mais do que entrou.",
 "Tus próximas fechas": "Suas próximas datas",
 "No hay fechas en las próximas 4 semanas. Anota entregas, ferias o cumpleaños y aquí verás cuántas hay cada semana.": "Não há datas nas próximas 4 semanas. Anote entregas, feiras ou aniversários e verá aqui quantas há por semana.",
-"Fechas por semana: la barra rosa es la de esta semana y las lilas son las siguientes. Los números de abajo son los días desde hoy.": "Datas por semana: a barra rosa é a desta semana e as lilás são as seguintes. Os números abaixo são os dias a partir de hoje.",
+"Fechas por semana: la primera barra es la de esta semana y las demás son las siguientes. Los números de abajo son los días desde hoy.": "Datas por semana: a primeira barra é a desta semana e as outras são as seguintes. Os números abaixo são os dias a partir de hoje.",
 "Tu diario de tejido": "Seu diário de crochê",
 "Ver diario": "Ver diário",
 "Anota cómo te fue tejiendo y aquí verás los días del mes y cómo te sentiste.": "Anote como foi tecer e verá aqui os dias do mês e como você se sentiu.",

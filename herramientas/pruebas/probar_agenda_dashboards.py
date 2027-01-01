@@ -11,7 +11,7 @@ DATOS = {'ag-duena': 'Sara',
   'ag-vt1-fecha': f(hoy), 'ag-vt1-producto': 'Osito', 'ag-vt1-precio': '$ 100.000', 'ag-vt2-fecha': f(mes_ant), 'ag-vt2-producto': 'Gorro', 'ag-vt2-precio': '$ 60.000',
   'ag-p1-cliente': 'Ana', 'ag-p1-estado': 'En proceso', 'ag-p1-totalcompra': '$ 80.000', 'ag-p1-abono': '$ 30.000', 'ag-p1-entrega': f(d(3)), 'ag-p2-cliente': 'Beto', 'ag-p2-estado': 'Entregado', 'ag-p2-totalcompra': '$ 50.000', 'ag-p2-abono': '$ 50.000',
   'ag-cl1-nombre': 'Ana', 'ag-cl1-desde': f(hoy), 'ag-cl2-nombre': 'Beto', 'ag-cl2-desde': f(d(-200)),
-  'ag-dr1-fecha': f(hoy), 'ag-dr1-animo': '😊 Feliz', 'ag-dr1-teji': 'Un gorro', 'ag-pa1': True, 'ag-pa2': True, 'ag-pa3': True,
+  'ag-dr1-fecha': f(hoy), 'ag-dr1-animo': '😊 Feliz', 'ag-dr1-teji': 'Un gorro', '_pausas': {'mes': datetime.date.today().strftime('%Y-%m')}, 'ag-pa1': True, 'ag-pa2': True, 'ag-pa3': True,
   '_fin': {'fijos': [], 'deudas': [], 'movs': [{'id': '1', 't': 'i', 'f': hoy.strftime('%Y-%m-%d'), 'v': '500000', 'c': 'Ventas', 'm': 'Efectivo'}, {'id': '2', 't': 'g', 'f': hoy.strftime('%Y-%m-%d'), 'v': '200000', 'c': 'Materiales', 'm': 'Efectivo'},
                                                   {'id': '3', 't': 'i', 'f': mes_ant.strftime('%Y-%m-%d'), 'v': '300000', 'c': 'Ventas', 'm': 'Efectivo'}]}}
 T = Prueba()

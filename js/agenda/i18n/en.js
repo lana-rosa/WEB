@@ -2178,7 +2178,7 @@ window.lrI18n.add("en", {
 "Este mes gastaste {a} más de lo que entró.": "This month you spent {a} more than came in.",
 "Tus próximas fechas": "Your upcoming dates",
 "No hay fechas en las próximas 4 semanas. Anota entregas, ferias o cumpleaños y aquí verás cuántas hay cada semana.": "There are no dates in the next 4 weeks. Write deliveries, fairs or birthdays and you will see here how many there are each week.",
-"Fechas por semana: la barra rosa es la de esta semana y las lilas son las siguientes. Los números de abajo son los días desde hoy.": "Dates per week: the pink bar is this week and the purple ones are the following weeks. The numbers below are days from today.",
+"Fechas por semana: la primera barra es la de esta semana y las demás son las siguientes. Los números de abajo son los días desde hoy.": "Dates per week: the first bar is this week and the others are the following weeks. The numbers below are days from today.",
 "Tu diario de tejido": "Your crochet diary",
 "Ver diario": "See diary",
 "Anota cómo te fue tejiendo y aquí verás los días del mes y cómo te sentiste.": "Write how crocheting went and you will see here the days of the month and how you felt.",

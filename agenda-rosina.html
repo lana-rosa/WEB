@@ -59,9 +59,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="stylesheet" href="/css/agenda-panel.css?v=18">
 <link rel="stylesheet" href="/css/agenda-responsive.css?v=16">
 <link rel="stylesheet" href="/css/agenda-editorial.css?v=22">
-<link rel="stylesheet" href="/css/agenda-colores.css?v=77">
+<link rel="stylesheet" href="/css/agenda-colores.css?v=78">
 <link rel="stylesheet" href="/css/agenda-frambuesa.css?v=13">
-<link rel="stylesheet" href="/css/agenda-panel-vida.css?v=34">
+<link rel="stylesheet" href="/css/agenda-panel-vida.css?v=35">
 <link rel="stylesheet" href="/css/agenda-movil.css?v=20">
 <link rel="stylesheet" href="/css/agenda-idioma.css?v=2">
 <link rel="stylesheet" href="/css/agenda-pantalla.css?v=11">
@@ -812,7 +812,7 @@ body.en-blanco .totales-ventas strong { visibility: hidden; }
 .fin-grafica-dona { width: 170px; flex: none; } .fin-grafica-dona svg { display: block; width: 100%; height: auto; }
 .fin-dona-t { font: 700 11px 'Hanken Grotesk', sans-serif; fill: #6E6E73; } .fin-dona-n { font: 700 17px 'DynaPuff', cursive; fill: #45454A; }
 .fin-leyenda li { display: grid; grid-template-columns: 11px 1fr auto auto; gap: 8px; align-items: center; } .fin-leyenda b { margin-left: 0; min-width: 3.2ch; text-align: right; } .fin-leyenda small { min-width: 8ch; text-align: right; color: var(--tinta-suave); }
-.fin-progreso i { background: #6E9470; } .fin-progreso.pasa i { background: #C81B6D; }
+.fin-progreso i { background: var(--gr-bien); } .fin-progreso.pasa i { background: var(--gr-mal); }
 .fin-pres-fila .pt { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
 .fin-pres-alerta { font-size: .78rem; font-weight: 700; color: var(--sec-fg); margin: -2px 0 4px; }
 .fin-insights { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: .92rem; }
@@ -910,7 +910,7 @@ main > :first-child { padding-top: 40px !important; }
 }
 </style>
 <script>try{var m=localStorage.getItem("lrAgendaModo");if(m==="oscuro"||(m!=="claro"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.setAttribute("data-modo","oscuro")}catch(e){}</script>
-<link rel="stylesheet" href="/css/agenda-oscuro.css?v=76">
+<link rel="stylesheet" href="/css/agenda-oscuro.css?v=77">
 <!-- ICONOS:INICIO (generado) -->
 <link rel="icon" type="image/png" href="/img/favicon-agenda-256.png?v=8">
 <link rel="apple-touch-icon" href="/img/apple-touch-icon-agenda.png?v=8">
@@ -1548,7 +1548,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           <div class="fin-caja-cab"><h4 class="sub-hoja">Ventas y gastos del negocio</h4>
             <div class="fin-seg no-imprimir" role="group" aria-label="Meses a mostrar"><button type="button" data-fin-rango="6" aria-pressed="true">6 meses</button><button type="button" data-fin-rango="12" aria-pressed="false">12 meses</button></div></div>
           <div class="fin-grafica" id="fin-barras"></div>
-          <div class="fin-leg"><span><i style="background:#6E9470"></i>Ingresos</span><span><i style="background:#C81B6D"></i>Gastos</span><span class="fin-leg-nota no-imprimir">Toca un mes para verlo en detalle</span></div>
+          <div class="fin-leg"><span><i style="background:var(--gr-bien)"></i>Ingresos</span><span><i style="background:var(--gr-mal)"></i>Gastos</span><span class="fin-leg-nota no-imprimir">Toca un mes para verlo en detalle</span></div>
           <details class="fin-tabla-vista no-imprimir"><summary>Ver como tabla</summary><div class="tabla-scroll"><table class="tabla-agenda fin-tabla" id="fin-evol-tabla"><thead><tr><th>Mes</th><th class="der">Ingresos</th><th class="der">Gastos</th><th class="der">Saldo</th></tr></thead><tbody></tbody></table></div></details>
         </div>
           <div class="fin-caja"><h4 class="sub-hoja">Gastos por categoría</h4><div class="fin-dona-wrap"><div class="fin-grafica-dona" id="fin-dona"></div><ul class="fin-leyenda" id="fin-leyenda"></ul></div></div>
@@ -1571,7 +1571,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="fin-caja">
           <h4 class="sub-hoja">Cuánto ahorra tu negocio mes a mes</h4>
           <div class="fin-grafica" id="fa-ahorro"></div>
-          <div class="fin-leg"><span><i style="background:#6E9470"></i>Te quedó dinero</span><span><i style="background:#C81B6D"></i>Gastaste más de lo que entró</span><span class="fin-leg-nota no-imprimir">% de tus ingresos de cada mes</span></div>
+          <div class="fin-leg"><span><i style="background:var(--gr-bien)"></i>Te quedó dinero</span><span><i style="background:var(--gr-mal)"></i>Gastaste más de lo que entró</span><span class="fin-leg-nota no-imprimir">% de tus ingresos de cada mes</span></div>
         </div>
         </div>
         <div class="rs-panel" id="rs-anio" role="tabpanel" aria-labelledby="rs-t-anio" hidden>
@@ -3385,7 +3385,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     var MEDIOS = ['Efectivo', 'Tarjeta', 'Transferencia', 'Nequi / Daviplata', 'Otro'];
     var NOMBRE_T = { g: 'Gasto', i: 'Venta o ingreso', a: 'Ahorro / inversión' };
     /* Colores validados (daltonismo, contraste); cada categoría conserva siempre el suyo */
-    var C_ING = '#6E9470', C_GAS = '#C81B6D', C_AHO = '#6F73D9';   /* paleta Lana Rosa: verde (ingresos), rosa (gastos) y lila (ahorro) */
+    var C_ING = 'var(--gr-bien)', C_GAS = 'var(--gr-mal)';   /* verde (entra) y rojo (sale), css/agenda-colores.css */
     var CATCOL = { 'Empaques': '#B0356F', 'Transporte y envíos': '#6E9470', 'Ferias y mercados': '#6F73D9', 'Publicidad': '#2F7DE1', 'Herramientas y equipos': '#93C7F9', 'Arriendo': '#C81B6D', 'Impuestos': '#8A7F80', 'Vivienda': '#C81B6D', 'Mercado': '#B8975A', 'Transporte': '#6E9470', 'Salud': '#C98C7B', 'Materiales (lanas)': '#F28FC0', 'Materiales': '#F28FC0', 'Servicios': '#4F7F5A', 'Educación': '#9C6F86', 'Ocio': '#C98C7B', 'Ropa': '#8A7F80', 'Deudas': '#45454A', 'Otros': '#CDBFB9' };
     var colorCat = function(c) { return CATCOL[c] || '#b9b8b3'; };
     /* Lo del negocio: las ventas, los talleres y los materiales cuentan solos; cualquier movimiento se puede marcar o desmarcar */
@@ -3477,7 +3477,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       cont.addEventListener('pointerleave', function() { tip.hidden = true; });
     }
     function escala(max) { var p = Math.pow(10, Math.floor(Math.log10(max))), f = max / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
-    function barra(x, y, w, h, c) { if (h <= 0) return ''; var r = Math.min(4, h, w / 2); return '<path d="M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z" fill="' + c + '"/>'; }
+    function barra(x, y, w, h, c) { if (h <= 0) return ''; var r = Math.min(4, h, w / 2); return '<path d="M' + x + ',' + (y + h) + 'V' + (y + r) + 'Q' + x + ',' + y + ' ' + (x + r) + ',' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ',' + y + ' ' + (x + w) + ',' + (y + r) + 'V' + (y + h) + 'Z" style="fill:' + c + '"/>'; }
     function arco(cx, cy, r, a0, a1) { var x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0), x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1); return 'M' + x0.toFixed(2) + ',' + y0.toFixed(2) + 'A' + r + ',' + r + ' 0 ' + ((a1 - a0) > Math.PI ? 1 : 0) + ' 1 ' + x1.toFixed(2) + ',' + y1.toFixed(2); }
     function delta(act, ant, nombre, malo) {
       if (!ant) return act ? '<small>Primer mes con datos</small>' : '<small>&nbsp;</small>';
@@ -3510,7 +3510,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       for (var k = 0; k <= 4; k++) { var yy = T + ph - ph * k / 4; s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="#E6E2E4" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end" class="fin-eje">' + (k ? corto(max * k / 4) : '$0') + '</text>'; }
       ms.forEach(function(d, i) {
         var cx = L + gw * i + gw / 2, sel = d.y === mesSel.y && d.m === mesSel.m;
-        if (sel) s += '<rect x="' + (cx - gw / 2 + 2) + '" y="' + T + '" width="' + (gw - 4) + '" height="' + (ph + B - 2) + '" rx="8" fill="#FBE4EF" opacity=".7"/>';
+        if (sel) s += '<rect x="' + (cx - gw / 2 + 2) + '" y="' + T + '" width="' + (gw - 4) + '" height="' + (ph + B - 2) + '" rx="8" style="fill:var(--sec-bg)" opacity=".7"/>';
         s += barra(cx - sep / 2 - bw, T + ph - ph * d.i / max, bw, ph * d.i / max, C_ING) + barra(cx + sep / 2, T + ph - ph * d.g / max, bw, ph * d.g / max, C_GAS);
         s += '<text x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle" class="fin-eje' + (sel ? ' sel' : '') + '">' + cap(MESES[d.m - 1].slice(0, 3)) + '</text>';
         s += '<rect x="' + (cx - gw / 2) + '" y="' + T + '" width="' + gw + '" height="' + (ph + B) + '" fill="transparent" style="cursor:pointer" data-mes="' + d.y + '-' + d.m + '" data-tip="' + cap(MESES[d.m - 1]) + ' ' + d.y + '&#10;' + nom[0] + ': ' + plata(d.i) + '&#10;' + nom[1] + ': ' + plata(d.g) + '&#10;Saldo: ' + plata(d.i - d.g) + '"/>';
@@ -3933,8 +3933,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         for (var k = 0; k <= 4; k++) { var v = lo + rg * k / 4, yy = T + ph - ph * k / 4; sv += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + (Math.abs(v) < 0.01 ? '#9a9994' : '#E6E2E4') + '" stroke-width="1"/><text x="' + (L - 6) + '" y="' + (yy + 4) + '" text-anchor="end" class="fin-eje">' + Math.round(v) + ' %</text>'; }
         ms.forEach(function(d, i) {
           var cx = L + gw * i + gw / 2, sel = d.y === mesSel.y && d.m === mesSel.m;
-          if (sel) sv += '<rect x="' + (cx - gw / 2 + 1) + '" y="' + T + '" width="' + (gw - 2) + '" height="' + (ph + B - 2) + '" rx="8" fill="#FBE4EF" opacity=".7"/>';
-          if (d.t !== null) { var hh = Math.abs(d.t) / rg * ph, up = d.t >= 0; sv += '<rect x="' + (cx - bw / 2) + '" y="' + (up ? y0 - hh : y0) + '" width="' + bw + '" height="' + Math.max(hh, 2) + '" rx="3" fill="' + (up ? C_ING : C_GAS) + '"/>'; if (gw >= 36) sv += '<text x="' + cx + '" y="' + (up ? y0 - hh - 4 : y0 + hh + 11) + '" text-anchor="middle" class="fin-eje">' + d.t + '</text>'; }
+          if (sel) sv += '<rect x="' + (cx - gw / 2 + 1) + '" y="' + T + '" width="' + (gw - 2) + '" height="' + (ph + B - 2) + '" rx="8" style="fill:var(--sec-bg)" opacity=".7"/>';
+          if (d.t !== null) { var hh = Math.abs(d.t) / rg * ph, up = d.t >= 0; sv += '<rect x="' + (cx - bw / 2) + '" y="' + (up ? y0 - hh : y0) + '" width="' + bw + '" height="' + Math.max(hh, 2) + '" rx="3" style="fill:' + (up ? C_ING : C_GAS) + '"/>'; if (gw >= 36) sv += '<text x="' + cx + '" y="' + (up ? y0 - hh - 4 : y0 + hh + 11) + '" text-anchor="middle" class="fin-eje">' + d.t + '</text>'; }
           sv += '<text x="' + cx + '" y="' + (H - 9) + '" text-anchor="middle" class="fin-eje' + (sel ? ' sel' : '') + '">' + cap(MESES[d.m - 1].slice(0, 3)) + '</text>';
           sv += '<rect x="' + (cx - gw / 2) + '" y="' + T + '" width="' + gw + '" height="' + (ph + B) + '" fill="transparent" style="cursor:pointer" data-mes="' + d.y + '-' + d.m + '" data-tip="' + cap(MESES[d.m - 1]) + ' ' + d.y + '&#10;' + (d.t === null ? 'Sin ingresos' : (d.t >= 0 ? 'Te quedó el ' + d.t + ' % de lo que entró' : 'Gastaste ' + Math.abs(d.t) + ' % más de lo que entró')) + '&#10;Ingresos: ' + plata(d.i) + '&#10;Gastos: ' + plata(d.g) + '"/>';
         });
@@ -4658,7 +4658,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 </script>
 <script type="module" src="/js/pago.js?v=35"></script>
 <script src="/js/animaciones.js?v=29" defer></script>
-<script src="/js/agenda/idioma.js?v=118" defer></script>
+<script src="/js/agenda/idioma.js?v=119" defer></script>
 <script src="/js/agenda/modo.js?v=2" defer></script>
 <script src="/js/agenda/config.js?v=20" defer></script>
 <script src="/js/agenda/tour.js?v=11" defer></script>
@@ -4684,7 +4684,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/vacios.js?v=5" defer></script>
 <script src="/js/agenda/hojas-sencillas.js?v=13" defer></script>
 <script src="/js/agenda/agujas.js?v=1" defer></script>
-<script src="/js/agenda/panel.js?v=45" defer></script>
+<script src="/js/agenda/panel.js?v=46" defer></script>
 <script src="/js/agenda/miles.js?v=1" defer></script>
 <script src="/js/agenda/voz.js?v=7" defer></script>
 <script src="/js/agenda/tinta.js?v=2" defer></script>
@@ -4693,14 +4693,14 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/colores-seccion.js?v=5" defer></script>
 <script src="/js/agenda/menu-lateral.js?v=3" defer></script>
 <script src="/js/agenda/metas-ventas.js?v=8" defer></script>
-<script src="/js/agenda/graficas.js?v=9" defer></script>
+<script src="/js/agenda/graficas.js?v=10" defer></script>
 <script src="/js/agenda/clientas-historial.js?v=5" defer></script>
-<script src="/js/agenda/costos.js?v=3" defer></script>
+<script src="/js/agenda/costos.js?v=4" defer></script>
 <script src="/js/agenda/inventario-mov.js?v=7" defer></script>
 <script src="/js/agenda/proyecto-lana.js?v=7" defer></script>
 <script src="/js/agenda/pausas-guiadas.js?v=2" defer></script>
 <script src="/js/agenda/habitos.js?v=5" defer></script>
-<script src="/js/agenda/brujula.js?v=3" defer></script>
+<script src="/js/agenda/brujula.js?v=4" defer></script>
 <script src="/js/agenda/inicio-sencillo.js?v=1" defer></script>
 <script src="/js/agenda/cronometro.js?v=6" defer></script>
 <script src="/js/agenda/abonos.js?v=7" defer></script>
@@ -4714,7 +4714,7 @@ import { haySesionGuardada, obtenerCliente } from '/js/cuenta.js';
 <script src="/js/agenda/fecha-calendario.js?v=4" defer></script>
 <script src="/js/agenda/inventario.js?v=3" defer></script>
 <script src="/js/agenda/informe.js?v=8" defer></script>
-<script src="/js/agenda/dashboards.js?v=14" defer></script>
+<script src="/js/agenda/dashboards.js?v=15" defer></script>
 <script src="/js/agenda/ayuda.js?v=4" defer></script>
 <script src="/js/agenda/prendas.js?v=2" defer></script>
 <script src="/js/agenda/promo.js?v=3" defer></script>

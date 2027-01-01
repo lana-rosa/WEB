@@ -54,9 +54,9 @@
   // Mes abreviado en el idioma elegido (no pasa por el diccionario: «mar» sería a la vez marzo y martes)
   function MES3(i) { var l = window.lrI18n ? window.lrI18n.lang : 'es', A = { en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], pt: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'] }; return A[l] ? A[l][i] : MESES[i].slice(0, 3); }
   var FRASES = ['Tejer es mi terapia', 'Una vuelta más y lo logras', 'Tú puedes con este proyecto', 'Hecho a mano, con amor', 'Hoy también cuenta: una vuelta a la vez', 'Tu talento tiene valor'];
-  var ESTADOS = [['Terminado', 'Terminados', '#4F7A57'], ['Tejiendo', 'Tejiendo', '#E74E96'], ['Por empezar', 'Por empezar', '#9EA2F9']];
+  var ESTADOS = [['Terminado', 'Terminados', 'var(--gr-c)'], ['Tejiendo', 'Tejiendo', 'var(--gr-a)'], ['Por empezar', 'Por empezar', 'var(--gr-b)']];
   var SVGNS = 'http://www.w3.org/2000/svg';
-  function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { e.setAttribute(k, attrs[k]); }); return e; }
+  function sv(tag, attrs) { var e = document.createElementNS(SVGNS, tag); Object.keys(attrs || {}).forEach(function (k) { if (String(attrs[k]).indexOf('var(') === 0) e.style.setProperty(k, attrs[k]); else e.setAttribute(k, attrs[k]); }); return e; }
   function ic(nombre) { return window.lrIconos && window.lrIconos.por ? window.lrIconos.por(nombre) : document.createComment(''); }
   function bloque(titulo, clase) { var s = txt('section', 'pn-bloque ' + clase); s.appendChild(txt('h4', 'pn-sub', titulo)); return s; }
   function cabecera(titulo, enlaceTxt, hojaId) {
@@ -64,14 +64,14 @@
   }
   function donut(cuentas, total) {
     var s = sv('svg', { viewBox: '0 0 42 42', 'class': 'pn-donut', role: 'img', 'aria-label': total + (total === 1 ? ' proyecto' : ' proyectos') + ': ' + ESTADOS.map(function (e, i) { return cuentas[i] + ' ' + e[1].toLowerCase(); }).join(', ') });
-    s.appendChild(sv('circle', { cx: 21, cy: 21, r: 15.9, fill: 'none', stroke: '#FBE4EF', 'stroke-width': 6 }));
+    s.appendChild(sv('circle', { cx: 21, cy: 21, r: 15.9, fill: 'none', stroke: 'var(--gr-fondo)', 'stroke-width': 6 }));
     var acum = 0;
     cuentas.forEach(function (n, i) {
       if (!n || !total) return; var pct = n / total * 100;
       s.appendChild(sv('circle', { cx: 21, cy: 21, r: 15.9, fill: 'none', stroke: ESTADOS[i][2], 'stroke-width': 6, 'stroke-dasharray': pct + ' ' + (100 - pct), 'stroke-dashoffset': 25 - acum }));
       acum += pct;
     });
-    var t1 = sv('text', { x: 21, y: 23, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 800, fill: '#C81B6D' }); t1.textContent = String(total); s.appendChild(t1);
+    var t1 = sv('text', { x: 21, y: 23, 'text-anchor': 'middle', 'font-size': 9, 'font-weight': 800, fill: 'var(--sec-fg)' }); t1.textContent = String(total); s.appendChild(t1);
     var t2 = sv('text', { x: 21, y: 29, 'text-anchor': 'middle', 'font-size': 3.4, fill: '#64646A' }); t2.textContent = total === 1 ? 'proyecto' : 'proyectos'; s.appendChild(t2);
     return s;
   }
@@ -214,7 +214,7 @@
     if (window.lrCrono) {
       var cr0 = window.lrCrono.resumen();
       if (cr0.totalSeg > 0 || cr0.enMarcha) {
-        var ch = txt('div', 'pn-card pn-horas'); ch.appendChild(cabecera('Horas tejidas', 'Ver proyectos', 'proyectos-fila'));
+        var ch = txt('div', 'pn-card pn-horas de-1'); ch.appendChild(cabecera('Horas tejidas', 'Ver proyectos', 'proyectos-fila'));
         var chf = txt('p', 'pn-horas-t'), cs = txt('strong', '', window.lrCrono.formato(cr0.semanaSeg)); cs.setAttribute('data-crono-semana', ''); cs.setAttribute('data-no-traducir', '');
         chf.appendChild(cs); chf.appendChild(document.createTextNode(' esta semana · ')); var ct = txt('strong', '', window.lrCrono.formato(cr0.totalSeg)); ct.setAttribute('data-no-traducir', ''); chf.appendChild(ct); chf.appendChild(document.createTextNode(' en total'));
         ch.appendChild(chf);
@@ -226,13 +226,13 @@
 
     /* Punto de equilibrio del mes, en gráfica (solo si ya hay gastos fijos y margen; Plus, 31-oct-2026) */
     if (window.lrGraficas) {
-      var pe = txt('div', 'pn-card pn-equilibrio'); pe.appendChild(cabecera('Punto de equilibrio del mes', 'Ver finanzas', 'fin-resumen'));
+      var pe = txt('div', 'pn-card pn-equilibrio de-3'); pe.appendChild(cabecera('Punto de equilibrio del mes', 'Ver finanzas', 'fin-resumen'));
       var cuerpo = txt('div', 'pn-pe-cuerpo'); pe.appendChild(cuerpo);
       if (window.lrGraficas.equilibrio(cuerpo)) gx.appendChild(pe);
     }
     /* Tres tarjetas con gráficos: proyectos, ventas de la semana y calendario del mes */
     var gr = txt('div', 'pn-graf');
-    var cp = txt('div', 'pn-card'); cp.appendChild(cabecera('Mis proyectos', 'Ver todos', 'proyectos-fila'));
+    var cp = txt('div', 'pn-card de-1'); cp.appendChild(cabecera('Mis proyectos', 'Ver todos', 'proyectos-fila'));
     if (!todosProy.length) { var vp = txt('div', 'pn-vacio-rosina'); var ii = document.createElement('img'); ii.src = '/img/agenda/rosina/idea.webp'; ii.alt = ''; ii.width = 86; ii.height = 86; vp.appendChild(ii); vp.appendChild(txt('p', 'pn-vacio', 'Aquí verás tus proyectos terminados, tejiéndose y por empezar. Agrega el primero con «Nuevo proyecto».')); cp.appendChild(vp); }
     else {
       var cuentas = ESTADOS.map(function (e, i) { return todosProy.filter(function (p) { return i === 2 ? (p.estado !== 'Terminado' && p.estado !== 'Tejiendo') : p.estado === e[0]; }).length; });
@@ -246,7 +246,7 @@
       });
     }
     gr.appendChild(cp);
-    var cv = txt('div', 'pn-card'); cv.appendChild(cabecera('Ventas de la semana', 'Ver ventas', 'fin-movimientos'));
+    var cv = txt('div', 'pn-card de-3'); cv.appendChild(cabecera('Ventas de la semana', 'Ver ventas', 'fin-movimientos'));
     var sw = semanaVentas(hoy, todasVentas), mx = Math.max.apply(null, sw.v), tot = sw.v.reduce(function (a, b) { return a + b; }, 0);
     if (!tot) cv.appendChild(txt('p', 'pn-vacio', 'Cuando anotes ventas en «Ventas y gastos», aquí verás cómo te fue cada día de esta semana.'));
     else {
@@ -257,7 +257,7 @@
       cv.appendChild(ba); cv.appendChild(txt('p', 'pn-total', 'Esta semana: ' + fm(tot)));
     }
     gr.appendChild(cv);
-    var cc = txt('div', 'pn-card'); cc.appendChild(cabecera(MESES[hoy.getMonth()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + hoy.getFullYear(), 'Ver calendario', 'calendario-anual')); cc.appendChild(calendarioMini(hoy, evs)); gr.appendChild(cc);
+    var cc = txt('div', 'pn-card de-4'); cc.appendChild(cabecera(MESES[hoy.getMonth()].replace(/^./, function (c) { return c.toUpperCase(); }) + ' ' + hoy.getFullYear(), 'Ver calendario', 'calendario-anual')); cc.appendChild(calendarioMini(hoy, evs)); gr.appendChild(cc);
     gx.appendChild(gr);
 
     var mi = bloque('Más en Inicio', 'pn-otras'), lm = txt('div', 'pn-irs');
