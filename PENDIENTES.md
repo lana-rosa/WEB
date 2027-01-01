@@ -44,7 +44,6 @@ Solo lo **abierto** y las reglas vigentes. Lo ya hecho (con su historia) está e
 
 ## 📖 Recursos de Rosina dentro de la agenda (1-nov-2026, pedido de Jennifer)
 - [ ] **Más colores en la agenda (chat 2, 31-dic-2026; Jennifer: «se siente monótona» y «sí, prepara los colores»):** PUBLICADO con el sí de Jennifer («si, todos los colores»): un color por sección en todas las hojas, claro y oscuro (fotos F62). Falta: que el chat 3 despliegue la guía v147. Detalle en `agenda-diseno-y-pantallas.md`.
-- [ ] **Gráficas con el color de su sección (chat 2, 1-ene-2027; Jennifer dijo sí a prepararlas):** LISTAS en la rama, SIN publicar (fotos F63). Falta: su sí, publicar y comprobar. Detalle en `agenda-diseno-y-pantallas.md`.
 - [ ] **Tarjeta vacía «Punto de equilibrio del mes» (chat 2, 1-ene-2027; viene de antes):** en las gráficas de Negocio, si faltan el margen o los gastos, queda solo el título sin explicar qué anotar.
 - [ ] **Guía de Rosina v148 (1-ene-2027):** gráficas con el color de su sección (incluye la v147). Desplegar DESPUÉS de publicar las gráficas (chat 3).
 - [ ] **Guía de Rosina v147 (31-dic-2026):** un color por sección y «Volver a los colores de la agenda». Escrita en `herramientas/rosina-web/index.ts`; desplegar DESPUÉS de publicar la página (chat 3).
