@@ -208,7 +208,7 @@
     $id('am-tit').textContent = TITULO[E.pant] || (par ? 'Viste tu pareja' : per(f) ? 'Viste tu muñeco' : 'Arma tu mascota'); $id('am-girar').hidden = !ve; $id('ayuda').hidden = ve;
     if (E.pant === 'quien') {
       $id('am-quien').innerHTML = habla('saludo', WEB ? '<b>¡Hola!</b> Escoge a quién quieres tejer y cómo vas a empezar.' : '<b>¡Hola!</b> Escoge a quién quieres tejer y cómo vas a empezar.');
-      $id('am-quienes').innerHTML = QUIENES.map(function (q) { return '<button type="button" class="am-quien-c" data-quien="' + q[0] + '" aria-pressed="' + (q[0] === E.quien) + '"><span' + (MARCA ? ' style="background-image:url(' + MARCA + 'q-' + q[0] + '.webp' + V + ')"' : '') + '></span>' + q[1] + '<i>' + dib('ok') + '</i></button>'; }).join('');
+      $id('am-quienes').innerHTML = QUIENES.map(function (q) { return '<button type="button" class="am-quien-c" data-quien="' + q[0] + '" aria-pressed="' + (q[0] === E.quien) + '"><span' + (MARCA ? ' style="background-image:url(' + MARCA + 'q-' + q[0] + '.webp?v=14)"' : '') + '></span>' + q[1] + '<i>' + dib('ok') + '</i></button>'; }).join('');
       $id('am-foto-txt').textContent = foto ? 'Cambiar mi foto' : WEB ? 'Tengo una foto' : 'Con mi foto'; var nv = raiz.querySelector('.am-quien .am-nuevo'); if (nv) { nv.hidden = !E.modo && !foto; nv.textContent = 'Nuevo cliente'; } return;
     }
     if (E.pant === 'final') { var ds = visibles().map(describe), nom = E.nombre; $id('am-nombre-t').textContent = par ? '¿Cómo se llaman?' : '¿Cómo se llama?'; $id('am-final-t').textContent = nom || ds.map(function (d) { return d.t; }).join(' y '); $id('am-final-d').textContent = (nom ? ds.map(function (d) { return d.t; }).join(' y ') + '. ' : '') + (par ? 'Tejidos a mano' : 'Tejido a mano'); return; }
