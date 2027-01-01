@@ -230,7 +230,7 @@ body.en-blanco .aviso-alarma { display: none !important; }
 
 /* Lápiz: tinta sobre la hoja */
 #agenda .hoja-agenda { position: relative; }
-.tinta-canvas { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.tinta-canvas { position: absolute; left: 0; top: 0; max-width: 100%; z-index: 4; pointer-events: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .tinta-canvas.activo { pointer-events: auto; touch-action: none; cursor: crosshair; }
 body.en-blanco .tinta-canvas { display: none; }
 .tinta-barra { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; z-index: 60; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; max-width: calc(100vw - 150px); padding: 8px 10px; background: rgba(255,255,255,0.97); border: 1.5px solid var(--rosa-medio); border-radius: 18px; box-shadow: 0 6px 24px rgba(69,69,74,0.25); }
