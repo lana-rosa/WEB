@@ -7,6 +7,7 @@ const seguidas = r => r.piezas.forEach(p => { const w = r.escritas[p.id]; let a 
 for (const [k, m] of Object.entries(HILOS)) for (const alto of B.tamanos(m)) {
   const c = B.cuentas(alto, m); prueba(`${k} ${alto} cuello y cadera`, () => { if (c.tor[c.tor.length - 1] !== c.cue || c.tor[0] !== 2 * c.pier[c.pier.length - 1] || c.ca[0] < 1) throw Error(JSON.stringify(c)); });
   for (const g of ['m', 'h']) { prueba(`${k} ${alto} ${g} base`, () => seguidas(B.persona(Object.assign(B.deEntrada(g, h), { alto }), m, X))); for (const p of Object.keys(C.PELOS[g])) prueba(`${k} ${alto} ${p}`, () => seguidas(B.persona(Object.assign(B.deEntrada(g, h), { alto, pelo: p, barba: g === 'h' }), m, X))); }
+  for (const q of ['bigote', 'solo', 'si']) prueba(`${k} ${alto} ${q}`, () => seguidas(B.persona(Object.assign(B.deEntrada('h', h), { alto, barba: q }), m, X)));
   for (const p of Object.keys(B.PRENDAS)) { prueba(`${k} ${alto} ${p}`, () => seguidas(B.persona(B.ponerPrenda(Object.assign(B.deEntrada('m', h), { alto }), p, h), m, X))); if (B.PRENDAS[p].suelta) prueba(`${k} ${alto} ${p} sola`, () => { const r = B.prenda(p, Object.assign(B.deEntrada('m', h), { alto }), m, X); if (!r.piezas.length) throw Error('vacía'); seguidas(r); }); }
 }
 for (const [k, m] of Object.entries(HILOS)) for (const f of Object.keys(B.FIGURAS)) for (const cm of B.TAM_FIG) prueba(`${k} ${f} ${cm}`, () => {
