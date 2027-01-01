@@ -419,7 +419,7 @@ window.lrI18n.add("pt", {
 "Claridad": "Luminosidade",
 "Claridad del color": "Luminosidade da cor",
 "Toca o arrastra sobre la rueda para elegir cualquier color. Se guarda en este dispositivo.": "Toque ou arraste na roda para escolher qualquer cor. Fica guardada neste dispositivo.",
-"Volver al rosa de Lana Rosa": "Voltar ao rosa da Lana Rosa",
+"Volver a los colores de la agenda": "Voltar às cores da agenda",
 "Guardar una copia": "Guardar uma cópia",
 "Borrar mi copia en la nube": "Apagar a minha cópia na nuvem",
 "Cargar una copia": "Carregar uma cópia",

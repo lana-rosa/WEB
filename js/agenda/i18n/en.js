@@ -419,7 +419,7 @@ window.lrI18n.add("en", {
 "Claridad": "Lightness",
 "Claridad del color": "Color lightness",
 "Toca o arrastra sobre la rueda para elegir cualquier color. Se guarda en este dispositivo.": "Tap or drag on the wheel to choose any color. It is saved on this device.",
-"Volver al rosa de Lana Rosa": "Back to Lana Rosa pink",
+"Volver a los colores de la agenda": "Back to the planner colors",
 "Guardar una copia": "Save a backup",
 "Borrar mi copia en la nube": "Delete my cloud backup",
 "Cargar una copia": "Load a backup",

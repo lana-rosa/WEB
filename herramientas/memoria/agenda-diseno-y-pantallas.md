@@ -262,3 +262,9 @@ En `panel.js` los cuatro enlaces son botones con explicación (`.pn-ir`); la Por
 ## Botón «Imprimir» (31-dic-2026, PUBLICADO)
 - El botón del final de cada hoja decía «Más ⋯» y solo tenía las dos opciones de imprimir: ahora dice «Imprimir», con impresora y una flechita que gira al abrir (`agenda-rosina.html`, `.mas-acciones` en `css/agenda-fichas.css`). Las opciones no cambian. La guía de Rosina ya dice «el botón de imprimir de esa hoja»: no necesita versión nueva.
 - Prueba: `probar_agenda_boton_mas.py` (144: 9 tamaños sin taparse con Ayuda, tres idiomas, modo oscuro, teclado, las dos opciones).
+
+## Un color por sección (31-dic-2026, pedido de Jennifer; PUBLICADO)
+- Inicio rosa, Mis proyectos durazno, Mis materiales turquesa, Negocio morado, Fechas amarillo, sobre fondo blanco. Los colores se definen UNA vez al inicio de `css/agenda-colores.css` (`--sec-fg` letra, `--sec-boton`, `--sec-vivo` franja, `--sec-borde`, `--sec-bg` banda, `--sec-suave` tarjeta) y cambian con `#agenda[data-sec]`; los tonos de noche, al final de `herramientas/agenda-oscuro/manual.css`.
+- **Regla: en los css de la agenda no se escribe un rosado fijo; se usa `var(--sec-…)`.** Las gráficas, el chat, la portada, el dibujo y los avisos (verde, rojo) conservan sus colores.
+- Quien elige un color propio en Configuración (`data-tema`) lo ve en todas las secciones; «Volver a los colores de la agenda» devuelve el de cada una. Los íconos del menú (`img/agenda/menu/*.svg`) llevan el color de su sección.
+- Prueba: `probar_agenda_colores_seccion.py [390|1280]`. Guía de Rosina v147.

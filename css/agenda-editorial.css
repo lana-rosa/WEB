@@ -12,18 +12,18 @@ body, #agenda.seccion-suave, #agenda { background: var(--marfil) !important; }
 
 /* Títulos con serifa; números y controles en sans */
 .hoja-agenda > header h3, .pn-hero h4, .pn-card > h4, .pn-card h4, .pn-consejo h4, .vs-hoja b, .pn-saludo h4, .vs-cab h2, .empieza-aqui h4, .tab-grupo h4, .fin-caja h4, .fin-caja-cab h4, .portada-titulo, #agenda h2, .titulo-barra-agenda { font-family: var(--serif) !important; font-weight: 600; letter-spacing: -0.005em; }
-.hoja-agenda > header h3 { font-size: clamp(1.45rem, 1.1rem + 1vw, 2rem); color: #C81B6D; }
+.hoja-agenda > header h3 { font-size: clamp(1.45rem, 1.1rem + 1vw, 2rem); color: var(--sec-fg); }
 .hoja-agenda > header p { max-width: 62ch; }
-.hoja-agenda { background: var(--papel); border-color: #F5D5E5; box-shadow: 0 1px 0 #fff inset, 0 10px 30px rgba(142, 20, 87, .06); container-type: inline-size; container-name: hoja; }
-.hoja-agenda > header { border-bottom: 1px solid #F5D5E5; }
+.hoja-agenda { background: var(--papel); border-color: var(--sec-borde); box-shadow: 0 1px 0 #fff inset, 0 10px 30px rgba(142, 20, 87, .06); container-type: inline-size; container-name: hoja; }
+.hoja-agenda > header { border-bottom: 1px solid var(--sec-borde); }
 .tab-k strong, .fin-tarj strong, .pn-kpi strong { font-family: 'Hanken Grotesk', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 /* Verde salvia para estados y apoyo */
 .ficha-chip.ok, .pn-kpi.bien strong { background: var(--salvia-suave); color: var(--salvia-osc); border-color: #C9DAC6; }
 .pn-kpi.bien strong, .tab-k.bien strong { background: none; }
 .tab-lectura { background: linear-gradient(135deg, var(--salvia-suave), #F6F1E6); border-color: #D5E3D0; }
-.fin-tarj { background: var(--crema); border-color: #F5D5E5; } .fin-tarj.ing, .fin-tarj.gas, .fin-tarj.aho, .fin-tarj.sal { background: var(--crema); }
-.fin-tarj.ing strong { color: var(--salvia-osc); } .fin-tarj.gas strong { color: #9A4B3A; } .fin-tarj.aho strong { color: #C81B6D; }
-.tab-grupo { background: var(--crema); }
+.fin-tarj { background: var(--crema); border-color: var(--sec-borde); } .fin-tarj.ing, .fin-tarj.gas, .fin-tarj.aho, .fin-tarj.sal { background: var(--crema); }
+.fin-tarj.ing strong { color: var(--salvia-osc); } .fin-tarj.gas strong { color: #9A4B3A; } .fin-tarj.aho strong { color: var(--sec-fg); }
+.tab-grupo { background: none; }
 
 /* Distribución por ANCHO DE LA HOJA (consultas de contenedor), no solo de la pantalla */
 @container hoja (min-width: 720px) {
@@ -64,7 +64,7 @@ body, #agenda.seccion-suave, #agenda { background: var(--marfil) !important; }
 .ic-l-m { width: 1.35em; height: 1.35em; margin: 0; }
 
 /* Tarjetas de finanzas y variaciones en la paleta (ganaban los colores azul/naranja de la hoja de estilos en línea) */
-#agenda .fin-tarj, #agenda .fin-tarj.ing, #agenda .fin-tarj.gas, #agenda .fin-tarj.aho, #agenda .fin-tarj.sal { background: var(--crema); border-color: #F5D5E5; }
+#agenda .fin-tarj, #agenda .fin-tarj.ing, #agenda .fin-tarj.gas, #agenda .fin-tarj.aho, #agenda .fin-tarj.sal { background: var(--crema); border-color: var(--sec-borde); }
 #agenda .fin-tarj.ing strong { color: #3F6B47; } #agenda .fin-tarj.gas strong { color: #8A3F3A; } #agenda .fin-tarj.aho strong { color: #4B4FB8; }
 #agenda .sube-bien { color: #3F6B47; } #agenda .sube-mal { color: #8A3F3A; }
 /* Planeador en celular: flechas y fecha en un renglón, «Hoy» debajo */

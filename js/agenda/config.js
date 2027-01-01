@@ -4,7 +4,7 @@
    Color (pedido de Sara, 29-oct: «todo el círculo cromático, para que escojan el color»): una rueda de colores (tono y intensidad) y una barra de claridad. Del color elegido se
    calculan las variables de color de la agenda (principal, botón con texto blanco legible, tintes suaves, texto oscuro) y se guardan en este dispositivo
    (`localStorage.lrAgendaTema = 'libre'`, `lrAgendaColor`, `lrAgendaColorVars`; un script del <head> de agenda-rosina.html las pone antes de pintar). Los temas fijos de antes
-   (esmeralda, bosque… en css/agenda-fichas.css) siguen funcionando para quien ya los tenía elegidos. «Volver al rosa de Lana Rosa» quita todo.
+   (esmeralda, bosque… en css/agenda-fichas.css) siguen funcionando para quien ya los tenía elegidos. «Volver a los colores de la agenda» quita todo (un color por sección).
    `window.lrAgendaConfig.abrir()` lo usan otros módulos (por ejemplo, la vuelta de Google Calendar) para mostrar el panel. */
 (function () {
   'use strict';
@@ -93,7 +93,7 @@
     '<div class="ac-lado"><label class="ac-claridad">Claridad<input type="range" id="ac-claridad" min="30" max="100" step="1" aria-label="Claridad del color"></label>' +
     '<div class="ac-muestra"><i id="ac-vista" aria-hidden="true"></i><span id="ac-hex"></span></div>' +
     '<p class="ac-ayuda">Toca o arrastra sobre la rueda para elegir cualquier color. Se guarda en este dispositivo.</p>' +
-    '<button type="button" class="enlace-copia" id="ac-reset">↩ Volver al rosa de Lana Rosa</button></div></div>';
+    '<button type="button" class="enlace-copia" id="ac-reset">↩ Volver a los colores de la agenda</button></div></div>';
   var rueda = document.getElementById('ac-rueda'), punto = document.getElementById('ac-punto'), clar = document.getElementById('ac-claridad'), vista = document.getElementById('ac-vista'), hexTxt = document.getElementById('ac-hex');
   function pintar(guardar) {
     var rgb = hsvARgb(est.h, est.s, est.v), a = est.h * Math.PI / 180, rad = est.s * 50;
